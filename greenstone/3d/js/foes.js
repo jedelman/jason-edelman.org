@@ -534,11 +534,11 @@ function makeSnake(name, o) {
     const act = s.act, a = act?.a, st = act?.st, k = clamp(act?.k ?? 0), p = rig.root.position, f = rig.root.rotation.y, scale = rig.size, gap = span * scale;
     if (!trail.length || Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > 4) { trail.length = 0; let tx = p.x, tz = p.z; for (let i = 0; i < 4 * n + 6; i++) { trail.push({ x: tx, y: p.y, z: tz }); const q = f + Math.sin(i * 0.2) * 0.9; tx -= Math.sin(q) * gap * 0.25; tz -= Math.cos(q) * gap * 0.25; } }
     if (Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > gap * 0.25) { const last = trail.pop(); last.x = p.x; last.y = p.y; last.z = p.z; trail.unshift(last); }
-    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.55 : a === 'sleep' ? 0 : 0.34 + Math.sin(time * 1.6) * 0.03;
+    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.92 : a === 'sleep' ? 0 : 0.34 + Math.sin(time * 1.6) * 0.03;
     lift += (L - lift) * (1 - Math.exp(-(st === 'a' ? 40 : 12) * dt)); reach += ((st === 'w' ? -0.3 * k : st === 'a' ? 0.35 : 0) - reach) * (1 - Math.exp(-(st === 'a' ? 45 : 14) * dt)); limp += ((a === 'down' ? 1 : 0) - limp) * (1 - Math.exp(-6 * dt));
-    const sway = a === 'dazed' ? Math.sin(time * 4) * 0.3 : Math.sin(time * 1.9) * (a === 'sleep' ? 0 : 0.07) * (1 - limp), h = lift * (1 - limp);
+    const sway = a === 'dazed' ? Math.sin(time * 4) * 0.3 : a === 'threat' ? Math.sin(time * 5) * 0.16 : Math.sin(time * 1.9) * (a === 'sleep' ? 0 : 0.07) * (1 - limp), h = lift * (1 - limp);
     j.head.position.set(sway * 0.5, R + h, reach); j.head.rotation.set(st === 'w' ? -0.35 * k : st === 'a' ? 0.1 : h * 0.4, sway, limp * 2.7);
-    j.tongue.scale.setScalar(!st && a !== 'down' && a !== 'sleep' && Math.sin(time * 7) > 0.35 ? 1 : 1e-4); const fg = st && st !== 'r' ? 1 : 1e-4; j['fang1'].scale.setScalar(fg); j['fang-1'].scale.setScalar(fg);
+    j.tongue.scale.setScalar(!st && a !== 'down' && a !== 'sleep' && Math.sin(time * 7) > 0.35 ? 1 : 1e-4); const fg = (st && st !== 'r') || a === 'threat' ? 1 : 1e-4; j['fang1'].scale.setScalar(fg); j['fang-1'].scale.setScalar(fg);
     // the body: neck first, bent up to the head in an S, then along the trail with a ripple
     const cf = Math.cos(f), sf = Math.sin(f); let px = 0, py = R + h, pz = reach;
     for (let i = 0; i < n; i++) {
@@ -573,7 +573,7 @@ export const KINDS = {
   packrat: { name: 'Rat of the pack', life: 46, speed: 3.6, r: 0.36, size: 1.2, poise: 12, sight: 13, keep: 1.8, acorns: 8, pack: true, rig: beast('rat', { held: 'knife', thin: 0.84, cloth: 0x4a3a4a, fur: 0x5e5660 }),
     moves: [{ t: 'melee', w: 0.46, a: 0.12, r: 0.6, reach: 1.45, arc: 1.6, dmg: 15, step: 1.2, maxD: 2.3, cd: 1.1, sw: 'R', demand: D.crowd }, { t: 'lunge', w: 0.55, a: 0.24, r: 0.75, dash: 3, reach: 1.15, arc: 1.4, dmg: 17, minD: 2.2, maxD: 4.2, cd: 3, sw: 'T', demand: D.crowd }] },
   weasel: { name: 'Weasel', life: 90, speed: 4.0, r: 0.36, size: 1.25, poise: 24, sight: 12, keep: 1.8, turns: 0.7, acorns: 14, hops: 0.45, rig: beast('weasel', { held: 'knife' }),
-    moves: [{ t: 'combo', maxD: 2.2, cd: 1.0, hits: [{ w: 0.36, a: 0.1, r: 0.13, reach: 1.45, arc: 1.6, dmg: 13, step: 0.9, sw: 'R', demand: D.guard }, { w: 0.15, a: 0.1, r: 0.6, reach: 1.55, arc: 1.6, dmg: 16, step: 1.3, sw: 'L', demand: D.guard }] },
+    moves: [{ t: 'combo', maxD: 2.2, cd: 1.0, young: 0.5, hits: [{ w: 0.36, a: 0.1, r: 0.13, reach: 1.45, arc: 1.6, dmg: 13, step: 0.9, sw: 'R', demand: D.guard }, { w: 0.15, a: 0.1, r: 0.6, reach: 1.55, arc: 1.6, dmg: 16, step: 1.3, sw: 'L', demand: D.guard }] },
       { t: 'lunge', w: 0.46, a: 0.26, r: 0.72, dash: 4.2, reach: 1.2, arc: 1.4, dmg: 17, minD: 2.6, maxD: 5.4, cd: 2.5, sw: 'T', demand: D.sidestep }] },
   mink: { name: 'Mink', life: 98, speed: 3.9, r: 0.38, size: 1.35, poise: 26, sight: 12, keep: 1.8, turns: 0.7, acorns: 18, water: true, hops: 0.25, rig: beast('mink', { held: 'knife' }),
     moves: [{ t: 'combo', maxD: 2.3, cd: 1.0, hits: [{ w: 0.38, a: 0.1, r: 0.13, reach: 1.5, arc: 1.6, dmg: 14, step: 1.0, sw: 'R', demand: D.water }, { w: 0.17, a: 0.1, r: 0.6, reach: 1.6, arc: 1.6, dmg: 16, step: 1.4, sw: 'L', demand: D.water }] },
@@ -588,8 +588,8 @@ export const KINDS = {
     moves: [{ t: 'volley', w: 1.3, r: 0.8, n: 1, spread: 0, dmg: 22, proj: 'firearrow', lob: true, aoe: 1.15, burn: 2.6, minD: 3, maxD: 15, cd: 2.0, sw: 'B', red: true, demand: D.roll }, { t: 'volley', w: 1.3, r: 0.7, n: 1, spread: 0, speed: 14, dmg: 21, proj: 'arrow', minD: 2.6, maxD: 15, cd: 1.5, sw: 'B', demand: D.shots }, { t: 'melee', w: 0.42, a: 0.12, r: 0.7, reach: 1.45, arc: 1.7, dmg: 24, step: 0.9, knock: 4, maxD: 1.9, cd: 1.1, sw: 'X', demand: D.windup }] },
   crow: { name: 'Crow', life: 66, speed: 4.2, r: 0.4, size: 1.15, poise: 8, sight: 13, keep: 3, acorns: 14, fly: 2.6, rig: beast('crow', {}), moves: [{ t: 'dive', rise: 0.4, hover: 0.95, dive: 0.36, r: 1.1, radius: 1.15, dmg: 22, maxD: 11, cd: 1.6, demand: D.window }] },
   magpie: { name: 'Magpie', life: 70, speed: 4.6, r: 0.4, size: 1.15, poise: 8, sight: 13, keep: 3, acorns: 16, fly: 2.8, steals: 10, rig: beast('magpie', {}), moves: [{ t: 'dive', rise: 0.35, hover: 0.8, dive: 0.32, r: 1.05, radius: 1.15, dmg: 24, maxD: 11, cd: 1.5, demand: D.window }] },
-  adder: { name: 'Adder', life: 90, speed: 2.2, r: 0.36, size: 1, poise: 40, sight: 8, keep: 2.4, turns: 0.7, acorns: 16, low: true, rig: beast('adder', {}), moves: [{ t: 'lunge', w: 0.46, a: 0.2, r: 0.75, dash: 3.6, reach: 0.95, arc: 1.2, dmg: 26, minD: 0, maxD: 4, cd: 0.9, sw: 'T', demand: D.sidestep }] },
-  reedadder: { name: 'Adder in the reeds', life: 94, speed: 2.4, r: 0.36, size: 1.1, poise: 40, sight: 6, keep: 2.4, turns: 0.7, acorns: 20, low: true, water: true, lurks: true, rig: beast('reed', {}), moves: [{ t: 'combo', maxD: 3.6, cd: 1.1, hits: [{ w: 0.46, a: 0.18, r: 0.2, reach: 0.95, arc: 1.2, dmg: 19, step: 3, sw: 'T', demand: D.sidestep }, { w: 0.34, a: 0.18, r: 1.0, reach: 0.95, arc: 1.2, dmg: 23, step: 2.6, sw: 'T', demand: D.sidestep }] }] },
+  adder: { name: 'Adder', rears: 1.05, life: 90, speed: 2.2, r: 0.36, size: 1, poise: 40, sight: 8, keep: 2.4, turns: 0.7, acorns: 16, low: true, rig: beast('adder', {}), moves: [{ t: 'lunge', w: 0.46, a: 0.2, r: 0.75, dash: 3.6, reach: 0.95, arc: 1.2, dmg: 26, minD: 0, maxD: 4, cd: 0.9, sw: 'T', demand: D.sidestep }] },
+  reedadder: { name: 'Adder in the reeds', rears: 0.75, life: 94, speed: 2.4, r: 0.36, size: 1.1, poise: 40, sight: 6, keep: 2.4, turns: 0.7, acorns: 20, low: true, water: true, lurks: true, rig: beast('reed', {}), moves: [{ t: 'combo', maxD: 3.6, cd: 1.1, hits: [{ w: 0.46, a: 0.18, r: 0.2, reach: 0.95, arc: 1.2, dmg: 19, step: 3, sw: 'T', demand: D.sidestep }, { w: 0.34, a: 0.18, r: 1.0, reach: 0.95, arc: 1.2, dmg: 23, step: 2.6, sw: 'T', demand: D.sidestep }] }] },
 };
 
 // Who's about in each place, after v1's table (greenstone/index.html, SPAWN_TABLE): each region leans on one demand, and
@@ -601,6 +601,8 @@ export const WILD = {
   'place/holloway': ['stoat', 'adder'], 'place/hillfoot': ['stoat', 'collector'], 'place/hill': ['stoat', 'archer'],
   'place/carr': ['mink', 'adder', 'mink'], 'place/burning': ['stoat', 'archer', 'stoat'],
 };
+// How far off each other they keep, where it isn't the usual: a stoat's reach and an adder's lunge together were nobeast's fair fight (12-26), so in the Holloway she meets the one and then the other.
+export const APART = { 'place/holloway': 19 };
 // The Burning does the upgrading, so what's harder comes with the story (the design's lineages): every second beast of a
 // kind, from the phase named.
 export const LINEAGE = {

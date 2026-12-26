@@ -531,7 +531,7 @@ export default function make(X) {
   const lying = new Map(); // id -> { id, kind, place, pos, g, f }
   const fell = (who) => body.flag(`finds/fell/${who}`); // where a captain went down, so what it dropped is there
   bus.on('down', ({ foe }) => { if (foe?.node?.startsWith('captain/') && foe.pos) body.flag(`finds/fell/${foe.node}`, [foe.pos.x, foe.pos.y, foe.pos.z, foe.r || 0.5].map((n) => +n.toFixed(2))); });
-  const HIS = { 'tool/billhook': 'captain/gnaw', 'tool/mattock': 'captain/ninefold', 'book/ledger': 'captain/chatterjack' };
+  const HIS = { 'tool/billhook': 'captain/gnaw', 'tool/mattock': 'captain/ninefold', 'book/ledger': 'captain/tally' };
   const dropper = (id) => (id.startsWith('piece/') ? `captain/${id.split('/')[1]}` : HIS[id]);
   /** What she's been by and hasn't got: whatever a captain she has beaten let fall, and the jackdaws' call, once she's been up. [{ id, name, place, pos }] */
   const leftLying = () => [...lying.values()].filter((t) => (dropper(t.id) ? G.one(dropper(t.id), 'beaten') === YES : t.id === 'tool/call' && body.flag('came/place/tower')) && !(t.place === LIBRARY)).map((t) => ({ id: t.id, name: t.kind === 'piece' ? G.one(t.id, 'name') : say(WORDS.whose[t.id]), place: t.place, pos: t.pos }));
@@ -565,31 +565,57 @@ export default function make(X) {
   function lift(id) { const t = lying.get(id); if (!t) return; layer.remove(t.g); if (t.h) faced.splice(faced.indexOf(t.h), 1); lying.delete(id); }
 
   // ---------------------------------------------------------------- the held moment
-  // What she has just taken, over her head, with the camera come round to see her face. It never holds her still: a step
-  // away ends it, and in a fight the camera stays where it's wanted.
+  // What she has just taken, up in her paws, and the lens come round close and low to where there's nothing between it and the
+  // two of them, her face and the thing: no wall, and nobeast's back. (Mercy's Crown went up behind Gnaw, 12-26.) She turns to
+  // it. A press or a step has it over with, and in a fight the camera stays where it's wanted.
   const heldAt = new THREE.Group(); heldAt.visible = false; layer.add(heldAt);
-  let held = null, heldHalo = null;
-  const eye = new THREE.Vector3(), look = new THREE.Vector3(), mainEye = new THREE.Vector3(), front = new THREE.Vector3(), mainQ = new THREE.Quaternion();
-  const shot = (camera) => { // eased in and out of main.js's own camera, so there's no cut
+  let held = null, heldHalo = null, feet;
+  const eye = new THREE.Vector3(), look = new THREE.Vector3(), mainEye = new THREE.Vector3(), mainQ = new THREE.Quaternion();
+  const shot = (camera) => { // eased in and out of main.js's own camera; or if that'd be through somebeast, a cut
     if (!held) return;
-    const k = Math.min(1, held.t / 0.45, (held.end - held.t) / 0.4), w = k * k * (3 - 2 * k);
-    mainEye.copy(camera.position); mainQ.copy(camera.quaternion); camera.position.lerpVectors(mainEye, eye, w);
-    look.set(P.pos.x, P.pos.y + 1 + 1.45 * w, P.pos.z); camera.lookAt(look);
+    const k = Math.min(1, held.t / 0.45, (held.end - held.t) / 0.4), w = held.cut ? +(k > (held.t < 0.5 ? 0.25 : 0.5)) : k * k * (3 - 2 * k);
+    mainEye.copy(camera.position); mainQ.copy(camera.quaternion); if (!w) return;
+    camera.position.copy(eye).lerp(look, Math.min(0.09, held.t * 0.03)); camera.lookAt(look); if (w >= 1) return; // (it draws in, slowly)
+    held.q.copy(mainQ).slerp(camera.quaternion, w); camera.position.lerp(mainEye, 1 - w); camera.quaternion.copy(held.q);
   };
+  const ray = new THREE.Raycaster(), box = new THREE.Box3(), r0 = new THREE.Vector3(), r1 = new THREE.Vector3();
+  /** Whoever's near enough to be in the way, as they're drawn. */
+  function about() {
+    const S = X.sys, out = new Set(), add = (o, p) => { if (o?.visible && p && dist(p) < 9) out.add(o); };
+    for (const c of S.captains?.all?.values() || []) add(c.rest?.root, c.restPos); for (const b of S.companions?.all?.values() || []) add(b.rig?.root, b.pos); for (const b of S.people?.cast || []) if (b.at) add(b.rig?.root, b.at.pos);
+    for (const o of X.crews.layer?.children || []) add(o, o.position); for (const f of S.combat?.foes || []) add(f.rig?.root, f.pos); return [...out];
+  }
+  const meets = (all, from, to) => { ray.set(from, r1.subVectors(to, from).normalize()); ray.near = 0; ray.far = from.distanceTo(to) - 0.05; return ray.intersectObjects(all, true).length > 0; };
+  /** Where the lens stands for it: tried all the way round her, from the side it's on, near and nearer. false: there's nowhere. */
+  function frame(g) {
+    heldAt.scale.setScalar(1); heldAt.updateMatrixWorld(true); box.setFromObject(g); const high = box.max.y - heldAt.position.y + 1.85, wide = Math.max(0.55, box.max.x - heldAt.position.x, heldAt.position.x - box.min.x, box.max.z - heldAt.position.z, heldAt.position.z - box.min.z);
+    const T = Math.tan((X.camera.fov * Math.PI) / 360); let top = high, tall = 0, D = 0; // (the near side of a ring held up is nearer the lens than she is, and stands higher in the picture)
+    for (let k = 0; k < 4; k++) { tall = Math.max((top - 0.4) / 0.76, (wide * 2.5) / X.camera.aspect); D = tall / 2 / T; top = Math.max(high, 0.85 + (Math.min(high, 2.05) - 0.85) * D / (D - wide)); }
+    const mid = P.pos.y + 0.42 + tall / 2, all = about(), C = X.camera.position, was = Math.atan2(C.x - P.pos.x, C.z - P.pos.z); // (over the top of it, a fifth of the picture for its name)
+    const chest = new THREE.Vector3(P.pos.x, P.pos.y + 0.95, P.pos.z), up = new THREE.Vector3(P.pos.x, P.pos.y + 1.75, P.pos.z), low = new THREE.Vector3(), e = new THREE.Vector3(); let best = null;
+    const sees = (a, b) => X.clearTo(a, b) >= a.distanceTo(b) - 0.02, half = T * 0.62; // (and somebeast's shoulder right against the glass, at either side of it, is nearly as bad as one in front)
+    for (const near of [1, 0.84, 0.7]) for (const h of [0.85, 1.35]) for (let k = 0; k < 16; k++) {
+      const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8), a = was + off, d = D * near, cost = 1.1 * (1 - near) + 0.2 * (h > 1) + 0.11 * Math.abs(off); if (best && cost >= best.v) continue;
+      e.set(P.pos.x + Math.sin(a) * d, P.pos.y + h, P.pos.z + Math.cos(a) * d); const f = X.floorBelow(e.x, e.y + 0.8, e.z, 7), w = lib.waterAt(e.x, e.z); e.y = Math.max(e.y, f ? f.point.y + 0.4 : -99, w === null ? -99 : w + 0.3); if (e.y > mid + 0.6) continue;
+      if (!sees(chest, low.set(P.pos.x + Math.sin(a) * (d + 0.3), P.pos.y + 0.95, P.pos.z + Math.cos(a) * (d + 0.3))) || !sees(chest, e) || !sees(up, e) || X.crossed?.(chest, e)) continue; // (a room's walls aren't all felt as high as this)
+      const sx = Math.cos(a), sz = -Math.sin(a); let bad = 0; for (const [x, y] of [[0, 1.05], [0, 1.85], [0, high - 0.05], [-wide * 0.8, 1.8], [wide * 0.8, 1.8], [-0.35, 0.7], [0.35, 0.7]]) if (meets(all, e, r0.set(P.pos.x + sx * x, P.pos.y + y, P.pos.z + sz * x))) bad++;
+      const n = d * 0.62; for (const x of [-1, 1]) for (const y of [-0.45, 0.6]) if (meets(all, e, r0.set(e.x - Math.sin(a) * n + sx * x * half * X.camera.aspect * n, e.y + (y * half + (mid - e.y) / d) * n, e.z - Math.cos(a) * n + sz * x * half * X.camera.aspect * n))) bad += 0.3;
+      const v = cost + bad; if (!best || v < best.v) best = { v, bad, a, eye: e.clone() };
+    }
+    if (!best) return false; eye.copy(best.eye); look.set(P.pos.x, mid, P.pos.z); held.yaw = best.a; held.turn = best.a + Math.max(-0.35, Math.min(0.35, turnBy(best.a, P.face))); held.cut = best.eye.distanceTo(C) > 9 || !sees(best.eye, C) || meets(all, best.eye, C); return true;
+  }
   // Its name is all that's said. What it's for is in the satchel, and she'll have the use of it soon enough.
-  function raise(sh, big, turnTo = true) {
+  function raise(sh, big, turnTo = true, piece = false) {
     if (held) endHeld();
     heldAt.clear(); const g = body3(sh); g.scale.setScalar(sh.hold); heldAt.add(g); heldAt.userData.g = g; g.position.y = sh.tip ? 0 : (-sh.tall * sh.hold) / 2; g.rotation.set(sh.tip, 0, 0, 'YXZ'); // a flat thing is tipped up to be seen
     if (heldHalo) faced.splice(faced.indexOf(heldHalo), 1); heldHalo = addHalo(heldAt, [0xffe090, 2.6, 0]);
-    held = { t: 0, end: 2.7, yaw: P.face }; heldAt.visible = true; heldAt.position.set(P.pos.x, P.pos.y + 1.7, P.pos.z);
+    held = { t: 0, end: piece ? 3.6 : 2.9, yaw: P.face, turn: null, cut: false, wait: piece, q: new THREE.Quaternion() }; heldAt.visible = true; heldAt.position.set(P.pos.x, P.pos.y + 1.85, P.pos.z);
+    if (turnTo && !X.view && !X.sys.combat?.inFight && P.mode === 'walk' && frame(g)) X.view = shot;
     if (big) ui.notice(big);
-    if (turnTo && !X.view && !X.sys.combat?.inFight && P.mode === 'walk') {
-      // round to whichever side of her face is open, near the way the camera already looks
-      const from = new THREE.Vector3(P.pos.x, P.pos.y + 1.1, P.pos.z);
-      for (const t of [2.6, -2.6, 1.9, -1.9, 3.14, 1.2, -1.2]) { const y = P.face + Math.PI + t; front.set(P.pos.x + Math.sin(y) * 4.7, P.pos.y + 1.6, P.pos.z + Math.cos(y) * 4.7); if (X.clearTo(from, front) > 4.6 && !X.crossed?.(from, front)) { eye.copy(front); held.yaw = y; X.view = shot; break; } }
-    }
   }
-  function endHeld() { held = null; heldAt.visible = false; if (X.view === shot) X.view = null; }
+  function endHeld() { held = null; heldAt.visible = false; if (X.view === shot) X.view = null; if (X.wade === feet) X.wade = undefined; feet = undefined; }
+  /** She has pressed for something: that's enough of it. (ui.js asks, so that press isn't also the next thing's.) */
+  function putBy() { if (!held || X.view !== shot || held.t < 0.35) return false; held.end = Math.min(held.end, held.t + 0.3); return true; }
   bus.on('spared', () => { if (held) endHeld(); }); // (the talk would hold it there over her head till he'd done)
 
   // A tool can also come from somebeast's hand (the rope, the coracle, the blade). Whoever gives it says their piece first.
@@ -599,7 +625,7 @@ export default function make(X) {
     const w = WORDS.tool[id], piece = id.startsWith('piece/');
     const big = piece ? G.one(id, 'name') || say(WORDS.piece) : w ? w[0] : Cap(X.thing(id));
     const up = ui.state?.notice; // if the giver has already put its name on the glass, only the lifting is left to do
-    raise(shapeOf(id), up && up.big?.toLowerCase().includes(id.split('/')[1]) ? '' : big);
+    raise(shapeOf(id), up && up.big?.toLowerCase().includes(id.split('/')[1]) ? '' : big, true, piece);
     bus.emit(piece ? 'piece' : 'find', { id, kind: piece ? 'piece' : id.split('/')[0] });
   };
 
@@ -913,7 +939,7 @@ export default function make(X) {
     const consider = (d, rank, make, s) => { const v = d - rank * 10; if (v < bd) { bd = v; best = () => ({ rank, d, ...make(s) }); } };
     const faces = (p, d) => d < 0.4 || (Math.sin(P.face) * (p.x - P.pos.x) + Math.cos(P.face) * (p.z - P.pos.z)) / d > 0.8;
     // what's lying here to be taken comes first of mine, and still gives way to a fight's, a talk's and a rope's
-    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call' && !X.sys.captains?.fighting) { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
+    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call' && !X.sys.captains?.fighting && !(t.id === 'book/ledger' && G.one('captain/tally', 'beaten') !== YES) /* (it's under his paws) */) { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
     if (X.sys.combat?.inFight) return best && best();
     for (const g of gates) {
       if (!g.shut || (g.crawl && g.place !== here)) continue;
@@ -924,7 +950,7 @@ export default function make(X) {
       if (n.got || n.place !== here || Math.abs(n.pos.y - P.pos.y) > 1.6) continue;
       if (n.seal && !n.open) { const d = dist(n.front); if (d < 1.9) consider(d, d < 1.5 ? 1 : 0.7, sealPrompt, n); } else { const d = dist(n.pos); if (d < 1.8) consider(d, d < 1.5 ? 1 : 0.7, nookPrompt, n); }
     }
-    for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 1.7 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.5 ? 1 : 0.45, dropPrompt, c); }
+    for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 2.3 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.9 ? 1 : 0.45, dropPrompt, c); }
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 2.2 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
@@ -1014,6 +1040,10 @@ export default function make(X) {
     }
     if (held) {
       held.t += dt; if (held.t > 0.7 && X.speed > 1.2 && held.end > held.t + 0.4) held.end = held.t + 0.4;
+      if (held.wait) { // taken at a run, a piece of her stops her where she is till she lets go of the stick, or for as long as it takes to see it
+        if (Math.hypot(...X.input.move) < 0.25 || held.t > 1.7 || X.view !== shot) { held.wait = false; if (X.wade === feet) X.wade = undefined; feet = undefined; } else if (X.wade === undefined) X.wade = feet = 0;
+      }
+      if (held.turn !== null && held.t < 0.6 && X.speed < 1) P.face += turnBy(P.face, held.turn) * Math.min(1, dt * 11);
       if (held.t >= held.end) endHeld(); else {
         const k = Math.min(1, held.t / 0.25), o = Math.min(1, (held.end - held.t) / 0.3);
         heldAt.position.set(P.pos.x, P.pos.y + 0.9 + 0.95 * k - (1 - o) * 0.7, P.pos.z); heldAt.scale.setScalar(Math.max(0.01, k * o)); heldAt.userData.g.rotation.y = held.yaw + Math.sin(held.t * 1.4) * 0.45;
@@ -1075,11 +1105,13 @@ export default function make(X) {
   }
 
   return {
-    prompt, sync, update, still, draw: drawn, chronicle,
+    prompt, sync, update, still, draw: drawn, chronicle, putBy,
     /** Lift something over her head, with its name and no more: for whoever else hands her a thing. id: a tool, or 'honey'. */
-    hold: (id, big) => raise(id === 'honey' ? shape('comb', COMB) : shapeOf(id), big),
+    hold: (id, big) => raise(id === 'honey' ? shape('comb', COMB) : shapeOf(id), big, true, id.startsWith('piece/')),
     burst, knit,
     get holding() { return !!held; },
+    /** And the lens is on the two of them: her, and what she has got hold of. */
+    get lifting() { return !!held && X.view === shot; },
     /** She's at a quiet sight: the glass keeps clear of it (ui.js). */
     get regarding() { return !!quiet; },
     /** What she has seen and put together, for a page of a menu: [{ id, text }]. The deep facts aren't in it. */

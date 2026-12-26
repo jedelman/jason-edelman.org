@@ -13,8 +13,9 @@
 // - Home is where most of it's said, so it's said a little at a time: each time she's in from the fields, one new thing from
 //   each of them at the most, and one overheard from the lot of them (comings, below). When a piece of Mercy goes in it's
 //   Mercy who has the word, and nobeast else has one for a quarter of a minute after (peace).
-// - Nobeast says a thing a third time, nor a second till she's been home twice since (spent). With nothing to say they look
-//   up at her, and go back to their work, and there's no box and no prompt (nothing, nods).
+// - What's said is said, once, whoever said it (spent): what she has had from Wick the Carr folk don't tell her again. With nothing
+//   to say they look up at her, and go back to their work, and there's no box and no prompt (nothing, nods). What she has only
+//   overheard of somebeast is no part of what they'd tell her to her face: a press on 'Speak with' always has an answer.
 // - She finds out before she's told. What she sees first, and who says it after, one each time she's home, by the fire or
 //   to her face and never over the lawn (TALE):
 //     nobeast stays dead     the ones she's beaten are up again when she's back, or she is      Rue, once she has died herself
@@ -89,7 +90,7 @@ const WORDS = {
     brackwater: ['new', 'Brackwater has the great pollard, out on the water past the Carr. The Carr folk don’t like to talk about it.'],
     springhead: ['new', 'There’s a way down, under Brackwater’s floor.'],
     oldsmoke: ['new', 'That leaves Old Smoke, out where the fields are burning. Some of that fire is Tally’s. The rest is personal.'],
-    casting: ['new', 'That’s all of her. Go and stand where Delve can see you.'],
+    casting: ['new', 'Go and stand where Delve can see you.'],
     granary: ['new', 'Go on, then. Up the hill. We’ll keep the pot on.'], // v1: "Go on, then. Up the Tor. We’ll keep the pot on."
     ledger: ['new', 'Is that his book? Put it on the shelf with the others. Somebeast will want to know how it went.'],
     ring: ['v1', 'Delve says she’s whole. Go and ring her, page. I’d do it myself, but it ought to be you.'],
@@ -119,7 +120,7 @@ const WORDS = {
   // Delve have under to/ they say themselves.
   way: {
     gnaw: ['new', 'Gnaw keeps the old mill, out of the south gate and down the lane. He’s the least of them.'], // Rue's
-    lantern: ['new', 'Sleepers leave a light out, over the Barrows.'],            // Delve's
+    lantern: ['new', 'Sleepers leave a lantern out, past the Barrows.'],          // Delve's. (Was "a light out, over the Barrows": there are lights on the Barrows, and she went round the moat to one of those)
     book: ['new', 'There’s a whole wood in one of those books down the stacks. Mist and all.'], // Tamsin's
     pole: ['new', 'Good hazel, past the Mistwood. That hook’d see you through.'], // Delve's
     held: ['v1', 'Old Delve can cast her again if somebeast brings the pieces home.'], // Rue's
@@ -130,7 +131,7 @@ const WORDS = {
     brackwater: ['new', 'Brackwater has the great pollard, out on the water past the Carr.'], // Rue's
     under: ['new', 'There’s a way down.'],                                        // Rue's, for Brackwater, whose floor it's under
     oldsmoke: ['new', 'That leaves Old Smoke, out where the fields are burning.'], // Rue's
-    casting: ['new', 'That’s all of her. Go and stand where Delve can see you.'], // Rue's
+    casting: ['new', 'Go and stand where Delve can see you.'], // Rue's
     ledger: ['new', 'Is that his book? Put it on the shelf with the others.'],    // Rue's
     ring: ['v1', 'Delve says she’s whole. Go and ring her, page.'],               // Rue's
   },
@@ -200,7 +201,7 @@ const WORDS = {
     home: ['new', 'You’ve been down home. Did they feed you? They’ll have shown you the pots first.'],
     frame: ['new', 'Frame’s sound. Hammer’s sound. Just wants a bell.'],
     end: ['v1', 'Flat. Still flat. Nobeast minds.'],
-    'to/lantern': ['new', 'Dark, down the stacks. Sleepers leave a light out, over the Barrows.'], // as Tamsin's are
+    'to/lantern': ['new', 'Dark, down the stacks. Sleepers leave a lantern out, past the Barrows.'], // as Tamsin's are
     'to/pole': ['new', 'Good hazel, past the Mistwood. That hook’d see you through.'],
     'to/coracle': ['new', 'Carr folk sent up for tar. Weaving again.'],
     'to/ninefold': ['new', 'Something long’s moving, in under the Barrows. Feel it in my feet.'],
@@ -339,8 +340,8 @@ const TALK = {
       ['bridge', (F) => F.burnt[F.burnt.length - 1] === 'place/ashbridge'], // what has burnt is today's, and goes before what has been so since the autumn
       ['burnt', (F) => !!F.lost && !F.told && !F.down.has('tally'), (F) => ({ place: F.lostName })], ['burnt2', (F) => !!F.lost && F.lately && F.told % 2 === 1 && !F.down.has('tally'), (F) => ({ place: F.lostName })], ['burnt3', (F) => !!F.lost && !F.down.has('tally'), (F) => ({ place: F.lostName })],
       ['mercysupper', (F) => F.home > 0 || F.said('page', 'frame')], ['fox', (F) => F.home > 0 && !F.falls && F.knows('fact/mercysupper')],
-      ['fellparry', (F) => F.fell?.woke && F.fell.lacked === 'parry' && F.fell.times > 1 && !F.said('wend', F.fell.event), (F) => ({ place: F.fell.place })],
-      ['fellcrowd', (F) => F.fell?.woke && F.fell.lacked.startsWith('crowd') && F.fell.times > 1 && !F.said('rue', 'crowds'), (F) => ({ place: F.fell.place })],
+      ['fellparry', (F) => F.fell?.woke && F.fell.lacked === 'parry' && F.fell.times > 1 && !F.heard('wend', 'heard'), (F) => ({ place: F.fell.place })],
+      ['fellcrowd', (F) => F.fell?.woke && F.fell.lacked.startsWith('crowd') && !F.fell.family && F.fell.times > 1, (F) => ({ place: F.fell.place })],
       ['fell', (F) => !!F.fell?.woke && F.falls % 2 === 1, (F) => ({ place: F.fell.place })], ['fell2', (F) => !!F.fell?.woke, (F) => ({ place: F.fell.place })],
       ['grubbing', (F) => F.seen && (F.knows('fact/mercybroken') || F.knows('fact/mercysupper'))], // "His name": the fox's, so somebeast has said "the fox"
       ['captains', (F) => (F.down.size > 0 || F.said('page', 'captain')) && F.knows('fact/grubbing') && F.home < 7], // (with one left it isn't news)
@@ -358,7 +359,7 @@ const TALK = {
   },
   tamsin: {
     news: [['hearths', (F) => F.sat || F.knows('detail/tamsinpot')], ['guest', (F) => F.guests === 1 && !F.spoken], ['recipe', (F) => F.recipes > 0], ['dent', (F) => F.falls > 0 && F.has('tool/lid')]],
-    idle: [['end', (F) => F.feast], ['dishes', always], ['rich', (F) => F.acorns >= F.price && !F.rung], ['thin', (F) => F.acorns < F.price && !F.unarmed], ['recipe', (F) => F.rung && F.recipes > 0], ['first', always]],
+    idle: [['end', (F) => F.feast], ['dishes', always], ['rich', (F) => F.acorns >= F.price && !F.rung && !F.fed], ['thin', (F) => F.acorns < F.price && !F.unarmed && !F.fed], ['recipe', (F) => F.rung && F.recipes > 0], ['first', always]],
   },
   wend: {
     news: [
@@ -370,7 +371,7 @@ const TALK = {
   },
   delve: {
     news: [['cord', (F) => F.home >= 3 && F.is('folk/hedge', 'plaiting')], ['rope', (F) => F.has('tool/rope')], ['home', (F) => F.met('delvers')]],
-    idle: [['end', (F) => F.rung], ['tapped', (F) => F.cast && !F.rung], ['hill', (F) => F.cast && !F.down.has('tally')], ['ring', (F) => F.cast && F.down.has('tally') && F.book === 'ring'], ['shelf', (F) => F.cast && F.down.has('tally') && F.book === 'shelf'], ['left', (F) => F.cast && F.down.has('tally') && F.book === 'left'], ['rest', (F) => F.home > 0 && F.home < 7 && !F.counted], ['last', (F) => F.home === 7 && !F.counted], ['bring', (F) => F.home === 0], ['frame', (F) => !F.cast]],
+    idle: [['end', (F) => F.rung], ['tapped', (F) => F.cast && !F.rung], ['rest', (F) => F.home > 0 && F.home < 7 && !F.counted], ['last', (F) => F.home === 7 && !F.counted], ['frame', (F) => !F.cast]],
   },
   wick: {
     news: [
@@ -414,7 +415,7 @@ const SQUIRRELS = list('red1/trees red1/forty red2/dig');
 /** What the bell was, and who the fox is, and why his captains matter: Rue's, by the fire or to her face. */
 const TALE = list('mercybroken died mercysupper fox grubbing captains');
 /** Answers. Overheard, they'd be to nobeast's question. */
-const ASKED = list('rue/noblade rue/none tamsin/first wend/lantern wend/roll wend/parry wend/go delve/bring delve/ring delve/hill wick/first thrift/news carr/first sleepers/wend delvers/pots red2/none red2/first');
+const ASKED = list('rue/noblade rue/none tamsin/first wend/lantern wend/roll wend/parry wend/go wick/first thrift/news carr/first sleepers/wend delvers/pots red2/none red2/first');
 /** What they'd say over their work with somebeast near they've never met. */
 const LOOSE = list('delve/frame wick/trap hedge/burnt hedge/grub hedge/gran hedge/wren hedge/autumn carr/burnt carr/knot carr/rain hares/burnt hares/buzzard hares/scar hares/figure hares/post sleepers/burnt sleepers/stones delvers/tunnels delvers/fire red1/forty red2/dig');
 /** What still goes for saying once Mercy has rung. */
@@ -433,7 +434,7 @@ const CAST = [
 
   { id: 'folk/hedge/1', talk: 'hedge', folk: 'folk/hedge', kind: 'mouse', craft: 'plait', label: 'A hedge mouse', at: [-0.95, 0.5, 0, 0.45], lawn: true, wear: { fur: 0xb98a5a, cloth: 0x3f8f3a, belt: 0xe0c050, smock: 0x57a848, straw: true, held: 'rope' } },
   { id: 'folk/hedge/2', talk: 'hedge', folk: 'folk/hedge', kind: 'vole', craft: 'plait', label: 'A hedge vole', at: [1.0, 0.45, 0, -0.45], lawn: true, wear: { size: 1.05, cloth: 0xf0e8d0, smock: 0xe8dcb8, scarf: 0x3a9a40, held: 'rope' } },
-  { id: 'folk/hedge/3', talk: 'hedge', folk: 'folk/hedge', kind: 'shrew', craft: 'carry', label: 'A hedge shrew', at: [2.5, -0.3, 0, -0.5], wear: { cloth: 0x2f7a3c, apron: 0xf0e4c0, band: 0xd8482a, held: 'basket' } },
+  { id: 'folk/hedge/3', talk: 'hedge', folk: 'folk/hedge', kind: 'shrew', craft: 'carry', label: 'A hedge shrew', at: [2.5, -0.3, 0, -0.5], wear: { cloth: 0x2f7a3c, apron: 0xf0e4c0, band: 0xf0e4c0, held: 'basket' } },
   { id: 'folk/hedge/4', talk: 'hedge', folk: 'folk/hedge', kind: 'wren', craft: 'perch', label: 'A wren', at: [0, 0, 1.27, 0.2], wear: { size: 1.15 } },
 
   { id: 'folk/carr/1', talk: 'carr', folk: 'folk/carr', kind: 'vole', craft: 'weave', label: 'A water vole', at: [-1.25, 0.1, 0, 1.25], wear: { fur: 0x6a4a34, cloth: 0x2a6ac8, straw: true, belt: 0xe8e0c8 } },
@@ -614,7 +615,7 @@ export default function make(X) {
   bus.on('wake', ({ place }) => { if (place === LIBRARY) came(); }); bus.on('rest', ({ place }) => { if (place === LIBRARY) came(true); });
 
   // ---------------------------------------------------------------- the world, as a talk needs it
-  let F = null, Fv = -1;
+  let F = null, Fv = -1, ate = -1e9; bus.on('eat', () => { ate = X.time; });
   /** Everything the lines ask about, read from the facts once per change of the world. */
   function facts() {
     if (F && Fv === G.version) return F;
@@ -633,7 +634,7 @@ export default function make(X) {
     }
     // Her last fall, till she's won a fight since: how often the same thing has had her (advice is for the second time), and
     // whether it's what she has just woken from, here ("Back again" is for that, and not for walking in with the fox beaten).
-    if (fall && f.falls > (body.flag('people/won') || 0)) f.fell = { event: fall, lacked: lack(fall), at: G.one(fall, 'at'), place: X.placeName(G.one(fall, 'at')), times: lacks.filter((l) => l === lack(fall)).length, woke: body.flag('people/woke') === fall };
+    if (fall && f.falls > (body.flag('people/won') || 0)) f.fell = { event: fall, lacked: lack(fall), at: G.one(fall, 'at'), place: X.placeName(G.one(fall, 'at')), times: lacks.filter((l) => l === lack(fall)).length, family: ((h) => h?.[0] === fall && h[1] === 'family')(body.flag('hearths/how')), woke: body.flag('people/woke') === fall };
     const bell = G.one(BELL, 'state') || 'n0';
     f.home = /^n\d$/.test(bell) ? +bell[1] : 8; f.rung = bell === 'rung'; f.cast = bell === 'cast' || f.rung;
     // the pieces in the order the story goes, so Delve takes them so
@@ -655,6 +656,7 @@ export default function make(X) {
       cut: { get: () => ['way/fields/mistwood', 'way/lammas/mistwood', 'way/hedge/underhedge'].some((w) => G.one(w, 'state') === 'open') }, // some of the brambles
       left: { get: () => X.sys.finds?.left || [] }, // hers, and still lying where it was won (finds.js)
       spoken: { get: () => Object.keys(body.s.flags).some((k) => /^murmur\/member\/.*\/table$/.test(k)) }, // a guest has been heard to say something
+      fed: { get: () => !!body.s.meal || X.time - ate < 600 }, // she has a dinner in her, or has only just slept one off
       acorns: { get: () => body.s.acorns }, price: { get: () => X.sys.hearths?.price?.() ?? 30 },
       week: { get: () => X.sys.hearths?.week?.n || 1 },
       lately: { get: () => comings() - (body.flag('people/fires') || [0, 0])[1] < 2 }, // the last fire was since she was last in
@@ -694,14 +696,23 @@ export default function make(X) {
     if (who === 'b') return near.find((o) => o.kind !== 'wren') || near[0] || b; // the wren only if there's nobeast else
     return near.find((o) => o.id === `${b.folk}/${who}`) || b;
   }
-  // Everything somebeast says is counted in one turn, asked for or overheard: { n, last, key: when, '#key': [how often, which homecoming],
-  // new and old: the homecoming they last had a piece of news in, and one of the things they always say }. What was said longest
-  // ago comes round next, so it's never the same line twice running.
+  // Everything somebeast says is counted, asked for or overheard: { n, last, key: when, and the homecoming they last had something in:
+  // new (a piece of news), old (one of the things they always say, to her face), over (one of those, overheard) }.
   const turns = (who) => body.flag(`turns/${who}`) || { n: 0 };
-  const line_ = (key) => (/^(count\d?|rest|last)$/.test(key) ? `${key}/${facts()[key[0] === 'c' ? 'hers' : 'home']}` : key); // "three of eight" isn't what "two of eight" was
-  const took = (who, key, as) => { const t = turns(who), k = `#${line_(key)}`; body.flag(`turns/${who}`, { ...t, n: t.n + 1, [key]: t.n + 1, last: key, [k]: [(t[k]?.[0] || 0) + 1, comings()], ...(as && G.at() === LIBRARY && { [as]: comings() }) }); };
-  /** She's had it as often as anybeast wants to: twice, and the second time she'd been home twice since. What's said at the supper is said the once. (A save from before these were counted: once, a long while ago.) */
-  const spent = (who, key) => { const t = turns(who), k = line_(key), h = t[`#${k}`] || (k === key && t[key] ? [1, -9] : null); return !!h && (h[0] > 1 || key === 'end' || comings() - h[1] < 2); };
+  const line_ = (key) => (key === 'left' ? `left/${facts().left[0]?.id}` : key); // another thing left lying is another thing to say
+  const took = (who, key, as) => { const t = turns(who), k = line_(key); body.flag(`turns/${who}`, { ...t, n: t.n + 1, [k]: t.n + 1, last: key, ...(as && G.at() === LIBRARY && { [as]: comings() }) }); };
+  /** Two lines with a sentence in common are the one line: Rue's of the way, and a friend's by a fire; Wick's of the rushes, and the Carr folk's. */
+  let twins = null;
+  function twinsOf(who, key) {
+    if (!twins) {
+      twins = new Map(); const by = new Map();
+      for (const w of [...Object.keys(TALK), 'way']) for (const [k, [, ...lines]] of Object.entries(WORDS[w])) for (const t of lines) for (const s of read(t.replace(/^\w\|/, '')).split(/(?<=[.!?]) /)) if (!s.includes('{') && s.split(' ').length > 3) by.set(s, (by.get(s) || new Set()).add(`${w}/${k}`));
+      for (const same of by.values()) if (same.size > 1) for (const k of same) twins.set(k, new Set([...(twins.get(k) || []), ...same]));
+    }
+    return twins.get(`${who}/${key}`) || [];
+  }
+  /** She's had it: from them, or from anybeast. */
+  const spent = (who, key) => !!turns(who)[line_(key)] || [...twinsOf(who, key)].some((k) => { const i = k.indexOf('/'); return !!turns(k.slice(0, i))[k.slice(i + 1)]; });
   /** They've had their one new thing for her, or their one old one, since she came in. Only here: out in the fields she's a visitor, and they talk. */
   const enough = (b, as) => G.at() === LIBRARY && turns(b.talk)[as] === comings();
   const rowKey = (row, f) => (row[0].startsWith('fell') ? `fell ${f.fell.event}` : row[0].startsWith('burnt') && row[2] ? `burnt ${f.fires}` : row[0]);
@@ -712,26 +723,27 @@ export default function make(X) {
    *  has to tell her; and here at home, one between the lot of them each time she's in. She'd ask again after a fox, if she'd seen his mark. */
   const toldIt = () => body.flag('people/tale') === ins(); // she's had a piece of Rue's tale since she came in
   function news(b, over) {
-    const f = facts(), full = enough(b, 'new') || (over && G.at() === LIBRARY && body.flag('people/news') === comings()); if (f.rung || (full && (over || b.talk !== 'rue'))) return null;
-    return TALK[b.talk].news.find((r) => (!full || r[0] === 'grubbing') && !(b.talk === 'rue' && r[0] !== 'grubbing' && TALE.has(r[0]) && toldIt()) && r[1](f, b) && !had(b, r, f) && !(over ? answers(b, r[0]) || !loose(b, r[0]) || (b.talk === 'rue' && TALE.has(r[0])) : anothers(b, r[0]))) || null;
+    const f = facts(), full = enough(b, 'new') || (over && G.at() === LIBRARY && body.flag('people/news') === comings()); if (f.rung || bellOnly(b) || (full && (over || b.talk !== 'rue'))) return null;
+    return TALK[b.talk].news.find((r) => (!full || r[0] === 'grubbing') && !(b.talk === 'rue' && r[0] !== 'grubbing' && TALE.has(r[0]) && toldIt()) && r[1](f, b) && !had(b, r, f) && !spent(b.talk, r[0]) && !(over ? answers(b, r[0]) || !loose(b, r[0]) || (b.talk === 'rue' && TALE.has(r[0])) : anothers(b, r[0]))) || null;
   }
-  /** Whichever of the things they always say was said longest ago. Overheard, never the one they said last. */
+  /** She has come home with the fox beaten, and there's the bell. Whoever isn't Delve looks up at her, and has nothing to say about chairs. */
+  const bellOnly = (b) => bellNext(facts()) && G.at() === LIBRARY && b.talk !== 'delve';
+  /** The next of the things they always say that she hasn't had. */
   function idle(b, over) {
-    if (enough(b, 'old')) return null; const f = facts(), t = turns(b.talk), rows = TALK[b.talk].idle.filter((r) => r[1](f, b) && !spent(b.talk, r[0]) && (!f.rung || AFTER.has(r[0]) || AFTER.has(`${b.talk}/${r[0]}`)) && !(over ? answers(b, r[0]) || !loose(b, r[0]) || t.last === r[0] : anothers(b, r[0])));
-    return rows.sort((x, y) => (t[x[0]] || 0) - (t[y[0]] || 0))[0] || null;
+    const f = facts(); if (enough(b, 'old') || (over && enough(b, 'over')) || bellOnly(b)) return null;
+    return TALK[b.talk].idle.find((r) => r[1](f, b) && !spent(b.talk, r[0]) && (!f.rung || AFTER.has(r[0]) || AFTER.has(`${b.talk}/${r[0]}`)) && !(over ? answers(b, r[0]) || !loose(b, r[0]) : anothers(b, r[0]))) || null;
   }
   const words = (b, row) => { const f = facts(); return L(b, row[0], row[2]?.(f) || { n: COUNT[b.talk === 'rue' ? f.hers : f.home] }); };
   /** It's been said: whose turn it is, that she's had it, and whatever the world should know of it. */
-  function noted(b, row, isNews) {
+  function noted(b, row, isNews, as = 'old') {
     const f = facts(), key = row[0];
     if (TELLS[key]) tell(b.id, PAGE, TELLS[key])();
     if (isNews) { mark(b.talk, rowKey(row, f)); if (G.at() === LIBRARY) body.flag('people/news', comings()); if (b.talk === 'rue' && TALE.has(key)) body.flag('people/tale', ins()); }
-    took(b.talk, key, isNews ? 'new' : 'old'); sent(b, key);
+    took(b.talk, key, isNews ? 'new' : as); sent(b, key);
     if (SQUIRRELS.has(`${b.talk}/${key}`)) fire('custom/seeing', 'see', { who: PAGE, place: G.at(), thing: 'detail/squirrelcache', seen: 'know/page/detail/squirrelcache' });
     if (row[2] && key.startsWith('burnt')) { body.flag('said/rue/burnt', f.fires); body.flag('said/rue/fires', f.told + 1); F = null; if (!post) body.flag('people/run', lit().length); } // and nobeast need run with it now
     // what somebeast says about a fall, they've been told: her own knowing of it, passed on (custom/telling)
     if (key.startsWith('fell')) heardOf(b, f.fell);
-    if (key === 'fellcrowd') mark(b.talk, 'crowds'); // she's had that one
     if (/^(mercybroken|died)$/.test(key) && f.fell && !/^(parry|crowd)/.test(f.fell.lacked) && !said(b.talk, `fell ${f.fell.event}`)) { heardOf(b, f.fell); mark(b.talk, `fell ${f.fell.event}`); } // and that was her word about it
   }
   function heardOf(b, fell) { tell(PAGE, b.id, fell.event)(); if (fell.lacked === 'parry') fire(b.id, 'advise', { heard: `know/${short(b.id)}/${fell.event}`, fall: fell.event, place: G.at(), page: PAGE }); }
@@ -790,13 +802,18 @@ export default function make(X) {
     const b = cast.find((o) => o.talk === y[0]);
     return { text: all_(L(b, y[1]).slice(0, 1)), who: b.id, name: nameOf(b), about: about(y[2]), to: y[2] };
   }
-  /** The last thing somebeast told her to go and see that's still there to be seen: { text, who, name, about, to, at }, or null. (`who` is the
-   *  world's id for them, `name` what they're called, `at` the homecoming she was told in.) The satchel has it (ui.js). */
-  function lead() {
-    const f = facts(); if (f.rung) return inSeason(f);
-    for (const [to, who, name, text, it, at] of (body.flag('said/leads') || []).slice().reverse()) if (stands(to, it, f)) return { text, who, name, about: it, to, at };
-    const to = said('rue', 'hint'); return !body.flag('said/leads') && HINTS.has(to) && to !== 'left' && stands(to, about(to), f) ? { text: L(cast[0], to).map((l) => l.t).join(' '), who: cast[0].id, name: nameOf(cast[0]), about: about(to), to } : null; // a save from before these were kept
+  /** The last two things somebeast told her to go and see that are still there to be seen, the newest first: { text, who, name, about, to, at }.
+   *  (`who` is the world's id for them, `name` what they're called, `at` the homecoming she was told in.) The satchel and the map have them
+   *  (ui.js). Till she has the blade it's Wend before anybeast: Tamsin spoke of the mill, and she'd have gone there with nothing in her paws. */
+  function leads() {
+    const f = facts(); if (f.rung) return [inSeason(f)].filter(Boolean);
+    const kept = body.flag('said/leads'), out = (kept || []).filter(([to, , , , it]) => stands(to, it, f)).map(([to, who, name, text, it, at]) => ({ text, who, name, about: it, to, at })).reverse();
+    if (f.unarmed) out.sort((p, q) => (q.to === 'wend') - (p.to === 'wend'));
+    const to = said('rue', 'hint'); if (!kept && HINTS.has(to) && to !== 'left' && stands(to, about(to), f)) out.push({ text: L(cast[0], to).map((l) => l.t).join(' '), who: cast[0].id, name: nameOf(cast[0]), about: about(to), to }); // a save from before these were kept
+    if (f.unarmed && out[0]?.to !== 'wend') return []; // (and if nobeast has spoken of him, the rest keeps till she's been)
+    return out.filter((l, i) => out.findIndex((q) => q.about === l.about) === i).slice(0, 2);
   }
+  const lead = () => leads()[0] || null;
   /** She has gone down before somebeast who has a fire near him that she's never found: that wants showing before anything
    *  else does (moments.js leads her there, and hearths.js puts a little smoke over it). The first of them a way off past
    *  the mill, the second down the well he counts by, and up again under the great pollard; and the Carr's cold one, on the
@@ -829,13 +846,13 @@ export default function make(X) {
       const hello = known('fact/mercybroken') || f.down.size ? [] : first(b);
       if (f.unarmed && !said('rue', 'wend')) return [...hello, ...say('wend'), wended];
       if (hello.length) return hello;
-      if (f.unarmed) return null;
-      if (f.mine.length && said('rue', 'held') !== f.hers) { // each new piece, once: where to take the first of them, and the count of the rest
-        const one = f.home === 0 && !said('rue', 'held');
-        return [...(one ? [...(said('rue', 'delve') ? [] : say('delve')), ...say('held')] : say(tune(f.hers), { n: COUNT[f.hers] })), () => { mark('rue', 'delve'); body.flag('said/rue/held', f.hers); took('rue', one ? 'held' : tune(f.hers)); if (one) told('held', b.id, nameOf(b), WORDS.rue.delve[1]); }]; // (the one that says who "him" is)
+      if (f.unarmed || (bellNext(f) && f.book === 'shelf')) return null; // (it's under her arm. Rue looks up from her own, and that's all)
+      const one = f.home === 0 && !said('rue', 'held');
+      if (f.mine.length && said('rue', 'held') !== f.hers && !spent('rue', one ? 'held' : tune(f.hers))) { // where to take the first of them, and how many that is, as Delve's humming comes on
+        return [...(one ? [...(said('rue', 'delve') || spent('rue', 'delve') ? [] : say('delve')), ...say('held')] : say(tune(f.hers), { n: COUNT[f.hers] })), () => { mark('rue', 'delve'); body.flag('said/rue/held', f.hers); took('rue', one ? 'held' : tune(f.hers)); if (one) told('held', b.id, nameOf(b), WORDS.rue.delve[1]); }]; // (the one that says who "him" is)
       }
       // Where to next is for when she asks: never stacked on news, but turn about with it, and with the house and the fire.
-      const way = wayFirst(); if (HINTS.has(turns('rue').last) || (news(b) && !way)) return null;
+      const way = wayFirst() || bellNext(f); if (!bellNext(f) && (HINTS.has(turns('rue').last) || (news(b) && !way))) return null;
       const to = next(!way), l = lead(); return HINTS.has(to) && !spent('rue', to) && !(l?.to === to && l.at === comings()) ? [...wayTo(b, to), () => pointed(to)] : null; // (whoever told her, she's been told, since she came in)
     },
     tamsin(b) {
@@ -852,15 +869,15 @@ export default function make(X) {
         () => { greeted(b); if (!X.sys.finds) ui.notice(WORDS.blade[1]); parting(b, 'parry'); }]; // over his shoulder, as she goes off with it: before there's anything to hold it up to
       if (f.rung) return null;
       const e = f.fell?.event;
-      if (e && f.fell.lacked === 'parry' && f.fell.times > 1 && !said('wend', e)) return [...say('heard', { place: f.fell.place }), () => { heardOf(b, f.fell); mark('wend', e); took('wend', 'parry'); }, ...say('parry')];
+      if (e && f.fell.lacked === 'parry' && f.fell.times > 1 && !f.heard('wend', 'heard')) return [...say('heard', { place: f.fell.place }), () => { heardOf(b, f.fell); mark('wend', e); took('wend', 'parry'); took('wend', 'heard'); }, ...(spent('wend', 'parry') ? [] : say('parry'))];
       return null;
     },
     delve(b) {
       const f = facts(), say = (k, v, o) => L(b, k, v, o);
       if (f.rung) return null;
-      if (f.cast) { const k = f.down.has('tally') ? f.book : 'hill'; return said('delve', k) ? null : [...say(k), () => { mark('delve', k); took('delve', k); sent(b, k); }]; }
+      if (f.cast) { const k = f.down.has('tally') ? f.book : 'hill'; return said('delve', k) || spent('delve', k) ? null : [...say(k), () => { mark('delve', k); took('delve', k); sent(b, k); }]; }
       if (f.home === 8) return [() => { casting = true; }];
-      if (!f.mine.length) return null;
+      if (!f.mine.length) return f.home || f.heard('delve', 'bring') ? null : [...(f.heard('delve', 'frame') ? [] : say('frame')), ...say('bring'), () => { took('delve', 'frame'); took('delve', 'bring', 'old'); }]; // what's wanted, and it's to her face: there's a frame, and no bell in it
       const give = f.mine.slice(0, 8 - f.home), n = f.home + give.length, out = f.home === 0 && give.length === 1 ? say('hm') : [], pages = [[], []];
       // a page to each piece; if she's brought an armful, two pages for the lot
       give.forEach((piece, i) => pages[give.length > 2 && i < give.length - 1 ? 0 : Math.min(i, 1)].push([piece, f.home + 1 + i]));
@@ -914,8 +931,8 @@ export default function make(X) {
     return out.length ? out : null;
   }
   const rushes = (f) => f.down.has('brackwater') && !f.follows('brackwater') && G.holds('gift/rushes', 'folk/carr');
-  /** She has something cooked in her satchel, and Tamsin knows who could do with it. */
-  const wanted = () => X.crews?.held?.().length > 0 && hungry() && turns('tamsin').last !== 'mill' && !spent('tamsin', 'mill');
+  /** She has something cooked in her satchel, and Tamsin knows who could do with it. (Not till she has been to Wend: it's his crew's door she'd be sent to.) */
+  const wanted = () => !facts().unarmed && X.crews?.held?.().length > 0 && hungry() && !spent('tamsin', 'mill');
   /** Somebeast of Gnaw's is still at the mill, for what there is to eat there. */
   const hungry = () => [...(X.crews?.beasts?.values() || [])].some((m) => m.loyal && m.place === 'place/mill' && m.motive === 'motive/hunger');
 
@@ -1086,7 +1103,7 @@ export default function make(X) {
     if (!noticing()) { if (X.sys.story?.scene) return; sitBack(b); b.at = { ...b.at, key: 'yard' }; stale = true; return; } // it's over: home again, when she isn't looking
     if (!b.risen) {
       if (d > 27 || b.kind === 'kingfisher' || (!b.seenAt && X.solidBetween(V1.set(q.x, q.y + 1.2, q.z), V2.set(P.pos.x, P.pos.y + 1.2, P.pos.z)))) return;
-      b.seenAt = (b.seenAt || 0) + dt; if (b.seenAt < 0.4 + (b.i % 5) * 0.35) return;
+      b.seenAt = (b.seenAt || 0) + dt; b.watch = Math.max(b.watch, 0.4); if (b.seenAt < (b.i ? 0.4 + (b.i % 5) * 0.35 : 3)) return; // (Rue looks up from her book, and it's a good while before she puts it down)
       b.risen = 1; b.way = null; if (held && b.id !== 'npc/wend') { rig.show(held, false); rig.held = null; } // he'd not find his crook again
     }
     b.watch = Math.max(b.watch, 0.4); if (talk) return;
@@ -1120,9 +1137,10 @@ export default function make(X) {
   /** Speak with one of them: what they'd say now. */
   function speak(b) {
     if (talk || ui.modal) return null;
-    X.crews?.tell?.('', 0); heardOut(b);
+    X.crews?.tell?.('', 0); const up = heardOut(b);
     // a talk belongs to whoever has something to say: a first meeting or a gift, then news, then the things they always say
-    const seq = saying(b); empty.clear(); if (!seq.length) { if (b.at && b.rig) nods(b); return null; }
+    const seq = saying(b); empty.clear(); if (!seq.length && up) seq.push({ t: up.text, by: up.by }); // that was all they had: then it's what they say to her
+    if (!seq.length) { if (b.at && b.rig) nods(b); return null; }
     return run(b, seq);
   }
   const saying = (b) => NOW[b.talk](b) || chat(b);
@@ -1131,10 +1149,10 @@ export default function make(X) {
   function nothing(b) { let e_ = empty.get(b.id); if (!e_ || e_.v !== G.version || Math.abs(X.time - e_.at) > 0.4) empty.set(b.id, (e_ = { v: G.version, at: X.time, is: !saying(b).length })); return e_.is; }
   /** A line of theirs that's over somebeast's head as she speaks to them, and has been long enough to be read, is said: the talk goes on from it. */
   const once = (fn) => { let done = false; return () => { if (done) return; done = true; fn?.(); }; };
-  const offered = new Map(); let aloft = null; bus.on('murmur', ({ id, who }) => { const h = offered.get(id); aloft = h ? { id, who, h, at: X.time } : null; empty.clear(); });
+  const offered = new Map(); let aloft = null; bus.on('murmur', ({ id, who, text }) => { const h = offered.get(id); aloft = h ? { id, who, h, text, at: X.time } : null; empty.clear(); });
   function heardOut(b) {
-    const up = aloft; if (!up || X.sys.murmur?.now?.id !== up.id || X.time - up.at < 1 || [...cast, tamsin].find((o) => o.id === up.who)?.talk !== b.talk) return;
-    aloft = null; body.flag(`murmur/${up.id}`, (body.flag(`murmur/${up.id}`) || 0) + 1); up.h();
+    const up = aloft, by = up && [...cast, tamsin].find((o) => o.id === up.who); if (!up || X.sys.murmur?.now?.id !== up.id || X.time - up.at < 1 || by?.talk !== b.talk) return null;
+    aloft = null; body.flag(`murmur/${up.id}`, (body.flag(`murmur/${up.id}`) || 0) + 1); up.h(); return { text: up.text, by };
   }
   async function run(b, seq) {
     if (!seq.length) return;
@@ -1206,7 +1224,7 @@ export default function make(X) {
   function leave() { if (!talk) return; spoke = { who: talk.b?.id || null, at: clock }; for (const b of talk.cast) showing(b, null); if (talk.shot) { out.t = 0; out.pos.copy(camera.position); out.q.copy(camera.quaternion); } talk = null; }
 
   /** While a talk holds the world, the frame is still ours: her turning to look, theirs, and the camera. */
-  function still(dt) {
+  function still(dt) { ticks++; yearT += dt;
     if (!talk || !talk.b) { if (X.sys.hearths?.sitting && !ui.modal) { everybeast(dt); sayAsides(dt); } return; } // she's by the fire, and they go on with what they're at
     talk.t += dt;
     const b = talk.b, to = Math.atan2(b.at.pos.x - P.pos.x, b.at.pos.z - P.pos.z);
@@ -1232,7 +1250,7 @@ export default function make(X) {
   function over(b, row, isNews, rank) {
     const [l, answer] = words(b, row);
     return { id: `${b.talk}/${isNews ? rowKey(row, facts()) : row[0]}`, text: l.t, who: l.by.id, up: head(l.by), r: b.folk ? 7 : 6, rank, once: isNews, ...(l.by.at && lib.indoors?.(l.by.at.pos) && { pos: () => (shutIn(l.by) ? null : l.by.at.pos) }), // (and it goes when she goes out)
-      heard: () => { noted(b, row, isNews); if (answer) aside({ id: `${b.talk}/${row[0]}/b`, text: answer.t, who: answer.by.id, up: head(answer.by), r: 9, gap: 1.4, when: () => reach(answer.by) < 11 }); } };
+      heard: () => { noted(b, row, isNews, 'over'); if (answer) aside({ id: `${b.talk}/${row[0]}/b`, text: answer.t, who: answer.by.id, up: head(answer.by), r: 9, gap: 1.4, when: () => reach(answer.by) < 11 }); } };
   }
   function murmur() {
     if (talk || X.sys.story?.scene) return null;
@@ -1250,9 +1268,9 @@ export default function make(X) {
       const n = news(b, true), i = idle(b, true);
       if (n) out.push(over(b, n, true, TELLS[n[0]] ? 2.6 : 2)); if (i) out.push(over(b, i, false, 1));
       if (b.talk === 'rue' && f.unarmed && !f.rung && !said('rue', 'wend') && (said('rue', 'first') || knowsHer())) out.push({ id: 'rue/wend', text: L(b, 'wend')[0].t, who: b.id, up: head(b), r: 7, rank: 3, once: true, heard: wended }); // she ran off before it was said, and she's back with no blade
-      if (b.talk === 'rue' && f.mine.length && !f.home && !said('rue', 'delve') && knowsHer()) out.push({ id: 'rue/delve', text: L(b, 'delve')[0].t, who: b.id, up: head(b), r: 7, rank: 3, once: true, heard: () => { mark('rue', 'delve'); took('rue', 'delve'); told('held', b.id, nameOf(b), WORDS.rue.delve[1]); } }); // the first of her, come home
+      if (b.talk === 'rue' && f.mine.length && !f.home && !said('rue', 'delve') && !spent('rue', 'delve') && knowsHer()) out.push({ id: 'rue/delve', text: L(b, 'delve')[0].t, who: b.id, up: head(b), r: 7, rank: 3, once: true, heard: () => { mark('rue', 'delve'); took('rue', 'delve'); told('held', b.id, nameOf(b), WORDS.rue.delve[1]); } }); // the first of her, come home
       if (b.talk === 'rue' && !f.unarmed && !f.rung && (!news(b) || wayFirst())) { // where to next: over her book, once, turn about with the news
-        const to = next(); if (HINTS.has(to) && said('rue', 'hint') !== to && !said('nudge', to) && lead()?.to !== to && !(f.down.has('gnaw') ? false : to === 'lantern' || said('page', 'mill'))) out.push({ id: `rue/to/${to}`, text: wayTo(b, to)[0].t, who: b.id, up: head(b), r: 6, rank: news(b) ? 2.8 : 1.6, once: true, heard: () => pointed(to) });
+        const to = next(); if (HINTS.has(to) && said('rue', 'hint') !== to && !said('nudge', to) && !spent('rue', to) && lead()?.to !== to && !(f.down.has('gnaw') ? false : to === 'lantern' || said('page', 'mill'))) out.push({ id: `rue/to/${to}`, text: wayTo(b, to)[0].t, who: b.id, up: head(b), r: 6, rank: news(b) ? 2.8 : 1.6, once: true, heard: () => pointed(to) });
       }
     }
     if (G.at() === LIBRARY && !f.rung && !f.siege && !met(tamsin) && !said('tamsin', 'first') && !said('tamsin', 'green') && P.pos.y < 3 && reach(tamsin) > 9 && reach(tamsin) < 34 && !X.lib.indoors(P.pos)) out.push({ id: 'tamsin/green', text: L(tamsin, 'green')[0].t, who: tamsin.id, pos: fromHall, up: 0.4, r: 34, rank: 1.5, once: true, heard: () => mark('tamsin', 'green') });
@@ -1268,11 +1286,11 @@ export default function make(X) {
   const asides = []; let clock = 0, since = 9, clear = 9, askT = 0, spoke = { who: null, at: -99 };
   const aside = (c) => { const h = once(c.heard); asides.push({ till: 40, gap: 0.8, clear: 0.4, ...c, heard: h, by: clock + (c.till || 40) }); offered.set(c.id, h); };
   /** One line for her back, as she goes. Seldom: it's lovely once. She may be running, so it carries. */
-  const parting = (b, key, off) => { const [l] = L(b, key); aside({ id: `${b.talk}/${key}`, text: l.t, who: l.by.id, up: head(l.by), r: 60, till: 75, back: true, when: () => reach(l.by) > 3 && reach(l.by) < 34, last: () => reach(l.by) > 25, off: () => reach(l.by) > 48 || off?.(), heard: () => took(b.talk, key) }); };
+  const parting = (b, key, off) => { const [l] = L(b, key); if (!spent(b.talk, key)) aside({ id: `${b.talk}/${key}`, text: l.t, who: l.by.id, up: head(l.by), r: 60, till: 75, back: true, when: () => reach(l.by) > 3 && reach(l.by) < 34, last: () => reach(l.by) > 25, off: () => reach(l.by) > 48 || off?.(), heard: () => took(b.talk, key) }); };
   /** Another piece is home, so one of them, once, says something that leans toward the next place: Delve for her back, or Tamsin as she passes. */
   function nudge(delve) {
-    const to = next(), key = `to/${to}`, b = WORDS.delve[key] ? delve : WORDS.tamsin[key] ? tamsin : null; if (!b || said('nudge', to)) return;
-    const off = () => next() !== to || facts().rung || lead()?.to === to, [l] = L(b, key), heard = () => { mark('nudge', to); told(to, b.id, nameOf(b), l.t); };
+    const to = next(), key = `to/${to}`, b = WORDS.delve[key] ? delve : WORDS.tamsin[key] ? tamsin : null; if (!b || said('nudge', to) || spent(b.talk, key)) return;
+    const off = () => next() !== to || facts().rung || lead()?.to === to, [l] = L(b, key), heard = () => { mark('nudge', to); took(b.talk, key); told(to, b.id, nameOf(b), l.t); };
     if (b === tamsin) aside({ id: `tamsin/${key}`, text: l.t, who: b.id, up: head(b), r: 22, till: 600, gap: 2, clear: 1, keep: true, when: () => G.at() === LIBRARY && reach(b) < 13 && reach(b) > 2, off, heard });
     else aside({ id: `delve/${key}`, text: l.t, who: b.id, up: head(b), r: 60, till: 75, gap: 2.5, back: true, when: () => reach(b) > 3 && reach(b) < 34, last: () => reach(b) > 19, off: () => reach(b) > 48 || off(), heard });
   }
@@ -1284,7 +1302,7 @@ export default function make(X) {
     if (unfound() === 'springhead' && !said('nudge', 'springhead')) wellUnder();
   });
   /** Where that one is, from Delve, once, when she next goes by him to the hill. */
-  function wellUnder() { const b = cast.find((o) => o.talk === 'delve'), [l] = L(b, 'to/springhead'); if (asides.some((c) => c.id === 'delve/to/springhead')) return; aside({ id: 'delve/to/springhead', text: l.t, who: b.id, up: head(b), r: 22, till: 900, gap: 2, clear: 1, keep: true, when: () => G.at() === LIBRARY && !b.lent && reach(b) < 13 && reach(b) > 2, off: () => unfound() !== 'springhead', heard: () => { mark('nudge', 'springhead'); told('springhead', b.id, nameOf(b), l.t); } }); }
+  function wellUnder() { const b = cast.find((o) => o.talk === 'delve'), [l] = L(b, 'to/springhead'); if (asides.some((c) => c.id === 'delve/to/springhead')) return; aside({ id: 'delve/to/springhead', text: l.t, who: b.id, up: head(b), r: 22, till: 900, gap: 2, clear: 1, keep: true, when: () => G.at() === LIBRARY && !b.lent && reach(b) < 13 && reach(b) > 2, off: () => unfound() !== 'springhead', heard: () => { mark('nudge', 'springhead'); took('delve', 'to/springhead'); told('springhead', b.id, nameOf(b), l.t); } }); }
   let fallen = null; bus.on('fired', ({ f }) => { if (f.machine === 'custom/falling') fallen = f.params.event; });
   bus.on('place', ({ to }) => { if (to !== LIBRARY && body.flag('people/woke')) { body.flag('people/woke', 0); F = null; } });
   /** What the bell was, who the fox is and why his captains matter: from Rue, at her book, to a page who's sitting by the fire with
@@ -1334,7 +1352,7 @@ export default function make(X) {
     const f = facts(); if (f.rung || f.unarmed || X.sys.combat?.inFight || X.sys.captains?.fighting) return;
     const to = next(), had = lead(), W = X.sys.hearths, K = X.sys.companions, C = X.sys.captains, out = []; if (to === 'eat' || (had && (had.to === to || !FIRST.has(to)))) return;
     const off = (p) => (p && Math.abs(p.y - P.pos.y) < 3 ? Math.hypot(p.x - P.pos.x, p.z - P.pos.z) : 99);
-    const add = (id, name, pos, talk, far = 14, near = 0) => { const d = off(pos()), k = to === 'granary' && talk !== 'rue' ? '' : OWN[`${talk}/${to}`], w = k === '' ? null : (k && WORDS[talk][k]) || WORDS[talk]?.[`to/${to}`] || (talk === 'rue' && WORDS.rue[to]) || WORDS.way[to] || WORDS.rue[to]; if (w && d < far && d > near) out.push({ id, name, pos, text: w[1].replace(/^\w\|/, ''), d }); };
+    const add = (id, name, pos, talk, far = 14, near = 0) => { const d = off(pos()), k = to === 'granary' && talk !== 'rue' ? '' : OWN[`${talk}/${to}`], by = k ? [talk, k] : WORDS[talk]?.[`to/${to}`] ? [talk, `to/${to}`] : talk !== 'rue' && WORDS.way[to] ? ['way', to] : ['rue', to], w = k !== '' && !spent(...by) && WORDS[by[0]][by[1]]; if (w && d < far && d > near) out.push({ id, name, pos, by, text: w[1].replace(/^\w\|/, ''), d }); };
     const fire = (W?.list || []).some((h) => h.lit && off(h.pos) < 8);
     if (fire || (to !== 'left' && !(lately && clock - lately.at < 25))) if (!K?.hiding) for (const id of K?.who?.() || []) add(id, K.name(id), () => K.where(id)); // (whoever's just down has the first word)
     if (fire) {
@@ -1344,7 +1362,7 @@ export default function make(X) {
     if (lately && !['left', 'granary', 'ledger', 'ring'].includes(to) && clock - lately.at > 12 && C?.beaten(short(lately.id))) add(lately.id, G.one(lately.id, 'name'), () => C.where(lately.id), '', 26, 4);
     const s = out.sort((x, y) => x.d - y.d)[0]; if (!s) return; const cpt = s.id === lately?.id, text = Cap(fill(read(cpt && to === 'springhead' ? WORDS.way.under[1] : s.text), lying()));
     aside({ id: `way/${to}/${s.id}`, text, who: s.id, name: Cap(s.name), pos: s.pos, up: cpt ? 1.9 : 1.35, r: cpt ? 34 : 16, till: 9, back: cpt, when: () => off(s.pos()) < (cpt ? 30 : 16), off: () => next() !== to || lead()?.to === to,
-      heard: () => { if (s.id === cast[0].id) return pointed(to); if (WORDS[short(s.id)]?.[`to/${to}`]) mark('nudge', to); told(to, s.id, s.name, text); hinted(to); } });
+      heard: () => { if (s.id === cast[0].id) return pointed(to); if (s.by[1].startsWith('to/')) mark('nudge', to); took(...s.by); told(to, s.id, s.name, text); hinted(to); } });
   }
 
   // ---------------------------------------------------------------- word of a fire
@@ -1409,7 +1427,7 @@ export default function make(X) {
   function nearest(r, talks) { let best = null, bd = r; for (const b of cast) if (up(b)) { const d = reach(b); if (d < bd && !(talks && nothing(b))) { bd = d; best = b; } } return best; } // talks: only one who'd have something to say
   /** Something of the story waits with them: a gift, a piece to hand over, the rope to pull. */
   const due = (b) => { const f = facts(); return {
-    wend: () => G.holds('tool/blade', b.id) || (f.fell?.lacked === 'parry' && f.fell.times > 1 && !said('wend', f.fell.event)), delve: () => f.mine.length > 0 || (f.home === 8 && !f.cast),
+    wend: () => G.holds('tool/blade', b.id) || (!f.rung && f.fell?.lacked === 'parry' && f.fell.times > 1 && !f.heard('wend', 'heard')), delve: () => f.mine.length > 0 || (f.home === 8 && !f.cast),
     hedge: () => b.set === 'lawn' && may('folk/hedge', 'plait', { who: PAGE }), carr: () => !f.rung && (may('folk/carr', 'weave', { who: PAGE }) || rushes(f) || (f.down.has('ratking') && !knows('recipe/kingfisherbroth'))) }[b.talk]?.() || false; };
   /** Anything to hear that she hasn't, or to be given? Then talking to them comes before what else is in reach, and the prompt is marked for it (ui.js). */
   const NEWS = 1.3; // and main.js puts whoever she's turned to before the fire beside them, or the fire if she's turned to that
@@ -1450,13 +1468,68 @@ export default function make(X) {
     return undefined;
   }
 
+  // ---------------------------------------------------------------- the year round
+  // Once she has rung and they've eaten, a great beast has said what it had to say. What it has instead is the time of year:
+  // one small thing each for every season of it, laid over how captains.js sits them. It looks up when she comes by, and
+  // goes on with it. (The fox has his ladder: story.js. And in the autumn Gnaw eats.)
+  const DOES = { //    spring    summer    autumn    winter
+    gnaw: ['crumbs', 'nod', '', 'warm'], buzzard: ['preen', 'sun', 'watch', 'cold'], ratking: ['pass', 'bask', 'turns', 'warm'], hollowhorn: ['round', 'tuck', 'preen', 'cold'], ninefold: ['new', 'yawn', 'rub', 'old'],
+    stillwater: ['preen', 'sun', 'jab', 'tuck'], brackwater: ['count', 'bask', 'mend', 'warm'], oldsmoke: ['cock', 'nod', 'leaf', 'whittle'], chatterjack: ['build', 'hat', 'watch', 'cold'],
+  };
+  const QUARTER = ['season/spring', 'season/summer', 'season/autumn', 'season/winter'], busy = new Map(), mouth = new THREE.Vector3(); // busy: id -> { t, w: how far it's at it, saw }
+  const mix = (a, b, k) => a + (b - a) * k, smooth = (k) => { const q = Math.min(1, Math.max(0, k)); return q * q * (3 - 2 * q); };
+  let ticks = 0, drawn = 0, yearT = 0;
+  function year() {
+    if (drawn === ticks) return; drawn = ticks; const f = facts(), dt = Math.min(0.1, yearT); yearT = 0; if (!f.rung || !body.flag('story/ended') || X.sys.story?.scene) return;
+    const n = QUARTER.indexOf(X.sky.season), fx = X.sys.combat?.fx;
+    for (const id in DOES) {
+      const c = X.sys.captains?.all?.get(id), rig = c?.rest; if (!rig?.root.visible || c.restAt !== LIBRARY || c.talk) continue; const d = rig.root.position.distanceTo(P.pos); if (d > 42) continue;
+      const b = busy.get(id) || { t: id.length * 1.7, w: 1, saw: 0 }; busy.set(id, b); b.t += dt; b.saw = d > 6 ? 0 : b.saw || d < 3.4 ? b.saw + dt : 0;
+      b.w += ((ui.state.talk ? 0 : b.saw > 0 && b.saw < 1.8 ? 0.15 : 1) - b.w) * Math.min(1, dt * 5); const what = DOES[id][n], t = b.t, w = b.w; if (rig.hat) rig.hat.rotation.x = what === 'hat' ? 0.62 * w : 0; if (!what) continue;
+      const each_ = (secs, at = 0) => Math.floor((t - at) / secs) !== Math.floor((t - at - dt) / secs), puff = (j, col, o, up = 0) => { if (d < 22 && fx && j.head) { j.head.localToWorld(mouth.set(0, up, 0.32)); fx.burst(mouth, o.n || 3, col, o); } };
+      const rigs = rig.rats ? rig.rats.map((q) => q.r) : [rig], crook = rig.neck ? -0.95 : 0; // (the heron's neck lies forward, and his head goes by that)
+      rigs.forEach((r, i) => {
+        const j = r.j, to = (m, x, y = 0, z = 0, k = w) => { if (j[m]) j[m].rotation.set(mix(j[m].rotation.x, x, k), mix(j[m].rotation.y, y, k), mix(j[m].rotation.z, z, k)); }, u = t + i * 1.3;
+        const arms = (lx, lz, le, rx, rz, re) => { to('armL', lx, 0, lz); to('foreL', le); to('armR', rx, 0, rz); to('foreR', re); }, wings = (y, z, tip) => { to('wingL', 0, y, z); to('tipL', 0, tip); to('wingR', 0, -y, -z); to('tipR', 0, -tip); };
+        switch (what) {
+          // ---- those with paws
+          case 'nod': { const k = (u % 7) / 7, h = k < 0.86 ? smooth(k / 0.86) : 1 - smooth((k - 0.86) / 0.05); to('chest', 0.15 + h * 0.3); to('head', 0.1 + h * 0.65, 0, h * 0.2); arms(-0.6, -0.3, -1.15, -0.6, 0.3, -1.15); break; } // down it goes, and up with a jerk
+          case 'bask': to('chest', -0.34 + Math.sin(u * 1.1) * 0.02); to('head', -0.42, Math.sin(u * 0.3) * 0.25); arms(0.8, 0.32, -0.05, 0.8, -0.32, -0.05); break;
+          case 'warm': { const a = Math.sin(u * 9) * 0.15; to('chest', 0.38); to('head', 0.3); arms(-1.15 + a, -0.42, -0.6, -1.15 - a, 0.42, -0.6); if (each_(3.4, i * 0.7)) puff(j, 0xe4e8ee, { speed: 0.35, size: 0.1, g: -0.5, up: 0.2, life: 1.3 }); break; }
+          case 'crumbs': { const k = (u % 3.2) / 3.2, a = smooth(k / 0.3) - smooth((k - 0.3) / 0.12); to('chest', 0.3); to('head', 0.34, -0.2); to('armR', -0.9 - a * 0.5, 0, -0.2 + a * 0.7); to('foreR', -0.5 - a * 0.7); if (each_(3.2, 1.15) && d < 22) { r.j.handR?.getWorldPosition(mouth); fx?.burst(mouth, 6, 0xe0c088, { speed: 1.4, size: 0.045, g: 6, up: 0.4, life: 0.7 }); } break; }
+          case 'count': { const k = Math.floor(u / 0.9) % 9, a = Math.max(0, Math.sin(((u / 0.9) % 1) * Math.PI)); to('head', 0.1 + a * 0.16, k < 8 ? 0.7 - k * 0.2 : 0); arms(-1.15, -0.3, -1.2, -1.2 - a * 0.25, 0.35, -1.0 - a * 0.2); break; } // eight of them, and then again
+          case 'mend': { const a = Math.sin(u * 2.4); to('chest', 0.3); to('head', 0.32); arms(-0.95, -0.12, -0.7, -1.05 + a * 0.2, 0.14, -0.75 - a * 0.3); break; }
+          case 'cock': to('head', -0.22, 0.35 + Math.round(Math.sin(u * 0.5)) * 0.3, 0.34); arms(-0.6, -0.2, -1.1, -2.25, 0.42, -2.0); break; // a paw behind its ear
+          case 'leaf': { const a = Math.sin(u * 0.9); to('chest', 0.28); to('head', 0.42, a * 0.15); arms(-1.0, -0.2 + a * 0.1, -0.75, -1.0, 0.2 + a * 0.1, -0.75); if (each_(5.5) && d < 22) { r.j.handL?.getWorldPosition(mouth); fx?.burst(mouth, 1, 0xd07a2a, { speed: 0.3, size: 0.14, g: 0.7, up: 0.3, drag: 2, life: 2.6 }); } break; }
+          case 'whittle': { const k = (u % 1.5) / 1.5, a = smooth(k / 0.35) * (1 - smooth((k - 0.6) / 0.4)); to('chest', 0.32); to('head', 0.36); arms(-0.95, -0.25, -0.8, -1.0 - a * 0.35, 0.3 - a * 0.25, -1.1 + a * 0.6); if (each_(1.5, 0.45) && d < 22) { r.j.handR?.getWorldPosition(mouth); fx?.burst(mouth, 2, 0xd8b880, { speed: 0.9, size: 0.06, g: 5, up: 1, life: 0.7 }); } break; }
+          case 'pass': { const m = (t * 0.7) % 5, a = Math.max(0, 1 - Math.abs(((m - i + 7.5) % 5) - 2.5) * 1.1); to('head', 0.05 + a * 0.2, a * 0.5); arms(-0.75 - a * 0.55, a * 0.3, -0.55, -0.75 - a * 0.55, a * 0.3, -0.55); break; } // whatever it is, it's going round
+          case 'turns': { const on = Math.floor(t / 4) % 5 === i, k = on ? smooth(((t % 4) - 0.4) / 1.6) * (1 - smooth(((t % 4) - 3.4) / 0.25)) : 0; if (on) { to('chest', 0.2 + k * 0.4); to('head', k * 0.7, 0, k * 0.25); } else to('head', 0.02, Math.sin(u * 0.4) * 0.3); break; } // never two of them asleep at once
+          // ---- those with wings
+          case 'preen': { const k = u % 9, o = Math.floor(u / 9) % 2 ? 1 : -1, a = smooth(k / 0.8) * (1 - smooth((k - 5.6) / 0.6)), z = k > 6.6 && k < 7.3 ? Math.sin(k * 46) * 0.09 : 0; to('head', crook + 0.5 + Math.sin(u * 13) * 0.1 * a, (rig.neck ? 1.3 : 2.05) * o, 0, w * a); if (j.jaw) j.jaw.rotation.x += a * w * Math.max(0, Math.sin(u * 13)) * 0.18; to(o > 0 ? 'wingL' : 'wingR', 0, 0.95 * o, -0.55 * o, w * a); if (j.body) j.body.rotation.z += z * w; if (each_(9, 7) && d < 22) puff(j, 0x8a7458, { n: 2, speed: 0.6, size: 0.1, g: 0.6, drag: 2, up: 0.4, life: 2.2 }, -0.2); break; }
+          case 'sun': wings(0.3, -0.06 + Math.sin(u * 0.7) * 0.03, 0.12); to('head', crook - 0.35, Math.sin(u * 0.25) * 0.2); if (j.jaw) j.jaw.rotation.x = mix(j.jaw.rotation.x, 0.22, w); break; // hung out to dry
+          case 'watch': to('head', -0.45, Math.round(Math.sin(u * 0.8) * 2.2) * 0.5, 0.12); break;
+          case 'round': { const k = (u % 11) / 11, y = k < 0.45 ? smooth(k / 0.45) : k < 0.6 ? 1 : 1 - 2 * smooth((k - 0.6) / 0.06) * (k < 0.95 ? 1 : 1 - smooth((k - 0.95) / 0.05)); to('head', 0, 2.6 * Math.max(-1, Math.min(1, k >= 0.95 ? -1 + smooth((k - 0.95) / 0.05) : y))); break; } // as far as it goes, and the other way
+          case 'tuck': if (rig.neck) { to('neck', -0.9); to('neck2', 1.5); to('head', 0.9); } else { to('neck', -0.25); to('head', 0.35, 2.4); } break;
+          case 'jab': { const k = u % 6, a = k < 0.12 ? k / 0.12 : 1 - smooth((k - 0.3) / 0.9); to('neck', j.neck ? j.neck.rotation.x + 0.7 * a : 0); to('head', (j.head?.rotation.x || 0) + 0.2 * a); if (j.jaw) j.jaw.rotation.x = mix(j.jaw.rotation.x, 0.35 * (k < 0.3 ? 1 : 0), w); break; } // there was something in the grass
+          case 'build': { const k = u % 2.6, a = k < 1.5 ? Math.max(0, Math.sin(k * 4.2)) : 0; if (j.body) j.body.rotation.x += 0.5 * a * w; to('neck', 0.8 * a); if (each_(2.6, 0.4) && d < 22) puff(j, 0xa88a50, { n: 3, speed: 1.1, size: 0.07, g: 5, up: 1, life: 0.6 }); break; }
+          case 'hat': to('head', 0.25); if (j.neck) to('neck', -0.2); break; // tipped over its eyes
+          case 'cold': to('neck', -0.4); to('head', 0.3, Math.sin(u * 0.3) * 0.2); if (j.body) j.body.rotation.z += (u % 5 < 0.5 ? Math.sin(u * 48) * 0.05 : 0) * w; if (each_(3.8)) puff(j, 0xe4e8ee, { speed: 0.35, size: 0.1, g: -0.5, up: 0.2, life: 1.3 }); break;
+          // ---- and the one with neither
+          case 'new': case 'old': case 'rub': case 'yawn': {
+            if (r.bright !== (what === 'new' || what === 'yawn')) r.skin(!r.bright); const k = u % 12, a = what === 'yawn' ? smooth((k - 1) / 1.2) * (1 - smooth((k - 3) / 0.5)) : 0; if (a) { j.jaw.rotation.x = 1.15 * a * w; j.fangs.scale.setScalar(Math.max(1e-4, a * 1.25)); j.head.rotation.x -= 0.35 * a * w; }
+            if (what === 'new') j.tongue.scale.setScalar(Math.sin(u * 5) > 0.55 && u % 5 < 2.4 ? 1 : 1e-4); if (what === 'rub') { j.head.rotation.z += Math.sin(u * 2.2) * 0.55 * w; j.head.position.x += Math.sin(u * 2.2) * 0.16 * w; } break; }
+        }
+      });
+    }
+  }
+
   settle(true);
   const FAR = new THREE.Vector3(1e6, 0, 1e6);
   return {
     prompt, line, murmur, chronicle, still,
     sync() { stale = true; F = null; },
-    update(dt) { if (stale) settle(); everybeast(dt); sayAsides(dt); runner(dt); loiter(dt); if (out.t < 1) { out.t = Math.min(1, out.t + dt * 2.2); out.new = true; } },
-    draw() { // back from a talk to where the camera would be, over half a second
+    update(dt) { ticks++; yearT += dt; if (stale) settle(); everybeast(dt); sayAsides(dt); runner(dt); loiter(dt); if (out.t < 1) { out.t = Math.min(1, out.t + dt * 2.2); out.new = true; } },
+    draw() { year(); // and back from a talk to where the camera would be, over half a second
       if (out.t >= 1 || !out.new) return;
       out.new = false; if (out.pos.distanceToSquared(camera.position) > 300) { out.t = 1; return; } // she's been taken somewhere else
       const k = out.t * out.t * (3 - 2 * out.t);
@@ -1477,10 +1550,10 @@ export default function make(X) {
     /** A scene wants a beast of ours: { rig, pos, face, label }, and this file lets go of it until giveBack. */
     lend(id) { const b = cast.find((o) => o.id === id); if (!b) return null; if (!b.at) return null; if (!b.rig) build(b); b.lent = true; b.rig.root.visible = true; return { rig: b.rig, pos: b.at.pos, face: b.face, label: nameOf(b) }; },
     giveBack(id) { const b = cast.find((o) => o.id === id); if (b?.lent) { b.lent = false; put(b); } },
-    get talking() { return talk?.b?.id || null; }, /** Where the lens stands for the one who's speaking: null, nowhere good (main.js finds it a place). */ get shot() { return talk?.shot ? talk.e1 : null; }, /** She has come in with Tally beaten, and they're all looking at her (crews.js asks, for those at the table). */ get noticing() { return !!noticing(); }, get cast() { return cast; }, facts, next, lead, unfound, WORDS, TALK, COUNT,
-    /** Has she had this of theirs as often as they'd say it? And: she's had it now. (For whoever else is at the table: who is any id, and key any word for the line; 'end' is said the once.) */
+    get talking() { return talk?.b?.id || null; }, /** Where the lens stands for the one who's speaking: null, nowhere good (main.js finds it a place). */ get shot() { return talk?.shot ? talk.e1 : null; }, /** She has come in with Tally beaten, and they're all looking at her (crews.js asks, for those at the table). */ get noticing() { return !!noticing(); }, get cast() { return cast; }, facts, next, lead, leads, unfound, WORDS, TALK, COUNT,
+    /** Has she had this of theirs? And: she's had it now. (For whoever else is at the table: who is any id, and key any word for the line.) */
     spent, took,
     /** Somebeast has sent her somewhere over his head, and been heard out (story.js): it's kept, as it is when he says it to her face. */
-    sends(id, to, text) { const b = cast.find((o) => o.id === id); if (b && to !== 'granary') sends(b, to, text); }, // (up the hill it's Rue who sends her)
+    sends(id, to, text) { const b = cast.find((o) => o.id === id), k = b?.talk === 'delve' && { ring: 'ring', ledger: 'shelf', left: 'left' }[to]; if (k) took('delve', k); if (b && to !== 'granary') sends(b, to, text); }, // (up the hill it's Rue who sends her)
   };
 }

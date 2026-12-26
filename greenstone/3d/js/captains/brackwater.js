@@ -15,7 +15,9 @@ import { mutters, solid } from './buzzard.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turnTo = (a, b, k) => a + clamp(diff(a, b), -k, k);
-const SIZE = 2.1, MOAT = 6.15, SILL = 2.15, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
+const SIZE = 2.1, MOAT = 6.15, INNER = 5.55, SILL = 2.15, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
+
+const WET = 0x9fc4d4;
 
 const WORDS = {
   meet: 'That’s near enough. That’s my family back there.',      // new
@@ -37,7 +39,7 @@ const ALOUD = { // to nobeast, with nothing stopping for it
 
 export default (X) => {
   const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z), land = lib.arenas['place/pollard'], C = land.center, floor = C.y;
-  const pool = lib.waterAt(C.x, C.z + MOAT) ?? floor - 0.65, FAMILY = [[4.55, -1.8], [4.8, 0], [4.5, 1.9]], BACK = V(C.x + 5, floor, C.z);
+  const pool = lib.waterAt(C.x, C.z + MOAT) ?? floor - 0.65, FAMILY = [[4.55, -1.8], [4.8, 0], [4.5, 1.9]], WALL = [[6.35, -2.5], [6.85, 0], [6.35, 2.5]], BACK = V(C.x + 5, floor, C.z);
   const arena = { center: V(C.x + 0.7, floor, C.z), r: 0.7, floor, entry: land.entry, foe: V(C.x + 2.9, floor, C.z) }; // past the door she's out of it
   const water = wading(X), mutter = mutters(X, 'brackwater', ALOUD), a_ = V(), b_ = V(); let throwT = 0, who = 0, cocked = null, cockT = 0, whole = 0;
   const wetAt = (x, z) => { const w = lib.waterAt(x, z), h = X.floorBelow(x, floor + 1, z, 4); return w !== null && h && w > h.point.y + 0.08; };
@@ -45,10 +47,14 @@ export default (X) => {
   const kin_ = [], kin = () => { const out = kin_; out.length = 0; for (const b of X.crews?.beasts?.values() || []) if (b.crew === 'crew/pollard' && b.loyal && b.place === 'place/pollard') out.push(b); return out; };
   const may = (m, ok) => { m.when = (f, d) => (f.must ? f.must === m : !ok || ok(f, d)); return m; };
 
+  /** Their end of the floor. He's before it, never in it: she was struck down from behind the crowd by something she never saw (12-26). */
+  const among = (x, z) => x - C.x > 3.3 && Math.abs(z - C.z) < 3.4, clear_ = (f) => !among(f.pos.x, f.pos.z);
+
   // Under: back into the moat, round it to her with only the points showing, up, and down where she was.
-  const DEEP = 1.05, DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55;
+  const DEEP = 1.05, DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55, THEIRS = 0.85; // (he doesn't come up behind them, or behind the fire: there's no way out from there but through)
   const under = may({ t: 'custom', w: HOLD, r: 1.15, cd: 6, radius: R, dmg: 34, demand: D.water, run(f, mv, dt, { hurt, fx, way }) {
-    way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => [C.x + Math.cos(a) * MOAT, C.z + Math.sin(a) * MOAT], clear = (a) => clamp(diff(0, a), -SILL, SILL); // he doesn't come up between her and the door, nor down there
+    way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => { const r = lerp(INNER, MOAT, clamp((Math.abs(a) - 0.6) / 0.4)); return [C.x + Math.cos(a) * r, C.z + Math.sin(a) * r]; }, // (between them and her, when he's before them: they've the wall)
+      clear = (a) => clamp(diff(0, a), -SILL, SILL); // he doesn't come up between her and the door, nor down there
     if (mv.go === undefined) { // the nearest water that isn't on her side of him
       f.must = null; mv.go = 0; mv.c = 0; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sy = f.ground; let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x); const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x); if (Math.abs(diff(a, h)) < 0.7) a = h + (diff(h, a) < 0 ? -0.9 : 0.9); mv.a = clear(a); [mv.gx, mv.gz] = at(mv.a);
     }
@@ -56,7 +62,7 @@ export default (X) => {
     if (mv.go === 0) { mv.st = 'r'; mv.sw = undefined; const k = clamp(mv.c / DIVE); f.pos.x = lerp(mv.sx, mv.gx, k); f.pos.z = lerp(mv.sz, mv.gz, k); f.ground = lerp(mv.sy, pool - 0.45, k); f.lift = Math.sin(k * Math.PI) * 1.3 - k * k * 1.5; f.face = turnTo(f.face, Math.atan2(mv.gx - mv.sx, mv.gz - mv.sz), dt * 14);
       if (k >= 1) { mv.go = 1; mv.c = 0; splash(f.pos.x, f.pos.z, 18, 1.3); X.sys.sound?.cue('paddle', {}, f.pos); } return false; }
     if (mv.go === 1) { // the points of it going round the wall
-      mv.st = 'r'; mv.sw = 'under'; const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x), d = diff(mv.a, h); mv.a = clear(mv.a + clamp(d, -dt * 1.75, dt * 1.75)); [f.pos.x, f.pos.z] = at(mv.a); f.ground = pool - 0.45; f.lift = -1.5; f.face = Math.atan2(-Math.sin(mv.a) * Math.sign(d || 1), Math.cos(mv.a) * Math.sign(d || 1));
+      mv.st = 'r'; mv.sw = 'under'; let h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x); if (Math.abs(h) < THEIRS) h = mv.a < 0 ? -THEIRS : THEIRS; const d = diff(mv.a, h); mv.a = clear(mv.a + clamp(d, -dt * 1.75, dt * 1.75)); [f.pos.x, f.pos.z] = at(mv.a); f.ground = pool - 0.45; f.lift = -1.5; f.face = Math.atan2(-Math.sin(mv.a) * Math.sign(d || 1), Math.cos(mv.a) * Math.sign(d || 1));
       mv.wake = (mv.wake || 0) - dt; if (mv.wake < 0) { mv.wake = 0.06; splash(f.pos.x + Math.sin(f.face) * 0.4, f.pos.z + Math.cos(f.face) * 0.4, 4, 0.7); }
       if ((mv.c > 0.75 && Math.abs(d) < 0.16) || mv.c > 2.6) { mv.go = 2; mv.t = HOLD - WIND; splash(f.pos.x, f.pos.z, 14); X.sys.sound?.cue('paddle', {}, f.pos); } return false; }
     const left = HOLD - mv.t;
@@ -64,7 +70,7 @@ export default (X) => {
       mv.st = 'w'; mv.sw = 'O'; mv.k = clamp((WIND - left) / (WIND - 0.14)); f.glowC = STRAW; f.glow = left < LEAP ? 1 : 0.4; if (left > LEAP) f.face = turnTo(f.face, f.to, dt * 9);
       if (!mv.ring) mv.ring = fx.ring(b_.set(P.pos.x, P.pos.y, P.pos.z), R, WIND, { hold: true });
       if (left > LEAP) { mv.ring.at(P.pos.x, P.pos.y, P.pos.z); mv.tx = P.pos.x; mv.tz = P.pos.z; mv.ty = P.pos.y; mv.sx = f.pos.x; mv.sz = f.pos.z; f.lift = lerp(f.lift, 0, Math.min(1, dt * 9)); }
-      else { if (!mv.lit) { mv.lit = true; fx.flash(a_.set(f.pos.x, f.pos.y + f.tall * 1.05, f.pos.z), STRAW, { size: 1.5, t: 0.2 }); splash(mv.sx, mv.sz, 12); } const k = 1 - left / LEAP, e = 1 - (f.r + 0.75) / Math.max(1.6, Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz)); f.pos.x = Math.max(lerp(mv.sx, mv.tx, k * e), C.x - 3.3); f.pos.z = lerp(mv.sz, mv.tz, k * e); f.ground = lerp(pool - 0.45, mv.ty, k); f.lift = Math.sin(k * Math.PI) * 1.9; } // his points come down on the ring, not his feet
+      else { if (!mv.lit) { mv.lit = true; fx.flash(a_.set(f.pos.x, f.pos.y + f.tall * 1.05, f.pos.z), STRAW, { size: 1.5, t: 0.2 }); splash(mv.sx, mv.sz, 12); } const k = 1 - left / LEAP, e = 1 - (f.r + 0.75) / Math.max(1.6, Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz)); f.pos.x = clamp(lerp(mv.sx, mv.tx, k * e), C.x - 3.3, Math.max(C.x + 3.1, mv.sx - k * 3)); f.pos.z = lerp(mv.sz, mv.tz, k * e); f.ground = lerp(pool - 0.45, mv.ty, k); f.lift = Math.sin(k * Math.PI) * 1.9; } // his points come down on the ring, not his feet
       return false;
     }
     const after = -left;
@@ -85,7 +91,7 @@ export default (X) => {
       under,
       may({ t: 'combo', maxD: 3, cd: 1.4, phase: 2, hits: [
         { w: 0.5, a: 0.13, r: 0.16, reach: 3, arc: 0.8, dmg: 22, step: 1.5, sw: 'T', demand: D.guard }, { w: 0.3, a: 0.13, r: 0.16, reach: 3, arc: 0.8, dmg: 22, step: 1.5, sw: 'T', demand: D.guard },
-        { w: 0.52, a: 0.2, r: 1.05, reach: 2.8, arc: 3, dmg: 27, step: 0.6, sw: 'R', demand: D.guard }] }),
+        { w: 0.52, a: 0.2, r: 1.05, reach: 2.8, arc: 3, dmg: 27, step: 0.6, sw: 'R', demand: D.guard }] }, clear_),
       may({ t: 'lunge', w: 1.25, a: 0.32, r: 1.25, dash: 8.6, reach: 2.2, arc: 0.9, dmg: 36, red: true, by: true, minD: 1.2, maxD: 12, cd: 8, phase: 2, sw: 'T', demand: D.roll }, (f) => f.dist > 3.2 && !(f.back > 0)),
     ],
     phases: (f) => { f.must = def.moves[6]; f.owed = 5; f.back = 0.5; X.sys.captains.voice('brackwater', WORDS.half); throwT = 4.2; },
@@ -174,7 +180,7 @@ export default (X) => {
   return {
     title: 'of Sallow Carr', // v1
     greeting: () => (G.holds('gift/rushes') ? WORDS.rushes : WORDS.meet), // he says something else if she has them on her
-    def, arena, near: 0.01, lines: Object.defineProperty(lines, 'spared', { get: () => (mends() || !late || sat_ < late + 4.4 ? null : SPARED) }), // (nothing's to be kept quiet for, once it's burnt)
+    def, arena, near: 0.01, lets: true, lines: Object.defineProperty(lines, 'spared', { get: () => (mends() || !late || sat_ < late + 4.4 ? null : SPARED) }), // (nothing's to be kept quiet for, once it's burnt)
     sync() { goes(); settle(); if (going) home(seen_, 0, X.sys.captains.all.get('brackwater')); },
     waits(dt, f) { // with his back to the door, counting them; then he's heard her
       water(); const struck = f.life < whole - 0.5; whole = f.life; this.near = struck || (f.state === 'idle' && f.dist < 4.6) ? 40 : 0.01; if (f.state !== 'idle') return;
@@ -183,8 +189,8 @@ export default (X) => {
       f.wx = f.home.x; f.wz = f.home.z; f.turnT = 9; f.homeFace = close ? f.to : Math.atan2(BACK.x - f.pos.x, BACK.z - f.pos.z); f.face = turnTo(f.face, f.homeFace, dt * 4.5); if (close) f.turned = 0.2; // the trident across him
     },
     begin(f) {
-      out = null; f.must = null; f.owed = f.told = f.back = 0; throwT = 4; cocked = null; let i = 0; for (const b of kin()) { const [u, v] = FAMILY[i++ % 3]; b.spot = { x: C.x + u, z: C.z + v }; } // wherever they'd got to, they get behind him
-      const stands = f.constructor.prototype.stands; f.stands = (x, z) => stands.call(f, x, z) && (f.pos.x + x * (f.r + 0.55) > C.x - 3.4 || f.pos.x < C.x - 3.4); // he won't go to the door
+      out = null; f.must = null; f.owed = f.told = f.back = 0; throwT = 4; cocked = null; let i = 0; for (const b of kin()) { const [u, v] = WALL[i++ % 3]; b.spot = { x: C.x + u, z: C.z + v }; } // wherever they'd got to, they get behind him, with their backs to the wall, and stay there
+      const stands = f.constructor.prototype.stands; f.stands = (x, z) => { const u = f.pos.x + x * (f.r + 0.55), v = f.pos.z + z * (f.r + 0.55); return stands.call(f, x, z) && (u > C.x - 3.4 || f.pos.x < C.x - 3.4) && !(among(u, v) && !among(f.pos.x, f.pos.z)); }; // he won't go to the door, nor in among them
     },
     step(dt, f) {
       water(); if (!f.alive) { haul(dt, f); solid(X, f.rig, 0.85); return; } afloat(X, f.mv?.ring);
@@ -192,8 +198,11 @@ export default (X) => {
       if (f.mv && f.mv !== f.was) f.told++; f.was = f.mv; // a cut and a thrust first; then he shows her the water
       if (f.told === 2 && !f.mv && !f.must) { f.must = under; f.owed = 6; f.told = 3; }
       if (f.phase === 2 && !f.must && !f.mv && f.stun <= 0 && f.mcd[6] <= 0) { f.must = def.moves[6]; f.owed = 3; f.back = 0.5; } // room for the long one first
-      if (f.back > 0 && !f.mv && f.stun <= 0) { f.back -= dt; if (f.dist < 4.6) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, L = Math.hypot(x, z) || 1, ex = f.pos.x + (x / L) * 0.9 - C.x, ez = f.pos.z + (z / L) * 0.9 - C.z, side = Math.hypot(ex, ez) > 5.4 ? 1 : 0; f.vel.x = side ? (z / L) * 8 * f.side : (x / L) * 8; f.vel.z = side ? (-x / L) * 8 * f.side : (z / L) * 8; } else f.back = 0; }
-      const near = Math.hypot(P.pos.x - BACK.x, P.pos.z - BACK.z); if (near < 3 && !f.mv && f.stun <= 0) f.cd = Math.min(f.cd, 0.1); // too near them
+      if (f.back > 0 && !f.mv && f.stun <= 0) { f.back -= dt; if (f.dist < 4.6) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, L = Math.hypot(x, z) || 1, ex = f.pos.x + (x / L) * 0.9 - C.x, ez = f.pos.z + (z / L) * 0.9 - C.z, side = Math.hypot(ex, ez) > 5.4 || among(C.x + ex, C.z + ez) ? 1 : 0; f.vel.x = side ? (z / L) * 8 * f.side : (x / L) * 8; f.vel.z = side ? (-x / L) * 8 * f.side : (z / L) * 8; } else f.back = 0; }
+      if (f.back > 0 && among(f.pos.x + f.vel.x * 0.12, f.pos.z + f.vel.z * 0.12)) f.back = 0;
+      f.pent = clear_(f) || f.mv ? 0 : (f.pent || 0) + dt; if (f.pent > 1.2 && !f.must) { f.must = under; f.owed = 6; f.pent = 0; }
+      if (!clear_(f) && !f.mv && f.stun <= 0) { const x = C.x + 1.6 - f.pos.x, z = C.z - f.pos.z, L = Math.hypot(x, z) || 1; f.vel.x = (x / L) * 5; f.vel.z = (z / L) * 5; f.cd = Math.max(f.cd, 0.2); } // she'd got in there and he came down after her: out from among them before he does another thing
+      const near = Math.hypot(P.pos.x - BACK.x, P.pos.z - BACK.z); if (near < 3 && !f.mv && f.stun <= 0 && clear_(f)) f.cd = Math.min(f.cd, 0.1); // too near them
       if (f.phase === 2) mud(dt, f);
     },
     seat(rig, dt, c) { // he fell with it across his knees. At a table he leaves it by the door
@@ -210,13 +219,16 @@ export default (X) => {
 
 // ---------------------------------------------------------------- the mink. makeBeast's, with a cape of rushes, and what he's caught
 function mink() {
-  const rig = makeBeast('mink', { held: 'trident', fat: 1.12, cloth: 0x3a5a5e, belt: 0x8a6a3a, shadow: false }), { j } = rig, pose = rig.pose;
+  // Wet through, and it shows: blue-black, with the light running on him, a pale front and a pale coat, against brown boards in a green light. (He was the brown of his own walls: she found him by the lock's ring, 12-26.)
+  const rig = makeBeast('mink', { held: 'trident', fat: 1.12, fur: 0x2a2c3a, cloth: 0x6fa6ac, belly: 0xf4ead4, belt: 0xc89a48, shadow: false }), { j } = rig, pose = rig.pose;
   const back = j.chest ? 'chest' : 'body', hip = j.hips ? 'hips' : back;
   dress(rig, 'mink', (P_) => {
     for (let k = 0; k < 13; k++) { const a = Math.PI + (k - 6) * 0.36, r = 0.17; P_(back, CONE, [0x9aa84e, 0x7c8c3c, 0xb8a85a][k % 3], 0.05, 0.52 + (k % 2) * 0.1, 0.03, Math.sin(a) * r, -0.02 - (k % 2) * 0.03, Math.cos(a) * r - 0.01, Math.PI + Math.cos(a) * -0.42, 0, Math.sin(a) * 0.42, 0.3); } // rushes, tied at the neck and let hang
     P_(back, CYL, 0x5e6a30, 0.2, 0.05, 0.18, 0, 0.22, 0, 0, 0, 0, 0.1);
     for (let k = 0; k < 3; k++) P_(hip, SPH, [0xb8ccd0, 0x8aa4b0, 0xd8e0dc][k], 0.045, 0.14, 0.03, 0.2, -0.16 - k * 0.02, 0.1 - k * 0.1, 0.1, 0, 0.12, 0.2); // supper, on a string
     for (const s of [-1, 1]) for (let k = 0; k < 2; k++) P_('head', BOX, 0xe8dcc0, 0.12, 0.008, 0.008, s * 0.13, -0.03 - k * 0.03, 0.2, 0, s * 0.5, s * (0.12 - k * 0.3), 0); // whiskers
+    for (const s of [-1, 1]) { P_('head', SPH, WET, 0.026, 0.012, 0.1, s * 0.07, 0.128, 0.01, -0.02, 0, s * -0.45, 0); P_(back, SPH, 0xa8d4d8, 0.05, 0.018, 0.08, s * 0.14, 0.4, 0.02, 0.1, 0, s * -0.55, 0); } // and the light on the wet of him: the crown of his head, his shoulders
+    for (let k = 0; k < 3; k++) P_('tail1', BOX, WET, 0.018, 0.01, 0.09, 0, 0.055, -0.06 - k * 0.02, 0, 0, 0, 0);
   });
   rig.pose = (dt, s) => { if (s.act?.a === 'under') { s.act.a = 'O'; s.act.st = 'w'; s.act.k = 1; } pose(dt, s); }; // swimming: the points straight up
   return rig;

@@ -134,7 +134,7 @@ export default function make(X) {
 
   // The jackdaw that's waiting: on the whitened edge nearest her (land.js, daws), looking about, and at her when she comes near. It's where they take her up from (main.js),
   // so away from the tower it's only there once she can call them. While she's in the air it's under her; four seconds after she's put down, it comes in to its place.
-  const daws = Object.entries(lib.landmarks?.daws || {}); let daw = null, sat = null, off = 0, flew = false, landed = 1;
+  const daws = Object.entries(lib.landmarks?.daws || {}); let daw = null, sat = null, off = 0, flew = false, landed = 1, toward = '', hopped = 1;
   function waiting(dt) {
     if (P.mode === 'fly') { off = 4; flew = true; } else off = Math.max(0, off - dt);
     let on = null, best = 45; if (!off) for (const [place, v] of daws) { const d = v.distanceTo(P.pos); if (d < best && (place === 'place/tower' || G.holds('tool/call')) && (place !== 'place/pollard' || G.at() === place)) { best = d; on = v; } }
@@ -143,9 +143,11 @@ export default function make(X) {
     const fresh = sat !== on; if (fresh) { landed = flew && best < 14 ? 0 : 1; flew = false; sat = on; }
     landed = Math.min(1, landed + dt / 1.6); const r = daw.root, me = Math.atan2(P.pos.x - on.x, P.pos.z - on.z), turn_ = (a) => Math.atan2(Math.sin(a), Math.cos(a)), k = 1 - (1 - landed) ** 2; r.visible = true;
     if (landed < 1) { r.position.set(on.x + Math.sin(on.face) * 9 * (1 - k), on.y + 4.5 * (1 - k), on.z + Math.cos(on.face) * 9 * (1 - k)); r.rotation.y = on.face + Math.PI; daw.pose(dt, { speed: 5, run: 0, act: null, alt: Math.max(0.35, r.position.y - on.y) }); if (landed + dt / 1.6 >= 1) cue('daw', {}); return; }
-    r.position.copy(on); const near_ = best < 7, to = on.face + (near_ ? turn_(me - on.face) * 0.6 : Math.sin(X.time * 0.23) * 0.7); r.rotation.y += turn_(to - r.rotation.y) * (fresh ? 1 : Math.min(1, dt * 2.5));
+    const D = X.daw && X.daw.seat.distanceTo(on) < 1 ? X.daw : null; if ((D?.to || '') !== toward) { toward = D?.to || ''; hopped = D ? 0 : 1; } // choosing where to be flown, she sees it look that way: its head first, and then it comes round after, with a hop
+    r.position.copy(on); const near_ = best < 7, to = on.face + (D ? turn_(D.yaw - on.face) * 0.75 : near_ ? turn_(me - on.face) * 0.6 : Math.sin(X.time * 0.23) * 0.7); r.rotation.y += turn_(to - r.rotation.y) * (fresh ? 1 : Math.min(1, dt * (D ? 5 : 2.5)));
     const hop = (X.time * 0.19) % 1; if (hop < 0.045) r.position.y += Math.sin(hop / 0.045 * Math.PI) * 0.12; // a small hop, now and then, for no reason
-    daw.pose(dt, { speed: 0, run: 0, act: null, alt: 0, look: near_ && (X.time * 0.6) % 2 < 1.5 ? Math.max(-1.1, Math.min(1.1, turn_(me - r.rotation.y))) : Math.sin(X.time * 0.9) * 0.9 });
+    if (hopped < 1) { hopped = Math.min(1, hopped + dt / 0.28); r.position.y += Math.sin(hopped * Math.PI) * 0.16; }
+    daw.pose(dt, { speed: 0, run: 0, act: null, alt: 0, look: D ? Math.max(-1.3, Math.min(1.3, turn_(D.yaw - r.rotation.y))) : near_ && (X.time * 0.6) % 2 < 1.5 ? Math.max(-1.1, Math.min(1.1, turn_(me - r.rotation.y))) : Math.sin(X.time * 0.9) * 0.9 });
   }
 
   // What the land has only at some turn of the world (land.js, change): asked again whenever the world or her week changes.
@@ -168,8 +170,9 @@ export default function make(X) {
       for (const c of list) {
         const back = here === c.to; if (!back && here !== c.from || c.tool !== 'tool/coracle' && here === 'place/pollard' && X.sys.captains?.fighting) continue; // Brackwater's stood over it. (She may go for the boat.)
         const at = back ? c.top : c.foot, spots = back ? [c.top, c.by?.[1], !c.also ? null : berth(c, true)] : [c.foot, c.tool === 'tool/lantern' ? c.by[0] : null, ...(c.also || []), !c.also ? null : berth(c, false)], d = Math.min(...spots.filter(Boolean).map((v) => flat(P.pos, v)));
-        // (the jackdaw sets her down two and a half from the pollard's door. The Granary's well is in a fighting floor: she can go down it out of a fight, but only from the edge of it)
-        if (d > (here === 'place/granary' && X.sys.captains?.fighting ? 1.5 : 2.4) || Math.abs(P.pos.y - at.y) > 1.6) continue;
+        // (the jackdaw sets her down two and a half from the pollard's door. The Granary's well is in a fighting floor: she can go down it out of a fight, but only from the edge of it. The loft's
+        // door, with nobeast after her, says so from wherever she's come up to that wall)
+        if (d > (here === 'place/granary' && X.sys.captains?.fighting ? 1.5 : back && c.to === 'place/barnloft' && !X.sys.captains?.fighting ? 3.6 : 2.4) || Math.abs(P.pos.y - at.y) > 1.6) continue;
         const there = back ? c.from : c.to, f = G.walking(here, there), ok = f && G.may(f);
         return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d, rank: near(d) } : !X.sys.captains?.fighting && turned(c.way, at) && { text: ok?.reason === 'blocked' && !G.holds(c.tool) && WORDS.wants[c.way] || X.whyNot(here, there, ok || { reason: 'no-way' }), d };
       }

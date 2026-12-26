@@ -23,7 +23,7 @@ const N = 45, GAP = 0.8, LEN = N * GAP, THICK = 0.72, SIDES = 8, DS = 0.22, KEPT
 const TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const girth = (i) => (i < 5 ? lerp(0.46, 0.58, i / 5) : i < 14 ? lerp(0.58, THICK, (i - 5) / 9) : i < 28 ? THICK : THICK * (1 - 0.9 * ((i - 28) / (N - 28)) ** 1.2));
-const DULL = 0x8a8478, SPARK = 0xd4e8ff, HUSK = 0xf0e8cc;
+const SPARK = 0xd4e8ff, HUSK = 0xf0e8cc;
 const WORDS = {
   meet: 'Most of them look at the floor.',             // new
   spare: ['You stopped.', 'I don’t stop.'],            // new
@@ -222,7 +222,7 @@ export default (X) => {
     if (bi < 0) return; blow = B; const o = bi * 3 + 3, g = girth(bi), at = tmp.set(lerp(L[o], P.pos.x, 0.5 * g), L[o + 1] + g * 0.4, lerp(L[o + 2], P.pos.z, 0.5 * g)), wind_ = f.mv?.m === WIND && f.mv.st === 'w' && f.mv.t > 0.5;
     if (B.heavy && wind_) { C.fx.burst(at, 18, SPARK, { speed: 6, size: 0.08, life: 0.4 }); C.fx.flash(at, SPARK, { size: 1.4, t: 0.14 }); X.stop = Math.max(X.stop, 0.1); X.shake = Math.max(X.shake, 0.4); f.struck(B.dmg * 0.6, { poise: 999, heavy: true, from: P.pos, knock: 0, stun: 1.7 }); bus.emit('hit', { foe: f, dmg: B.dmg * 0.6, heavy: true, pos: at }); return; }
     if (f.rig.bright) { const n = B.dmg * 0.6 * (me.full ? 1.5 : 1); f.struck(n, { poise: (B.poise || 8) * 0.4, heavy: !!B.heavy, from: P.pos, knock: 0 }); C.fx.burst(at, B.heavy ? 12 : 7, SPARK, { speed: 4.2, size: 0.065, life: 0.3 }); C.fx.flash(at, SPARK, { size: 0.6, t: 0.1 }); X.stop = Math.max(X.stop, 0.04); bus.emit('hit', { foe: f, dmg: n, heavy: !!B.heavy, pos: at }); return; }
-    C.fx.burst(at, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); X.stop = Math.max(X.stop, 0.03); if (!B.heavy) { me.n = 9; me.jarred = 0.16; } bus.emit('armor', { foe: f });
+    C.fx.burst(at, 9, 0xb4ac98, { speed: 3, size: 0.085, life: 0.36 }); X.stop = Math.max(X.stop, 0.03); if (!B.heavy) { me.n = 9; me.jarred = 0.16; } bus.emit('armor', { foe: f });
   }
 
   // ---- its own blows

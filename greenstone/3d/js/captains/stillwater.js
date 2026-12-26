@@ -12,13 +12,13 @@
 // If she walks off altogether he lets her: that's all he wanted.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
-import { mutters, solid } from './buzzard.js';
+import { mutters, lying, solid } from './buzzard.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turnTo = (a, b, k) => a + clamp(diff(a, b), -k, k);
 const SIZE = 1.95, REACH = 4.3, HALF = 0.4; // his beak's line on the ground: so far, and so wide to either side
 const BACK = Math.PI * 0.94;  // how he stands to fish: side-on to the landing
-const SNAP = 0.36;       // from the glint to the beak: always this, however long he waited
+const SNAP = 0.45;       // from the glint to the beak: always this, however long he waited
 const LOCK = 0.19;       // and for the last of it he's no longer following her
 const RED = 0xff1408, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
 
@@ -39,7 +39,7 @@ const ALOUD = { // to nobeast, with nothing stopping for it
 };
 
 export default (X, api) => {
-  const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z), mutter = mutters(X, 'stillwater', ALOUD);
+  const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z), mutter = mutters(X, 'stillwater', { ...ALOUD, idle: [[ALOUD.idle[0], lying(X, 'piece/stillwater')], ALOUD.idle[1]] }); // (not when she has it already)
   const isle = lib.arenas['place/heron'].center, pool = lib.waterAt(isle.x + 9, isle.z) ?? isle.y - 0.75;
   const bed = (x, z) => lib.height(x, z), deep = (x, z) => { const w = lib.waterAt(x, z); return w === null ? -1 : w - bed(x, z); };
   const at = V(isle.x + 9.1, 0, isle.z - 0.7); at.y = bed(at.x, at.z);

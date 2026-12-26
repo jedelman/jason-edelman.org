@@ -32,11 +32,11 @@ const WORDS = {
   tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], home: ['At home', 'new'], mends: ['Gone home to mend.', 'new'],
   walk: ['Walk on together', 'new'], goHome: ['Go home, for now', 'new'], sits: ['Who sits down?', 'new'], nobeast: ['Nobeast', 'new'], // companions.js has the same words for the same things
   potOnce: ['Wore a pot for Tally once.', 'new'], potsOnce: ['They wore pots for Tally once.', 'new'], fromCrew: ['from', 'new'],
-  seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], open: ['Still asking', 'new'], answered: ['Answered', 'new'], saw: ['Seen', 'new'], older: ['The rest', 'new'], before: ['How it was, before Mercy rang.', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
+  seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], older: ['The rest', 'new'], before: ['How it was, before Mercy rang.', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
   sound: ['Sound', 'v1'], music: ['Music', 'new'], soft: ['Blows', 'new'], softs: [['As they are', 'Softer', 'Softest'], 'new'], softHow: ['How much you lose when you’re hit. Nothing else changes.', 'new'], bright: ['The dark', 'new'], brights: [['As it is', 'Lighter', 'Lightest'], 'new'], turning: ['Looking round', 'new'], turns: [['As it is', 'Faster', 'Fastest'], 'new'], invert: ['Turn looking up and down over', 'new'], shake: ['Shake when a blow lands', 'new'], shadows: ['Shadows (off runs smoother)', 'new'], on: ['on', 'v1'], off: ['off', 'v1'], how: ['Your hands', 'new'],
   lostAll: ['Nothing is being kept.', 'new'], // the browser won't let us
 
-  mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ['Flames: hearths.', 'v1'], mapStones: ["Red stones: the fox's captains.", 'v1'], mapStone: ['Red stone: {who}.', 'new'], mapStoneMany: ['Red stones: {who}.', 'new'], mapDown: ['Struck out: beaten.', 'new'], mapSent: ['Blue ring: where {who} sent you.', 'new'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
+  mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ['Flames: hearths.', 'v1'], mapStones: ["Red stones: the fox's captains.", 'v1'], mapStone: ['Red stone: {who}.', 'new'], mapStoneMany: ['Red stones: {who}.', 'new'], mapDown: ['Struck out: beaten.', 'new'], mapSent: ['Blue ring: where {who} sent you.', 'new'], mapSents: ['Blue rings: where {who} sent you.', 'new'], mapWake: ['The brightest: where you’d wake.', 'new'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
 
   season: { spring: ['Spring', 'design'], summer: ['Summer', 'design'], autumn: ['Autumn', 'design'], winter: ['Winter', 'design'] },
   week: ['the {nth} week', 'new'],
@@ -157,15 +157,19 @@ export function makeUI(X) {
     map({ choose = null, title = '' } = {}) { return new Promise((done) => { if (map) shutMap(null); opening(); noticeT = 0; noticeQ.length = 0; map = makeMap(X, { choose, title, done, still: still.matches }); over.append(map.node); shown(); map.open(); tick('open'); }); },
     /** Where the faces are that nothing should be written across: whoever she's locked on to, and a captain on his own ground, on
      *  his feet or sat where he fell. [left, top, right, bottom] on the screen (murmur.js asks, and the large words do). whole: in a
-     *  fight it's all of them that has to be seen, and all of her: a blow doesn't start at the face. hers: her own, out of one. */
+     *  fight it's all of them that has to be seen: a blow doesn't start at the face. hers: and all of her, out of one. */
     faces(whole = false, hers = false, more = []) {
-      const out = [], add = (p, up) => {
-        v.set(p.x, p.y + up * 1.08, p.z).project(X.camera); if (v.z >= 1 || Math.abs(v.x) > 1.3) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
-        v.set(p.x, p.y + (whole ? 0 : up * 0.55), p.z).project(X.camera); const d = (0.5 - v.y * 0.5) * innerHeight - y, r = d * (whole ? 0.45 : 0.8); if (d > 4) out.push([x - r, y, x + r, y + d]);
+      const out = [], add = (p, up, rig, all = whole, side = all ? 0.45 : 0.8) => {
+        v.set(p.x, p.y + up * 1.08, p.z).project(X.camera); if (v.z >= 1 || Math.abs(v.x) > (rig ? 3 : 1.3)) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight; // (the middle of a big one can be off the side with half of him in the picture)
+        v.set(p.x, p.y + (all ? 0 : up * 0.55), p.z).project(X.camera); const d = (0.5 - v.y * 0.5) * innerHeight - y, r = d * side; if (d > 4) out.push([x - r, y, x + r, y + d]);
+        const j = rig?.j; if (!(d > 4) || !j?.head) return; const b = out[out.length - 1], spread = (q, h) => { // and wherever the rest of him has got to: his head put forward, or a snake's coils
+          v.setFromMatrixPosition(q.matrixWorld).project(X.camera); if (v.z >= 1) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight; b[0] = Math.min(b[0], x - h); b[1] = Math.min(b[1], y - h); b[2] = Math.max(b[2], x + h); if (whole) b[3] = Math.max(b[3], y + h);
+        };
+        const h = (d / up) * 0.3; if (/^(snake|ninefold)$/.test(rig.kind)) { for (const n in j) spread(j[n], h); } else if (whole) spread(j.head, h);
       };
-      const top = (f) => (whole ? Math.max(tall(f), f.over || 0) : tall(f)); // over: what's drawn over his head, Tally's strokes for one, is as much of him as his head is
-      X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (whole || hers) add(X.P.pos, 1.7); if (k?.pos) add(k.pos, top(k)); if (b?.pos && b !== k && b.alive !== false) add(b.pos, top(b));
-      for (const c of X.sys.captains?.all?.values() || []) if (c.foe) { if (c.foe !== k && c.foe !== b && c.foe.pos.distanceTo(X.P.pos) < 14) add(c.foe.pos, top(c.foe)); } else if (c.rest?.root.visible && c.restPos && c.restAt === c.place && Math.hypot(c.restPos.x - X.P.pos.x, c.restPos.z - X.P.pos.z) < 14) add(c.restPos, (c.rest.height || 1.4) * 0.8);
+      const top = (f) => (whole ? Math.max(tall(f), +f.over || 0) : tall(f)); // over: what's drawn over his head, Tally's strokes for one, is as much of him as his head is
+      X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (whole || hers) add(X.P.pos, 1.7, null, true, 0.27); if (k?.pos) add(k.pos, top(k), k.rig); if (b?.pos && b !== k && b.alive !== false) add(b.pos, top(b), b.rig);
+      for (const c of X.sys.captains?.all?.values() || []) if (c.foe) { if (c.foe !== k && c.foe !== b && c.foe.pos.distanceTo(X.P.pos) < 14) add(c.foe.pos, top(c.foe), c.foe.rig); } else if (c.rest?.root.visible && c.restPos && c.restAt === c.place && Math.hypot(c.restPos.x - X.P.pos.x, c.restPos.z - X.P.pos.z) < 14) add(c.restPos, (c.rest.height || 1.4) * 0.8, c.rest);
       for (const b of more) if (b.pos.distanceTo(X.P.pos) < 14) add(b.pos, b.f.top);
       return out;
     },
@@ -181,7 +185,7 @@ export function makeUI(X) {
     /** A step while the title is up: main.js calls it until the game begins. */
     title() { lift(); if (titled) stepTitle(); },
   };
-  let toastAge = 0, lastTab = 'hold';
+  let toastAge = 0, noticeOff = 0, lastTab = 'hold'; ui.signs = true; // it draws X.daw's name (main.js leaves it off the button)
 
   // ---------------------------------------------------------------- opening and shutting, and the mouse
   let had = false, letGo = 0, shutAt = -9;
@@ -281,6 +285,16 @@ export function makeUI(X) {
     if (o.sure) { m.was = { title: m.title, lede: m.lede, opts: m.opts, sel: i }; const { sure, ...it } = o; swap(m, { title: cap(sure), opts: [{ ...it, small: '' }, { label: w('notYet'), back: true }], sel: 1 }); tick('move'); return; } // (the way back lies where the last row was)
     menu = null; m.node.remove(); shown(); tick('ok'); o.go?.(); m.done(o);
   }
+  /** A list keeps off whoever she's asking, and off her if it can: in its own place, or drawn in to one side of them, or lower. */
+  function aside(m) {
+    if (innerHeight > innerWidth) return; const K = X.sys.companions, P = X.P.pos, T = m.title.toLowerCase(), all = [...[...(K?.all?.values() || [])].map((b) => [b.pos, b.rig, K.name?.(b.id)]), ...(X.sys.people?.cast || []).map((b) => [b.at?.pos, b.rig, b.label])].filter(([pos, rig]) => pos && rig?.root.visible && pos.distanceTo(P) < 6);
+    const it = all.find((q) => q[2]?.toLowerCase() === T) || all.sort((a, b) => a[0].distanceTo(P) - b[0].distanceTo(P))[0], faces = ui.faces(false, true, it ? [{ pos: it[0], f: { top: it[1].height || 1.3 } }] : []), n = m.node;
+    let best = '', least = 1e9; for (const cls of ['', ' slim', ' slim other', ' low', ' slim low', ' slim other low']) {
+      n.className = `linen${cls}`; const r = n.getBoundingClientRect(), k = faces.reduce((a, q, i) => a + (it && i === faces.length - 1 ? 3 : 1) * Math.max(0, Math.min(r.right, q[2]) - Math.max(r.left, q[0])) * Math.max(0, Math.min(r.bottom, q[3]) - Math.max(r.top, q[1])) / ((q[2] - q[0]) * (q[3] - q[1])), 0);
+      if (k < least - 0.08) { least = k; best = cls; } if (!k) break;
+    }
+    n.className = `linen${best}`;
+  }
   function leave() { const m = menu; if (m.was) return unsure(m); menu = null; m.node.remove(); shown(); tick('back'); m.done(null); }
   function stepMenu(hit) {
     const n = menu.opts.length, go = (d) => { let s = menu.sel; for (let k = 0; k < n; k++) { s = (s + d + n) % n; if (!menu.opts[s].disabled) break; } if (s !== menu.sel) { menu.sel = s; tick('move'); } mark(menu.rows, menu.sel); };
@@ -294,7 +308,7 @@ export function makeUI(X) {
   // ---------------------------------------------------------------- what the facts say she holds, knows and has met
   const every = (fn) => { for (const [k, alts] of G.w.facts) { const i = k.indexOf('\u0000'); fn(k.slice(0, i), k.slice(i + 1), alts); } };
   const has = (alts, node) => alts.some((a) => a.node === node);
-  const line = (id) => G.one(id, 'line') || G.one(id, 'text') || X.sys.finds?.WORDS?.tool?.[id]?.[1] || (id.startsWith('recipe/') ? X.sys.people?.WORDS?.recipe?.[1] || '' : w(`things.${id}`));
+  const line = (id) => G.one(id, 'line') || G.one(id, 'text') || X.sys.finds?.WORDS?.tool?.[id]?.[1] || w(`things.${id}`); // (a recipe with no words of its own is its name, and no more)
   const nameOf = (id) => cap(id.startsWith('food/') ? X.crews.dish(id) : X.thing(id));
   function pieces() {
     const out = [];
@@ -349,7 +363,7 @@ export function makeUI(X) {
   const entry = (art, name, text, more) => { const li = el('li'); li.insertAdjacentHTML('beforeend', art); const d = el('div'); d.append(el('b', '', name)); if (text) d.append(el('span', '', text)); if (more) d.append(more); li.append(d); return li; };
   const list = (cls, items) => { const u = el('ul', cls); u.append(...items); return u; };
   /** The last thing somebeast told her to go and see, in the words they said it in (people.js keeps it), or null when there's nothing left of it. */
-  const lead = () => { const l = X.sys.people?.lead?.(); return l?.text ? { text: l.text, who: cap(l.name || (l.who && X.named(l.who)) || '') } : null; };
+  const leads = () => { const S = X.sys.people; return (S?.leads?.() || [S?.lead?.()]).filter((l) => l?.text).slice(0, G.holds('tool/blade', 'npc/wend') ? 1 : 2).map((l) => ({ text: l.text, who: cap(l.name || (l.who && X.named(l.who)) || '') })); }, lead = () => leads()[0] || null; // (and the one before it, if there's still something there: the map has a ring for each)
   // ---------------------------------------------------------------- coming back to it
   // A save opened again, on another day: where she is, the week, how much of Mercy's home, and where she'd been told to go and by
   // whom, chalked over the place itself, and the world waiting under it (a player opened hers and had nothing to go on, 12-26).
@@ -375,7 +389,7 @@ export function makeUI(X) {
 
   const PAGES = {
     hold() {
-      const l = lead(), said = l && el('blockquote', 'lead'); if (said) { said.append(el('p', '', l.text)); if (l.who) said.append(el('cite', '', l.who)); }
+      const to = leads(), said = to.length && el('blockquote', 'lead'); for (const l of to) { said.append(el('p', '', l.text)); if (l.who) said.append(el('cite', '', l.who)); }
       const held = []; every((s, p, alts) => { if (p === 'heldBy' && has(alts, PAGE) && !s.startsWith('piece/') && !s.startsWith('satchel/')) held.push(s); });
       const order = ['tool/blade', 'tool/lid', 'tool/sling', 'tool/lantern', 'tool/billhook', 'tool/pole', 'tool/mattock', 'tool/rope', 'tool/coracle', 'tool/call'], rank = (id) => (order.indexOf(id) + 1 || 99), kind = (k) => held.filter((id) => id.startsWith(k)).sort((a, b) => rank(a) - rank(b));
       let gave = false; const thing = (id) => { const dish = id.startsWith('food/') && !gave; if (dish) gave = true; return entry(art(id), nameOf(id), dish ? `${line(id)} ${w('gave')}` : line(id)); }, out = [];
@@ -426,22 +440,16 @@ export function makeUI(X) {
       out.push(list(book.only ? 'things names' : 'things', items));
       return out;
     },
-    // What she has seen, and the questions it asks. A deep fact is never said (design, "Depth"): when she's put one together,
-    // the questions it answers are tied together, and that's all: they were apart among the ones she's still asking, and now there's a
-    // thread down the side of them. (It had a heading of its own, that said so and no more, and was still saying it after the end, 12-26.)
-    // The newest first and a few of each; the rest is a press away.
+    // What she has seen, in the words she saw it in, the newest first and a few of them; the rest is a press away. What it asks, it
+    // asks for itself: there was a list of the questions here, and of what answered them (Jason took it out, 12-26). A deep fact is
+    // never said (design, "Depth"), here or anywhere.
     seen() {
-      const k = knows(), bell = new Set([...(rung() ? ['fact/mercysupper', 'fact/supperfeast', 'fact/mercybroken'] : []), ...(slept() ? ['fact/rangforsleep'] : [])]), text = (id) => G.one(id, 'text') || '', layer = (id) => Number(G.one(id, 'layer') ?? 0), out = [], at = new Map(), all = !!book.all; let n = 0, more = false;
+      const k = knows(), bell = new Set([...(rung() ? ['fact/mercysupper', 'fact/supperfeast', 'fact/mercybroken'] : []), ...(slept() ? ['fact/rangforsleep'] : [])].filter((id) => G.one(id, 'text'))), text = (id) => G.one(id, 'text') || '', layer = (id) => Number(G.one(id, 'layer') ?? 0), out = [], at = new Map(), all = !!book.all; let n = 0, more = false;
       for (const f of [...(G.startLog || []), ...G.log]) { n++; for (const p in f.params) if (k.has(f.params[p]) && !at.has(f.params[p])) at.set(f.params[p], n); } for (const id of bell) at.set(id, ++n); // the world's log says when she came to know each; and the bell's own are the last of all
-      const late = (a, b) => (at.get(b) || 0) - (at.get(a) || 0), few = (l, m) => { if (all || l.length <= m) return l; more = true; return l.slice(0, m); }, asks = (l, cls = '') => l.map((q) => el('q', cls, q.q)), part = (h, items) => { if (items.length) out.push(el('h3', '', w(h)), list('seen', items)); };
-      const open = [], shut = new Map(), knots = new Map(), into = (m, q) => { if (!m.has(q.by)) m.set(q.by, []); m.get(q.by).push(q); };
-      every((s, p, alts) => { if (p !== 'askedBy' || !s.startsWith('q/') || s === 'q/cachefate') return; const from = alts.map((a) => a.node).find((x) => k.has(x) && layer(x) < 3); if (!from) return; const q = { q: text(s), from, by: G.one(s, 'answeredBy') }; if (bell.has(q.by)) into(shut, q); else if (q.by && k.has(q.by)) into(layer(q.by) >= 3 ? knots : shut, q); else open.push(q); }); // what Mercy has answered herself, by ringing for supper and then for sleep, is written in
-      for (const g of [open, ...shut.values(), ...knots.values()]) g.sort((a, b) => late(a.from, b.from));
-      const saw = [...k].filter((id) => /^(detail|fact|sign)\//.test(id) && id !== 'detail/squirrelcache' && layer(id) < 3 && !shut.has(id) && text(id)).sort(late), first = (m) => [...m].sort(([a], [b]) => late(a, b));
+      const late = (a, b) => (at.get(b) || 0) - (at.get(a) || 0), few = (l, m) => { if (all || l.length <= m) return l; more = true; return l.slice(0, m); };
+      const saw = [...new Set([...k, ...bell])].filter((id) => /^(detail|fact|sign)\//.test(id) && id !== 'detail/squirrelcache' && layer(id) < 3 && text(id)).sort(late);
       if (rung()) out.push(el('p', '', w('before')), el('br'));
-      part('open', [...few(first(knots), 1).map(([, g]) => { const li = el('li', g[1] ? 'knot' : ''); li.append(...asks(few(g, 3), 'open')); return li; }), ...few(open, 4).map((q) => { const li = el('li'); li.append(...asks([q], 'open')); return li; })]);
-      part('answered', few(first(shut), 4).map(([by, g]) => { const li = el('li'); li.append(...asks(few(g, 2)), el('span', 'a', text(by))); return li; })); // an answer is written once, under everything it answers
-      part('saw', few(saw, 4).map((id) => el('li', '', text(id))));
+      if (saw.length) out.push(list('seen', few(saw, 7).map((id) => el('li', '', text(id)))));
       if (more) { const b = rowNode({ label: w('older') }, 0, () => b.move(), () => {}); b.last = true; b.move = () => { const y = book.tale.scrollTop; book.all = true; tick('ok'); showTab('seen'); book.tale.scrollTop = y; }; b.classList.add('rest'); book.rows = [b]; out.push(b); }
       const read = [...k].filter((id) => id.startsWith('member/')).sort().map((id) => { const b = X.crews.beast(id), tell = b.says('tell'); return cap(tell ? `${b.by} ${tell}.` : b.by); }); if (read.length) out.push(el('h3', '', w('read')), list('seen', [...new Set(read)].map((t) => el('li', '', t)))); // what she saw it do, in the words she saw it in (crews.js); one with none of its own has only its name
       const books = [...k].filter((id) => /^(book|path)\//.test(id)); if (books.length) out.push(el('h3', '', w('books')), list('things', books.map((id) => entry(ART.book, nameOf(id), G.one(id, 'line') || G.one(id, 'text') || ''))));
@@ -536,8 +544,9 @@ export function makeUI(X) {
   bus.on('hurt', (e) => { if (e.dmg > 0) hurtT = Math.max(hurtT, clamp(e.dmg / 26, 0.4, 1)); });
   bus.on('acorns', (e) => {
     if (!e.n) return; const took = /^(tithe|magpie)$/.test(e.why); acN = acT > 0 && acN > 0 === e.n > 0 ? acN + e.n : e.n; acT = took ? 3.6 : 2.8; if (!body.flag('acorns')) body.flag('acorns', 1);
-    const n = $('acorns'); n.classList.toggle('taken', took); if (took) anew(n); // somebeast has had some off her: it's the count itself that says so, and nothing's written across the fight
+    const n = $('acorns'); n.classList.toggle('taken', took); n.classList.remove('none'); if (took) anew(n); // somebeast has had some off her: it's the count itself that says so, and nothing's written across the fight
   });
+  bus.on('snap', ({ why }) => { if (why !== 'acorns') return; acN = 0; acT = 2.2; const n = $('acorns'); n.classList.add('taken', 'none'); anew(n); }); // nothing in the pouch: the count says so, and shakes
   bus.on('fired', ({ f }) => { const th = f.params?.thing; if (f.machine === 'custom/taking' && f.params.who === PAGE && String(th).startsWith('food/') && X.crews) ui.toast(`${nameOf(th)}. ${w('gave')}`, 3.6); }); // what it is, and that it isn't for her
   bus.on('begin', (e) => { titled = false; $('title').hidden = true; $('glass').hidden = false; if (!still.matches && !X.Q.has('manual')) black = 1; if (!e?.fresh) due = true; });
   bus.on('windup', (e) => { wind = 1.6; if (e.red) red = 2.2; });
@@ -578,7 +587,7 @@ export function makeUI(X) {
     sips = s.sips;
     acT = Math.max(0, acT - dt);
     put($('acorns'), 'opacity', acT > 0 || paying ? '1' : '0');
-    if (acT > 0 || paying) { const [, n, d] = $('acorns').children; put(n, 'text', String(s.acorns)); put(d, 'text', acT > 0.4 && (acN > 0 || $('acorns').classList.contains('taken')) ? `${acN > 0 ? '+' : '−'}${Math.abs(acN)}` : ''); }
+    if (acT > 0 || paying) { const [, n, d] = $('acorns').children; put(n, 'text', String(s.acorns)); put(d, 'text', acT > 0.4 && acN && (acN > 0 || $('acorns').classList.contains('taken')) ? `${acN > 0 ? '+' : '−'}${Math.abs(acN)}` : ''); }
     if (!ui._boss) bellT = Math.max(0, bellT - dt); put($('bell'), 'opacity', bellT > 0 && !book && !ui._boss ? '1' : '0'); // it waits its turn
     // hurt at the edges of the screen: a flash that fades, and a rim that stays while she's low
     hurtT = Math.max(0, hurtT - dt * 1.7); put($('hurt'), 'opacity', (s.life > 0 ? Math.max(hurtT * 0.95, l < 0.3 ? 0.34 : 0) : 0).toFixed(2));
@@ -631,28 +640,48 @@ export function makeUI(X) {
   /** The large words go across nobody's face, and nothing that's to be read or pressed: a little under the top third, or up over a
    *  head that's there, or under it. */
   function clearOf(box = $('notice'), faces = ui.faces()) {
+    if (X.sys.finds?.lifting) { box.style.top = innerHeight > innerWidth ? '17vh' : '7vh'; if (notice) notice.up = true; return; } // what she has got hold of is all the middle of it, and finds.js leaves room over that
     const R = document.createRange(), hits = (list) => (box.children.length ? [...box.children] : [box]).reduce((n, c) => { if (!c.textContent) return n; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return n + list.filter((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]).length; }, 0);
     const at = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, things = [...(pad.hidden ? [] : pad.children), $('life'), $('breath'), $('flask'), $('acorns'), $('boss').children[2], $('prompt')].filter((e) => !e.hidden && !e.parentElement.hidden && e.style.opacity !== '0' && e.style.opacity !== '0.00').map(at); let best = '', least = 1e9;
     for (const top of ['', '11vh', '6vh', '20vh', '34vh', '44vh', '54vh', '62vh', '2vh']) { box.style.top = top; const n = hits(faces) + hits(things) * 3; if (n < least) { least = n; best = top; } if (!n) return; } box.style.top = best;
+  }
+  /** What's at the foot (what she could do, what a crew's about, a card, a lesson) isn't laid across her, nor whoever she's fighting. Asked
+   *  every step, for they don't stand still: it's where it is till one of them's there, and then lower, or to a side; or by touch, up. */
+  let footAt = '', footSig = '';
+  function footing(sig) {
+    const n = $('foot'), up = [...n.children].filter((c) => !c.hidden && c.style.opacity !== '0.00'), set = (c) => { if (c !== footAt) { if (footAt) n.classList.remove(footAt); if (c) n.classList.add(c); footAt = c; } };
+    const home = ui._boss && !cardUp ? 'low' : ''; if (!up.length || sig !== footSig) set(home); footSig = sig; // (once a captain's name has gone from there, a box is as near the edge as it can be)
+    if (!up.length) return;
+    const P = X.P.pos, near = (X.sys.combat?.foes || []).filter((f) => f.alive && f !== X.lock && f !== ui._boss && f.pos.distanceTo(P) < 4).map((f) => ({ pos: f.pos, f: { top: tall(f) } })), faces = ui.faces(true, true, near);
+    const from = footAt, over = () => { if (footAt === 'high' && from !== 'high') for (const w of [$('still'), $('notice')]) if (!w.hidden && w.textContent && +w.style.opacity > 0.05) clearOf(w, faces); }; // (words that were up there make room)
+    const hits = () => up.reduce((k, c) => { const r = c.getBoundingClientRect(); return k + faces.reduce((a, q, i) => a + (r.left < q[2] + 4 && r.right > q[0] - 4 && r.top < q[3] + 4 && r.bottom > q[1] - 4 ? (i ? 1 : 3) : 0), 0); }, 0);
+    let least = hits(), best = footAt; if (!least) return;
+    for (const c of [home, home ? '' : 'low', ...(mode() === 'touch' ? ['high'] : ['right', 'left', 'high'])]) { if (c === footAt) continue; const was = footAt; set(c); const k = hits(); if (k < least) { least = k; best = c; } if (!k) return over(); set(was); }
+    set(best); over();
   }
   function showNotice(n) { notice = n; noticeT = n.t; n.placed = false; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = cap(n.big); box.children[1].textContent = n.small || ''; }
 
   // ---------------------------------------------------------------- each verb, in place, the first time it matters
   const learnt = (id) => !!body.flag(`taught/${id}`), did = (id) => { if (body.flag(`taught/${id}`) !== 1) body.flag(`taught/${id}`, 1); }; // (2: she's been told it for long enough, and hasn't done it)
   bus.on('swing', (e) => { if (holdsBlade) did(e.heavy ? 'heavy' : 'strike'); }); bus.on('guard', () => did('guard')); bus.on('parry', () => did('guard')); bus.on('roll', () => did('roll')); bus.on('sip', () => did('sip')); bus.on('sling', () => did('item'));
+  /** She has beaten one of the fox's captains: she has fought, and in a captain's fight she's told nothing. A save from before these
+   *  were kept, or one that starts there, says so too, and then she has done all of it. */
+  let proved = false; const FOUGHT = ['strike', 'heavy', 'guard', 'roll', 'lock', 'sip'], knowing = () => proved && !!(X.sys.captains?.fighting || ui._boss);
+  function prove(first) { if (proved) return; proved = [...(X.sys.captains?.all?.keys() || [])].some((id) => G.one(`captain/${id}`, 'beaten') === YES); if (proved && first) for (const id of FOUGHT) if (!learnt(id)) did(id); }
   let paces = 0, looked = 0, run = 0, idle = 0, guardT = 0, lesson = null, away = false, handed = false;
   bus.on('place', (e) => { if (e.to !== 'place/library') away = true; });
   bus.on('fired', ({ f }) => { if (f.machine === 'custom/taking' || f.machine === 'custom/giving') handed = true; });
   let fights = 0; bus.on('fight', (e) => { if (!e.on) fights++; });
   /** Is one of the fox's in front of her: on the glass, near enough to matter, and not the other side of a wall? Asked a few times a second. */
-  let foeT = 0, foe_ = false; const eyeH = new THREE.Vector3(), eyeB = new THREE.Vector3();
-  function ahead() {
-    if (time < foeT) return foe_; foeT = time + 0.25; X.camera.updateMatrixWorld(); const P = X.P.pos; eyeH.set(P.x, P.y + 1.3, P.z);
-    return (foe_ = [...(X.crews.beasts?.values() || []), ...(X.sys.combat?.foes || [])].some((b) => {
-      if (!b.pos || b.loyal === false || b.alive === false || /^(leave|hurt)$/.test(b.mode) || b.pos.distanceTo(P) > 16) return false;
-      v.set(b.pos.x, b.pos.y + 1, b.pos.z).project(X.camera); if (v.z > 1 || Math.abs(v.x) > 0.8 || Math.abs(v.y) > 0.9) return false;
-      eyeB.set(b.pos.x, b.pos.y + 1, b.pos.z); return X.clearTo(eyeH, eyeB) > eyeH.distanceTo(eyeB) - 0.7;
-    }));
+  let foeT = 0, foe_ = 99; const eyeH = new THREE.Vector3(), eyeB = new THREE.Vector3();
+  function ahead(near = 16) {
+    if (time < foeT) return foe_ < near; foeT = time + 0.25; X.camera.updateMatrixWorld(); const P = X.P.pos; eyeH.set(P.x, P.y + 1.3, P.z);
+    foe_ = 99; for (const b of [...(X.crews.beasts?.values() || []), ...(X.sys.combat?.foes || [])]) {
+      const d = b.pos ? b.pos.distanceTo(P) : 99; if (b.loyal === false || b.alive === false || /^(leave|hurt)$/.test(b.mode) || d > 16 || d >= foe_) continue;
+      v.set(b.pos.x, b.pos.y + 1, b.pos.z).project(X.camera); if (v.z > 1 || Math.abs(v.x) > 0.8 || Math.abs(v.y) > 0.9) continue;
+      eyeB.set(b.pos.x, b.pos.y + 1, b.pos.z); if (X.clearTo(eyeH, eyeB) > eyeH.distanceTo(eyeB) - 0.7) foe_ = d;
+    }
+    return foe_ < near;
   }
   const LESSONS = [ // first come, first shown; `want` is when it matters, which for a fighting one is when there's somebeast before her to fight, and a verb she has used is never taught
     { id: 'walk', want: () => idle > 1.2 },
@@ -662,8 +691,8 @@ export function makeUI(X) {
     { id: 'guard', want: () => holdsLid && (pressed() === 'guard' || (learnt('strike') && ahead())) },
     { id: 'roll', want: () => pressed() === 'roll' },
     { id: 'run', want: () => away && paces > 40 && X.speed > 1 },
-    { id: 'heavy', want: () => holdsBlade && fights > 0 && ahead() },
-    { id: 'lock', want: () => holdsBlade && fights > 0 && ahead() },
+    { id: 'heavy', want: () => holdsBlade && fights > 0 && ahead(8) }, // (these two are for one that's near enough to try it on)
+    { id: 'lock', want: () => holdsBlade && fights > 0 && ahead(8) },
     { id: 'map', want: () => away && paces > 60 },
     { id: 'menu', want: () => handed },
   ];
@@ -685,7 +714,7 @@ export function makeUI(X) {
     clearT = clear ? clearT + dt : 0; calmT = idleHere ? calmT + dt : 0; gap = Math.max(0, gap - dt);
     const now = clash && pressed(), urgent = now && LESSONS.find((q) => q.id === now && !learnt(now) && q.want()); // what the moment wants
     const putBy = () => { lesson = null; gap = BETWEEN; cuts = clearT = 0; };
-    if (lesson && (learnt(lesson.id) || (!stands(lesson) && !(clash && upT < LEAST)))) putBy();
+    if (lesson && (learnt(lesson.id) || knowing() || (!stands(lesson) && !(clash && upT < LEAST)))) putBy();
     let next = null; const up = !!lesson && upT > 0;
     if (urgent && !(up && lesson !== urgent && upT < LEAST && (PRESS[urgent.id] || 0) <= (PRESS[lesson.id] || 0))) next = urgent; else if (clash && up && upT < LEAST) next = lesson;
     else if (calmT > 1.2 && !soon && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
@@ -707,7 +736,7 @@ export function makeUI(X) {
   }
   let taught = '';
   /** The button to light under her thumb: the lesson that's up, or in a fight the one that would help now and she hasn't used. */
-  const pressed = () => (!breathing() ? '' : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') ? 'strike' : ''), lit = () => (breathing() ? pressed() : taught);
+  const pressed = () => (!breathing() || knowing() ? '' : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') ? 'strike' : ''), lit = () => (breathing() ? pressed() : taught);
 
   // ---------------------------------------------------------------- her thumbs
   const pad = $('touch'), stick = el('div', 'rest'), TB = {}; stick.id = 'stick'; stick.append(el('i')); pad.append(stick); const HOLDS = ['guard', 'item', 'heavy', 'lock']; // the ones that go on for as long as the thumb's down
@@ -725,14 +754,14 @@ export function makeUI(X) {
   $('prompt').addEventListener('click', () => input.press('act'));
   // By a fire there are no buttons over the picture. A tap anywhere is the press that brings back what there is to do there,
   // and a thumb pushed anywhere on the left gets her up, as it would walk her.
-  let tap = null; const byFire = () => !!X.paused && !!X.sys.hearths?.sitting && !ui.modal;
+  let tap = null; const byFire = () => ((!!X.paused && !!X.sys.hearths?.sitting) || !!X.sys.finds?.lifting /* nor over what she's holding up */) && !ui.modal;
   input.el.addEventListener('touchstart', (e) => { const c = e.changedTouches[0]; tap = byFire() && c ? { x: c.clientX, y: c.clientY, at: performance.now() } : null; }, { passive: true });
   input.el.addEventListener('touchend', (e) => { const c = e.changedTouches[0], d = tap; tap = null; if (d && c && byFire() && performance.now() - d.at < 400 && Math.hypot(c.clientX - d.x, c.clientY - d.y) < 14) input.press('act'); }, { passive: true });
   // The page put by in the middle of a fight: the world waits till she's back.
   const awayNow = () => { if (!titled && !ui.modal && body.s.life > 0 && breathing() && !X.sys.story?.scene) ui.satchel(); };
   addEventListener('blur', awayNow); document.addEventListener('visibilitychange', () => { if (document.hidden) awayNow(); });
   function thumbs(p, sits) {
-    const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on); pad.classList.toggle('away', sits); document.body.classList.toggle('sits', sits);
+    const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on); pad.classList.toggle('away', sits || !!X.sys.finds?.lifting); document.body.classList.toggle('sits', sits);
     if (!on) { if (input._down.size) for (const verb of HOLDS) if (TB[verb].classList.contains('on')) { TB[verb].classList.remove('on'); input.hold(verb, false); } return; }
     document.body.classList.toggle('armed', holdsBlade || holdsLid);
     const go = !!p?.go, word = go ? p.text.split(' ')[0] : w('touchWords.act');
@@ -793,6 +822,7 @@ export function makeUI(X) {
     poll(dt); const h = input.hit;
     if (input.mode === 'pad' && performance.now() - shutAt < 350) delete h.roll; // B let go after shutting a page isn't a roll
     if (ui.modal || titled) return;
+    if (X.sys.finds?.lifting) { if (h.act || h.ok || h.back || h.strike || h.heavy || h.roll) { X.sys.finds.putBy(); for (const k of ['act', 'ok', 'back', 'strike', 'heavy', 'roll', 'menu']) delete h[k]; } } // enough of what she's holding up
     if (look && !look.out && look.t > 0.25 && (h.act || h.back)) { look.gone(); if (h.back) { delete h.menu; shutAt = performance.now(); } delete h.act; } // read, and put by
     else if (h.act && same() && (!offering || offering === again.text)) { delete h.act; again.t = Math.max(again.t, 0.4); }
     input.act = !!h.act;
@@ -801,20 +831,21 @@ export function makeUI(X) {
   // ---------------------------------------------------------------- every step, last
   // A place's name: a moment after she has come into it, once a visit, and not for one she was in a few minutes ago. It
   // waits for quiet, and if there isn't any it doesn't come at all. If something else to read comes up while it's there, it
-  // goes; and if it was hardly up, it comes again when that's done with, and after a talk not for a good breath.
-  const NAME = { wait: 1.7, up: 1.5, stay: 2, down: 1.8, again: 240, late: 14, after: 3 };
+  // goes; and if it was hardly up, it comes again when that's done with, and after a talk not for a good breath. One she has
+  // never had waits a good while longer for it: they came at her as she got to the Barrows, and she never heard what it's called.
+  const NAME = { wait: 1.7, up: 1.5, stay: 2, down: 1.8, again: 240, late: 14, first: 75, after: 3 }, called = new Set();
   let placeShown = '', placeT = 99, placeA = 0, placeAge = 0; const leftAt = new Map();
   function naming(dt, h, quiet, held) {
     if (h.place !== placeShown && !(h.fade > 0.5) && !steps(X)) {
-      if (placeShown) leftAt.set(placeShown, time);
+      if (called.has(placeShown)) leftAt.set(placeShown, time);
       const was = leftAt.get(h.place); placeShown = h.place; placeAge = 0; placeT = was !== undefined && time - was < NAME.again || !h.place ? 99 : 0;
     }
     if (!held) placeAge += dt;
     if (quiet) placeT += dt; else if (placeT < NAME.wait + NAME.up) placeT = held ? -NAME.after : Math.min(placeT, 0); else placeT = 99;
-    if (placeT < NAME.wait && placeAge > NAME.late) placeT = 99;
+    if (placeT < NAME.wait && placeAge > (called.has(h.place) ? NAME.late : NAME.first)) placeT = 99; if (placeT > NAME.wait + NAME.up && placeT < 90) called.add(h.place);
     const t = placeT - NAME.wait; let want = t < 0 || !quiet ? 0 : clamp(Math.min(t / NAME.up, (NAME.up + NAME.stay + NAME.down - t) / NAME.down));
     if (want > 0 && placeA === 0) { put($('place'), 'text', cap(h.place)); X.hush?.(NAME.up + NAME.stay + NAME.down); }
-    placeA = clamp(want, placeA - dt * 2.5, placeA + dt * 2.5); put($('place'), 'opacity', (placeA * placeA * (3 - 2 * placeA)).toFixed(2));
+    placeA = clamp(want, placeA - dt * 2.5, placeA + dt * 2.5); put($('place'), 'opacity', (placeA * placeA * (3 - 2 * placeA)).toFixed(2)); if (!want && !placeA) put($('place'), 'text', ''); // (what's gone from the glass is gone from the page, or a screen reader finds it there)
   }
   // The line at the foot: what a beast is about, what a gate leads to. It has its time and goes, though she's still standing
   // there, and it isn't back till she has been away. (By a fire hearths.js times its own.)
@@ -828,7 +859,7 @@ export function makeUI(X) {
   }
   // How a crew is read (crews.js's line, 'Hold still, unseen...') is the cleverest thing she can do, and it was a few small words
   // between her thumbs for two seconds. Till it has once been taken in it stands large, up where the beasts are, and stays though she stirs.
-  const STILL = /^Hold still, unseen/, noticed = () => [...(X.crews.beasts?.values() || [])].some((b) => b.loyal && (b.aware > 0.6 || b.mode === 'chase')), TAKEN = 6, GIST = 2.2; let stillT = 0, stillUp = 0;
+  const STILL = /^Hold still, unseen/, noticed = () => [...(X.crews.beasts?.values() || [])].some((b) => b.loyal && (b.aware > 0.6 || b.mode === 'chase')), TAKEN = 6, GIST = 2.2; let stillT = 0, stillUp = 0, stillOff = 0;
   /** She's holding still and she's watching: it has said what it had to. */
   const watching = () => (X.crews.focus?.read || 0) > 0.12;
   /** Is it up? It has the glass to itself. Gone at once if she's seen or it comes to blows, and then it's still to be said; and gone
@@ -837,7 +868,8 @@ export function makeUI(X) {
     const n = $('still'); if (body.flag('read/still')) { if (!n.hidden) n.hidden = true; return false; }
     if (off || (stillUp > 0 && noticed())) stillUp = stillT = 0; else if (text && !STILL.test(text) || (stillUp > 0 && watching())) stillUp = Math.min(stillUp, Math.max(0, GIST - stillT)); // she's at it already: what she reads comes next
     else if (STILL.test(text)) { put(n, 'text', text); if (n.hidden || stillUp <= 0) { n.hidden = false; clearOf(n, ui.faces(false, true, [...(X.crews.beasts?.values() || [])])); } stillUp = Math.max(stillUp, TAKEN - stillT, 1.2); }
-    if (stillUp > 0) { stillUp -= dt; stillT += dt; X.hush?.(4); if (stillT > TAKEN + 3 || (stillUp <= 0 && stillT >= GIST - 0.1)) { stillUp = 0; body.flag('read/still', 1); setTimeout(() => { n.hidden = true; }, 600); } }
+    if (stillUp > 0) { stillUp -= dt; stillT += dt; X.hush?.(4); if (stillT > TAKEN + 3 || (stillUp <= 0 && stillT >= GIST - 0.1)) { stillUp = 0; body.flag('read/still', 1); } }
+    stillOff = stillUp > 0 ? 0 : stillOff + dt; if (stillOff > 0.6 && !n.hidden) { n.hidden = true; put(n, 'text', ''); }
     put(n, 'opacity', stillUp > 0 ? '1' : '0'); return stillUp > 0;
   }
   function stepLook(dt, held, next) {
@@ -847,7 +879,14 @@ export function makeUI(X) {
       if (held || breathing() || far > 7 || (l.t > 1.6 && (far > 3 || (on && far > 1.2))) || l.t > l.hold) l.gone();
       l.a = clamp(l.a + (l.out ? -dt / (held || noticeT > 0.4 ? 0.15 : next ? 0.3 : 0.9) : dt / 0.5)); if (!l.out) X.hush?.(3);
     }
-    put($('look'), 'opacity', (l.a * l.a * (3 - 2 * l.a)).toFixed(2)); if (l.out && l.a <= 0) look = null;
+    put($('look'), 'opacity', (l.a * l.a * (3 - 2 * l.a)).toFixed(2)); if (l.out && l.a <= 0) { look = null; put($('look'), 'text', ''); }
+  }
+  /** By a jackdaw: the name of the place it would take her to, in the air over the place itself, as she comes round to it (main.js has X.daw). */
+  const sign = el('div'); sign.id = 'sign'; sign.setAttribute('role', 'status'); sign.hidden = true; $('glass').append(sign);
+  function signs(held) {
+    const d = X.daw, on = !!d && d.k > 0.05 && !held && !!d.over && (v.copy(d.over).project(X.camera).z < 1); put(sign, 'hidden', !on); if (!on) { put(sign, 'text', ''); return; }
+    const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight; put(sign, 'text', d.name); put(sign, 'opacity', clamp(d.k).toFixed(2));
+    const half = sign.offsetWidth / 2 + 12; put(sign, 'transform', `translate3d(${clamp(x, half, innerWidth - half).toFixed(1)}px,${clamp(y, 34, innerHeight * 0.7).toFixed(1)}px,0) translate(-50%,-50%)`);
   }
   /** h: what main.js gathered { prompt, read, place, chron, fade }. */
   function update(dt, h) {
@@ -865,20 +904,21 @@ export function makeUI(X) {
 
     if (asked.size && !X.sys.hearths?.sitting) asked.clear();
     if (G.version !== version) {
-      version = G.version; holdsBlade = G.holds('tool/blade'); holdsLid = G.holds('tool/lid'); holdsSling = G.holds('tool/sling');
+      prove(version < 0); version = G.version; holdsBlade = G.holds('tool/blade'); holdsLid = G.holds('tool/lid'); holdsSling = G.holds('tool/sling');
       const b = bellNow(), sig = b.st.join() + b.whole; if (sig !== bellSig) { if (bellSig) bellT = 5; bellSig = sig; $('bell').innerHTML = bell(b.st, b.whole, 'chalk'); }
     }
     const held = ui.modal, fighting = breathing(), idleNow = !held && !fighting && h.fade < 0.2;
     if (!held) wander(dt);
     const sits = !!X.paused || !!X.sys.hearths?.sitting; // by a fire, where there's nothing to press and nothing to learn
-    hers(dt); marks(held ? 0 : dt); stepLook(dt, held, h.prompt); const looking = !!look && (!look.out || look.a > 0.3) || !!X.sys.finds?.regarding;
+    hers(dt); marks(held ? 0 : dt); stepLook(dt, held, h.prompt); const looking = !!look && (!look.out || look.a > 0.3) || !!X.sys.finds?.regarding || !!X.sys.finds?.lifting; if (X.sys.finds?.lifting) X.hush?.(2);
 
     if (noticeT > 0.4) X.hush?.(2); // nobeast starts to speak over a gift's name
     if (noticeT > 0.4) look?.gone(); const large = noticeT > 0.4 && !held && !look; // a small thing waits for a large one, or for what she's reading
     const his = /^captain\//.test(X.sys.murmur?.now?.who || ''); // and for a captain, till he's done speaking
     if (!looking && !large && !his) { toastAge += dt; toastT = Math.max(0, toastT - dt); } if (toastQ.length && (toastT === 0 || toastAge > 1.4)) { [toastText, toastT] = toastQ.shift(); toastAge = 0; }
     if (!held && !(look && noticeT > 0.4)) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && !held && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
-    if (large && !notice.placed) { notice.placed = true; clearOf(); } put($('notice'), 'opacity', large ? '1' : '0');
+    if (notice?.up && noticeT > 0.4 && !X.sys.finds?.lifting) noticeT = 0.4; // the name of what she held up goes with it
+    if (large && !notice.placed) { notice.placed = true; clearOf(); } put($('notice'), 'opacity', large ? '1' : '0'); if (large) noticeOff = 0; else if (noticeT <= 0 && (noticeOff += dt) > 0.6 && $('notice').textContent) for (const c of $('notice').children) c.textContent = '';
 
     // what she could do here. While she's reading a thing, or something large is up, it can wait; in a fight only what she can
     // press is worth the room
@@ -898,6 +938,7 @@ export function makeUI(X) {
     news.forEach((c, i) => put(box.children[i], 'opacity', c.opacity.toFixed(2)));
     const calm = idleNow && !told && !news.length && placeA === 0 && !titled && !sits && body.s.life > 0;
     if (teach(held || X.hushed ? 0 : dt, calm && !p, calm, placeT < NAME.wait, fighting && !held && !busy && !p && body.s.life > 0 && mode() !== 'touch') && p) P.hidden = true; else if (p) P.hidden = false;
+    footing(`${key}|${taught}`); signs(held); if (menu && !menu.fire && menu.age < 0.5) aside(menu);
     thumbs(p, sits); X.sys.murmur?.lay?.(dt); // and last, somebeast's words, in what room is left
     black = Math.max(0, black - dt * 1.1); put($('fade'), 'opacity', Math.max(h.fade, black).toFixed(2));
   }
@@ -976,9 +1017,15 @@ function inkMap(X, o) {
   const stones = () => [...(X.sys.captains?.all?.values() || [])].filter((c) => o.met(`captain/${c.id}`) || G.one(`captain/${c.id}`, 'beaten') === YES).map((c) => ({ id: `captain/${c.id}`, x: c.arena.foe.x + (c.id === 'chatterjack' ? 9 : 0), z: c.arena.foe.z, down: G.one(`captain/${c.id}`, 'beaten') === YES })).filter((c) => !c.down || G.one('mercy/bell', 'state') !== 'rung'); // Chatterjack and Tally have one ground between them
   /** Red stones, in the key: by name, till she's heard whose captains they are. Nobeast has said a word to her of a fox, the first time she opens this. */
   const red = () => { const up = stones().filter((q) => !q.down); if (!up.length) return ''; if (G.one('know/page/fact/grubbing', 'holder')) return o.w('mapStones'); const n = up.map((q) => X.named(q.id)); return o.w(n[1] ? 'mapStoneMany' : 'mapStone', { who: n[1] ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] }); };
-  /** Where what she's been told to go and see is: { x, z, who, text }, or null. Somebeast told her, so it's on her map whether or not she's walked there. */
-  const sent = () => {
-    const S = X.sys.people, F = X.sys.finds, l = choices.length ? null : S?.lead?.(), id = l?.about; if (!id) return null;
+  /** Where she's been told to go: the last thing and the one before it, if there's still something there, the newest first. Till she has
+   *  her blade there's only Wend, whoever else has had a word with her since (a page went to the mill with nothing in her paws, 12-26). */
+  const sents = () => {
+    const S = X.sys.people; if (choices.length || !S) return []; const out = []; for (const l of S.leads?.() || [S.lead?.()]) { const q = l && sent(l); if (q && !out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 9)) out.push(q); if (out.length > 1 || (out.length && G.holds('tool/blade', 'npc/wend'))) break; } return out;
+  };
+  const senders = (to) => { const who = [...new Set(to.map((q) => q.who))]; return to.length ? o.w(to.length > 1 ? 'mapSents' : 'mapSent', { who: who.join(' and ') }) : ''; };
+  /** Where one of them is: { x, z, who, text }, or null. Somebeast told her, so it's on her map whether or not she's walked there. */
+  const sent = (l) => {
+    const S = X.sys.people, F = X.sys.finds, id = l?.about; if (!id) return null;
     const its = { 'mercy/bell': 'mercy/frame', 'tool/rope': 'folk/hedge', 'tool/coracle': 'folk/carr' }[id] || id, L = { 'book/ledger': F?.shelf, 'sign/springhead': lib.landmarks?.pollard, 'path/mistwood': lib.lectern, 'tool/call': lib.tower, 'detail/chalkfigure': lib.landmarks?.figure }[id];
     const p = stones().find((q) => q.id === id) || L || (l.to === 'left' && F?.left?.find((t) => t.id === id)?.pos) || S.where?.(its) || lib.spots?.[its]?.pos || (id.startsWith('place/') && hearthOf(id)) || null; return p && { x: p.x, z: p.z, who: l.name || cap(X.named(l.who)), text: l.text };
   };
@@ -989,6 +1036,8 @@ function inkMap(X, o) {
   const hearthOf = (p) => X.sys.hearths?.list?.find((h) => h.place === p)?.pos || lib.spots?.[`hearth/${p.split('/')[1]}`]?.pos || (p === 'place/library' ? lib.hearth : lib.anchors[p]);
   /** Where a hearth's flame is drawn. The Springhead's is under the Granary, down the well: it's drawn there, and not on the hill over its head. */
   const well = (p) => p === 'place/springhead' && lib.landmarks?.granary, flameAt = (p) => { const a = hearthOf(p), b = well(p); return b ? { x: b.x, z: b.z + 14 } : a; };
+  /** Which of them she'd wake at (hearths.js): that one's burning up. Nothing's said of it while there's only the one it could be. */
+  const wakes = () => { const at = X.sys.hearths?.wakeAt?.() || ''; return at && places.some((p) => p.id !== at && (p.id === 'place/library' || G.one(p.id, 'kindled') === YES)) ? at : ''; };
   const places = Object.values(world.places), surface = (p) => p.level === 'level/surface' && p.glyphs;
   const cellsOf = (p) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (p.glyphs.includes(glyph(c, r)) && at(c, r) !== '0') out.push([c, r]); return out; };
   const shows = (p) => (surface(p) ? cellsOf(p).length > 0 : o.been(p.id));
@@ -1109,6 +1158,10 @@ function inkMap(X, o) {
         if (b) { const y0 = Zs(b.z + 3.2), wide = r * 0.42; g.beginPath(); g.rect(x - wide, y0, wide * 2, top + r * 0.5 - y0); g.fill(); g.stroke(); }
         g.beginPath(); g.moveTo(x - r * 2.1, y + r * 1.25); g.bezierCurveTo(x - r * 2.2, y - r * 1.2, x - r * 1.1, top, x, top); g.bezierCurveTo(x + r * 1.1, top, x + r * 2.2, y - r * 1.2, x + r * 2.1, y + r * 1.25); g.closePath(); g.fill(); g.stroke(); taken.push([x - r * 2.2, Math.min(top, b ? Zs(b.z) : top), x + r * 2.2, y + r * 1.3]);
       }
+      if (lit && wakes() === p.id && !choices.length) { // where she'd wake: it throws a light, and sparks
+        const f = g.createRadialGradient(x, y - r * 0.2, r * 0.4, x, y - r * 0.2, r * 3.1); f.addColorStop(0, 'rgba(255,196,84,.95)'); f.addColorStop(0.45, 'rgba(255,176,64,.5)'); f.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = f; g.beginPath(); g.arc(x, y - r * 0.2, r * 3.1, 0, 7); g.fill();
+        g.strokeStyle = '#b8481a'; g.lineWidth = 1.7; g.beginPath(); for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.62; g.moveTo(x + Math.cos(a) * r * 1.95, y - r * 0.35 + Math.sin(a) * r * 2.05); g.lineTo(x + Math.cos(a) * r * 2.5, y - r * 0.35 + Math.sin(a) * r * 2.6); } g.stroke();
+      }
       g.beginPath(); g.moveTo(x, y - r * 1.7); g.bezierCurveTo(x + r * 0.4, y - r * 0.8, x + r * 1.2, y - r * 0.3, x + r * 0.8, y + r * 0.5); g.quadraticCurveTo(x, y + r * 1.3, x - r * 0.8, y + r * 0.5); g.bezierCurveTo(x - r * 1.2, y - r * 0.3, x - r * 0.3, y - r * 0.6, x, y - r * 1.7); g.closePath();
       g.fillStyle = lit ? '#ef7a22' : 'rgba(248,240,220,.85)'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke(); if (lit) { g.beginPath(); g.ellipse(x, y + r * 0.35, r * 0.34, r * 0.55, 0, 0, 7); g.fillStyle = '#ffe27a'; g.fill(); }
       taken.push([x - r, y - r * 1.7, x + r, y + r]);
@@ -1123,8 +1176,8 @@ function inkMap(X, o) {
     }
     // the Library's own, a dot of ink each
     const own = kin(); for (const q of own) { const x = Xs(q.x), y = Zs(q.z), r = 2.6 * u; g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = 3; g.strokeStyle = 'rgba(248,240,220,.9)'; g.stroke(); g.fillStyle = INK; g.fill(); taken.push([x - r - 1, y - r - 1, x + r + 1, y + r + 1]); }
-    // and a ring round where she's been sent
-    const to = sent(); if (to) { const x = Xs(to.x), y = Zs(to.z) + (stones().some((q) => q.x === to.x && q.z === to.z) ? 2 : 0), r = 13 * u; for (const [wide, ink] of [[6.5, 'rgba(248,240,220,.9)'], [3, '#2a5d94']]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = wide; g.strokeStyle = ink; g.stroke(); } taken.push([x - r, y - r, x + r, y + r]); }
+    // and a ring round where she's been sent, and a fainter one round where she'd been sent before that
+    for (const [i, to] of [...sents().entries()].reverse()) { const x = Xs(to.x), y = Zs(to.z) + (stones().some((q) => q.x === to.x && q.z === to.z) ? 2 : 0), r = (i ? 11 : 13) * u; for (const [wide, ink] of i ? [[4.5, 'rgba(248,240,220,.6)'], [1.8, 'rgba(42,93,148,.62)']] : [[6.5, 'rgba(248,240,220,.9)'], [3.4, '#2a5d94']]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = wide; g.strokeStyle = ink; g.stroke(); } taken.push([x - r, y - r, x + r, y + r]); }
     const lost = X.sys.hearths?.satchel, marks = [...o.pins.values()]; if (lost) marks.push({ pos: lost, kind: 'satchel' }); for (const t of X.sys.hearths?.saplings || []) if (t.state === 'sapling') marks.push({ pos: t.pos, kind: 'sapling' });
     for (const { pos, kind } of marks) { const x = Xs(pos.x), y = Zs(pos.z), r = 5.5 * u; g.beginPath(); if (kind === 'satchel') { bagAt(g, x, y, 7.5 * u); taken.push([x - r * 1.6, y - r * 1.8, x + r * 1.6, y + r * 1.5]); continue; } if (kind === 'sapling') { g.moveTo(x, y + r); g.lineTo(x, y - r); g.stroke(); g.beginPath(); g.arc(x, y - r * 1.3, r, 0, 7); g.fillStyle = '#6fa03a'; } g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); }
     // her: which way she faces
@@ -1156,7 +1209,7 @@ function inkMap(X, o) {
     if (n !== s || d !== dpr) land = null; s = n; least = all; dpr = d; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); centre(P.pos.x, P.pos.z);
   }
   function centre(x, z) { ox = innerWidth / 2 - (x - X0) * s; oy = innerHeight / 2 - (z - Z0) * s; clampPan(); dirty = true; }
-  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : [o.w('mapAt', { place: X.placeName(steps(X) ? 'place/granary' : G.at()) }), o.w('mapKey'), red(), stones().some((q) => q.down) ? o.w('mapDown') : '', sent() ? o.w('mapSent', { who: sent().who }) : ''].filter(Boolean).join(' ')); // no word of a stone till there's one to see
+  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : [o.w('mapAt', { place: X.placeName(steps(X) ? 'place/granary' : G.at()) }), o.w('mapKey'), wakes() ? o.w('mapWake') : '', red(), stones().some((q) => q.down) ? o.w('mapDown') : '', senders(sents())].filter(Boolean).join(' ')); // no word of a stone till there's one to see
   function open() { tip.textContent = choices.length ? o.w('mapPick') : here(); fit(); addEventListener('resize', fit); if (choices.length) { const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); } draw(); document.fonts?.load?.('20px "IM Fell English SC"').then(() => { dirty = true; }, () => {}); document.fonts?.ready.then(() => { dirty = true; }); if (!gone) requestAnimationFrame(function f() { if (gone) return; if (dirty) draw(); requestAnimationFrame(f); }); }
   function step(dt, input) {
     const hit = input.hit;
@@ -1177,7 +1230,7 @@ function inkMap(X, o) {
   function lift(e) { tips.delete(e.pointerId); if (!pinch) return; if (tips.size > 1) pinch = span(); if (tips.size === 1) drag = [...tips.values()][0]; if (tips.size < 2) { pinch = null; const k = Math.min(s, 4.8) / inkS; if (k > 1.15 || k < 0.87) { land = null; dirty = true; } } }
   const stoneAt = (e) => stones().find((q) => Math.hypot(ox + (q.x - X0) * s - e.clientX, oy + (q.z - Z0) * s + 2 - e.clientY) < 15);
   const nigh = (e, p, far) => p && Math.hypot(ox + (p.x - X0) * s - e.clientX, oy + (p.z - Z0) * s - e.clientY) < far;
-  const says = (e, q) => { const c = stoneAt(e), b = kin().find((p) => nigh(e, p, 9)), t = sent(); return b ? b.name : nigh(e, t, 18) ? t.text : c ? cap(X.named(c.id)) : !q ? here() : at(q.c, q.r) === '0' ? o.w('unwalked') : `${cap(q.p?.name || '')}${q.p && char(q.p.id) > 0.5 ? `, ${o.w('burnt')}` : ''}`; };
+  const says = (e, q) => { const c = stoneAt(e), b = kin().find((p) => nigh(e, p, 9)), t = sents().find((p) => nigh(e, p, 18)); return b ? b.name : t ? t.text : c ? cap(X.named(c.id)) : !q ? here() : at(q.c, q.r) === '0' ? o.w('unwalked') : `${cap(q.p?.name || '')}${q.p && char(q.p.id) > 0.5 ? `, ${o.w('burnt')}` : ''}`; };
   const placeAt = (e) => { const c = Math.floor((e.clientX - ox) / s / CW), r = Math.floor((e.clientY - oy) / s / CD); return c < 0 || r < 0 || c > 15 || r > 7 ? null : { c, r, p: places.find((p) => surface(p) && p.glyphs.includes(glyph(c, r))) }; };
   canvas.addEventListener('pointerdown', (e) => { if (!tips.size) moved = 0; tips.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture?.(e.pointerId); if (tips.size === 2) { pinch = span(); drag = null; moved = 99; } else if (!pinch) drag = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointermove', (e) => {

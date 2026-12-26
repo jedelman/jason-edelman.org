@@ -24,7 +24,7 @@
 // light (null gives it back), pass(weeks, seconds, at) and passing (below).
 import * as THREE from 'three';
 import { noise } from './kit.js';
-import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, setLamps, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, LAMPS, dress, makeFalling } from './weather.js';
+import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, setLamps, setHis, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, LAMPS, dress, panes, makeFalling } from './weather.js';
 
 // Every sentence of this file a player can read, and where it came from.
 export const WORDS = {
@@ -475,6 +475,7 @@ void main() {
     for (const m of X.lib.meshes) landMeshes.add(m);
     const M = X.mats;
     for (const [name, m] of Object.entries(M)) if (['stone', 'flag', 'grass', 'leaf', 'wood', 'slate'].includes(name)) dress(m, coat, name);
+    { const L = X.lib.landmarks; panes(THREE, M.ember, X.lib.meshes, [...L.lanterns, ...L.lamps], coat); }
     lantern = X.lantern || scene.children.find((o) => o.isPointLight && o.color.getHex() === 0xffc878) || null;
     waterMesh = X.lib.meshes.find((m) => m.material === M.water); landSmoke = X.lib.meshes.find((m) => m.material === M.smoke);
     for (const m of X.lib.meshes) if (m.material === M.water) m.renderOrder = -5; // before the smoke, or the water's painted over it and what stands in the water cuts it out like paper
@@ -538,6 +539,16 @@ void main() {
     const s = Math.sin((cam.position.x + cam.position.z) * 1.7 + cam.position.y * 2.3) * 0.5 + Math.sin(time * 0.9) * 0.2 + Math.sin(time * 2.3) * 0.12; // it goes and comes as she walks
     glint.material.uniforms.uK.value = sunlight * (0.72 + 0.4 * s) * (1 - 0.75 * sm(f.near, f.far, d)); glint.material.uniforms.uCol.value.copy(pal[6]).lerp(tmp.setRGB(1, 0.9, 0.6), 0.4);
   }
+  // Who's out to hurt her, asked now and then; where they stand, at every picture.
+  let his = []; const hisAt = Array.from({ length: 8 }, () => ({ x: -999, z: -999 }));
+  function whose() {
+    his.length = 0; if (!red()) return;
+    const P = X.P.pos, add = (root) => root.traverse((o) => { if (o.isSkinnedMesh) his.push({ o, d: o.getWorldPosition(wp).distanceToSquared(P) }); });
+    for (const f of X.sys.combat?.foes || []) if (f.alive && f.rig) add(f.rig.root);
+    for (const b of X.crews?.layer?.children || []) if (b.userData.loyal && b.visible) add(b);
+    his.sort((a, b) => a.d - b.d); his.length = Math.min(8, his.length);
+  }
+  function hisSeen() { for (let i = 0; i < 8; i++) { const e = his[i]?.o.matrixWorld.elements; hisAt[i].x = e ? e[12] : -999; hisAt[i].z = e ? e[14] : -999; } setHis(hisAt); }
   function lampsSeen(cam) { frustum.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); inView.length = 0; for (const l of LIT) if (l.w > 0) { ball.center.set(l.x, l.y, l.z); if (frustum.intersectsSphere(ball)) inView.push(l); } if (herLamp.w > 0) { ball.center.set(herLamp.x, herLamp.y, herLamp.z); if (frustum.intersectsSphere(ball)) { if (inView.length === LAMPS) inView.pop(); inView.push(herLamp); } } setLamps(inView); }
   // What's burning. The Burning has a column over every cell of it, always. A place the crews have lit has one great smoke
   // this week, tall enough to be seen over the Library's wall from the lawn, and a lesser one by it; next week, a thin one.
@@ -685,7 +696,8 @@ void main() {
     lightLamps(below ? 0.7 * Math.max(dark, 0.6 + 0.4 * night) : Math.max(0.85 * night, red) * D_);
     topLit.copy(pal[6]).multiplyScalar(0.36 * strength * lerp(1, air.sun, 0.7) * sunk * D_ * (0.55 + 0.45 * low));
     setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr,
-      edge: edge.copy(pal[6]).multiplyScalar(lerp(0.68, 1, red) * night * D_ * (1 - 0.5 * g) * sunk) });
+      edge: edge.copy(pal[6]).multiplyScalar(lerp(0.68, 1, red) * night * D_ * (1 - 0.5 * g) * sunk), red: red * D_ * (1 - 0.35 * lamplit) }); // (in a room with lamps it's their light, and less of the evening's)
+    coat.uDusk.value = red * D_; coat.uDay.value = sm(0.5, 1.05, hemi.intensity * (0.21 * hemi.color.r + 0.72 * hemi.color.g + 0.07 * hemi.color.b));
 
     // the vault
     const seen = dark < 0.5, clearer = 1 - air.cover;
@@ -797,7 +809,7 @@ void main() {
       else if (going && shown?.hour === undefined) hour += dt * RATE * (hour > 21 ? clamp((27 - hour) / 6, 0.015, 1) : 1); // the small hours wait for her
       remark(dt, going);
       if ((saveT += dt) > 20 && X.sys.story?.scene !== 'lull') { saveT = 0; X.body.flag('sky/hour', hour); }
-      if ((casterT += dt) > 0.8) { casterT = 0; nearLamps(); if (hearthKey() !== hearthsAs) raiseSmoke(); if (coat.uShadeK.value.x > 0) nearCasters(); }
+      if ((casterT += dt) > 0.8) { casterT = 0; nearLamps(); whose(); if (hearthKey() !== hearthsAs) raiseSmoke(); if (coat.uShadeK.value.x > 0) nearCasters(); }
     }
     // thunder: a flash, and then the sound of it, later the farther off it was
     flash = 0;
@@ -839,7 +851,7 @@ void main() {
       roofs?.free(); roofs = mapRoofs(THREE, r, X.lib.meshes.filter((m) => !away.has(m) && m.material !== X.mats.smoke && m.material !== X.mats.ember && m.material !== X.mats.fringe), coat.uBare.value); coat.uRoof.value = roofs.texture;
     }
     if (!ready) compute(0);
-    watchFrames(); castShadows(r); if (X) shine(cam, !red() && dark < 0.5 ? sm(-2, 4, alt) * (1 - 0.95 * air.gloom) * (kind === 'fog' ? 0.8 : 1) : 0, Math.max(0.85 * night, red()) * (1 - dark)); lampsSeen(cam);
+    watchFrames(); castShadows(r); if (X) shine(cam, !red() && dark < 0.5 ? sm(-2, 4, alt) * (1 - 0.95 * air.gloom) * (kind === 'fog' ? 0.8 : 1) : 0, Math.max(0.85 * night, red()) * (1 - dark)); lampsSeen(cam); hisSeen();
     sendAir(r.getContext());
   };
   phase = G.one('fire/burning', 'state') || 'haze'; api.sync(); rollWeek(); compute(0);

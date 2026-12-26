@@ -15,7 +15,7 @@
 //   strike(foe, dmg, o)            hits a beast (the sling, a companion): { poise, heavy, from, knock, stun, light }
 //   act(name, seconds)             how she stands for a moment ('sit', 'reach', 'offer'); act(null) ends it
 //   fx                             burst ring flash swoosh shot fire
-import { makeBeast, KINDS, DEMAND, HELD, WILD, LINEAGE } from './foes.js';
+import { makeBeast, KINDS, DEMAND, HELD, WILD, LINEAGE, APART } from './foes.js';
 
 const TAU = Math.PI * 2;
 // v1's timings: w wind-up, a active, r recovery; reach and arc; step carries her forward; br is breath (a cut costs a
@@ -115,6 +115,9 @@ export default function make(X) {
   const only = (f) => f.boss && f.on && flat(f.pos) - f.r < 7 && !foes.some((q) => q !== f && q.alive && !q.calm && flat(q.pos) < 15);
   function lockOn() {
     if (X.lock) { if (only(X.lock)) me.letGo = 0.4; else X.lock = null; return; }
+    // In a fight it's whoever's nearest of those that are up, wherever he is, and whichever way the lens looks (a spear had her from behind it, and the
+    // button swung the picture right round, 12-26). If the only one up is where she can't see him, it does nothing at all.
+    const up = foes.filter((f) => f.alive && f.on && !f.calm); let near = 1e9; for (const f of up) { if (f.unseen || flat(f.pos) > 15 || Math.abs(f.pos.y - P.pos.y) > 7) continue; const v = flat(f.pos) - f.r + (sees(f) ? 0 : 3); if (v < near) { near = v; X.lock = f; } } if (X.lock || up.length) return;
     let best = null, bs = 1e9; const fx_ = -Math.sin(C.yaw), fz = -Math.cos(C.yaw); X.camera.updateMatrixWorld();
     for (const f of foes) {
       if (!f.alive || f.calm) continue; const dx = f.pos.x - P.pos.x, dz = f.pos.z - P.pos.z, d = Math.hypot(dx, dz); if (d > 15 || Math.abs(f.pos.y - P.pos.y) > 7) continue;
@@ -126,6 +129,16 @@ export default function make(X) {
     const yaw = Math.atan2(X.lock.pos.x - C.pos.x, X.lock.pos.z - C.pos.z); let best = null, bd = 9;
     for (const f of foes) { if (!f.alive || f === X.lock || f.calm || flat(f.pos) > 15) continue; const a = -diff(yaw, Math.atan2(f.pos.x - C.pos.x, f.pos.z - C.pos.z)) * side; if (a > 0.02 && a < bd && sees(f)) { bd = a; best = f; } }
     if (best) X.lock = best;
+  }
+
+  /** The top of a steep bank with deep water at the foot of it: how high the water stands there, or null. (h.point, h.face.normal) */
+  function foot(p, n) {
+    const k = Math.hypot(n.x, n.z); if (k < 0.5 || Math.abs(n.y) < 0.3) return null; const x = p.x + (n.x / k) * 1.7, z = p.z + (n.z / k) * 1.7, w = lib.waterAt(x, z, p.y); return w !== null && w - lib.height(x, z) > 0.8 ? w : null;
+  }
+  /** Nothing to put her foot on, that way: a drop, deep water, or a bank with deep water under it. Her blows stop there; only a roll goes over, for she'll have meant it. (Two strokes at the moat's edge had her in it, 12-26) */
+  function ledge(ux, uz) {
+    const h = X.floorBelow(P.pos.x + ux * 0.5, P.pos.y + 0.7, P.pos.z + uz * 0.5, 1.9); if (!h) return true; const y = h.point.y, w = lib.waterAt(h.point.x, h.point.z, y); if (w !== null && w - y > 0.7) return true;
+    const f = y < P.pos.y - 0.05 ? foot(h.point, h.face.normal) : null; return f !== null && y < f + 0.5;
   }
 
   /** Every step she's on her feet, before she moves. Gives back what main.js should do with them (../ENGINE.md). */
@@ -179,6 +192,7 @@ export default function make(X) {
       } else if (t < A.w + A.a) {
         if (!me.swung) { me.swung = true; bus.emit('swing', { heavy: !!A.heavy }); swing(A); }
         let st = A.step / A.a; const f = me.aim; if (f?.alive && flat(f.pos) < f.r + 0.28 + 0.5) st = 0.4; // close already: she plants her feet
+        if (ledge(Math.sin(P.face), Math.cos(P.face))) st = 0;
         out.x = Math.sin(P.face) * st; out.z = Math.cos(P.face) * st; hold.face = null;
         land(A);
       } else {
@@ -211,7 +225,7 @@ export default function make(X) {
     if (me.sag > 0.2) return; me.sag = 0.55; puff(); bus.emit('winded', { what }); // hammering at it, she's told twice a second and not ten times
   }
   const mouth = V();
-  function puff() { me.puffT = 0.42; fx.burst(mouth.set(P.pos.x + Math.sin(P.face) * 0.34, P.pos.y + 1.02, P.pos.z + Math.cos(P.face) * 0.34), 6, PUFF, { speed: 1.1, size: 0.055, g: -0.9, up: 0.5, drag: 3, life: 0.45 }); }
+  function puff() { me.puffT = 0.42; fx.burst(mouth.set(P.pos.x + Math.sin(P.face) * 0.34, P.pos.y + 1.02, P.pos.z + Math.cos(P.face) * 0.34), 4, PUFF, { speed: 1.1, size: 0.15, g: -0.9, up: 0.5, drag: 3, life: 0.45 }); }
 
   // Where her hand's weapon ends, near enough: for the swing's light and a full charge's glint.
   const tip = V();
@@ -357,7 +371,7 @@ export default function make(X) {
       this.life = this.maxLife; this.poise = this.maxPoise; this.alive = true; this.down = false; this.phase = 1; this.turned = this.firm = 0; this.armor = this.def.armor || null;
       this.pos.copy(this.home); this.ground = this.home.y; this.vel.set(0, 0, 0); this.face = this.homeFace; this.stole = 0;
       this.state = 'idle'; this.t = 0; this.on = false; this.target = null; this.mv = null; this.cd = 0.8; this.stun = 0; this.dazed = false; this.flash = 0; this.glow = 0; this.glowC = STRAW; this.last = 9; this.turnT = 0; this.wx = this.home.x; this.wz = this.home.z;
-      this.alt = this.altT = this.altV = 0; this.lift = null; this.ok = true; this.okT = 0; this.stuck = 0; this.seesT = Math.random() * 0.25; this.sees = false; this.sinceHit = this.sinceLast = 9; this.lately = 0; this.jolt = 0; this.pressing = false;
+      this.alt = this.altT = this.altV = 0; this.lift = null; this.out = -9; this.ok = true; this.okT = 0; this.stuck = 0; this.seesT = Math.random() * 0.25; this.sees = false; this.sinceHit = this.sinceLast = 9; this.lately = 0; this.jolt = 0; this.pressing = false;
       if (this.def.armor === 'helm') this.rig.show('helm', true);
     }
     get calm() { return this.def.calm || peace; }
@@ -370,6 +384,7 @@ export default function make(X) {
     drop() { if (this.mv) { this.mv.ring?.end(); for (const q of this.mv.spots || []) q.ring?.end(); this.mv = null; } this.glow = 0; this.lift = null; this.pressing = false; }
     rouse(loud = true) { // it has seen her, or felt her
       if (this.on || !this.alive || this.calm) return; this.on = true; this.target = P; if (this.state !== 'stagger') this.go('notice'); this.cd = 0.35 + Math.random() * 0.4;
+      if (this.def.rears) X.sys.sound?.cue('hiss', { foe: this }, this.pos);
       if (loud) for (const f of foes) if (f !== this && f.alive && !f.on && (f.group ? f.group === this.group : true) && f.pos.distanceTo(this.pos) < 7) f.rouse(false);
     }
     /** Pushed back a step: not hurt, and not stopped. */
@@ -436,7 +451,7 @@ export default function make(X) {
           this.turnT -= dt; if (this.turnT <= 0) { this.turnT = 2.5 + Math.random() * 4; const a = Math.random() * TAU, r = d.lurks ? 0 : Math.random() * 2.2; this.wx = this.home.x + Math.sin(a) * r; this.wz = this.home.z + Math.cos(a) * r; }
           const wx = this.wx - this.pos.x, wz = this.wz - this.pos.z, wd = Math.hypot(wx, wz); if (wd > 0.4) { sx = wx / wd; sz = wz / wd; sp *= 0.32; this.face = turnTo(this.face, Math.atan2(wx, wz), dt * 4); }
           this.look(dt, dist, dy); if (this.sees) this.rouse(); break; }
-        case 'notice': this.face = turnTo(this.face, to, dt * 9); if (this.t > 0.45) this.go('approach'); break;
+        case 'notice': this.face = turnTo(this.face, to, dt * 9); if (this.t > (this.def.rears || 0.45)) this.go('approach'); break; // (an adder's up, and swaying, and has said so, before it does a thing)
         case 'home': { const hx = this.home.x - this.pos.x, hz = this.home.z - this.pos.z, hd = Math.hypot(hx, hz); this.life = Math.min(this.maxLife, this.life + this.maxLife * 0.25 * dt); this.altT = 0;
           if (hd < 0.6 || this.t > 14) { this.whole(); if (hd > 3) { this.pos.copy(this.home); this.ground = this.home.y; } this.face = turnTo(this.face, this.homeFace, dt * 5); this.go('idle'); break; }
           sx = hx / hd; sz = hz / hd; sp *= 0.8; if (!this.clear(dt, sx, sz)) { const tx = sz, tz = -sx; if (this.okSide) { sx = tx * this.side; sz = tz * this.side; } else sx = sz = 0; } this.face = turnTo(this.face, Math.atan2(sx, sz), dt * 6); if (this.t > 1.5) { this.look(dt, dist, dy); if (this.sees && dist < 5 && hd < 9) this.rouse(); } break; }
@@ -453,16 +468,19 @@ export default function make(X) {
           const s_ = dist < keep + 2.2 ? this.side * (0.42 + 0.1 * Math.sin(now() + this.seed)) : 0;
           sx = fx_ * f + fz * s_; sz = fz * f - fx_ * s_; if (d.hops && dist < 5) sp *= 0.55 + 0.75 * Math.max(0, Math.sin(now() * 7 + this.seed)); // it comes on in bounds
           for (const q of foes) if (q !== this && q.alive) { const ax = this.pos.x - q.pos.x, az = this.pos.z - q.pos.z, ad = Math.hypot(ax, az), rr = this.r + q.r + 0.7; if (ad < rr && ad > 1e-3) { const k = (rr - ad) / rr; sx += (ax / ad) * k * 1.4; sz += (az / ad) * k * 1.4; } } // and they keep out of each other's way
-          if ((sx || sz) && !this.clear(dt, sx, sz)) { // a wall, an edge or deep water ahead: along it, one way or the other
+          if (this.out > 0 && this.shore) { const a = Math.atan2(this.shore.x - this.pos.x, this.shore.z - this.pos.z); sx = Math.sin(a); sz = Math.cos(a); }
+          else if (this.jam > 0.3) { this.jam -= dt; const tx = sz * this.round, tz = -sx * this.round; sx = tx + sx * 0.6; sz = tz + sz * 0.6; }
+          else if ((sx || sz) && !this.clear(dt, sx, sz)) { // a wall, an edge or deep water ahead: along it, one way or the other
             this.stuck += dt; const tx = sz, tz = -sx; if (this.okSide) { sx = tx * this.side; sz = tz * this.side; } else { sx = sz = 0; } } else this.stuck = Math.max(0, this.stuck - dt * 2);
           this.state = dist > keep + 1.5 ? 'approach' : 'circle';
         }
       }
       if (this.shoved > 0) quick = 3;
       const k = 1 - Math.exp(-quick * dt); v.x += (sx * sp - v.x) * k; v.z += (sz * sp - v.z) * k;
-      if (this.alive) this.move(dt);
+      if (this.alive) { // pushing at something and getting nowhere (Brackwater ran on the spot against the jackdaw's stump, 12-26): round it, for most of a second
+        const x0 = this.pos.x, z0 = this.pos.z, w = Math.hypot(sx, sz) * sp; this.move(dt); if (!this.mv && w > 0.8 && !(this.jam > 0.3)) { this.jam = Math.hypot(this.pos.x - x0, this.pos.z - z0) < w * dt * 0.2 ? (this.jam || 0) + dt : 0; if (this.jam > 0.3) { this.jam = 1.2; const L = Math.hypot(sx, sz) || 1, open = (k) => !X.solidBetween(from_.set(this.pos.x, this.pos.y + 0.5, this.pos.z), to_.set(this.pos.x + (sz / L) * k * (this.r + 1.4), this.pos.y + 0.5, this.pos.z - (sx / L) * k * (this.r + 1.4))); const was = now() - (this.jamT ?? -9) < 3.5 ? -this.round : this.side; this.round = open(was) || !open(-was) ? was : -was; this.jamT = now(); } } }
       if (!d.ghost && P.mode === 'walk' && this.alt < 1 && me.st !== 'roll') { // two bodies don't share a place
-        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; const m = Math.min(0.12, q * (1 - h) * 0.9); P.pos.x -= (ax / ad) * m; P.pos.z -= (az / ad) * m; if (this.boss) X.collide(0, P); } // a little a step, and out of the wall again at once, or a big one puts her through it: pressed there by the Rat King, and then thrown, she was out under the world (12-26)
+        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : ledge(-ax / ad, -az / ad) ? 1 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; const m = Math.min(0.12, q * (1 - h) * 0.9); P.pos.x -= (ax / ad) * m; P.pos.z -= (az / ad) * m; if (this.boss) X.collide(0, P); } // a little a step, and out of the wall again at once, or a big one puts her through it: pressed there by the Rat King, and then thrown, she was out under the world (12-26)
       }
     }
     // Can it see her: near, in front of it (or very near), at its height, nothing between. The ray only when all else says yes.
@@ -483,8 +501,13 @@ export default function make(X) {
     stands(ux, uz) {
       const px = this.pos.x + ux * (this.r + 0.55), pz = this.pos.z + uz * (this.r + 0.55); if (this.def.fly && this.alt > 1) return true;
       const h = X.floorBelow(px, this.ground + 1.1, pz, 2.6); if (!h || Math.abs(h.face.normal.y) < 0.55) return false;
-      const w = lib.waterAt(px, pz); if (w === null || w - h.point.y < (this.def.water ? 0.8 : 0.35)) return true;
-      const here = lib.waterAt(this.pos.x, this.pos.z); return here !== null && w - h.point.y < here - this.ground - 0.02; // knocked in too deep, it may always come out
+      if (h.point.y > this.ground + 0.62) return false; // (a stump's got a top to it, but nobeast walks up that)
+      const w = this.past(h); return w <= 0 || w < this.out - 0.02; // knocked in too deep, it may always come out
+    }
+    /** How far out of its depth it would be there: in deep water, or down a steep bank with deep water at the foot of it. Not at all is 0 or less.
+     *  (The adder was inside the moat's bank, there to lock on to and not to see, and one lay on the bottom of the moat a whole fight, 12-26.) */
+    past(h) {
+      const p = h.point, n = h.face.normal, w = lib.waterAt(p.x, p.z, p.y), d = w === null ? -9 : w - p.y - (this.def.water ? 0.8 : 0.35), y = this.boss || this.def.water ? null : foot(p, n); return y === null ? d : Math.max(d, y + 0.5 - p.y);
     }
     move(dt) {
       const v = this.vel, p = this.pos, sp = Math.hypot(v.x, v.z), fly = this.def.fly;
@@ -494,8 +517,12 @@ export default function make(X) {
         this.ground += ((this.gy ?? this.ground) - this.ground) * (1 - Math.exp(-6 * dt)); p.y = this.ground + this.alt; return;
       }
       if (sp < 0.04 && !this.shoved && this.still) { p.y = this.ground + this.alt; return; }
-      p.y = this.ground; v.y = 0; X.collide(dt, this);
-      const h = X.floorBelow(p.x, p.y + 0.9, p.z, this.boss ? 3.4 : 12); // (a captain keeps to the level he's fighting on: Brackwater went down through the edge of his pool and Hollowhorn off his loft to the barn, and there was nobeast left to fight)
+      const x0 = p.x, z0 = p.z; p.y = this.ground + this.r * 0.2; v.y = 0; X.collide(dt, this); // (held a little off the floor: as round as a captain is, any slope pushed him down as fast as he went up it, and Brackwater ran on the spot at the edge of his boards, 12-26)
+      p.y = this.ground; let h = X.floorBelow(p.x, p.y + 0.9, p.z, this.boss ? 3.4 : 12); // (a captain keeps to the level he's fighting on: Brackwater went down through the edge of his pool and Hollowhorn off his loft to the barn, and there was nobeast left to fight)
+      if (!this.boss && this.alive) { // whatever sends it, a lunge or a blow, it stops at the water's edge and at a drop, and if it's in over its head all the same it comes out where it went in
+        const o = h ? this.past(h) : 9; if (this.sole !== undefined && (o > 0 && o > this.out - 1e-4 || h && h.point.y < this.sole - 1.2)) { p.x = x0; p.z = z0; v.x = v.z = 0; h = X.floorBelow(x0, p.y + 0.9, z0, 12); }
+        if (h) { this.out = this.past(h); this.sole = h.point.y; if (this.out <= 0 && (!this.shore || this.shore.distanceToSquared(p) > 0.09)) (this.shore ||= V()).copy(h.point);
+          else if (this.out > 0 && this.shore) { const ax = this.shore.x - p.x, az = this.shore.z - p.z, k = Math.min(1, dt * 7); if (ax * ax + az * az < 4) { p.x += ax * k; p.z += az * k; } } } } // (she'd only to lean on an adder to put it in the moat: it's straight out again)
       if (h) { const y = h.point.y; this.ground = y > this.ground ? lerp(this.ground, y, 1 - Math.exp(-22 * dt)) : Math.max(y, this.ground - 11 * dt); if (Math.abs(this.ground - y) < 0.004) this.ground = y; }
       this.still = h && Math.abs(this.ground - h.point.y) < 0.01; p.y = this.ground + this.alt; v.y = 0;
     }
@@ -512,7 +539,9 @@ export default function make(X) {
     }
     begin(m) {
       this.go('move'); this.mv = { m, t: 0, i: 0, st: 'w', k: 0, hit: false, swung: false, stage: 0, told: false }; this.pressing = true; press.last = now(); this.last = 0;
-      const H = m.hits ? m.hits[0] : m; this.glowC = m.red || H.red ? RED : STRAW; if (this.glowC === RED) fx.flash(at(this.pos, this.face, 0.1, this.tall * 0.9), RED, { size: 1.5, t: 0.34 }); this.say('windup', { red: !!(m.red || H.red), move: m });
+      if (m.young && young()) this.mv.t = (m.hits ? m.hits[0] : m).w - m.young; // (it winds up that much longer for a page who hasn't had a captain down)
+      const H = m.hits ? m.hits[0] : m; if (m.t === 'dive' && !this.boss) X.sys.sound?.cue('rook', { foe: this }, this.pos); // and what's coming down on her calls first
+      this.glowC = m.red || H.red ? RED : STRAW; if (this.glowC === RED) fx.flash(at(this.pos, this.face, 0.1, this.tall * 0.9), RED, { size: 1.5, t: 0.34 }); this.say('windup', { red: !!(m.red || H.red), move: m });
       if (m.t === 'volley' && m.sw === 'B') { fx.glint(at(this.pos, this.to, this.r + 0.5, this.tall * 0.74), this.glowC === RED ? RED : 0xfff2d0, 0.95, 0.42, true); this.say('draw', { t: m.w }); } // a bow bent: the light on the arrow's head, and the wood creaking (sound.js), from where he's stood; and if she hasn't him in the picture, it catches the rim of it on his side
     }
     end() { const m = this.mv?.m; this.drop(); if (m) this.mcd[this.def.moves.indexOf(m)] = (m.cd || 0.5) * (this.phase === 2 ? 0.7 : 1); this.cd = this.boss ? 0.25 + Math.random() * 0.5 : 0.35 + Math.random() * 0.55; if (this.def.fly) this.altT = this.def.fly; this.go('circle'); }
@@ -532,7 +561,7 @@ export default function make(X) {
       switch (m.t) {
         case 'melee': case 'combo': {
           const H = m.hits ? m.hits[mv.i] : m; mv.sw = H.sw || 'R';
-          if (mv.t < H.w) { mv.st = 'w'; mv.k = mv.t / H.w; track(this.boss ? (H.wide && H.w - mv.t < 0.24 ? 0 : 4.5) : H.w - mv.t > 0.12 ? 6.5 : 1.5); glow(H.w - mv.t); }
+          if (mv.t < H.w) { mv.st = 'w'; mv.k = Math.max(0, mv.t / H.w); track(this.boss ? (H.wide && H.w - mv.t < 0.24 ? 0 : 4.5) : H.w - mv.t > 0.12 ? 6.5 : 1.5); glow(H.w - mv.t); }
           else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; this.glow = 0; on(this.dist < this.r + 0.55 || this.edge(dt) ? 0 : (H.step || 0) / H.a); this.swung(H); if (!mv.hit && this.reaches(H)) mv.hit = true; }
           else { mv.st = 'r'; mv.k = clamp((mv.t - H.w - H.a) / H.r); if (mv.t >= H.w + H.a + H.r) { if (m.hits && mv.i < m.hits.length - 1) { mv.i++; mv.t = 0; mv.hit = mv.done = mv.glint = false; } else this.end(); } }
           break; }
@@ -626,8 +655,8 @@ export default function make(X) {
     if (!f.alive || f.asleep) return 'none';
     const q = { poise: o.poise ?? 8, heavy: !!o.heavy, from: o.from || P.pos, knock: o.knock, stun: o.stun, by: o.by, light: !!o.light }, a = Math.atan2(q.from.x - f.pos.x, q.from.z - f.pos.z);
     const p = V(f.pos.x + Math.sin(a) * f.r * 0.8, f.pos.y + f.tall * 0.5, f.pos.z + Math.cos(a) * f.r * 0.8), was = f.armor, r = f.struck(dmg, q);
-    if (r === 'turned') { fx.burst(p, 4, 0xe8e4d8, { speed: 3, size: 0.045, life: 0.2 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
-    if (r === 'armor') { fx.burst(p, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); if (o.light) X.stop = Math.max(X.stop, 0.03); if (WORDS[was] && o.light && !told(was)) X.ui.toast(WORDS[was]); return r; }
+    if (r === 'turned') { fx.burst(p, 5, 0xe8e4d8, { speed: 3.4, size: 0.065, life: 0.26 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
+    if (r === 'armor') { fx.burst(p, 9, 0xb4ac98, { speed: 3, size: 0.085, life: 0.36 }); if (o.light) X.stop = Math.max(X.stop, 0.03); if (WORDS[was] && o.light && !told(was)) X.ui.toast(WORDS[was]); return r; }
     const theirs = /^friend/.test(o.by || ''); // a friend's blow shows on him as hers does, and smaller
     fx.burst(p, q.heavy ? 12 : theirs ? 5 : 7, TUFT, { speed: q.heavy ? 4.6 : 3.4, size: q.heavy ? 0.1 : 0.08, life: 0.45 }); fx.burst(p, q.heavy ? 6 : 3, STEEL, { speed: q.heavy ? 5.5 : 4.2, size: 0.055, life: 0.25 }); fx.flash(p, STEEL, { size: theirs ? 0.5 : q.heavy ? 1.05 : 0.68, t: 0.1 });
     if (o.light) { X.stop = Math.max(X.stop, q.heavy ? 0.085 : 0.05); X.shake = Math.max(X.shake, q.heavy ? 0.3 : 0.14); }
@@ -667,10 +696,10 @@ export default function make(X) {
     const a = lib.anchors[place], out = [], rnd = seeded(place); wildAt.set(place, out); if (!a) return;
     WILD[place].forEach((kind, i) => {
       const wet = kind === 'mink';
-      for (let k = 0; k < (kind === 'packrat' ? 160 : 40); k++) {
+      for (let k = 0; k < (kind === 'packrat' || APART[place] ? 160 : 40); k++) {
         const t = rnd() * TAU, d = 7 + rnd() * 26, x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d, y0 = lib.height(x, z);
         if (X.regionOf(probe.set(x, y0 + 0.3, z)) !== place || kept(x, z, y0)) continue;
-        if (out.some((w) => Math.hypot(w.pos.x - x, w.pos.z - z) < (kind === 'packrat' ? 1.2 : 7)) || (kind === 'packrat' && out.length && Math.hypot(out[0].pos.x - x, out[0].pos.z - z) > 7)) continue;
+        if (out.some((w) => Math.hypot(w.pos.x - x, w.pos.z - z) < (kind === 'packrat' ? 1.2 : APART[place] || 7)) || (kind === 'packrat' && out.length && Math.hypot(out[0].pos.x - x, out[0].pos.z - z) > 7)) continue;
         const w = lib.waterAt(x, z), deep = w === null ? 0 : w - y0; if (deep > 0.45 || (wet && k < 26 && deep < 0.02) || (!wet && deep > 0.05)) continue;
         if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => { const u = x + Math.sin(q * 0.785) * 4.5, v = z + Math.cos(q * 0.785) * 4.5, s = lib.waterAt(u, v); return s !== null && s - lib.height(u, v) > 0.8; })) continue; // on the lip of deep water, one step of a fight is a drowning
         const h = X.floorBelow(x, y0 + 1.4, z, 3); if (!h || Math.abs(h.face.normal.y) < 0.86 || Math.abs(h.point.y - y0) > 0.7) continue;
@@ -773,6 +802,7 @@ function makeFx(X, { hurt, strike, foes }) {
   const MAX = 300, F = 11, bits = new Float32Array(MAX * F); let live = 0;
   const bitMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX); bitMesh.frustumCulled = false; bitMesh.count = 0; bitMesh.setColorAt(0, c3.set(1, 1, 1)); layer.add(bitMesh);
   function burst(pos, n, color, { speed = 4, size = 0.08, life = 0.5, g = 9, up = 1, drag = 1.5 } = {}) {
+    if (g < 0 && size >= 0.15) return smoke(pos, n, color, speed, size, life, g, up, drag);
     c3.set(color); const col = bitMesh.instanceColor;
     for (let i = 0; i < n; i++) {
       const k = live < MAX ? live++ : Math.floor(Math.random() * MAX), o = k * F, a = Math.random() * TAU, u = Math.random() * 2 - 1, v = speed * (0.35 + Math.random() * 0.65), q = Math.sqrt(1 - u * u);
@@ -788,10 +818,40 @@ function makeFx(X, { hurt, strike, foes }) {
       if (bits[o + 6] <= 0) { live--; if (i < live) { bits.copyWithin(o, live * F, live * F + F); col.array.copyWithin(i * 3, live * 3, live * 3 + 3); col.needsUpdate = true; } i--; continue; }
       const dr = Math.exp(-bits[o + 10] * dt); bits[o + 3] *= dr; bits[o + 5] *= dr; bits[o + 4] = bits[o + 4] * dr - bits[o + 9] * dt;
       bits[o] += bits[o + 3] * dt; bits[o + 1] += bits[o + 4] * dt; bits[o + 2] += bits[o + 5] * dt;
-      const z = Math.min(bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), 0.05 * Math.hypot(bits[o] - camera.position.x, bits[o + 1] - camera.position.y, bits[o + 2] - camera.position.z)), q = i * 16; // (never so near the lens that it's the picture: Old Smoke's was three grey slabs, 12-26)
+      const z = Math.min(bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), 0.025 * Math.hypot(bits[o] - camera.position.x, bits[o + 1] - camera.position.y, bits[o + 2] - camera.position.z)), q = i * 16; // (never so near the lens that it's the picture: Old Smoke's was three grey slabs, 12-26)
       arr[q] = arr[q + 5] = arr[q + 10] = z; arr[q + 1] = arr[q + 2] = arr[q + 4] = arr[q + 6] = arr[q + 8] = arr[q + 9] = arr[q + 3] = arr[q + 7] = arr[q + 11] = 0; arr[q + 15] = 1; arr[q + 12] = bits[o]; arr[q + 13] = bits[o + 1]; arr[q + 14] = bits[o + 2];
     }
     bitMesh.count = live; if (live) bitMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // What's big and rises is smoke, and smoke's no spark: soft, spreading as it goes up, and gone by thinning. (Old Smoke's was
+  // a row of grey lozenges over his head, 12-26.) One more draw, and only while there's any.
+  const PUFFS = 96, puffs = Array.from({ length: PUFFS }, () => ({ t: 0, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, g: 0, drag: 0, spin: 0, turn: 0 })); let puffN = 0, puffs_ = 0;
+  const puffTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d');
+    for (const [a, b, q] of [[16, 17, 13], [11, 12, 9], [21, 11, 9], [20, 21, 9], [10, 20, 8]]) { const w = x.createRadialGradient(a, b, 0, a, b, q); w.addColorStop(0, 'rgba(255,255,255,.42)'); w.addColorStop(0.5, 'rgba(255,255,255,.15)'); w.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = w; x.fillRect(0, 0, 32, 32); }
+    return new THREE.CanvasTexture(cv);
+  })();
+  const puffGeo = new THREE.PlaneGeometry(2, 2), thin = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS), 1); puffGeo.setAttribute('thin', thin);
+  const puffMat = basic({ map: puffTex, side: THREE.DoubleSide }); puffMat.onBeforeCompile = (sh) => { sh.vertexShader = `attribute float thin; varying float vThin;\n${sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvThin = thin;')}`; sh.fragmentShader = `varying float vThin;\n${sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vThin;')}`; };
+  const puffMesh = new THREE.InstancedMesh(puffGeo, puffMat, PUFFS); puffMesh.frustumCulled = false; puffMesh.visible = false; puffMesh.count = 0; puffMesh.setColorAt(0, c3.set(1, 1, 1)); layer.add(puffMesh);
+  const puffQ = new THREE.Quaternion(), ps = V();
+  function smoke(pos, n, color, speed, size, life, g, up, drag) {
+    c3.set(color);
+    for (let i = 0; i < n; i++) {
+      const o = puffs[puffN = (puffN + 1) % PUFFS], a = Math.random() * TAU, u = Math.random() * 2 - 1, v = speed * (0.35 + Math.random() * 0.65), q = Math.sqrt(1 - u * u);
+      o.t = 0; o.life = life * (0.9 + Math.random() * 0.8); o.x = pos.x; o.y = pos.y; o.z = pos.z; o.vx = Math.cos(a) * v * q; o.vy = Math.abs(u) * v * up + 0.4 * up; o.vz = Math.sin(a) * v * q; o.size = size * (0.8 + Math.random() * 0.6); o.g = g; o.drag = drag; o.spin = Math.random() * TAU; o.turn = (Math.random() - 0.5) * 1.2; o.r = c3.r; o.gr = c3.g; o.b = c3.b;
+    }
+  }
+  function puffStep(dt) {
+    let k = 0; const col = puffMesh.instanceColor;
+    for (const o of puffs) {
+      if (o.t >= o.life) continue; o.t += dt; if (o.t >= o.life) continue; const e = o.t / o.life, dr = Math.exp(-o.drag * dt);
+      o.vx *= dr; o.vz *= dr; o.vy = o.vy * dr - o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.spin += o.turn * dt; ps.set(o.x, o.y, o.z);
+      const z = Math.min(o.size * (0.9 + 1.7 * Math.sqrt(e)), 0.05 * ps.distanceTo(camera.position)); // (no nearer the lens than the bits are)
+      puffMesh.setMatrixAt(k, m4.compose(ps, puffQ.copy(camera.quaternion).multiply(v4.setFromAxisAngle(zed, o.spin)), v1.setScalar(z))); col.setXYZ(k, o.r, o.gr, o.b); thin.setX(k, 0.95 * Math.min(1, e * 8) * (1 - e) ** 0.8); k++;
+    }
+    puffMesh.count = k; puffMesh.visible = k > 0; if (k || puffs_) puffMesh.instanceMatrix.needsUpdate = col.needsUpdate = thin.needsUpdate = true; puffs_ = k;
   }
 
   // rings on the ground: a wide blow is coming here. The edge is where it ends and the inside fills as it falls. Laid on the land.
@@ -928,11 +988,12 @@ function makeFx(X, { hurt, strike, foes }) {
     if (v1.z < 0 && q < -v1.z) { o.m.position.copy(o.rim); return; }
     v1.set((v1.x / q) * 0.9, (v1.y / q) * 0.9, -1).applyQuaternion(q4).add(camera.position); o.m.position.copy(v1); o.m.scale.setScalar(0.13 * (0.6 + 0.6 * Math.sqrt(o.t / o.dur)));
   }
-  const qi = new THREE.Quaternion();
+  const qi = new THREE.Quaternion(), UPS = V(0, 1, 0);
   function draw() {
     let k = 0; q4.copy(camera.quaternion);
     for (const f of foes) {
-      if (!f.rig.root.visible) continue;
+      const over = f.alt > 0.6 && f.mv?.m.t === 'dive'; if (!f.rig.root.visible && !over) continue;
+      if (k < 24 && over) { const r = f.rig.wide * f.sz * (1.6 - Math.min(0.5, f.alt * 0.1)); shade.setMatrixAt(k++, m4.compose(v1.set(f.pos.x, f.ground + 0.05, f.pos.z), qi.setFromAxisAngle(UPS, f.face), s3.set(r * 1.7, 1, r * 0.62))); continue; } // coming over: the whole spread of its wings goes across the grass ahead of it
       if (k < 24) { const r = f.rig.wide * f.sz * Math.max(0.45, 1 - f.alt * 0.16); shade.setMatrixAt(k++, m4.compose(v1.set(f.pos.x, f.ground + 0.04, f.pos.z), flat4, s3.set(r, 1, r))); }
     }
     shade.count = k; if (k) shade.instanceMatrix.needsUpdate = true;
@@ -942,7 +1003,7 @@ function makeFx(X, { hurt, strike, foes }) {
   const v4 = new THREE.Quaternion(), zed = V(0, 0, 1);
 
   function update(dt) {
-    bitStep(dt); shotStep(dt); pinStep(dt); fireStep(dt);
+    bitStep(dt); puffStep(dt); shotStep(dt); pinStep(dt); fireStep(dt);
     for (const o of rings) if (o.on) { o.t += dt; const k = clamp(o.t / o.dur); if (k >= 1 && !o.hold) { o.end(); continue; } o.edge.material.opacity = 0.55 + 0.4 * k; o.fill.material.opacity = 0.16 + 0.26 * k; const z = o.r * k; o.fill.scale.set(Math.max(0.01, z), k, Math.max(0.01, z)); }
     for (const o of flashes) if (o.m.visible) { o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.m.visible = false; continue; } o.m.scale.setScalar(o.size * (0.45 + 0.75 * Math.sqrt(k))); o.m.material.opacity = 1 - k * k; }
     for (const o of halos) if (o.m.visible) { o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.m.visible = false; continue; } o.m.scale.setScalar(o.size * (0.25 + 0.85 * Math.sqrt(k))); o.m.material.opacity = 0.9 * (1 - k); }

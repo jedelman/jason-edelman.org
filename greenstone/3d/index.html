@@ -67,6 +67,8 @@ ul { list-style: none; }
 #acorns b { font-weight: 400; font-size: 1.15rem; color: var(--weld); }
 #acorns.taken { color: #ff8d6e; animation: gasp .6s ease-out; transform-origin: 0 50%; }
 #acorns.taken b { color: #ff8d6e; font-size: 1.45rem; }
+#acorns.none svg { filter: grayscale(1); opacity: .6; } /* she has gone to throw one, and there aren't any */
+#acorns.none span { font-size: 2.3rem; line-height: .6; }
 #bell { width: 66px; margin: 2px 0 0 2px; }
 #bell svg { width: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(12,9,6,.6)); }
 
@@ -115,6 +117,14 @@ ul { list-style: none; }
 #boss .bar u { position: absolute; inset: 3px; height: auto; background: #ffe9a8; transition: transform .7s ease-out .3s; }
 #boss .bar i { position: relative; }
 .bossed #foot { bottom: calc(var(--b) + 34px + 3.6rem); }
+/* where she's standing where the boxes stand, or whoever she's fighting is (ui.js, footing) */
+#foot.low.low.low { bottom: calc(var(--b) + 10px); }
+.bossed #foot.low.low.low { bottom: calc(var(--b) + 36px); }
+#foot.right.right.right { left: 52vw; justify-items: end; }
+#foot.left.left.left { right: 52vw; justify-items: start; }
+#foot.high.high.high { bottom: auto; top: calc(var(--t) + 11vh); }
+/* a place's name in the air over the place, far off (ui.js, signs) */
+#sign { left: 0; top: 0; font: clamp(1.25rem, .95rem + 1.5vmin, 1.8rem)/1.05 var(--names); color: #f3ecd8; text-shadow: 0 0 9px rgba(20,16,12,.8), 0 0 3px rgba(20,16,12,.85), 0 2px 2px rgba(20,16,12,.6); letter-spacing: .03em; white-space: nowrap; will-change: transform, opacity; }
 
 /* words in the middle: a piece found, a captain down. Above the dark when she falls. */
 #fade { position: fixed; inset: 0; background: #0d0906; opacity: 0; pointer-events: none; }
@@ -202,6 +212,10 @@ ul { list-style: none; }
 .row.apart { position: relative; margin-top: 19px; } /* a long sleep: not to be taken for the next thing down */
 .row.apart::before { content: ''; position: absolute; left: min(.7em, 15px); right: min(.7em, 15px); top: -11px; border-top: 3px dashed var(--linen-dim); }
 /* By a fire the card stands on its foot and every row's of a size: whatever is written over them or under one of them, none of them moves under a thumb. */
+/* and where there's somebeast under it (ui.js, aside) */
+#menu.slim { width: min(31rem, 42vw); right: max(var(--r), 2vw); }
+#menu.slim.other { right: auto; left: max(var(--l), 2vw); }
+#menu.low { top: auto; bottom: calc(var(--b) + 14px); transform: none; }
 #menu.fire { top: auto; bottom: max(calc(var(--b) + 14px), calc(50vh - 17rem)); width: min(33rem, calc(100vw - var(--l) - var(--r))); transform: none; }
 #menu.fire .row { min-height: 4.3rem; }
 #menu.fire .row small { font-size: 1.03rem; }
@@ -224,6 +238,7 @@ ul { list-style: none; }
 #tale p + p { margin-top: .5em; }
 #tale .lead { margin: 0 0 1.3rem; padding: 0 0 1.1rem; border-bottom: 3px dashed var(--linen-dim); }
 #tale .lead p { font-size: 1.42rem; line-height: 1.3; }
+#tale .lead cite + p { margin-top: .7em; }
 #tale .lead cite { display: block; margin-top: .15em; font: 1.2rem/1.1 var(--names); color: var(--madder); }
 .things { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1rem 1.8rem; }
 .things li { display: grid; grid-template-columns: 52px 1fr; gap: .8rem; align-items: start; }
@@ -248,13 +263,6 @@ ul { list-style: none; }
 .bowls { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 0 .5rem; border-bottom: 5px solid #7c4f26; margin-bottom: 1.3rem; }
 .bowls svg { width: 46px; height: 40px; }
 .seen li { font-size: 1.22rem; line-height: 1.38; max-width: 38em; padding: .32em 0; text-wrap: pretty; }
-.seen li q { quotes: none; display: block; color: var(--woad); }
-.seen li q.open { color: var(--madder); }
-.seen li .a { display: block; color: var(--ink-old); padding-left: 1.2em; }
-.seen li.knot { position: relative; padding-left: 1.1em; }
-.seen li.knot q { position: relative; padding: .14em 0; }
-.seen li.knot::before { content: ''; position: absolute; left: .26em; top: 1.05em; bottom: 1.05em; border-left: 2px solid var(--woad); }
-.seen li.knot q::before { content: ''; position: absolute; left: -1.02em; top: .62em; width: .42em; height: .42em; border-radius: 50%; background: var(--woad); }
 .keys { display: grid; grid-template-columns: max-content 1fr; gap: .5em 1.1em; align-items: center; font-size: 1.18rem; }
 .keys dd { line-height: 1.25; }
 #tale .quiet { font-size: 1.02rem; color: var(--ink-old); margin-top: 1.6em; }

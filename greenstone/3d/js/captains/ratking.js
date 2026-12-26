@@ -78,6 +78,11 @@ function body() {
   Object.defineProperty(rig, 'n', { get: bound });
   rig.bind = () => { first = true; all((q) => { q.bound = true; q.sat = 0; q.on = null; q.r.root.visible = true; }); };
   rig.loose = (at) => { let best = rig.puller?.bound ? rig.puller : null, bd = best ? -1 : 9; for (const q of rats) if (q.bound) { const d = Math.abs(wrap(q.face)); if (d < bd) { bd = d; best = q; } } if (!best) return null; best.bound = false; best.sat = 0; world(best); best.tx = at.x; best.tz = at.z; pot(best, false); return best; };
+  /** She's right behind some of them, from where the lens is: those thin a little more than the rest, but for the one whose blow it is. (She couldn't be told from the rats in 6 pictures of 21, 12-26.) */
+  rig.thins = (dt, lens, her, off) => all((q) => {
+    let want = 1; if (!off) { world(q); const lx = her.x - lens.x, lz = her.z - lens.z, L = lx * lx + lz * lz || 1, t = ((q.wx - lens.x) * lx + (q.wz - lens.z) * lz) / L, side = Math.abs((q.wx - lens.x) * lz - (q.wz - lens.z) * lx) / Math.sqrt(L), near = Math.hypot(q.wx - her.x, q.wz - her.z); if (t > 0 && t < 0.97 && near < 2.6) want = 1 - (rig.front === q && rig.foe?.mv?.st === 'w' ? 0.2 : 0.5) * (1 - clamp((side - 0.55) / 0.35)); }
+    const m = q.r.mesh.material; q.thin = (q.thin ?? 1) + (want - (q.thin ?? 1)) * Math.min(1, dt * 9); m.opacity = q.thin > 0.98 ? 1 : q.thin;
+  });
   const world = (q) => { const s = Math.sin(root.rotation.y), c = Math.cos(root.rotation.y); q.wx = root.position.x + q.x * c + q.z * s; q.wz = root.position.z - q.x * s + q.z * c; };
   rig.where = () => rats.map((q) => { world(q); return q.bound ? 0 : [+q.wx.toFixed(2), +q.wz.toFixed(2)]; });
   rig.lay = (l) => rats.forEach((q, i) => { const w = l?.[i]; q.bound = !w; if (w) { q.wx = q.tx = w[0]; q.wz = q.tz = w[1]; q.sat = 9; } });
@@ -206,8 +211,9 @@ export default (X) => {
     },
     begin(f) { thin(f); f.whole(); f.rig.foe = f; f.rig.mood = null; f.rig.bind(); width(f); me.order = ['round', 'rush', 'swing']; if (!met) greet(); me.gone = gone(); if (me.gone) slip(f); },
     falls(f) { her.flag('captains/sat/ratking', f.rig.where()); return null; },
-    end(f, won) { me.order = []; if (!f) return; if (won) her.flag('captains/sat/ratking', f.rig.where()); else { f.rig.bind(); width(f); } },
+    end(f, won) { me.order = []; if (!f) return; f.rig.thins?.(1, X.camera.position, X.P.pos, true); if (won) her.flag('captains/sat/ratking', f.rig.where()); else { f.rig.bind(); width(f); } },
     step(dt, f) {
+      f.rig.thins?.(dt, X.camera.position, X.P.pos, !f.alive);
       if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
       if (f.mv || f.stun > 0) me.quiet = 0; else if ((me.quiet = (me.quiet || 0) + dt) > 2.5) me.order.length = 0; // she won't come near enough for what was to be next: then it's whatever reaches her
       const out = N - f.rig.n; f.rig.pull = out < 3 ? Math.atan2(WALL[out].x - f.pos.x, WALL[out].z - f.pos.z) : null; if (f.alive && out < 3 && f.life < f.maxLife * SLIP[out]) { // a tail's out of the knot

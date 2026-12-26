@@ -106,14 +106,16 @@ export function falling(f, dt) { // from there to there, while the count of the 
 }
 
 /** Beaten, and sat there: what he says to nobeast, one at a time, when it's quiet and she's by. `aloud`: idle, before he's
- *  been spared (once she has gone off and come back), then spared, and at the Library turned. */
+ *  been spared (once she has gone off and come back), then spared, and at the Library turned. A line that's only so while
+ *  something is as it is comes with a way to ask: [text, when]. When it isn't, it's passed over. */
+export const lying = (X, id) => () => { const p = X.G.at(id); return !!p && p === X.G.at(); }; // still on the ground where they both are
 export function mutters(X, id, aloud) {
   const said = (k) => X.body.flag(`captains/said/${id}/${k}`) || 0; let off = false, hush = 0;
   X.bus.on('spared', (e) => { if (e.id === id) hush = 5; });
   return (c, dt) => {
     const p = X.P.pos, d = Math.hypot(p.x - c.restPos.x, p.y - c.restPos.y, p.z - c.restPos.z), m = X.sys.murmur, k = c.restAt === 'place/library' ? 'turned' : X.G.one(`captain/${id}`, 'sparedBy') === 'player/page' ? 'spared' : 'idle'; if (d > 12) off = true; hush -= dt;
     if (d > 7.5 || hush > 0 || !aloud[k] || !m || m.now || m.quiet > 0 || X.ui.modal || X.view || X.sys.combat?.inFight || (k === 'idle' && !off)) return;
-    const n = said(k), l = aloud[k][n]; if (l && X.sys.captains.voice(id, l, { key: `${k}${n}`, over: false, through: false, r: 9 })) X.body.flag(`captains/said/${id}/${k}`, n + 1);
+    let n = said(k); while (Array.isArray(aloud[k][n]) && !aloud[k][n][1]()) n++; const l = [aloud[k][n]].flat()[0]; if (l && X.sys.captains.voice(id, l, { key: `${k}${n}`, over: false, through: false, r: 9 })) X.body.flag(`captains/said/${id}/${k}`, n + 1);
   };
 }
 

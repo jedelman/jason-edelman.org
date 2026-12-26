@@ -29,6 +29,7 @@ const WORDS = {
   shelf: ['First put the ledger on the shelf, with the others.', 'new'], left: ['The fox’s ledger is still up at the Granary.', 'new'],
   again: ['Ring her again', 'new'], sit: ['Sit down', 'new'], pages: ['Read what Rue’s writing', 'new'], set: ['Set {it} on the shelf', 'finds.js'],
   hang: ['Hang the lid on the rail', 'new'], unhang: ['Take the lid down', 'new'], lay: ['Lay the porter’s blade on the bench', 'new'], unlay: ['Take the porter’s blade', 'new'],
+  nail: ['Hand him a nail', 'new'], // Tally, up his ladder in the snow. He looks at it
   end: [["Even the rats came. Nobeast counted the plates.", 'v1']], // the rest of v1's page is what she has just watched
   sits: { ninefold: ['They don’t look at the floor here. I was passed the cheese.', 'new'], oldsmoke: ['They had me light the candles.', 'new'] },
   pass: ['Once more to skip it.', 'new'],
@@ -188,6 +189,7 @@ export default function make(X) {
       } }, ![3, 4, 6].includes(i % 8));
     }
     for (let i = 0; i < 38; i++) { const x = T.x0 + 0.75 + (i >> 1) * 1.12 + (i % 2) * 0.3, s = i % 2 ? 1 : -1; if (x > T.x1 - 0.3 || (s > 0 && (Math.abs(x - HERS - 1) < 1.1 || Math.abs(x - HERS + 1) < 0.5))) continue; lot(x, () => D.stem(cloth, x, top, T.z + s * 0.5, 0.1, 0.17, 0.08, C(i % 3 ? 0xa86a34 : 0xc8b8a0), { n: 7, solid: false, cap: C(0xc89a50) })); }
+    B.stem(wood, PLACE.x, 0, PLACE.z, 0.24, 0.2, SEAT - 0.02, C(0x7a5834), { n: 6, solid: false, cap: C(0x96704a) }); // a stool, at the far end
     // lanterns over it, on a cord from pole to pole
     const poles = [T.x0 - 0.09, -10.95, T.x1 + 0.09], H = 3.3; // (the middle one's between Gnaw and the rats, and not before her)
     for (const x of poles) { E.stem(wood, x, 0, T.z + 0.02, 0.08, 0.06, H, C(0x7a5c38), { n: 5 }); }
@@ -196,10 +198,10 @@ export default function make(X) {
     feast = group(B); dress = group(E); linen = group(Q); food = group(D); feast.add(dress, linen, food); feast.visible = false; layer.add(feast); X.ground.push({ bvh: B.bvh(), on: () => feast.visible }, { bvh: E.bvh(), on: () => feast.visible && dress.visible });
     for (const w of wicks) { w.mesh = (w.on === dress_ ? dress : food).children.find((m) => m.material === WICK); w.was = w.mesh.geometry.attributes.color.array.slice(w.a * 3, w.b * 3); }
     for (const m of food.children) { m.geometry.computeBoundingSphere(); m.userData.y = Float32Array.from({ length: m.geometry.attributes.position.count }, (_, v) => m.geometry.attributes.position.getY(v)); }
-    // Tally's book, open before her: page after page of his strokes, four and a bar across them; and the stick, in the two halves it ends as
+    // Tally's book, open before her, with nothing in it: his strokes went off its pages when she put it on its shelf (finds.js). And the stick, in the two halves it ends as
     const pages = (K, c, w, d, paper) => { K.box(cloth, 0, 0, 0, w, 0.05, d, C(c), { solid: false }); for (const s of [-1, 1]) K.box(cloth, s * w * 0.24, 0.05, 0, w * 0.45, 0.06, d * 0.88, C(paper), { solid: false }); };
     const K = new Builder(); pages(K, 0x6a2018, 1.1, 0.76, 0xf4ead0);
-    for (const s of [-1, 1]) for (let r = 0; r < 4; r++) for (let g = 0; g < 2; g++) { const x = s * 0.265 + (g - 0.5) * 0.2, z = -0.24 + r * 0.16; for (let k = 0; k < 4; k++) K.box(cloth, x - 0.06 + k * 0.04, 0.111, z, 0.014, 0.004, 0.1, C(0x3a2418), { solid: false }); if (s < 0 || r < 3) K.box(cloth, x, 0.114, z, 0.19, 0.004, 0.016, C(0x9a2418), { solid: false, ry: 0.42 }); }
+    for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) K.box(cloth, s * (0.2 + k * 0.02), 0.11 + k * 0.006, 0, 0.42 - k * 0.05, 0.006, 0.64 - k * 0.012, C([0xe6dabb, 0xf0e6cc, 0xf8f0da][k]), { solid: false }); K.box(cloth, s * 0.035, 0.112, 0, 0.05, 0.014, 0.66, C(0xc8b890), { solid: false }); } K.box(cloth, 0.012, 0.128, 0.2, 0.022, 0.004, 0.44, C(0xa83226), { solid: false }); // clean paper, and the ribbon
     book = new THREE.Mesh(K.meshes()[0].geometry, cloth); book.position.set(HERS + 0.95, top, T.z + 0.14); book.rotation.y = 0.12; feast.add(book);
     // the Library's own, that Rue's writing in: one page done, and the other begun
     const R = new Builder(); pages(R, 0x3a5a3a, 0.8, 0.56, 0xf8f0d8); for (let k = 0; k < 9; k++) R.box(cloth, k < 6 ? -0.19 : 0.19, 0.111, -0.18 + (k % 6) * 0.068, k === 8 ? 0.13 : 0.3 - (k * 5 % 3) * 0.03, 0.004, 0.014, C(0x2a2a3a), { solid: false }); R.stem(cloth, 0.52, 0, -0.12, 0.05, 0.045, 0.09, C(0x20242e), { n: 6, solid: false, cap: true });
@@ -247,9 +249,9 @@ export default function make(X) {
   }
   const out = (id) => { const q = X.sys.companions?.all?.get(`captain/${id}`); return !!q?.able && q.mode !== 'table' && !play; }; // walking with her, or on somebeast's stool: companions.js has him
   function capHome(id, s = capSeat(id)) {
-    const c = capOf(id);
+    const c = capOf(id); let e = extra.get(id); if (c?.rest && e) e.root.visible = false; // (his own file has drawn him since: there aren't two of him)
     if (c?.rest) { if (c.restAt !== LIBRARY || out(id)) return; if (c.rest.sat && (c.rest.root.position.x !== s.x || c.rest.root.position.z !== s.z)) c.rest.sat = false; /* the adder lays its coils once, where it's put: put again, it lays them again */ c.rest.root.position.set(s.x, s.y, s.z); c.rest.root.rotation.y = s.face; c.restPos = c.rest.root.position; return; }
-    let e = extra.get(id); if (!e) { e = capRig(id); layer.add(e.root); extra.set(id, e); } e.root.position.set(s.x, s.y, s.z); e.root.rotation.y = s.face; e.root.visible = true;
+    if (!e) { e = capRig(id); layer.add(e.root); extra.set(id, e); } e.root.position.set(s.x, s.y, s.z); e.root.rotation.y = s.face; e.root.visible = true;
   }
 
   // ================================================================ the days after
@@ -343,16 +345,39 @@ export default function make(X) {
   /** Tally, up a ladder with a pencil behind his ear, seeing to the eave. Nobeast has asked him how many pegs it took. */
   function ladder() {
     if (mending) return mending;
-    const L = small((B, m) => { const top = V(0, 3.35, 0.0), foot = V(0, 0, -0.95); for (const s of [-0.24, 0.24]) B.limb(m, V(s, foot.y, foot.z), V(s, top.y + 0.25, top.z + 0.07), 0.045, 0.04, C(0xb8905a), { n: 4 }); for (let k = 1; k < 10; k++) { const u = k / 10; B.limb(m, V(-0.24, 3.35 * u, -0.95 * (1 - u)), V(0.24, 3.35 * u, -0.95 * (1 - u)), 0.028, 0.028, C(0x9a7444), { n: 4 }); } });
+    const L = small((B, m) => { const top = V(0, 3.35, 0.0), foot = V(0, 0, -0.95); for (const s of [-0.24, 0.24]) B.limb(m, V(s, foot.y, foot.z), V(s, top.y + 0.25, top.z + 0.07), 0.045, 0.04, C(0xb8905a), { n: 4 }); for (let k = 1; k < 10; k++) { const u = k / 10; B.limb(m, V(-0.24, 3.35 * u, -0.95 * (1 - u)), V(0.24, 3.35 * u, -0.95 * (1 - u)), 0.028, 0.028, C(0x9a7444), { n: 4 }); }
+      B.stem(m, -0.66, 0, -1.2, 0.15, 0.18, 0.3, C(0x86653f), { n: 8, solid: false, cap: C(0x4a4a4c) }); for (const y of [0.07, 0.23]) B.stem(m, -0.66, y, -1.2, 0.166 + y * 0.09, 0.17 + y * 0.09, 0.03, C(0x4e4e50), { n: 8, solid: false }); for (let k = 0; k < 7; k++) { const a = k * 2.4, x = -0.66 + Math.cos(a) * 0.09, z = -1.2 + Math.sin(a) * 0.09; B.limb(m, V(x, 0.28, z), V(x + Math.cos(a) * 0.05, 0.42 + (k % 3) * 0.03, z + Math.sin(a) * 0.05), 0.014, 0.022, C(k % 2 ? 0xb8bcc0 : 0x9a9ea2), { n: 3, end: true }); } }); // and a keg of nails at the foot of it
     L.position.set(LADDER[0], 0, LADDER[1]); layer.add(L);
     const rig = capRig('tally'), pencil = small((B, m) => { B.limb(m, V(0, 0, -0.13), V(0, 0, 0.11), 0.017, 0.017, C(0xd8a838), { n: 5 }); B.limb(m, V(0, 0, 0.11), V(0, 0, 0.16), 0.017, 0.003, C(0x2a2420), { n: 5 }); });
     const ham = small((B, m) => { B.limb(m, V(0, 0.1, 0), V(0, -0.32, 0), 0.026, 0.026, C(0x9a7444), { n: 4 }); B.box(m, 0, -0.42, 0, 0.09, 0.1, 0.24, C(0x6a6a68), { solid: false, bottom: true }); });
-    rig.arm?.(false); rig.stick?.(false); if (rig.j.head) { rig.j.head.add(pencil); pencil.position.set(0.2, 0.3, 0.02); pencil.rotation.set(0.25, -0.12, 0); } if (rig.j.handR) { rig.j.handR.add(ham); ham.rotation.x = -1.3; }
+    rig.arm?.(false); rig.stick?.(false); if (rig.j.head) { rig.j.head.add(pencil); pencil.position.set(0.2, 0.3, 0.02); pencil.rotation.set(0.25, -0.12, 0); } if (rig.j.handL) { rig.j.handL.add(ham); ham.rotation.x = -1.3; }
     layer.add(rig.root); return (mending = { L, rig, t: 0, pencil, act: { a: 'climb' }, s: { speed: 0, run: 0, act: null, look: undefined } });
+  }
+  /** In winter she can hand him one, from the keg. He looks at it, and his paw goes up for the pencil; and it comes down again without it, and he knocks the nail in. Once. */
+  const UP_ = [LADDER[0] - 0.82, 0, LADDER[1] - 1.85], nail_ = small((B, m) => { B.limb(m, V(0, -0.12, 0), V(0, 0.1, 0), 0.006, 0.017, C(0xd0d4d8), { n: 4 }); B.stem(m, 0, 0.1, 0, 0.04, 0.04, 0.018, C(0xe4e8ea), { n: 6, solid: false, cap: true }); }); nail_.scale.setScalar(1.6); nail_.visible = false; layer.add(nail_);
+  const mayNail = () => !play && over() && X.sky.season === 'season/winter' && !!mending?.rig.root.visible && !body.flag('story/nail');
+  function nail() {
+    if (!mayNail()) return; const [x, , z] = UP_, m = mending; ladder(); body.flag('story/nail', 1);
+    begin({
+      id: 'nail', cut: true, morning: true, kind: 'watch', len: 7.4, stand: [x, lib.height(x, z), z, Math.atan2(LADDER[0] - x, LADDER[1] - 1 - z)], yaw: cam.yaw,
+      shots: [shot(0, 1.9, [LADDER[0] - 3.7, 2.5, LADDER[1] - 3.9], [LADDER[0] - 0.15, 1.85, LADDER[1] - 1.05], [LADDER[0] - 3.5, 2.55, LADDER[1] - 3.7], [LADDER[0] - 0.15, 1.95, LADDER[1] - 1.05], { back: 0.1 }), shot(1.9, 7.6, [LADDER[0] - 2.75, 2.85, LADDER[1] - 2.45], [LADDER[0] - 0.4, 2.92, LADDER[1] - 1.1], [LADDER[0] - 2.4, 2.9, LADDER[1] - 2.25], [LADDER[0] - 0.4, 2.95, LADDER[1] - 1.05], { back: 0.1 })],
+      steps: [[0.2, () => pose('offer')], [1.55, () => pose('watch')], [1.35, () => X.sys.sound?.cue?.('knock', { k: 0.25 }, m.rig.root.position)]].sort((a, b) => a[0] - b[0]),
+      end() { nail_.visible = false; m.t = 0; },
+    });
+  }
+  const pageHand = V(0, 0, 0), hisHand = V(0, 0, 0);
+  function handed(t, m) { // his side of it, over the top of his standing there
+    const j = m.rig.j, k = (a, b) => sm((t - a) / (b - a)), turn = k(0.25, 0.8) * (1 - k(5.4, 5.95)), down = k(0.5, 1.15) * (1 - k(1.5, 2.2)), up = k(1.5, 2.2) * (1 - k(5.4, 5.95)), ear = k(3.3, 3.9) * (1 - k(4.7, 5.3)), hit = t > 6 ? Math.max(0, Math.sin((t - 6) * 6.6)) : 0, rest = turn * (1 - ear);
+    arms(j, -2.2 + 1.5 * rest - 0.15 * ear + hit * 0.7, 0.15 + 0.3 * ear, -0.7 + 0.3 * rest - 1.3 * ear - hit * 0.5, -2.35 + 2.0 * down + 1.2 * up, -0.2 - 0.25 * down + 0.3 * up, -0.35 - 0.75 * up);
+    m.rig.root.rotation.y = -0.95 * turn; if (j.chest) { j.chest.rotation.y = -0.45 * turn; j.chest.rotation.x += 0.15 * down; } if (j.head) j.head.rotation.set(-0.3 + 0.45 * turn + 0.35 * down + 0.2 * up, -0.35 * turn + 0.15 * up, -0.14 * up * (1 - ear));
+    m.rig.root.updateMatrixWorld(true); j.handR?.getWorldPosition(hisHand); X.page.rig.j.handR.getWorldPosition(pageHand);
+    nail_.visible = t > 0.35 && t < 6.75; nail_.position.lerpVectors(pageHand, hisHand, k(1.2, 1.42)); nail_.position.y += 0.1; nail_.rotation.set(t > 1.4 ? -0.15 * up : 0.3, 0.4, -0.25 * up + 0.5 * k(5.5, 5.95));
+    if (hit > 0.97 && !m.hit) { m.hit = true; X.sys.sound?.cue?.('knock', { k: 1 }, m.rig.root.position); } else if (hit < 0.5) m.hit = false;
   }
   function mend(dt) { // knocks a peg in, looks at it, and knocks it again
     const m = mending; m.t += dt; const u = m.t % 7.2, hit = u < 3.2 ? Math.max(0, Math.sin(u * 5.9)) : 0, j = m.rig.j; m.s.act = null; m.rig.pose(dt, m.s); m.rig.root.position.set(LADDER[0], 0.72, LADDER[1] - 1.0); m.rig.root.rotation.y = 0; m.rig.root.rotation.x = 0.06;
-    arms(j, -2.35, 0.2, -0.35, -2.2 + hit * 0.7, -0.15, -0.7 - hit * 0.5); if (j.head) j.head.rotation.x = -0.35 + (u > 4.6 && u < 6 ? 0.2 : 0); if (j.head) j.head.rotation.z = u > 4.6 && u < 6 ? 0.25 : 0; if (j.legL) { j.legL.rotation.x = -0.55; j.shinL.rotation.x = 0.8; j.legR.rotation.x = 0.0; j.shinR.rotation.x = 0.15; }
+    arms(j, -2.2 + hit * 0.7, 0.15, -0.7 - hit * 0.5, -2.35, -0.2, -0.35); if (j.head) j.head.rotation.x = -0.35 + (u > 4.6 && u < 6 ? 0.2 : 0); if (j.head) j.head.rotation.z = u > 4.6 && u < 6 ? 0.25 : 0; if (j.legL) { j.legL.rotation.x = -0.55; j.shinL.rotation.x = 0.8; j.legR.rotation.x = 0.0; j.shinR.rotation.x = 0.15; }
+    if (play?.id === 'nail') { handed(play.t, m); return; }
     if (u < 3.2 && hit > 0.97 && !m.hit) { m.hit = true; const d = m.rig.root.position.distanceTo(P.pos); if (d < 22) X.sys.sound?.cue?.('knock', { k: 1 }, m.rig.root.position); } else if (hit < 0.5) m.hit = false;
   }
   function task(b, w, winter) {
@@ -389,6 +414,11 @@ export default function make(X) {
   const sitting = () => stool && X.sys.combat?.me?.act === 'sit' && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.35;
   function sitDown() { X.stand(v1.copy(STOOL)); P.face = Math.PI; X.sys.combat?.act?.('sit'); stool = true; if (feast) armsOff(); }
   /** Down off it, and out from between them to where there's room, with the lens come round behind her: there's a fox on one side and a rat on the other. */
+  /** The first she sees when her hands are her own again is herself, at the table, with him beside her; and it draws back to everybeast when she stirs, or by itself. */
+  function facing() {
+    const E = V(HERS + 1.0, 1.72, T.z - 0.55), L = V(HERS + 0.42, 1.0, T.z + 1.15); let t = 0, k = 1, off = false, yaw; m1.lookAt(E, L, UP); const Q = new THREE.Quaternion().setFromRotationMatrix(m1);
+    const mine = X.view = (c, dt) => { yaw ??= cam.yaw; t += dt; off = off || t > 4.2 || !sitting() || Math.hypot(...X.input.move) > 0.3 || Math.abs(cam.yaw - yaw) > 0.03; if (off) k = calm?.matches ? 0 : Math.max(0, k - dt / 1.6); if (k <= 0) { if (X.view === mine) X.view = null; return; } const u = sm(k); c.position.lerp(E, u); c.quaternion.slerp(Q, u); };
+  }
   function getUp() { P.face = Math.PI; X.ride({ kind: 'fall', look: V(STOOL.x, 0, T.z), pts: [[V(HERS + 0.25, SEAT + 0.12, T.z + 1.75), 3.4], [V(HERS + 0.8, 0.01, T.z + 3.1), 3.4]] }); cam.yaw = 0.95; cam.pitch = 0.3; cam.lookT = 0; }
   function armsOff() { const g = gear(), on = sitting(); if (!on) { stool = false; if (!play && feast?.visible && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.6) getUp(); } if (g) { g.blade = !on && !!X.sys.combat?.gear?.blade; g.lid = !on && !!X.sys.combat?.gear?.lid; g.shard = !on && !!X.sys.combat?.gear?.shard; } if (kit) { kit.visible = on && feast.visible; for (const m of kit.children) m.visible = G.holds(m.userData.of); } }
   const RUE = 'npc/rue'; let rue = null, shut = null, porter = null, laid = false; // people.js's own Rue, moved up to the table: her words and all she knows come with her
@@ -510,7 +540,7 @@ export default function make(X) {
   const eye = V(0, 0, 0), at = V(0, 0, 0), S = { heave: 0 };
   /** Run one. { id, len, shots, steps, start(), step(t, dt), end() } */
   function begin(sc) {
-    play = { t: 0, i: 0, ...sc }; asked = 0; hush(); bare(true); X.lock = null; dark = 1;
+    play = { t: 0, i: 0, ...sc }; asked = 0; hush(); bare(true); X.lock = null; dark = sc.cut ? 0 : 1; // cut: straight to it, and straight back, and one press is enough
     still(sc.kind || 'sit', sc.stand); play.start?.(); X.view = view;
   }
   /** Everybeast out of the way of a scene. One that's walking with her finishes what it's saying first, or its words would stand under the whole of it. */
@@ -528,17 +558,18 @@ export default function make(X) {
   function finish(skipped) {
     const sc = play; if (!sc) return;
     for (; sc.i < sc.steps.length; sc.i++) if (sc.steps[sc.i][2]) sc.steps[sc.i][1](true);
-    play = null; X.view = null; if (skipped) dark = 1;
+    play = null; X.view = null; zoom(FOV); if (skipped && !sc.cut) dark = 1;
     sc.end?.(skipped);
-    if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(sc.seen); }
+    if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(sc.seen, sc.yaw); }
   }
   /** The ordinary camera, put behind her at once, so it's there when the dark lifts; or, with the hearth behind her, on the side the last of it was `seen` from. */
-  function settle(seen) { const h = (cam.pitch = stool ? 0.5 : 0.32); cam.yaw = stool ? P.face + 0.75 : seen ? Math.atan2(seen[0] - P.pos.x, seen[1] - P.pos.z) : P.face + Math.PI; /* on her stool, over the table from her: her face, him beside her, and the folk on their cloths behind */ cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(h) * cam.dist, P.pos.y + 1 + Math.sin(h) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(h) * cam.dist); }
+  function settle(seen, yaw) { const h = (cam.pitch = stool ? 0.5 : 0.32); cam.yaw = yaw !== undefined ? yaw : stool ? P.face + 0.75 : seen ? Math.atan2(seen[0] - P.pos.x, seen[1] - P.pos.z) : P.face + Math.PI; /* on her stool, over the table from her: her face, him beside her, and the folk on their cloths behind */ cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(h) * cam.dist, P.pos.y + 1 + Math.sin(h) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(h) * cam.dist); }
   const PRESS = ['act', 'strike', 'heavy', 'roll', 'ok', 'back', 'menu', 'sip', 'item', 'map', 'lock'];
   let asked = 0; const pressed = () => PRESS.some((k) => input.hit[k]) || (input.mode === 'touch' && input.any);
   function run(dt) {
     const sc = play, was = sc.t; sc.t += dt; hush();
-    asked -= dt; if (was > 1 && pressed()) { input.hit = {}; if (asked > 0) { asked = 0; finish(true); return; } asked = 3; } // a stray tap isn't enough: it takes two
+    if (sc.cut && was > 0.25 && pressed()) { input.hit = {}; if (sc.pass) sc.pass(); else finish(true); return; }
+    asked -= dt; if (!sc.cut && was > 1 && pressed()) { input.hit = {}; if (asked > 0) { asked = 0; finish(true); return; } asked = 3; } // a stray tap isn't enough: it takes two
     input.hit = {}; // what she presses in a scene is for the scene
     while (play === sc && sc.i < sc.steps.length && sc.steps[sc.i][0] <= sc.t) sc.steps[sc.i++][1](false);
     if (play !== sc) return;
@@ -548,8 +579,9 @@ export default function make(X) {
   // The lens. Held upright, a phone sees less to either side, so it stands further back along the same line, as far as
   // there's room for.
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); // each shot is held, then, and the cuts are all that's left
+  const FOV = camera.fov, zoom = (f) => { if (camera.fov === f) return; camera.fov = f; camera.updateProjectionMatrix(); }; // (a long glass, for what's across the yard)
   function view() {
-    const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q;
+    const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q; zoom(s.fov || FOV);
     const k = calm?.matches ? 0.5 : sm((sc.t - s.t0) / (s.t1 - s.t0)), e = s.to ? s.to : s.eye, l = s.on || s.at;
     if (s.fn) s.fn(calm?.matches ? (s.t1 - s.t0) * 0.6 : sc.t - s.t0, eye, at); else { eye.set(...s.eye).lerp(v1.set(...e), k); at.set(...s.at).lerp(v1.set(...l), k); }
     const thin = Math.max(0, 1.25 - camera.aspect), tall = thin * (s.back ?? 0.75); if (thin && s.pan) { const x = (s.pan[0] + (s.pan[1] - s.pan[0]) * k) * Math.min(1, thin * 1.3); eye.x += x; at.x += x * 1.4; } /* pan: or along them, if there's no room to stand back */ if (thin && s.up) at.lerp(v3.set(...s.up), Math.min(1, thin * 1.6)); // up: what to look at then, if it's only room for one thing
@@ -575,16 +607,28 @@ export default function make(X) {
     W.melt = new THREE.Mesh(disc, glow(0xff9a30)); W.melt.position.y = 0.12; W.pot.add(W.melt);
     W.flame = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.8, 4), glow(k % 2 ? 0xffc040 : 0xff7a1c)); m.position.set(POT.x + Math.cos(k * 1.26) * 0.42, POT.y - 0.45, POT.z + Math.sin(k * 1.26) * 0.4); W.g.add(m); return m; });
     W.run = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, 1, 6), glow(0xffd060)); W.run.visible = false; W.g.add(W.run);
-    W.shards = Array.from({ length: 9 }, (_, k) => { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.34 + (k % 3) * 0.12), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xb08a60 : 0x8a6a48, flatShading: true })); m.visible = false; W.g.add(m); m.userData = { a: (k / 9) * TAU + 0.3, y: 0.7 + (k * 5 % 7) * 0.28 }; return m; });
+    const shells = [[1.5, 0.12, 0.85, 1.5], [1.24, 0.95, 0.75, 1.1], [0.98, 1.65, 0.6, 1.25]].map(([r, y, h, arc]) => { // bits of the mould, as it was: curved, thick, broken off crooked, and black inside where she was poured
+      const c = new Builder(), at = (r_, y_, a) => V(Math.sin(a) * r_, y_ - h / 2, Math.cos(a) * r_ - r * 0.93), n = 4, top = (i) => h * (0.78 + 0.22 * noise(i * 3 + r, 5)), low = (i) => h * 0.16 * noise(i * 5 + r, 2), OUT = C(0xb08058), IN = C(0x3a2a20), EDGE = C(0xc89868);
+      for (let i = 0; i < n; i++) { const a = (i / n - 0.5) * arc, b = ((i + 1) / n - 0.5) * arc, q = r * 0.84; c.quad(cloth, at(r, low(i), a), at(r, low(i + 1), b), at(r * 0.92, top(i + 1), b), at(r * 0.92, top(i), a), OUT, false); c.quad(cloth, at(q, low(i + 1), b), at(q, low(i), a), at(q * 0.92, top(i), a), at(q * 0.92, top(i + 1), b), IN, false); c.quad(cloth, at(r * 0.92, top(i), a), at(r * 0.92, top(i + 1), b), at(q * 0.92, top(i + 1), b), at(q * 0.92, top(i), a), EDGE, false); c.quad(cloth, at(r, low(i + 1), b), at(r, low(i), a), at(q, low(i), a), at(q, low(i + 1), b), EDGE, false); }
+      for (const [i, e] of [[0, -1], [n, 1]]) { const a = (i / n - 0.5) * arc, q = r * 0.84, L = [at(r, low(i), a), at(q, low(i), a), at(q * 0.92, top(i), a), at(r * 0.92, top(i), a)]; if (e > 0) L.reverse(); c.quad(cloth, ...L, EDGE, false); }
+      return { geo: c.meshes()[0].geometry, y: y + h / 2 }; });
+    W.shards = Array.from({ length: 9 }, (_, k) => { const s = shells[k % 3], m = new THREE.Mesh(s.geo, cloth); m.visible = false; W.g.add(m); m.userData = { a: (k / 9) * TAU + 0.3, y: s.y + 0.5, over: k % 2 ? 1 : -1 }; return m; });
     W.light = new THREE.PointLight(0xff9a40, 0, 16, 1.4); W.light.position.set(POT.x, POT.y + 0.6, POT.z + 0.9); W.g.add(W.light);
     W.g.visible = false; layer.add(W.g); return W;
   }
   let casting = false; // from the asking to Delve's last word, she isn't hanging there yet
   const mayCast = () => state() === 'n8' && G.may({ machine: BELL, transition: 'cast', params: { who: PAGE } }).fired;
   const delve = () => G.one('npc/delve', 'name') || 'Old Delve';
+  /** Something he says from in here: with his face in the picture, as main.js would have it if it were people.js that had him speak. */
+  let close = null;
+  async function hesays(w) {
+    const b = X.sys.people?.cast?.find((o) => o.id === 'npc/delve'), s = b?.rig?.root.visible && !X.view ? X.shot?.({ rig: b.rig, pos: b.rig.root.position }) : null, held = () => { camera.position.copy(s.eye); camera.lookAt(s.look); };
+    if (s && s.bad < 2) { X.view = held; held(); seeUpdate(camera, s.look, false); close = 'says'; } await ui.say(delve(), [w]); close = null; if (X.view === held) X.view = null;
+  }
   async function cast() {
     if (play || casting || !mayCast()) return false;
-    casting = true; X.sys.combat?.act?.(null); await ui.say(delve(), [WORDS.all[0]]); foundry(false); return true;
+    casting = true; X.sys.combat?.act?.(null); if (knell) { lays(() => foundry(false)); return true; } // he has the last of her in his paws
+    await hesays(WORDS.all[0]); foundry(false); return true;
   }
   /** done: the world has cast her already (Delve does it himself if she hands him the last piece and hears him out). */
   function foundry(done) {
@@ -616,13 +660,13 @@ export default function make(X) {
         W.run.visible = pour > 0.55; if (W.run.visible) { v1.set(POT.x, POT.y + 0.12, POT.z + 1.35); v2.set(MOULD.x, MOULD.y - 0.1, MOULD.z - 0.15); W.run.position.copy(v1).lerp(v2, 0.5); W.run.scale.set(1 + 0.2 * Math.sin(t * 30), v1.distanceTo(v2), 1); W.run.quaternion.setFromUnitVectors(UP, v3.subVectors(v1, v2).normalize()); if (Math.random() < dt * 30) X.sys.combat?.fx?.burst?.(MOULD, 2, 0xffc050, { up: 2.4, speed: 2, size: 0.05, g: 8, life: 0.5 }); if (Math.random() < dt * 14) X.sys.combat?.fx?.burst?.(MOULD, 1, 0xd8d0c4, { up: 3, speed: 1, size: 0.22, g: -1.5, life: 1.1 }); }
         W.light.intensity = (3 + roar * 7 + pour * 12) * (0.9 + 0.1 * Math.sin(t * 23)) * (clapT >= 0 ? 0.08 + 0.4 * hot : 1);
         if (clapT >= 0) { clapT += dt; bronze.emissive.setRGB(0.014 + 0.72 * hot, 0.008 + 0.2 * hot, 0.003 + 0.02 * hot);
-          W.shards.forEach((s) => { const u = s.userData, d = 1.3 + clapT * 3.2 * Math.max(0.2, 1 - clapT * 0.5), y = u.y + 1.4 * clapT - 5 * clapT * clapT; s.position.set(F.x + Math.cos(u.a) * d, F.y + Math.max(0.12, y), F.z + Math.sin(u.a) * d); if (y > 0.12) s.rotation.set(clapT * 5 + u.a, clapT * 3, 0); s.visible = clapT < 6; }); }
+          W.shards.forEach((s) => { const u = s.userData, d = 1.3 + clapT * 3.2 * Math.max(0.2, 1 - clapT * 0.5), y = u.y + 1.4 * clapT - 5 * clapT * clapT; s.position.set(F.x + Math.sin(u.a) * d, F.y + Math.max(0.16, y), F.z + Math.cos(u.a) * d); if (y > 0.16) u.fell = clapT; const f = Math.min(1, (u.fell || 0) * 1.35); s.rotation.set(u.over * 1.5 * f, u.a, 0, 'YXZ'); }); } // out from her on every side, and over, each on to its back or its face
         else bronze.emissive.setHex(0x201608);
         if (D && clapT > 2.2) D.act.a = null;
       },
       end(skipped) {
         bronze.emissive.setHex(0x201608); W.g.visible = false; giveBack('npc/delve'); casting = false; for (const m of stones) m.visible = false; hang();
-        wait = skipped ? 0.5 : 0.1; after = () => { besiege(); if (!done) ui.say(delve(), [WORDS.there[0]]).then(() => { wait = 1.6; after = () => { const w = says(); if (w) X.murmur?.({ ...w, r: 40 }); }; }); }; // and the rest of it to her back
+        wait = skipped ? 0.5 : 0.1; after = () => { besiege(); if (!done) hesays(WORDS.there[0]).then(() => { wait = 1.6; after = () => { const w = says(); if (w) X.murmur?.({ ...w, r: 40 }); }; }); }; // and the rest of it to her back
       },
     });
   }
@@ -637,7 +681,7 @@ export default function make(X) {
   let told = false, minds = null; // minds: him, round from his anvil to say it, and what he's looking at is the book she has under her arm
   function atHer(dt) {
     if (minds) { minds.t += dt; if (minds.t > 4.2 || play || G.at() !== LIBRARY) { minds = null; giveBack('npc/delve'); } }
-    const w_ = X.sys.people?.where?.('npc/delve'), d = Math.min(Math.hypot(P.pos.x - F.x, P.pos.z - F.z), w_ ? Math.hypot(P.pos.x - w_.x, P.pos.z - w_.z) + 2 : 99); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true, heard: () => X.sys.people?.sends?.('npc/delve', w === WORDS.shelf ? 'ledger' : 'left', w[0]) }) !== false; if (w && told && !minds) { const b = borrow('npc/delve'), book = w === WORDS.shelf; if (b) { minds = { t: 0 }; b.act.a = null; b.up = (_, dt_) => { const f = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt_ * 6); }; b.over = (j) => { const k = sm(minds ? minds.t / 0.5 : 0); if (j.head) j.head.rotation.x += (book ? 0.42 : 0) * k; }; } } } }
+    const w_ = X.sys.people?.where?.('npc/delve'), d = Math.min(Math.hypot(P.pos.x - F.x, P.pos.z - F.z), w_ ? Math.hypot(P.pos.x - w_.x, P.pos.z - w_.z) + 2 : 99); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.sys.people?.spent?.('delve', w === WORDS.shelf ? 'shelf' : 'left') || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true, heard: () => X.sys.people?.sends?.('npc/delve', w === WORDS.shelf ? 'ledger' : 'left', w[0]) }) !== false; if (w && told && !minds) { const b = borrow('npc/delve'), book = w === WORDS.shelf; if (b) { minds = { t: 0 }; b.act.a = null; b.up = (_, dt_) => { const f = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt_ * 6); }; b.over = (j) => { const k = sm(minds ? minds.t / 0.5 : 0); if (j.head) j.head.rotation.x += (book ? 0.42 : 0) * k; }; } } } }
   // Till the supper she hangs in the frame on the grass, where she was cast. The morning after it she's up in the tower (library.js has the beam up there, and
   // the long rope that comes down to where hers did), and nobeast says a word about it. Up there she's drawn larger, to be read from the fields.
   let loft = null; const LOW = V(F.x, F.y + BEAM - 1.8, F.z), bellAt = () => (loft ? loft.at : LOW), DUSK = C(0x6a4412);
@@ -649,47 +693,73 @@ export default function make(X) {
   }
 
   // ---------------------------------------------------------------- a piece goes in, and she sounds
-  // The news of a homecoming, and nobeast says it. Delve carries it in under the beam and sets it on its stone; he lifts his mallet, and there's a
-  // breath; and as much of her as there is sounds, the once (sound.js, mercy). The pieces shiver on their stones and the dust comes off them, and
-  // every head in the yard's up. When she has died away he says how many. All of it's inside six seconds, and the page has her feet the while.
-  const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'], STRIKE = 1.15, DIES = (n) => 1.9 + n * 0.14, SILL = [F.x - 3.75, F.z]; // and in between the legs of the frame, by the west one
+  // The news of a homecoming, and nobeast says it. She used to have her feet the while, and a hedgehog's back in front of it from beginning to end
+  // (12-26); so it's a cut, to a lens that's down by the stone. He has the piece in his paws, and sets it on its stone; he lifts his mallet, and there's a
+  // breath; and as much of her as there is sounds, the once (sound.js, mercy). The pieces shiver and the dust comes off them; and the heads
+  // come up, hers and whoever's by her, and then one across the yard, another each time. Not five seconds. A press has it done, but for the note. Then she's where she was, and he says how many.
+  // The eighth he doesn't strike: he looks round at all of her.
+  const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'], STRIKE = 1.15, DIES = (n) => 1.9 + n * 0.14, LIFT = 0.65, HEADS = LIFT + STRIKE + 0.75, ACROSS = HEADS + 1.05;
+  // For each of the stones: the lens, what it looks at, and where he stands, so that there's the yard behind him and none of the frame's legs between.
+  const SEEN = [
+    [[22.4, 0.95, 9.0], [20.9, 0.6, 10.7], [20.25, 10.35]], [[25.5, 0.95, 8.8], [23.1, 0.62, 9.3], [22.3, 9.0]],
+    [[28.6, 0.95, 8.8], [26.1, 0.62, 9.3], [25.3, 9.0]], [[30.6, 0.95, 9.9], [28.2, 0.62, 10.2], [27.7, 9.7]],
+    [[30.6, 0.95, 13.3], [28.2, 0.62, 13.6], [27.9, 14.4]], [[28.6, 0.95, 15.3], [26.1, 0.62, 14.8], [25.3, 15.0]],
+    [[25.5, 0.95, 15.3], [23.1, 0.62, 14.8], [22.3, 15.0]], [[22.7, 0.95, 14.8], [21.1, 0.62, 13.6], [20.45, 14.15]],
+  ];
+  const ROUND_HER = [21.3, F.y, 12.0, -Math.PI / 2 - 0.25], HER = [19.2, 11.4], PALS = [[16.4, 14.2], [16.8, 9.6], [14.6, 12.4]], toF = (x, z) => Math.atan2(F.x - x, F.z - z); // she's to one side to see it, and those with her behind her: their heads are the nearest that come up
+  /** Who's across the yard to look up at it, the nth time: { rig, shot }, from between them and the bell, and to one side, where there's nothing in the way. */
+  function afar(n) {
+    const c = (X.sys.people?.cast || []).filter((b) => b.at && !b.lent && b.rig?.root.visible && b.id !== 'npc/delve' && b.kind !== 'wren' && Math.abs(b.at.pos.x) < 46 && Math.abs(b.at.pos.z) < 26 && b.at.pos.distanceTo(F) > 17);
+    for (let i = 0; i < c.length; i++) { const b = c[(n - 1 + i) % c.length], p = b.rig.root.position, a = toF(p.x, p.z), u = b.rig.j.head?.getWorldPosition(V(0, 0, 0)), w = Math.atan2(Math.sin(a - b.rig.root.rotation.y), Math.cos(a - b.rig.root.rotation.y)); const back = Math.abs(w) > 1.9; if (!u || (back && b.id !== 'npc/rue')) continue; // (one with its back to her would have to turn right round. Rue does)
+      for (const o of w > 0 ? [-0.45, -0.9, 0.45, 0] : [0.45, 0.9, -0.45, 0]) { /* (on the side its face is) */ const D = 1.9 + b.rig.height * 0.5, e = V(u.x + Math.sin(a + o) * D, Math.max(p.y + 0.4, u.y - 0.1), u.z + Math.cos(a + o) * D); if (X.clearTo(u, e) < D - 0.05 || !X.floorBelow(e.x, e.y, e.z, 3)) continue; return { rig: b.rig, turns: back ? { id: b.id, at: p.clone(), f: a - w, by: w - Math.sign(w) * 0.75 } : null, shot: shot(ACROSS, ACROSS + 1.5, e.toArray(), [u.x, u.y - 0.08, u.z], [e.x, e.y - 0.03, e.z], null, { fov: 44 }) }; } }
+    return null;
+  }
   let telling = null; // his count, that he has still to say
   const tells = (dt) => { const D = X.sys.people?.WORDS?.delve, w = (telling.n === 7 ? D?.last : D?.keepon)?.[1]; /* with one to go he stops at the count */ if (!w || (telling.t -= dt) < 0 || G.at() !== LIBRARY) { telling = null; return; } if (!ui.modal && X.murmur?.({ id: `delve/keepon/${telling.n}`, who: 'npc/delve', text: w.replace('{n}', COUNT[telling.n]), r: 40, up: 1.5, over: true })) telling = null; };
-  let knell = null; // { n: how many she is now, k: which stone, b: him, t: since he got there, home: where he was, off: on his way back }
-  bus.on('fired', ({ f }) => { const n = f.machine === BELL && /^receive[1-7]$/.test(f.transition) ? Number(f.transition.slice(7)) : 0; if (!n || !ui.modal) return; /* (in the middle of a talk with him. By any other way it's only so) */ if (knell && !knell.b) { knell = null; hang(); } knell = { n, k: names.indexOf(partOf(f.params.piece)), b: null, t: -1 }; if (stones[knell.k]) stones[knell.k].visible = false; else knell = null; });
-  function sounds(dt) {
-    const q = knell, m = stones[q.k], at_ = m.userData.home, end = () => { knell = null; X.hushed = false; bronze.emissive.setHex(0x201608); giveBack('npc/delve'); hang(); };
-    if (!q.b) {
-      const b = q.b = G.at() === LIBRARY ? borrow('npc/delve') : null; if (!b) { knell = null; hang(); return; }
-      const ew = Math.abs(at_.x - F.x) > Math.abs(at_.z - F.z) + 0.3, s = ew ? V(F.x + Math.sign(at_.x - F.x) * 3.35, F.y, F.z) : V(F.x, F.y, F.z + Math.sign(at_.z - F.z) * 2.2); s.x += (at_.x - s.x) * 0.2; s.z += (at_.z - s.z) * 0.2; // between two of the stones, whichever pair it's one of
-      q.home = [b.pos.clone(), b.face]; const way = [V(...[SILL[0], F.y, SILL[1]])]; if (!(ew && at_.x < F.x)) { if (!ew) way.push(V(F.x - 1.5, F.y, F.z + Math.sign(at_.z - F.z) * 0.9)); way.push(s); } else way[0] = s;
-      let L = 0, p = b.pos; for (const v of way) { L += p.distanceTo(v); p = v; } b.path = way; b.pace = Math.max(2.3, L / 1.85); b.act.a = null; m.visible = true; X.hushed = true; X.sys.sound?.quiet?.(26);
-      b.over = (j) => { b.rig.show?.('hammer', q.t > 0.34); if (q.t < 0) { arms(j, -1.15, 0.12, -0.75, -1.15, -0.12, -0.75); if (j.chest) j.chest.rotation.x += 0.1; return; } if (q.off) return; // round it
-        const down = sm(q.t / 0.3) * (1 - sm((q.t - 0.34) / 0.3)), up = sm((q.t - 0.42) / 0.36), hit = sm((q.t - STRIKE + 0.1) / 0.1), rest = sm((q.t - STRIKE - 1.3) / 0.5); if (j.chest) j.chest.rotation.x += 0.62 * down - 0.14 * up * (1 - hit) + 0.34 * hit * (1 - rest);
-        const r = -0.75 - 1.85 * up * (1 - hit) - 0.35 * hit * (1 - rest); arms(j, -1.15 + 0.5 * up, 0.12 + 0.1 * up, -0.5, up > 0 ? r : -1.15, -0.12, -0.45 - 0.5 * up * (1 - hit)); if (j.head && hit > 0) j.head.rotation.x += 0.22 * (1 - rest); }; // and he listens to it
-    }
-    const b = q.b; if (q.off) { if (!b.path) end(); return; }
-    if (G.at() !== LIBRARY && !q.off) { end(); return; } // she has gone out
-    if (q.t < 0) { m.position.set(b.pos.x + Math.sin(b.face) * 0.62, F.y + 0.62, b.pos.z + Math.cos(b.face) * 0.62); m.rotation.set(0, b.face, 0); if (b.path) return; q.t = 0; b.s.speed = 0; q.from = [m.position.clone(), m.rotation.y]; }
-    const was = q.t; q.t += dt; const u = sm(q.t / 0.34), f = Math.atan2(at_.x - b.pos.x, at_.z - b.pos.z); b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt * 12);
-    const over_ = q.t - STRIKE; if (over_ < 0) { m.position.lerpVectors(q.from[0], at_, u); m.position.y += Math.sin(u * Math.PI) * 0.12; const d = m.userData.turn - q.from[1]; m.rotation.y = q.from[1] + Math.atan2(Math.sin(d), Math.cos(d)) * u; }
-    if (was < 0.34 && q.t >= 0.34) { X.sys.sound?.cue?.('thud', {}, at_); X.sys.combat?.fx?.burst?.(v1.copy(at_), 5, 0xcabf9a, { up: 0.5, speed: 1, size: 0.07, g: 2, life: 0.5 }); }
-    if (over_ >= 0) {
-      if (was < STRIKE) { // there
-        X.sys.sound?.cue?.('mercy', { n: q.n, struck: true }, at_); prick(at_, DIES(q.n) - 0.2); X.sys.moments?.sway?.(1); if (q.n > 3) X.sys.moments?.daws?.(q.n * 2 - 5);
-        for (const o of stones) if (o.visible) for (const s of [-0.17, 0, 0.17]) X.sys.combat?.fx?.burst?.(v1.copy(o.position).add(v2.set(s, 0.14 + 0.06 * (s === 0), -s * 0.6)), 6, 0x8f8062, { up: 0.55, speed: 0.75, size: 0.034, g: 1.3, life: 1.2 }); }
-      const w = Math.exp(-over_ * 3.4 / DIES(q.n)); bronze.emissive.setHex(0x201608).lerp(GLINT, 0.8 * w * w);
-      stones.forEach((o, k) => { if (!o.visible) return; const a = w * (k === q.k ? 0.07 : 0.045), e = over_ * 74 + k * 1.7; o.position.copy(o.userData.home); o.position.y += Math.abs(Math.sin(e)) * a * 0.35; o.rotation.set(Math.sin(e * 0.9) * a, o.userData.turn, Math.sin(e) * a); });
-      if (over_ > DIES(q.n)) { hangs(); X.hushed = false; telling = { n: q.n, t: 5 }; // and only then
-        q.off = true; const [h] = q.home; b.over = null; b.pace = 1.9; b.path = Math.hypot(b.pos.x - h.x, b.pos.z - h.z) < 2.4 ? [h.clone()] : [V(SILL[0], F.y, SILL[1]), h.clone()]; b.then = (o) => { o.face = q.home[1]; }; }
-    }
-    function hangs() { bronze.emissive.setHex(0x201608); stones.forEach((o) => { o.position.copy(o.userData.home); o.rotation.set(0, o.userData.turn, 0); }); }
+  let knell = null; // { n: how many she is now, k: which stone, b: him, t: since he bent to it }
+  bus.on('fired', ({ f }) => { const n = f.machine === BELL && /^receive[1-8]$/.test(f.transition) ? Number(f.transition.slice(7)) : 0; if (!n || !ui.modal) return; /* (in the middle of a talk with him. By any other way it's only so) */ if (knell && !knell.b) { knell = null; hang(); } knell = { n, k: names.indexOf(partOf(f.params.piece)), b: null, t: -LIFT }; if (stones[knell.k]) stones[knell.k].visible = false; else knell = null; });
+  /** then: what comes after it, if it isn't her feet and his count (the eighth: cast, above). */
+  function lays(then) {
+    const q = knell, b = q.b = G.at() === LIBRARY ? borrow('npc/delve') : null; if (!b) { knell = null; hang(); then?.(); return; }
+    const m = stones[q.k], at_ = m.userData.home, [e, l, s] = SEEN[q.k], was = [P.pos.clone(), P.face], face = Math.atan2(at_.x - s[0], at_.z - s[1]), from = V(s[0] + Math.sin(face) * 0.62, F.y + 0.56, s[1] + Math.cos(face) * 0.62), pals = along().map((id) => X.sys.companions?.beside(id)).filter((c) => c?.rig && c.pos.distanceTo(P.pos) < 18).slice(0, PALS.length);
+    const set = () => { m.visible = true; m.position.copy(at_); m.rotation.set(0, m.userData.turn, 0); X.sys.sound?.cue?.('thud', {}, at_); X.sys.combat?.fx?.burst?.(v1.copy(at_), 5, 0xcabf9a, { up: 0.5, speed: 1, size: 0.07, g: 2, life: 0.5 }); };
+    const stand = (dt) => pals.forEach((c, i) => { const r = c.rig.root, [x, z] = PALS[i]; r.visible = true; r.position.set(x, F.y, z); r.rotation.y = toF(x, z); c.rig.pose(dt, { speed: 0, run: 0, act: null }); });
+    const strike = () => {
+      X.sys.sound?.cue?.('mercy', { n: q.n, struck: true }, at_); stand(0); prick(at_, Math.max(DIES(q.n) - 0.2, 2.6), true, 0.55); for (const o of ears) if (o.r === far?.rig.root) o.t = STRIKE + LIFT - ACROSS - 0.25; X.sys.moments?.sway?.(1); if (q.n > 3) X.sys.moments?.daws?.(q.n * 2 - 5);
+      for (const o of stones) if (o.visible) for (const s of [-0.17, 0, 0.17]) X.sys.combat?.fx?.burst?.(v1.copy(o.position).add(v2.set(s, 0.14 + 0.06 * (s === 0), -s * 0.6)), 6, 0x8f8062, { up: 0.55, speed: 0.75, size: 0.034, g: 1.3, life: 1.2 });
+    };
+    const LAST = LIFT + 2.0, far = then ? null : afar(q.n); // and then, when it's the eighth, all of her
+    let turner = null;
+    begin({
+      id: 'home', cut: true, kind: 'watch', stand: [HER[0], F.y, HER[1], toF(...HER)], yaw: cam.yaw, len: then ? 0 : ACROSS + (far ? 1.35 : 0.5),
+      shots: [shot(0, HEADS, e, l, [e[0] + (l[0] - e[0]) * 0.1, e[1] - 0.04, e[2] + (l[2] - e[2]) * 0.1], l), then ? shot(LAST, LAST + 9, [17.9, 1.75, 9.4], [22.2, 0.15, 12.2], [18.2, 1.65, 9.6], [22.2, 0.15, 12.2]) /* (high in the picture: what he says stands under it) */ : shot(HEADS, HEADS + 1.8, [22.7, 0.86, 12], [5, 0.95, 13.6], [22.5, 0.86, 12], null, { fov: 24 }), ...(far ? [far.shot] : [])],
+      start() {
+        X.crews.asleep = true; X.sys.sound?.quiet?.(26); if (far?.turns && (turner = borrow(far.turns.id))) put(turner, far.turns.at.x, far.turns.at.y, far.turns.at.z, far.turns.f); put(b, s[0], F.y, s[1], face); b.act.a = null; b.up = null; m.visible = true; m.position.copy(from); m.rotation.set(0, face, 0);
+        b.over = (j) => { b.rig.show?.('hammer', q.t > 0.34 && !then); if (q.t < 0) { arms(j, -1.15, 0.12, -0.75, -1.15, -0.12, -0.75); if (j.head) j.head.rotation.x += 0.34; return; } // round it, and looking at it
+          const down = sm(q.t / 0.3) * (1 - sm((q.t - 0.34) / 0.3)); if (then) { if (j.chest) j.chest.rotation.x += 0.62 * down; if (q.t < 0.6) arms(j, -1.15 + 0.9 * sm((q.t - 0.34) / 0.26), 0.12, -0.75, -1.15 + 0.9 * sm((q.t - 0.34) / 0.26), -0.12, -0.75); return; }
+          const up = sm((q.t - 0.42) / 0.36), hit = sm((q.t - STRIKE + 0.1) / 0.1), rest = sm((q.t - STRIKE - 1.3) / 0.5); if (j.chest) j.chest.rotation.x += 0.62 * down - 0.14 * up * (1 - hit) + 0.34 * hit * (1 - rest);
+          const r = -0.75 - 1.85 * up * (1 - hit) - 0.35 * hit * (1 - rest); arms(j, -1.15 + 0.5 * up, 0.12 + 0.1 * up, -0.5, up > 0 ? r : -1.15, -0.12, -0.45 - 0.5 * up * (1 - hit)); if (j.head && hit > 0) j.head.rotation.x += 0.22 * (1 - rest); }; // and he listens to it
+      },
+      steps: [[LIFT + 0.34, set, true], ...(then ? [[LAST, () => { const o = b.over; put(b, ...ROUND_HER); b.over = o; }], [LAST + 1.3, () => { ui.say(delve(), [WORDS.all[0]]).then(() => { if (play?.id === 'home') finish(false); }); }]] : [[LIFT + STRIKE, strike, true]])],
+      pass: then ? () => { play.t = Math.max(play.t, LAST + 1.29); } : null,
+      step(t, dt) {
+        q.t = t - LIFT; stand(dt); if (turner) turner.face = far.turns.f + far.turns.by * sm((t - ACROSS + 0.3) / 0.75); if (then && t > LAST) { const w = sm((t - LAST - 0.75) / 0.4), f = Math.sin((t - LAST) * 2.6) * 0.9 * (1 - w) + Math.PI / 2; b.face = f + (ROUND_HER[3] + TAU - f) * w; } // round at the eight of them; and round to her
+        const u = sm(q.t / 0.34), over_ = then ? -1 : q.t - STRIKE;
+        if (q.t < 0.34) { m.position.lerpVectors(from, at_, u); m.position.y += Math.sin(u * Math.PI) * 0.12 + (q.t < 0 ? Math.sin(t * 5) * 0.012 : 0); const d = m.userData.turn - face; m.rotation.y = face + Math.atan2(Math.sin(d), Math.cos(d)) * u; return; }
+        if (over_ < 0) return; const w = Math.exp(-over_ * 3.4 / DIES(q.n)); bronze.emissive.setHex(0x201608).lerp(GLINT, 0.8 * w * w);
+        stones.forEach((o, k) => { if (!o.visible) return; const a = w * (k === q.k ? 0.07 : 0.045), e = over_ * 74 + k * 1.7; o.position.copy(o.userData.home); o.position.y += Math.abs(Math.sin(e)) * a * 0.35; o.rotation.set(Math.sin(e * 0.9) * a, o.userData.turn, Math.sin(e) * a); });
+      },
+      end() {
+        knell = null; bronze.emissive.setHex(0x201608); if (then) { then(); return; }
+        b.over = null; giveBack('npc/delve'); if (turner) giveBack(turner.id); hang(); X.stand(was[0]); P.face = was[1]; telling = { n: q.n, t: 5 };
+      },
+    });
   }
   // Every head in the yard, up and round to where a sound came from, over the top of whatever its owner's at: one after another, the near ones
   // first. all: false is a head here and a head there.
   const GLINT = C(0xb07a24), ears = [];
-  function prick(from, secs, all = true) {
-    ears.length = 0; const add = (rig, h) => { const r = rig?.root, j = rig?.j?.head; if (!j || !r.visible || (!all && h % 3 === 1)) return; const d = Math.hypot(r.position.x - from.x, r.position.z - from.z); if (d < 62) ears.push({ r, j, from: from.clone(), t: -0.12 - d / 90 - (h % 5) * 0.07, secs: secs * (all ? 1 : 0.8 + (h % 4) * 0.12), k: 0 }); };
+  function prick(from, secs, all = true, late = 0) {
+    ears.length = 0; const add = (rig, h) => { const r = rig?.root, j = rig?.j?.head; if (!j || !r.visible || (!all && h % 3 === 1)) return; const d = Math.hypot(r.position.x - from.x, r.position.z - from.z); if (d < 62) ears.push({ r, j, from: from.clone(), t: -late - 0.12 - d / 90 - (h % 5) * 0.07, secs: secs * (all ? 1 : 0.8 + (h % 4) * 0.12), k: 0 }); };
     (X.sys.people?.cast || []).forEach((b, i) => { if (b.at && !b.lent) add(b.rig, i); }); let i = 1; for (const b of mine.values()) if (b.act.a !== 'sleep' && !b.path) add(b.rig, b.h); for (const b of lent.values()) if (b.id !== 'npc/delve') add(b.rig, b.h);
     for (const b of X.sys.companions?.all?.values() || []) add(b.rig, i++); for (const b of X.crews?.beasts?.values() || []) if (b.f?.g.visible) add(b.f.rig, i++); for (const c of X.sys.captains?.all?.values() || []) add(c.rest, i++);
   }
@@ -743,12 +813,13 @@ export default function make(X) {
       id: 'bell', len: 17.4, kind: 'slide', stand: [HAND0[0], F.y, HAND0[1], Math.PI / 2],
       shots: [
         shot(0, 5.6, [16.6, 1.5, 18.6], [21.6, 2.3, 12], [18.4, 1.7, 18.2], [22.6, 2.6, 12], { up: [21, 2.4, 12.1] }),
-        shot(5.6, 11.4, [31.6, 5.2, 12.8], [19, 1.5, 12.4], [29.2, 4.2, 14.4], [18, 1.4, 12.6]),
+        shot(5.6, 8.5, [31.6, 5.2, 12.8], [19, 1.5, 12.4], [30.4, 4.7, 13.6], [18.5, 1.45, 12.5]),
+        { t0: 8.5, t1: 11.4, open: true, back: 0, fov: 28, fn: (t, e, l) => { const d = team.find((b) => b.id === 'npc/delve') || team[0]; if (!d) { e.set(31, 5, 13); l.set(18, 1.4, 12.6); return; } const y = F.y + d.rig.height * 0.8; e.set(d.pos.x + 1.55 - t * 0.06, y + 0.12, d.pos.z + 1.9 - t * 0.06); l.set(d.pos.x + 0.08, y + 0.02, d.pos.z); } }, // the one who cast her, hearing her
         shot(11.4, 17.6, [9.5, 5, 21.5], [23, 3.2, 11], [3.5, 12.5, 23.5], [21, 3.2, 8], { open: true, back: 0.22 }),
       ],
       start() {
-        dismiss(); team = [...friends(), ...['npc/wick', 'npc/wend', 'npc/delve'].filter((id) => !along().includes(id)).map(borrow).filter(Boolean)].slice(0, 9); cord.visible = true;
-        team.forEach((b, i) => { const [x, z] = place(i + 1); put(b, x, F.y, z, Math.PI / 2 - 0.17); b.act.a = 'slide'; b.up = null; b.eats = false; if (!b.theirs) { hold(b, false); tell(b); } });
+        dismiss(); team = [...friends(), ...['npc/delve', 'npc/wick', 'npc/wend'].filter((id) => !along().includes(id)).map(borrow).filter(Boolean)].slice(0, 9); cord.visible = true;
+        team.forEach((b, i) => { const [x, z] = place(i + 1); put(b, x, F.y, z, Math.PI / 2 - 0.17); b.act.a = 'slide'; b.up = null; b.eats = false; if (b.id === 'npc/delve') b.rig.show?.('hammer', false); if (!b.theirs) { hold(b, false); tell(b); } });
       },
       steps: [
         [STROKES[0], () => { if (fire(BELL, 'ring', { who: PAGE })) bus.emit('bell'); X.shake = 0.5; }, true],
@@ -761,9 +832,10 @@ export default function make(X) {
         knots[0].copy(TOPR); knots[1].set(TOPR.x - 0.4, TOPR.y - 0.35, TOPR.z + 0.05);
         for (let i = 2; i <= links; i++) { const u = (i - 2) / (links - 2) * (len + 0.6), [x, z] = place(u - 0.4), high = 1.55 - 0.75 * k - Math.max(0, u - len) * 1.3; knots[i].set(x - 0.35 * k, F.y + Math.max(0.06, high + (u < 0.5 ? 0.7 * (1 - u * 2) : 0) + Math.sin(i * 1.9 + t * 3) * 0.02), z - 0.12); } string();
         for (const b of team) b.act.a = k > 0.45 ? 'brace' : 'slide'; pose(k > 0.45 ? 'brace' : 'slide');
-        for (const b of team) { const i = team.indexOf(b) + 1, [x, z] = place(i); b.pos.set(x - 0.35 * k, F.y, z); b.lean = -0.34 * k; }
+        // (old Delve's near paw comes down off the rope, and he listens; and then he nods, once)
+        for (const b of team) { const i = team.indexOf(b) + 1, [x, z] = place(i); b.pos.set(x - 0.35 * k, F.y, z); b.lean = -0.34 * k; if (b.id === 'npc/delve') b.over = t > 8.3 && t < 11.6 ? (j) => { const u = sm((t - 8.6) / 0.8), n_ = t > 10.2 && t < 11 ? Math.sin((t - 10.2) / 0.8 * Math.PI) : 0; if (j.head) { j.head.rotation.x += -0.55 * u + 0.42 * n_; j.head.rotation.y = 0.1 * u; } if (j.armL) { j.armL.rotation.set(-1.9 + 1.55 * u, 0, 0.18); j.foreL.rotation.x = -0.5 + 0.2 * u; } } : null; }
       },
-      end() { cord.visible = false; S.heave = 0; for (const b of team) { b.lean = 0; b.rig.root.rotation.x = 0; } X.page.root.rotation.x = 0; for (const id of [...lent.keys()]) giveBack(id); supper(); },
+      end() { cord.visible = false; S.heave = 0; for (const b of team) { b.lean = 0; b.rig.root.rotation.x = 0; if (b.id === 'npc/delve') b.rig.show?.('hammer', true); } X.page.root.rotation.x = 0; for (const id of [...lent.keys()]) giveBack(id); supper(); },
     });
     return true;
   }
@@ -859,7 +931,7 @@ export default function make(X) {
     begin({
       id: 'ending', len: 23.4, kind: 'sit', stand: [HERS, SEAT, T.z + 1.2, Math.PI], stick: true,
       shots: [
-        shot(0, 3.4, [HERS + 0.95, 2.5, T.z + 1.0], [HERS + 0.95, 0.82, T.z + 0.16], [HERS + 0.95, 2.15, T.z + 0.8], [HERS + 0.95, 0.85, T.z + 0.12], { back: 1.5, open: true }), // as she'd see it: his book, open at his strokes, and the stick lying over them
+        shot(0, 3.4, [HERS + 0.95, 2.5, T.z + 1.0], [HERS + 0.95, 0.82, T.z + 0.16], [HERS + 0.95, 2.15, T.z + 0.8], [HERS + 0.95, 0.85, T.z + 0.12], { back: 1.5, open: true }), // as she'd see it: his book, open, with not a mark in it, and the stick lying over that
         { t0: 3.4, t1: 8.3, open: true, fn: (t, e, l) => { const k = sm((t + 0.4) / 9), y = 4 + k * 46; e.set(HERS + Math.sin((t + 3) * 0.05) * 6, y, T.z - 8 - k * 14); l.set(HERS, 0, T.z + 6 + k * 40); } }, // v1's: up off the page, with the hedges ahead
         shot(8.3, 14.3, [HEDGE.x + 0.5, 1.3, 32.2], [HEDGE.x - 0.2, 0.95, 39], [HEDGE.x + 0.2, 1.05, 33.3], [HEDGE.x - 0.3, 0.8, 39], { back: 0.2, pan: [-1, 2.4] }),
         { t0: 14.3, t1: 23.6, open: true, back: 0.35, fn: (t, e, l) => { const k = sm((t - 1.6) / 8.5), y = sm((t - 1) / 7.5); e.set(30.5 - 13 * k, 4.4 + 31 * y, 8.6 + 20 * k); l.set(8 - 42 * k, 1.2 + 3 * k, 10.4 - 24 * k); } }, // off the bell's shoulder, up over all of it
@@ -883,7 +955,7 @@ export default function make(X) {
       },
       end() {
         Hd.g.visible = false; for (const x of [19.4, 25.2]) X.sys.moments?.door?.(x, 0); setStick(1); body.flag('story/ended', 1); body.save(); dark = 1; X.sky.show?.(null); loose = 0; body.flag('story/daw', 1);
-        table(); sitDown(); body.flag('story/walk', 1); wait = 1.2; after = () => { ui.table?.(); }; // every bowl on it; and then she's let go
+        table(); sitDown(); facing(); body.flag('story/walk', 1); wait = 1.2; after = () => { ui.table?.(); }; // every bowl on it; and then she's let go
       },
     });
   }
@@ -918,9 +990,9 @@ export default function make(X) {
     if (play || !mayLull()) return false;
     const HAND = [F.x - 5.2, F.z + 0.4], N = bedding(), foxAt = capSeat('tally'), H = lib.hearth, crowd = []; let from = 0, outs = [], last = null, wend = null, lids = null, owl = null, buz = null, brack = null, hid = new Set(), nod = 0; const up_ = [];
     const cap = (id) => { if (!beaten(id) || G.at(`captain/${id}`) !== LIBRARY) return null; const rig = capRig(id); layer.add(rig.root); if (rig.held && rig.held !== 'trident') rig.show?.(rig.held, false); return { id: `captain/${id}`, rig, h: hash(id), t: 0, pos: rig.root.position, face: 0, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false, cap: true }; };
-    const RIDGE = [lib.hall.x1 - 0.9, 5.62, (lib.hall.z0 + lib.hall.z1) / 2], DOOR = [lib.hall.x1 + 1.5, lib.hall.z0 - 0.9], END = [3.95, T.z + 1.2];
+    const RIDGE = [lib.hall.x1 - 0.9, 5.62, (lib.hall.z0 + lib.hall.z1) / 2], DOOR = [lib.hall.x1 + 1.5, lib.hall.z0 - 0.9], END = [3.95, T.z + 1.2], { FOX, HIS, OVER, HEARTH, DAWN } = LATE;
     begin({
-      id: 'lull', len: 44, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2], seen: [1.4, -1.6],
+      id: 'lull', len: DAWN + 2.8, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2], seen: [1.4, -1.6],
       shots: [
         loft ? { t0: 0, t1: 5.2, back: 0, open: true, fn: (t, e, l) => { const k = sm((t - 1.5) / 2.1), a = loft.at; e.set(27.2 - t * 0.1, 1.15, 19.6 - t * 0.12); l.set(HAND[0] + (a.x - HAND[0]) * k, 1.7 + (a.y - 2.6) * k, HAND[1] + (a.z - HAND[1]) * k); } } // from her paws, up the length of the rope
           : shot(0, 5.2, [16.4, 1.7, 17.4], [22.4, 2.3, 11.6], [17.4, 1.7, 17.0], [23.0, 2.7, 11.6], { up: [22.4, 2.4, 12] }),
@@ -929,11 +1001,12 @@ export default function make(X) {
         shot(15.4, 20.6, [5.2, 2.7, 9.0], [12.4, 0.3, 14.4], [6.8, 2.4, 9.4], [12.8, 0.3, 14.2], { back: 0.2 }),
         shot(20.6, 23.0, [DOOR[0] + 3.9, 1.0, DOOR[1] + 1.9], [DOOR[0], 1.4, DOOR[1]], [DOOR[0] + 3.5, 1.0, DOOR[1] + 1.7], [DOOR[0], 1.45, DOOR[1]], { back: 0.3 }),
         shot(23.0, 26.2, [RIDGE[0] + 4.2, 5.6, RIDGE[2] - 4.6], [RIDGE[0], 6.5, RIDGE[2]], [RIDGE[0] + 3.7, 5.7, RIDGE[2] - 4.1], [RIDGE[0], 6.5, RIDGE[2]], { back: 0.3, open: true }),
-        shot(26.2, 30.6, [-67.5, 2.4 + lib.height(-67.5, 2), 2.6], [-76, 0.5 + lib.height(-76, -4), -4.2], [-68.6, 2.0 + lib.height(-68.6, 1.6), 1.8], [-76, 0.5 + lib.height(-76, -4), -4.2], { back: 0.25 }),
-        shot(30.6, 36.2, [foxAt.x - 2.7, 1.8, T.z - 0.2], [foxAt.x, 1.2, foxAt.z - 0.5], [foxAt.x - 2.1, 1.35, T.z + 0.05], [foxAt.x, 0.92, foxAt.z - 0.6], { back: 0.4, up: [foxAt.x, 1.05, foxAt.z - 1.0] }), // down the table, and the bell behind him
-        { t0: 36.2, t1: 38.8, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); if (loft) { e.set(-22.4 + k * 0.7, 1.7, 13.8); l.set(11 - k, 17.5 + k * 6, 0); return; } e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it: and past her, if she's there
-        shot(38.8, 41.2, [H.x - 2.0, 1.25, H.z - 3.6], [H.x + 0.7, 0.45, H.z - 1.1], [H.x - 1.7, 1.15, H.z - 3.3], [H.x + 0.7, 0.45, H.z - 1.1], { back: 0.2 }),
-        shot(41.2, 44.2, [2.6, 3.6, -2.4], [-10.5, 1.3, 12.4], [1.4, 3.3, -1.6], [-10.5, 1.4, 12.4], { back: 0.3, open: true }),
+        shot(26.2, FOX, [-67.5, 2.4 + lib.height(-67.5, 2), 2.6], [-76, 0.5 + lib.height(-76, -4), -4.2], [-68.6, 2.0 + lib.height(-68.6, 1.6), 1.8], [-76, 0.5 + lib.height(-76, -4), -4.2], { back: 0.25 }),
+        shot(FOX, HIS, [foxAt.x - 2.7, 1.8, T.z - 0.2], [foxAt.x, 1.2, foxAt.z - 0.5], [foxAt.x - 2.1, 1.35, T.z + 0.05], [foxAt.x, 0.92, foxAt.z - 0.6], { back: 0.4, up: [foxAt.x, 1.05, foxAt.z - 1.0] }), // down the table, and the bell behind him
+        shot(HIS, OVER, [COT.x + 0.35, 1.42, COT.z - 2.75], [COT.x - 0.36, 0.64, COT.z], [COT.x + 0.15, 1.34, COT.z - 2.3], [COT.x - 0.42, 0.64, COT.z], { back: 0.2, open: true }), // the old porter, and nobeast by
+        { t0: OVER, t1: HEARTH, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); if (loft) { e.set(-22.4 + k * 0.7, 1.7, 13.8); l.set(11 - k, 17.5 + k * 6, 0); return; } e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it: and past her, if she's there
+        shot(HEARTH, DAWN, [H.x - 2.0, 1.25, H.z - 3.6], [H.x + 0.7, 0.45, H.z - 1.1], [H.x - 1.7, 1.15, H.z - 3.3], [H.x + 0.7, 0.45, H.z - 1.1], { back: 0.2 }),
+        shot(DAWN, DAWN + 3, [2.6, 3.6, -2.4], [-10.5, 1.3, 12.4], [1.4, 3.3, -1.6], [-10.5, 1.4, 12.4], { back: 0.3, open: true }),
       ],
       start() {
         lay(); const dusk = X.sky.dusk || 18; from = X.sky.hour > 4 && X.sky.hour < dusk - 0.3 ? dusk - 0.3 : X.sky.hour; // she rings it of an evening
@@ -961,24 +1034,24 @@ export default function make(X) {
         [20.6, () => { buz = cap('buzzard'); if (buz) { put(buz, DOOR[0], 0, DOOR[1], 2.2); buz.rig.way = 'watch'; buz.over = (j) => { if (j.legR) j.legR.scale.y = 0.4; if (j.head) j.head.rotation.x += 0.12; }; } }],
         [23.0, () => { if (buz) buz.rig.root.visible = false; owl = cap('hollowhorn'); if (owl) { put(owl, ...RIDGE, 2.3); owl.rig.perched = true; owl.rig.way = 'watch'; owl.act.a = null; const e = owl.rig.eyes?.m; if (e) { lids = new THREE.Mesh(e.geometry, new THREE.MeshLambertMaterial({ color: 0xb8906a, flatShading: true })); lids.position.copy(e.position); lids.visible = false; e.parent.add(lids); } } }],
         [26.2, () => { for (const b of N.wild) b.rig.root.visible = true; }],
-        [30.6, () => { for (const b of N.wild) b.rig.root.visible = false; }],
-        [41.2, () => { morning(); }],
+        [FOX, () => { for (const b of N.wild) b.rig.root.visible = false; }],
+        [DAWN, () => { morning(); }],
       ],
       step(t, dt) {
         const u = t - 1.25, k = u > 0 && u < 1.9 ? (u < 0.75 ? sm(u / 0.75) : 1 - sm((u - 0.95) / 0.95)) : 0; S.heave = t < 5.2 ? k : 0;
         if (cord.visible) { knots[0].copy(TOPR); knots[1].set(TOPR.x - 0.4, TOPR.y - 0.35, TOPR.z + 0.05); for (let i = 2; i <= links; i++) { const w = (i - 2) / (links - 2) * 2.1, x = HAND[0] + LINE.x * (w - 0.4) * 1.25, z = HAND[1] + LINE.z * (w - 0.4) * 1.25, high = 1.55 - 0.75 * k - Math.max(0, w - 0.9) * 1.6; knots[i].set(x - 0.35 * k, F.y + Math.max(0.06, high + (w < 0.5 ? 0.7 * (1 - w * 2) : 0)), z - 0.12); } string(); if (t < 15) pose(k > 0.45 ? 'brace' : 'slide'); }
-        if (wend && t < 41.2) { wend.pos.set(END[0], SEAT, END[1]); wend.face = Math.PI; wend.act.a = 'sit'; }
+        if (wend && t < DAWN) { wend.pos.set(END[0], SEAT, END[1]); wend.face = Math.PI; wend.act.a = 'sit'; }
         for (const b of crowd) { if (b.gone || t < b.down) continue; if (b.eats) { b.eats = false; hold(b, null); b.act.a = 'reach'; b.act.k = 0.4; b.s.act = b.act; X.sys.sound?.cue?.('knock', { k: 0.4 }, b.pos); continue; } if (t < b.down + 0.55) { b.act.k = 0.4 + (t - b.down) * 0.8; continue; } b.gone = true; b.act.a = null; b.pace = 1.5 + (b.h % 4) * 0.12; b.path = [V(b.pos.x + 0.2, 0, T.z - 2.0), V(b.pos.x + 5, 0, T.z - 3.2 - (b.h % 3) * 0.4), V(9, 0, 6 + (b.h % 5))]; b.pos.y = 0; b.then = () => { b.rig.root.visible = false; }; }
         outs.forEach((w, i) => { const at_ = 9.6 + (i / outs.length) * 5.4; if (t > at_) burn(w, Math.max(0, 1 - (t - at_) * 2.4)); });
-        if (t > 30.6) { nod = Math.min(1, Math.max(0, (t - 33.2) / 1.7)); for (const w of last) burn(w, Math.max(0, 1 - Math.max(0, t - 35.2) * 2.2)); }
+        if (t > FOX) { nod = Math.min(1, Math.max(0, (t - FOX - 2.6) / 1.7)); for (const w of last) burn(w, Math.max(0, 1 - Math.max(0, t - FOX - 4.6) * 2.2)); }
         if (owl && t > 23) { if (t > 24.7) { owl.rig.way = 'sleep'; } const e = owl.rig.eyes, c = 1 - sm((t - 24.7) / 0.7); if (e?.m) { e.k = c; e.m.scale.y = Math.max(0.04, c); e.m.visible = c > 0.05; if (lids) lids.visible = c < 0.6; } }
         for (const o of up_) o.visible = false;
         for (const id of hid) { const c = capOf(id); if (c?.rest) c.rest.root.visible = false; }
         for (const b of [...N.who, brack, buz, owl]) if (b?.rig.root.visible) live(b, dt);
-        const fox = capOf('tally')?.rest; if (fox && t > 30.6 && t < 41.2) { if (fox.j.head) fox.j.head.rotation.x += 0.4 * Math.min(1, (t - 30.6) / 1.2) * (1 - nod); drop(fox.j, nod, t); } if (fox && t > 15.4 && t < 41.2) fox.root.visible = true;
+        const fox = capOf('tally')?.rest; if (fox && t > FOX && t < DAWN) { if (fox.j.head) fox.j.head.rotation.x += 0.4 * Math.min(1, (t - FOX) / 1.2) * (1 - nod); drop(fox.j, nod, t); } if (fox && t > 15.4 && t < DAWN) fox.root.visible = true;
         if (t > 15.4) { const g = gear(); if (g) g.blade = g.lid = g.shard = false; } // put by, for the night
-        if (t < 41.2) X.sky.hour = from < 4 || from > 22.8 ? from : from + (22.8 - from) * sm(t / 24); else X.sky.hour = 5.2 + (X.sky.morning + 0.4 - 5.2) * sm((t - 41.2) / 2.6);
-        dark = Math.max(dark, t < 41.2 ? sm((t - 40.7) / 0.5) : 0, 0);
+        if (t < DAWN) X.sky.hour = from < 4 || from > 22.8 ? from : from + (22.8 - from) * sm(t / 24); else X.sky.hour = 5.2 + (X.sky.morning + 0.4 - 5.2) * sm((t - DAWN) / 2.6);
+        dark = Math.max(dark, t < DAWN ? sm((t - DAWN + 0.5) / 0.5) : 0, 0);
       },
       end() { cord.visible = false; S.heave = 0; X.page.root.rotation.x = 0; morning(); armsOff(); X.stand(v1.set(H.x + 0.9, 0.02, H.z - 1.5)); P.face = Math.PI; dark = 1; pale = 3; },
     });
@@ -987,6 +1060,75 @@ export default function make(X) {
       for (const l of lots) if (l.food) lift(l, 0); risen(); homeward(); X.sys.people?.gather?.(); if (play) play.morning = true; table(); X.sys.sound?.cue?.('bird', { kind: 'blackbird' }, v1.set(-4, 5, 4)); setTimeout(() => X.sys.sound?.cue?.('bird', {}, v2.set(-20, 6, 2)), 900);
     }
     return true;
+  }
+  // ---------------------------------------------------------------- the old porter
+  // Old Wend (v1): "The old porter carried it. He won't want it back; he's been dying all week and he's tired of it." So here he is, on a cot in the lee of the
+  // south gate, where a porter would be. Every week she's home he's lying with his paws folded and a candle at his head, the first time she comes by; and
+  // the next time he's sitting on the edge of it, looking at his feet, and the candle's out. He has a place at the supper, near the end. The morning after
+  // Mercy has called them all to sleep the cot's made, and there's a green mound beyond it, with his keys on a stick and Wend's lantern; and in spring, primroses.
+  // Nobeast says a word about any of it, and there's nothing to press. It's all read off the week and the bell.
+  const COT = V(8.7, 0, 25.6), REST = V(11.9, 0, 25.4), PLACE = V(T.x1 + 0.62, SEAT, T.z);
+  const LATE = { FOX: 29.4, HIS: 35, OVER: 38.6, HEARTH: 40.9, DAWN: 43.2 }, OUT_ = LATE.HIS + 1.7; // when each of lull()'s last pictures begins, and when his candle goes out in his
+  let bunk = null; // { g, how: which of them it is now, bed: { down, up, made }, grave, posies, keys, wick, halo, b: him }
+  function porch() {
+    if (bunk) return bunk; const y0 = lib.height(COT.x, COT.z), W = 1.72, D = 0.82, H = 0.4, X0 = -W / 2, wood = C(0x9a7850), dark_ = C(0x6e5236), linen_ = C(0xd8d0ba), wool = C(0x7a4a40), wool2 = C(0x4e6a72);
+    const frame_ = (B, m) => { // the cot; a box at its head for the candle to stand on; and three boards on two posts to keep the wet off him
+      for (const x of [X0 + 0.06, -X0 - 0.06]) for (const z of [-D / 2 + 0.05, D / 2 - 0.05]) B.limb(m, V(x, -0.1, z), V(x, H + (x < 0 ? 0.3 : 0.12), z), 0.045, 0.04, dark_, { n: 4 }); B.box(m, 0, H - 0.1, 0, W, 0.09, D, wood, { solid: false, bottom: true }); B.box(m, X0 + 0.04, H, 0, 0.05, 0.24, D - 0.08, wood, { solid: false }); B.box(m, 0, H - 0.01, 0, W - 0.14, 0.07, D - 0.1, linen_, { solid: false });
+      B.box(m, X0 - 0.38, 0, 0.02, 0.4, 0.44, 0.4, C(0x86653f), { solid: false, ry: 0.12 }); B.stem(m, X0 - 0.38, 0.44, 0.02, 0.1, 0.1, 0.02, C(0x9a9688), { n: 7, solid: false }); B.stem(m, X0 - 0.38, 0.46, 0.02, 0.036, 0.032, 0.15, C(0xf0e8d0), { n: 5, solid: false });
+      for (const x of [X0 - 0.5, -X0 + 0.26]) B.limb(m, V(x, -0.2, -D / 2 - 0.26), V(x, 1.72, -D / 2 - 0.26), 0.06, 0.05, dark_, { n: 4 }); B.limb(m, V(X0 - 0.66, 1.72, -D / 2 - 0.26), V(-X0 + 0.42, 1.72, -D / 2 - 0.26), 0.05, 0.05, dark_, { n: 4 });
+      for (let k = 0; k < 4; k++) { const z0 = 0.9 - k * 0.42, y = 2.3 - k * 0.145; B.quad(m, V(X0 - 0.7, y - 0.15, z0 - 0.47), V(-X0 + 0.46, y - 0.15, z0 - 0.47), V(-X0 + 0.46, y + 0.03, z0), V(X0 - 0.7, y + 0.03, z0), k % 2 ? C(0x7e6448) : C(0x8a7050), false); B.quad(m, V(-X0 + 0.46, y - 0.18, z0 - 0.47), V(X0 - 0.7, y - 0.18, z0 - 0.47), V(X0 - 0.7, y, z0), V(-X0 + 0.46, y, z0), C(0x4a3a2a), false); } };
+    const pillow = (B, m) => B.lump(m, X0 + 0.24, H + 0.09, 0, 0.17, 0.075, 0.27, C(0xeae4d2), { n: 7, rings: 1, cut: 0, jitter: 0.08 });
+    const beds = { // over him to the ankles; thrown back, as he got up; and folded at the foot of it
+      down: (B, m) => { frame_(B, m); pillow(B, m); B.lump(m, 0.3, H + 0.11, 0, 0.5, 0.18, 0.33, wool, { n: 9, rings: 2, cut: 0, jitter: 0.05, dark: 0.6 }); B.box(m, 0.36, H + 0.04, -D / 2 + 0.02, 0.86, 0.02, 0.05, wool2, { solid: false }); },
+      up: (B, m) => { frame_(B, m); pillow(B, m); B.lump(m, 0.5, H + 0.08, 0.2, 0.32, 0.11, 0.2, wool, { n: 8, rings: 2, cut: 0, jitter: 0.25, dark: 0.55, seed: 4 }); B.lump(m, 0.74, H - 0.06, 0.02, 0.13, 0.14, 0.2, wool, { n: 7, rings: 1, cut: 0, jitter: 0.2, seed: 6 }); },
+      made: (B, m) => { frame_(B, m); pillow(B, m); B.box(m, 0.56, H + 0.06, 0, 0.38, 0.1, 0.56, wool, { solid: false }); B.box(m, 0.56, H + 0.115, 0, 0.1, 0.052, 0.57, wool2, { solid: false }); } };
+    const keys_ = (B, m) => { const n = 9, r = 0.085; for (let i = 0; i < n; i++) { const p = (k) => V(Math.sin(k / n * TAU) * r, Math.cos(k / n * TAU) * r - r, 0); B.limb(m, p(i), p(i + 1), 0.012, 0.012, C(0x8a8a84), { n: 3 }); } [[-0.5, 0.17, 0xc8a04a], [-0.12, 0.23, 0x9a9890], [0.25, 0.15, 0xb8863a], [0.6, 0.2, 0x84847e]].forEach(([a, l, c]) => { const x = Math.sin(a) * r, y = -r - Math.cos(a) * r; B.limb(m, V(x, y, 0), V(x + a * 0.05, y - l, 0.01), 0.014, 0.012, C(c), { n: 3 }); B.box(m, x + a * 0.05 + 0.024, y - l, 0.01, 0.05, 0.04, 0.014, C(c), { solid: false }); }); };
+    const g = new THREE.Group(), at_ = (m, p) => { m.position.copy(p).setY(lib.height(p.x, p.z)); g.add(m); return m; }, bed = {}; for (const k in beds) at_((bed[k] = small(beds[k])), COT);
+    const LAMP_ = V(-0.92, 0, -0.62), STICK = V(-1.02, 0, 0.1), grave = at_(small((B, m) => { // she's a small beast to dig for, and so was he
+      B.lump(m, 0, -0.06, 0, 0.78, 0.36, 0.44, C(0x6a9a3c), { n: 10, rings: 2, cut: 0, jitter: 0.07, dark: 0.7, light: 1.12, seed: 2 }); for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 0.3 + (k % 3) * 0.2; B.limb(m, V(Math.cos(a) * r, 0.18 - r * 0.16, Math.sin(a) * r * 0.6), V(Math.cos(a) * r * 1.12 + 0.02, 0.36 - r * 0.16, Math.sin(a) * r * 0.66), 0.03, 0.004, C(k % 2 ? 0x86b44a : 0x5a8a34), { n: 3 }); }
+      B.limb(m, V(STICK.x, -0.2, STICK.z), V(STICK.x + 0.05, 1.12, STICK.z), 0.034, 0.026, C(0x8a6a44), { n: 5 }); B.limb(m, V(STICK.x + 0.045, 0.98, STICK.z), V(STICK.x + 0.045, 1.04, STICK.z - 0.17), 0.018, 0.014, C(0x8a6a44), { n: 4 });
+      for (const y of [0, 0.3]) B.stem(m, LAMP_.x, y, LAMP_.z, 0.12, 0.12, 0.04, C(0x5c5f66), { n: 7, solid: false, cap: true }); for (const q of [0, 1, 2]) { const a = q * 2.1; B.limb(m, V(LAMP_.x + Math.cos(a) * 0.1, 0.03, LAMP_.z + Math.sin(a) * 0.1), V(LAMP_.x + Math.cos(a) * 0.1, 0.31, LAMP_.z + Math.sin(a) * 0.1), 0.012, 0.012, C(0x5c5f66), { n: 3 }); } B.limb(m, V(LAMP_.x - 0.1, 0.34, LAMP_.z), V(LAMP_.x, 0.47, LAMP_.z), 0.012, 0.012, C(0x5c5f66), { n: 3 }); B.limb(m, V(LAMP_.x, 0.47, LAMP_.z), V(LAMP_.x + 0.1, 0.34, LAMP_.z), 0.012, 0.012, C(0x5c5f66), { n: 3 }); }), REST);
+    const posies = at_(small((B, m) => { for (let k = 0; k < 11; k++) { const a = k * 2.4 + 0.4, r = k < 8 ? 0.26 + (k % 4) * 0.15 : 0.95 + (k % 2) * 0.14, x = Math.cos(a) * r, z = Math.sin(a) * r * (k < 8 ? 0.6 : 0.75), y = k < 8 ? 0.3 - r * r * 0.42 : 0; for (let q = 0; q < 4; q++) { const b = q * 1.57 + k; B.limb(m, V(x, y - 0.02, z), V(x + Math.cos(b) * 0.12, y + 0.05, z + Math.sin(b) * 0.12), 0.034, 0.012, C(0x6aa84a), { n: 3 }); } for (let q = 0; q < 3; q++) { const b = q * 2.1 + k * 0.7, u = x + Math.cos(b) * 0.055, w = z + Math.sin(b) * 0.055; B.lump(m, u, y + 0.1 + (q % 2) * 0.03, w, 0.05, 0.018, 0.05, C(0xf6eea0), { n: 5, rings: 1, cut: 0, jitter: 0, dark: 0.95 }); B.lump(m, u, y + 0.115 + (q % 2) * 0.03, w, 0.016, 0.014, 0.016, C(0xe8b838), { n: 4, rings: 1, cut: 0, jitter: 0 }); } } }), REST);
+    const flame_ = (x, y, z, rx, ry) => { const B = new Builder(); B.lump(WICK, x, y, z, rx, ry, rx, C(0xffd070), { n: 5, rings: 1, jitter: 0, dark: 0.9, peak: 0.6 }); const m = new THREE.Mesh(B.meshes()[0].geometry, WICK); return { mesh: m, a: 0, b: m.geometry.attributes.position.count, was: m.geometry.attributes.color.array.slice(), k: 1 }; };
+    const wick = flame_(X0 - 0.38, 0.67, 0.02, 0.032, 0.075), glass = flame_(LAMP_.x, 0.17, LAMP_.z, 0.075, 0.12), halo = glows(1, 0xffb050); at_(wick.mesh, COT); at_(glass.mesh, REST); g.add(halo);
+    const keys = small(keys_), rig = makeBeast('mouse', { size: 1.06, fur: 0xaaa298, pink: 0xd8a89c, cloth: 0x3a4e66, coat: 0x34465a, belt: 0x4a3a2a, old: 0.7, thin: 0.9 }), b = { id: 'porter', rig, h: 3, t: 0, pos: rig.root.position, face: 0, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false }; rig.root.rotation.order = 'YXZ'; g.add(rig.root); g.visible = false; layer.add(g);
+    const F_ = new Builder(); F_.feelBox(COT.x, y0, COT.z, W + 0.1, H + 0.1, D); F_.feelBox(COT.x + X0 - 0.38, y0, COT.z, 0.4, 0.6, 0.4); for (const x of [X0 - 0.5, -X0 + 0.26]) F_.feelBox(COT.x + x, y0, COT.z - D / 2 - 0.26, 0.14, 1.7, 0.14); X.ground.push({ bvh: F_.bvh(), on: () => G.at() === LIBRARY });
+    return (bunk = { g, bed, grave, posies, keys, wick, glass, halo, b, how: '' });
+  }
+  /** What's to be seen of him now: 'down' lying, 'up' sitting, 'table', or 'made', when he's done with it. */
+  function dying() {
+    if (play?.id === 'lull' && !play.morning) return 'down'; if (asleep()) return 'made';
+    if (state() === 'rung' && !over()) return play && play.id !== 'ending' && !(play.id === 'supper' && play.t > ALONE + 9) ? 'up' : 'table'; // up, at least, for the bell. And then he was there when they looked: nobeast saw him come
+    const w = body.s.weeks || 0, q = body.flag('story/porter'); return q?.[0] === w && q[1] ? 'up' : 'down';
+  }
+  let passed = false, wend_ = null; // she has come by him this week, and gone on
+  // Whoever of the folk is on the way to her with news as a scene begins (people.js, runner) is put by till it's over: it ran in between the lens and her face (12-26).
+  const late_ = [];
+  function strays(on) {
+    if (!on) { while (late_.length) late_.pop().visible = true; return; } const cast = X.sys.people?.cast || [], l = cast.find((b) => b.rig?.root.parent)?.rig.root.parent;
+    for (const o of l?.children || []) if (o.visible && o.children.some((m) => m.isSkinnedMesh) && !cast.some((b) => b.rig?.root === o)) { o.visible = false; late_.push(o); }
+  }
+  function porter_(dt) {
+    const here = G.at() === LIBRARY, d = Math.hypot(P.pos.x - COT.x, P.pos.z - COT.z), eye_ = Math.hypot(camera.position.x - COT.x, camera.position.z - COT.z); if (!bunk && (!here || eye_ > 46)) return;
+    if (here && asleep() && !play) (wend_ ||= X.sys.people?.cast?.find((o) => o.id === 'npc/wend'))?.rig?.show?.('lantern', false); // (it's his that's standing there)
+    const w = body.s.weeks || 0, q = body.flag('story/porter'), up = q?.[0] === w && q[1];
+    if (!play && !up && here && d < 15 && P.mode === 'walk') { v3.set(COT.x, 0.8, COT.z).project(camera); if (d < 5 || (v3.z < 1 && Math.abs(v3.x) < 0.95 && Math.abs(v3.y) < 1)) passed = w + 1; }
+    if (passed === w + 1 && !up && (!here || d > 32)) { passed = false; body.flag('story/porter', [w, 1]); }
+    const K = porch(), how = dying(), b = K.b, j = b.rig.j, lies = how === 'down'; if (how !== K.how && !(play || (X.fade || 0) > 0.9 || d > 30 || !here || !K.how)) return pose_(dt); // (not while she's looking)
+    if (how !== K.how) { K.how = how; for (const k in K.bed) K.bed[k].visible = k === (how === 'table' ? 'up' : how); K.grave.visible = K.glass.mesh.visible = how === 'made'; b.rig.root.visible = how !== 'made'; K.keys.removeFromParent(); K.keys.visible = true; K.keys.scale.setScalar(1); K.keys.rotation.set(0, 0, 0);
+      if (how === 'made') { K.g.add(K.keys); K.keys.position.set(REST.x - 0.975, lib.height(REST.x, REST.z) + 1.0, REST.z - 0.06); K.keys.rotation.y = 0.5; K.keys.scale.setScalar(1.3); } else if (how === 'table') { K.g.add(K.keys); K.keys.position.set(PLACE.x - 0.98, T.y + 0.035, PLACE.z + 0.26); K.keys.rotation.set(-Math.PI / 2, 0, 0.9); } else { j.hips.add(K.keys); K.keys.position.set(0.17, 0.03, 0.1); K.keys.rotation.y = 0.9; }
+      if (lies) { b.rig.root.rotation.set(-Math.PI / 2, Math.PI / 2, 0); b.pos.set(COT.x + 0.42, lib.height(COT.x, COT.z) + 0.61, COT.z); } else if (how === 'up') { b.rig.root.rotation.set(0, Math.PI - 0.12, 0); b.pos.set(COT.x - 0.12, lib.height(COT.x, COT.z) + 0.42, COT.z - 0.26); } else { b.rig.root.rotation.set(0, -Math.PI / 2, 0); b.pos.copy(PLACE); }
+      b.act.a = lies || how === 'made' ? null : 'sit'; b.s.act = b.act.a ? b.act : null; }
+    pose_(dt);
+    function pose_(dt_) {
+      const n = X.sky.night || 0, out_ = play?.id === 'lull' && play.t > OUT_ ? Math.max(0, 1 - (play.t - OUT_) * 3.2) : 1, lit = K.how === 'down' ? out_ : K.how === 'made' ? 0.2 + 0.8 * Math.min(1, n * 2) : 0;
+      K.g.visible = here && eye_ < 48; if (!K.g.visible) return; burn(K.wick, K.how === 'down' ? Math.round(out_ * 12) / 12 : 0); if (K.how === 'made') burn(K.glass, Math.round(lit * 12) / 12); K.posies.visible = K.how === 'made' && X.sky.season === 'season/spring';
+      const lamp = K.how === 'made' ? K.glass.mesh : K.wick.mesh, hw = lit * (K.how === 'made' ? n * 1.5 : 0.5 + n * 0.55) * (1 + 0.05 * Math.sin(X.time * 7.3) + 0.03 * Math.sin(X.time * 17)); K.halo.visible = hw > 0.05; if (K.halo.visible) { if (!lamp.geometry.boundingSphere) lamp.geometry.computeBoundingSphere(); v2.copy(lamp.geometry.boundingSphere.center).add(lamp.position); K.halo.setMatrixAt(0, m1.compose(v2, camera.quaternion, v3.set(hw, hw, 1))); K.halo.instanceMatrix.needsUpdate = true; K.halo.material.opacity = 0.7; }
+      if (!b.rig.root.visible) return; b.t += dt_; b.rig.pose(dt_, b.s); const t = b.t;
+      if (K.how === 'down') { for (const k of ['chest', 'neck']) j[k]?.rotation.set(0, 0, 0); const br = Math.sin(t * 0.9) * 0.025 * out_; arms(j, -0.42 + br, 0.12, -1.55, -0.34 + br, -0.12, -1.6); j.armL.rotation.y = -1.15; j.armR.rotation.y = 1.15; if (j.head) j.head.rotation.set(0.2, 0, 0); const toe = play ? 0 : Math.max(0, Math.sin(t * 0.8)) ** 24 * Math.sin(t * 9) * 0.22; for (const [l, k] of [['legL', 1], ['legR', -1]]) if (j[l]) j[l].rotation.set(0, 0, k * (0.05 + toe * (k > 0))); for (let i = 0; j[`tail${i}`]; i++) j[`tail${i}`].rotation.set(i ? 0 : -1.3, i ? 0.2 : 1.1, 0); } // (now and then a toe)
+      else if (K.how === 'up') { arms(j, -0.62, -0.1, -0.5, -0.62, 0.1, -0.5); if (j.chest) j.chest.rotation.x += 0.22; if (j.head) { j.head.rotation.x += 0.46 + Math.sin(t * 0.7) * 0.02; j.head.rotation.y *= 0.15; } for (const l of ['shinL', 'shinR']) if (j[l]) j[l].rotation.x = 1.25; const toe = Math.max(0, Math.sin(t * 0.55)) ** 12 * 0.3; if (j.shinL) j.shinL.rotation.x -= toe; }
+      else if (j.head) j.head.rotation.x += 0.12;
+    }
   }
   // ---- her rope, let down. The ringer's rope is tied back to the leg of the frame (land.js); this is the nettle one, and
   // from the last card on it hangs where somebeast left it, its end going round a little. That's all there is to say she can
@@ -1046,7 +1188,7 @@ export default function make(X) {
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
   bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') { eighth = true; body.flag('story/eighth', 1); } }); // Delve did it, in the middle of a talk: the scene comes when he's done
   return {
-    cast, shelve, ring, lull, WORDS, sounds: true, get sounding() { return knell ? { n: knell.n, t: knell.t, off: !!knell.off } : null; }, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
+    cast, shelve, ring, lull, WORDS, sounds: true, get sounding() { return knell ? { n: knell.n, t: knell.t } : null; }, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : close; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
     where: (id) => keepers.find((b) => b.id === id)?.pos || null,
     /** Whoever's drawn here in place of the one that sits: { rig, pos }, or null. main.js holds the lens on its face while it speaks. */
@@ -1058,7 +1200,7 @@ export default function make(X) {
       if (st === 'n8') return (d < 5 || by < 3) && mayCast() ? { text: say(WORDS.speak, { who: delve() }), rank: 1.6, d: Math.min(d, by), go: () => { cast(); } } : null;
       if (st === 'rung') {
         const r = Math.hypot(P.pos.x - TIP.x, P.pos.z - TIP.z), rope_ = tug >= 0 || !(r < 3 || (d < 4.6 && !asleep())) ? null : mayLull() ? { text: WORDS.again[0], rank: 1.6, d: r, at: V(TIP.x, F.y + 1.4, TIP.z), go: () => { lull(); } } : mayToll() ? { text: WORDS.again[0], rank: 1.15, d: r, at: V(TIP.x, F.y + 1.4, TIP.z), go: () => stroke() } : null; if (rope_?.rank > 1.5) return rope_;
-        const list = [rope_, byPrompt(), ...word()].filter(Boolean).sort((p, q) => q.rank - p.rank || p.d - q.d); if (over() || !body.flag('story/ended')) return list[0] || null;
+        const n_ = mayNail() ? Math.hypot(P.pos.x - LADDER[0], P.pos.z - LADDER[1] + 1.5) : 9, list = [rope_, byPrompt(), n_ < 1.9 && { text: WORDS.nail[0], rank: 1.6, d: n_, at: V(LADDER[0], 2.1, LADDER[1] - 1), go: () => nail() }, ...word()].filter(Boolean).sort((p, q) => q.rank - p.rank || p.d - q.d); if (over() || !body.flag('story/ended')) return list[0] || null;
         const a = Math.hypot(P.pos.x - (HERS - 1.0), P.pos.z - (T.z + 0.4)), c = Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z), s_ = sitting();
         if (rue && a < 2) list.push({ text: WORDS.pages[0], rank: a < 1.5 && Math.cos(Math.atan2(HERS - 1 - P.pos.x, T.z + 0.4 - P.pos.z) - P.face) > 0.6 ? (body.flag('story/pages') ? 1.58 : 1.7) : 1, d: body.flag('story/pages') ? a : a * 0.4, at: V(HERS - 1, 1, T.z + 0.4), go: () => read() });
         if (!s_ && c < 1.7 && P.pos.y < 1) list.push({ text: WORDS.sit[0], rank: 1, d: c, at: V(STOOL.x, 0.8, STOOL.z), go: () => sitDown() });
@@ -1093,11 +1235,11 @@ export default function make(X) {
       atHer(dt); if (bid && !play && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 8) { bid = false; const w = says(); if (w?.id === 'delve/ring') X.murmur?.({ ...w, over: true }); }
       if (pale > 0 && --pale === 2) X.sky.hour = 22.8; else if (pale === 1) X.sky.hour = (X.sky.morning || 7) + 0.4;
       if (!play && !X.paused) loose += dt; if (stool) armsOff(); rope(dt); if (rue && !X.paused) writes(dt); if (!play || play.morning) { if (over()) capDay(dt); } jackdaw(dt);
-      if (knell && !ui.modal) { if (play || casting) { const b = knell.b; knell = null; if (b) { X.hushed = !!play; giveBack('npc/delve'); } hang(); } else if (!X.paused) { if (!knell.off) X.hush?.(0.2); sounds(dt); } }
+      if (knell && !play && !casting && !ui.modal && !X.paused && !(knell.n === 8 && mayCast())) lays(null);
       if (telling) tells(dt); lets();
       if (pending && !ui.modal && !play) { pending = false; foundry(true); } else if (eighth && !ui.modal && !play) { eighth = false; cast(); } // the last piece is in his hands: he doesn't wait
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
-      if (food) setting(dt);
+      if (food) setting(dt); porter_(dt); if (play || late_.length) strays(!!play);
       if (play || dark > 0) { X.fade = dark; dark = Math.max(0, dark - dt * 1.7); }
       posts(); if (came && !play && !X.paused && !ui.modal) comes(dt);
       // Mercy, swinging: a slow pendulum, and her tongue a little behind her
@@ -1119,7 +1261,7 @@ export default function make(X) {
       if (ears.length) listens(dt || 1 / 60); // leaning on the rope: over the top of the pose, which main.js has only now made
       if (S.heave > 0) { X.page.root.rotation.x = -0.34 * S.heave; for (const b of [...lent.values(), ...mine.values()]) if (b.lean) { b.rig.root.rotation.x = b.lean; } }
       if (hung && !asleep() && !play) glance(); // Delve, now and then, up at her and back to what he was at
-      if (play) seeUpdate(camera, at, false); // nothing thins for her: a scene's lens is put where it can see
+      if (play) { view(); seeUpdate(camera, at, false); } // (again: people.js lets go of a talk's picture slowly, and it was still letting go of it.) Nothing thins for her: a scene's lens is put where it can see
     },
   };
 }

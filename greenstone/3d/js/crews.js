@@ -74,7 +74,8 @@ const DUN = [0x8a7646, 0x74643e, 0x968252, 0x685a3a], GOLD = 0xd8b040, WHITE = 0
 // Each beast, for the world as it's sown now: its look (foes.js, makeBeast), what it's doing before she has read it (DO),
 // its tell, and its own words (kin only ever go home when it's their own crew that burnt it: custom/allegiance goHome): `food` when she holds some out, `go` when it leaves, `table` when it's sat down at
 // Tamsin's, `home` when it's back among its own. `is` is the motive and the people it was written for: sown with others,
-// it's dressed and spoken for by those instead (faceOf). The two bullies who'd come over to her (custom/allegiance followStrength) are hedgehogs, since companions.js has them so.
+// it's dressed and spoken for by those instead (faceOf). `with` is what it says as it falls in with her, out of its own words above ('' is nothing: it gets up, and comes);
+// the ones without have what's said by their kind (companions.js, KINDS), and no two of a kind are without. The two bullies who'd come over to her (custom/allegiance followStrength) are hedgehogs, since companions.js has them so.
 const FACES = {
   // the mill: hungry, all but one
   mill1: { is: 'hunger/carr', by: 'the thin vole', size: 1.24, o: { thin: 0.76, helm: 'tin', scarf: 0x4a86c8, held: 'stick' }, do: 'belly',
@@ -89,74 +90,74 @@ const FACES = {
   mill4: { is: 'dominance/carr', sp: 'hedgehog', by: 'the big hedgehog', size: 1.6, o: { fat: 1.12, scarf: 0x4a86c8, helm: 'iron', pauldron: true, sash: GOLD, held: 'hammer' }, do: 'shove',
     tell: "takes the small ones' share, and looks to the mill to see if Gnaw saw",
     food: 'Put that away. He might be looking.', go: "He's down? Then I'm with you.", table: 'I give some of mine away now. Some of it.', home: "They remember me. I'd hoped they wouldn't." },
-  mill5: { is: 'hunger/delvers', by: 'the old mole', size: 1.26, o: { thin: 0.84, old: 0.7, fur: 0x5a545a, helm: 'iron', shawl: 0x6a5a48, held: ['stick', 'bowl'] }, do: 'bowl',
+  mill5: { is: 'hunger/delvers', with: "I'm not talking.", by: 'the old mole', size: 1.26, o: { thin: 0.84, old: 0.7, fur: 0x5a545a, helm: 'iron', shawl: 0x6a5a48, held: ['stick', 'bowl'] }, do: 'bowl',
     tell: 'eats by itself, with one arm round the bowl',
     food: 'Put it down there. Now go away.', table: "I'm not talking. I'm eating." },
-  mill6: { is: 'hunger/delvers', by: 'the mole on the rope', size: 1.34, o: { thin: 0.86, helm: 'copper', belt: 0xa63c2a, breeches: 0x5a4a34, held: 'broom' }, do: 'haul',
+  mill6: { is: 'hunger/delvers', with: '', by: 'the mole on the rope', size: 1.34, o: { thin: 0.86, helm: 'copper', belt: 0xa63c2a, breeches: 0x5a4a34, held: 'broom' }, do: 'haul',
     tell: "hauls the flour up, and never takes its eyes off the sack, and none of it's for them",
     food: "That's mine. It is mine, isn't it?" },
-  mill7: { is: 'hunger/hares', by: 'the young hare', size: 0.94, o: { thin: 0.78, helm: 'copper', scarf: WHITE, held: 'stick' }, do: 'watch',
+  mill7: { is: 'hunger/hares', with: '', by: 'the young hare', size: 0.94, o: { thin: 0.78, helm: 'copper', scarf: WHITE, held: 'stick' }, do: 'watch',
     tell: "keeps watch with one arm round its belly, and its ears go up when the wind's off the fields",
     food: "Is there enough for two? One of ours is out on the island.", table: (at) => (at('holme5') ? "It hums when it eats. It always did." : "I keep half. One of ours is still out there with the heron.") },
   // Tithe Hill
-  hill1: { is: 'dominance/hedge', sp: 'hedgehog', by: 'the hedgehog with the cutlass', size: 1.56, o: { fat: 1.1, fur: 0x6a4a34, helm: 'copper', pauldron: true, sash: 0xb0382a, held: 'cutlass' }, do: 'shove',
+  hill1: { is: 'dominance/hedge', with: 'Right. Where are we going?', sp: 'hedgehog', by: 'the hedgehog with the cutlass', size: 1.56, o: { fat: 1.1, fur: 0x6a4a34, helm: 'copper', pauldron: true, sash: 0xb0382a, held: 'cutlass' }, do: 'shove',
     tell: 'shoves the small ones off the sacks, and looks up at the granary',
     food: 'I could just take that off you.', go: "You've done him? Right. Where are we going?", runs: "All right. All right! I'm going.", table: "I've only shoved the one. I said sorry.", home: "I grew up in this hedge. Nobeast's said anything. That's worse." },
-  hill2: { is: 'plunder/hares', by: 'the hare with the sack', size: 1.12, o: { fur: 0xa8a090, helm: 'iron', coat: 0x5a4a30, specs: true, off: 'sack', held: 'stick' }, do: 'weigh',
+  hill2: { is: 'plunder/hares', with: "I'll look after that.", by: 'the hare with the sack', size: 1.12, o: { fur: 0xa8a090, helm: 'iron', coat: 0x5a4a30, specs: true, off: 'sack', held: 'stick' }, do: 'weigh',
     tell: "weighs what's in its sack, and then looks at yours",
     food: "I'll look after that.", table: 'I put it all back. It took two trips.' },
   // the ash bridge
-  bridge1: { is: 'opportunism/hares', by: 'the hare with its pack on', size: 1.1, o: { helm: 'iron', cloth: 0x74643e, scarf: WHITE, pack: 0x8a6a3a, held: 'crook' }, do: 'ready',
+  bridge1: { is: 'opportunism/hares', with: 'Is that an offer? I take offers.', by: 'the hare with its pack on', size: 1.1, o: { helm: 'iron', cloth: 0x74643e, scarf: WHITE, pack: 0x8a6a3a, held: 'crook' }, do: 'ready',
     tell: 'stands half turned to the road',
     food: 'Is that an offer? I take offers.', go: "Well, that's him done. The hill's paying.", table: "It's warm, and nobeast's asked what I'm worth." },
-  bridge2: { is: 'opportunism/sleepers', by: 'the sleek dormouse', size: 1.5, o: { fat: 1.1, helm: 'tin', coat: 0x4a3e30, sash: GOLD, held: 'knife' }, do: 'size',
+  bridge2: { is: 'opportunism/sleepers', with: '', by: 'the sleek dormouse', size: 1.5, o: { fat: 1.1, helm: 'tin', coat: 0x4a3e30, sash: GOLD, held: 'knife' }, do: 'size',
     tell: 'looks over everybeast who crosses, and picks out the small ones',
     food: "You're very small, to be giving things away.", go: 'He was never going to last. I said so.', table: "I took the good chair. Somebeast brought me a cushion for it." },
-  bridge3: { is: 'opportunism/carr', by: 'the vole at the back', size: 1.24, o: { helm: 'iron', hood: 0x54583a, held: 'spear' }, do: 'sway',
+  bridge3: { is: 'opportunism/carr', with: "If they're going, I'm going.", by: 'the vole at the back', size: 1.24, o: { helm: 'iron', hood: 0x54583a, held: 'spear' }, do: 'sway',
     tell: 'waits to see which way the others lean, and then leans',
     food: 'Only me? The others can see me, you know.', go: "If they're going, I'm going.", table: 'I came for one bowl. That was a while ago.' },
   // the culvert: dressed alike on purpose, all three
-  culvert1: { is: 'conformity/hares', by: 'the tall one in step', size: 1.2, o: { helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+  culvert1: { is: 'conformity/hares', with: 'I will if they will.', by: 'the tall one in step', size: 1.2, o: { helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'does what the one beside it does, half a beat late',
     food: 'I will if they will.', go: 'They\'ve gone? Then why am I still stood here?', table: 'Somebeast laughed, so I did. Then I got the joke.', home: "I couldn't sleep in a pipe. You want a bit of sky." },
-  culvert2: { is: 'conformity/hares', by: 'the quiet one in step', size: 1.0, o: { thin: 0.84, fur: 0xa8a090, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+  culvert2: { is: 'conformity/hares', with: 'All right.', by: 'the quiet one in step', size: 1.0, o: { thin: 0.84, fur: 0xa8a090, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'does what the others do, without once looking at them',
     food: 'Ask the others.', go: 'All right.', table: (_, year) => (/autumn|winter/.test(year) ? "It's loud. It's all right. It's loud." : '') }, // (it has had time to get used to it)
-  culvert3: { is: 'conformity/carr', by: 'the round one in step', size: 1.24, o: { fat: 1.14, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+  culvert3: { is: 'conformity/carr', with: 'Wait for me.', by: 'the round one in step', size: 1.24, o: { fat: 1.14, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'eats when the others eat, and watches them so as not to miss it',
     food: 'Is anybeast else having any?', go: 'Wait for me.', table: "Everybeast passes it along, so I pass it along. I'm good at that." },
   // the Burning's edge
-  edge1: { is: 'revenge/hedge', by: 'the scorched squirrel', size: 1.5, o: { fur: 0x5c3420, helm: 'iron', cloth: CHAR, scarf: 0x4a8a3a, held: 'bill' }, do: 'stare',
+  edge1: { is: 'revenge/hedge', with: "I'm still angry.", by: 'the scorched squirrel', size: 1.5, o: { fur: 0x5c3420, helm: 'iron', cloth: CHAR, scarf: 0x4a8a3a, held: 'bill' }, do: 'stare',
     tell: "stares at you and doesn't look away",
     food: "I don't eat with anybeast I mean to remember.", table: "I'm still angry. It's better with bread.", home: "I said I'd never come back to this hedge. I said a lot of things." },
   // Heronsholme: each by itself
-  holme1: { is: 'antisocial/carr', by: 'the grey vole', size: 1.36, o: { old: 0.5, fur: 0x86807a, helm: 'iron', shawl: 0x5a5a4a, held: 'crook' }, do: 'apart',
+  holme1: { is: 'antisocial/carr', with: '', by: 'the grey vole', size: 1.36, o: { old: 0.5, fur: 0x86807a, helm: 'iron', shawl: 0x5a5a4a, held: 'crook' }, do: 'apart',
     tell: 'sits the same distance from everybeast, and has measured it',
     food: 'No.', table: "I'm here. That's plenty." },
-  holme2: { is: 'antisocial/hares', by: 'the hare with its ears down', size: 1.1, o: { thin: 0.88, helm: 'iron', hood: 0x4c5450, held: 'spear' }, do: 'shut',
+  holme2: { is: 'antisocial/hares', with: "I didn't hear you.", by: 'the hare with its ears down', size: 1.1, o: { thin: 0.88, helm: 'iron', hood: 0x4c5450, held: 'spear' }, do: 'shut',
     tell: 'keeps its ears down, so as not to be asked',
     food: 'I didn\'t hear you.', table: "Nobeast's asked me anything. It's very good." },
-  holme3: { is: 'antisocial/hedge', sp: 'shrew', by: 'the sharp shrew', size: 1.56, o: { helm: 'iron', cloth: 0x685a3a, belt: GOLD, held: 'stick' }, do: 'line',
+  holme3: { is: 'antisocial/hedge', with: "That's my side.", sp: 'shrew', by: 'the sharp shrew', size: 1.56, o: { helm: 'iron', cloth: 0x685a3a, belt: GOLD, held: 'stick' }, do: 'line',
     tell: 'has drawn a line round itself in the mud, and sits inside it',
     food: "That's my side. You're on my side.", table: 'I drew a line round my bowl. They keep reaching over it with bread.' },
-  holme4: { is: 'antisocial/hares', by: 'the tall hare', size: 1.26, o: { helm: 'iron', pauldron: 0x8a8a88, coat: 0x4a4436, held: 'bill' }, do: 'nose',
+  holme4: { is: 'antisocial/hares', with: "I'm still not talking to you.", by: 'the tall hare', size: 1.26, o: { helm: 'iron', pauldron: 0x8a8a88, coat: 0x4a4436, held: 'bill' }, do: 'nose',
     tell: "answers nobeast, and makes sure you've noticed",
     food: "I'm not talking to you.", table: "I'm still not talking to you. Pass the bread." },
-  holme5: { is: 'antisocial/hares', by: 'the hare at the water', size: 0.98, o: { thin: 0.86, helm: 'tin', scarf: WHITE, held: 'crook' }, do: 'over',
+  holme5: { is: 'antisocial/hares', with: '', by: 'the hare at the water', size: 0.98, o: { thin: 0.86, helm: 'tin', scarf: WHITE, held: 'crook' }, do: 'over',
     tell: 'answers nobeast, but it looks over the water at the mill',
     food: "Give it to the young one, at the mill.", table: (at) => (at('mill7') ? "It's got fat. Look at it." : "I came to see if the young one was eating.") },
   // the barn loft
-  loft1: { is: 'dominance/hares', by: 'the hare in the straw', size: 1.3, o: { fat: 1.1, helm: 'iron', pauldron: true, coat: 0x54462e, held: 'mattock' }, do: 'rafters',
+  loft1: { is: 'dominance/hares', with: 'I was going anyway!', by: 'the hare in the straw', size: 1.3, o: { fat: 1.1, helm: 'iron', pauldron: true, coat: 0x54462e, held: 'mattock' }, do: 'rafters',
     tell: 'stands up very straight, and keeps one eye on the rafters',
     food: 'Not here. He hears everything.', runs: 'I was going anyway!', go: "He's out of the rafters? Then I'm out of the straw.", table: "I sleep with a roof I can see the whole of.", home: 'No rafters. I checked.' },
   // the great pollard
   pollard1: { is: 'kin/sleepers', by: 'the yawning dormouse', size: 1.34, o: { fat: 1.1, helm: 'iron', shawl: 0xc08a34, held: ['stick', 'glowworm'] }, do: 'yawn',
     tell: 'yawns, and talks of home, and looks toward the coppice',
     food: "Ours has hazelnuts in. It isn't the same.", table: 'If I nod off, leave me where I am.', go: 'I know that smoke. That\'s hazel. That\'s ours.', home: "They've made me up a bed. After what we did. I can't look at it." },
-  pollard2: { is: 'kin/carr', by: 'the broad vole', size: 1.58, o: { fat: 1.16, fur: 0x6e4a2a, helm: 'iron', sash: 0x3f6fa8, held: 'pole' }, do: 'reeds',
+  pollard2: { is: 'kin/carr', with: '', by: 'the broad vole', size: 1.58, o: { fat: 1.16, fur: 0x6e4a2a, helm: 'iron', sash: 0x3f6fa8, held: 'pole' }, do: 'reeds',
     tell: 'talks of home, and moves the others aside to look at the reeds',
     food: 'I can get my own. I know where it grows.', go: 'That was home. We burnt home.', table: 'You want more cress in this. I can show them where.', home: "It was us that burnt it. I'm putting it back." },
-  pollard3: { is: 'kin/delvers', by: 'the small mole', size: 1.14, o: { helm: 'copper', apron: 0xa63c2a, held: 'mattock' }, do: 'dig',
+  pollard3: { is: 'kin/delvers', with: '', by: 'the small mole', size: 1.14, o: { helm: 'copper', apron: 0xa63c2a, held: 'mattock' }, do: 'dig',
     tell: 'scratches at the floor with one foot, and looks toward the barrows',
     food: "Is that from the Delvings? No. Never mind.", table: "It's a good floor. You could get a long way down from here.", go: 'You don\'t burn the Delvings. Nobeast burns the Delvings.', home: "It's dark and it's low and it's ours, what we left of it." },
 };
@@ -233,7 +234,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const learned = new Set(); // motives she has read, so the next of the kind is quicker
   const crossed = new Set(); // crews she has struck one of, after they'd let her by. Till she rests, or falls
   const awed = new Set();    // crews who have just seen her put their captain down: they've no wish to be next. Till she rests
-  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, soreT = 0, outT = -1e9, sat = false, smell = null, shookT = -99;
+  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, soreT = 0, outT = -1e9, sat = false, smell = null, shookT = -99, threw = null;
   const tell = (text, t = 4.5) => { note = text; noteT = t; };
   const X = () => given || globalThis.__gs?.X, combat = () => X()?.sys?.combat;
   const motiveOf = (m) => G.one(m, 'motive'), prop = (m, p) => G.one(motiveOf(m), p) === YES;
@@ -538,6 +539,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (b.felled) { if (foe.t > 1.5) { disengage(b, 'hurt'); beaten(b); } return; }
     if (b.quit) { b.quit = false; disengage(b, 'hurt'); sat = true; beaten(b); return; }
     if (!hostile(b)) { disengage(b, 'back'); b.aware = 0; return; }
+    if (P.mode === 'walk' && !up && d < 2.9 && !stood() && !b.nays && !(foe.mv?.st === 'a') && !takes_(b.m) && held().length && says(b, 'food')) { refused(b, true); return; } // she has something with her, and it isn't having any: it says so, before it lays a paw on her (she held out stew to the big hedgehog, and was up the lane, 12-26)
     if (P.mode !== 'walk' || up) { if (foe.last > 1) disengage(b, 'chase'); return; }
     if (!foe.on || foe.state === 'home' || foe.state === 'idle') { disengage(b, 'back'); b.aware = 0.1; return; }
     if (d > OFF && !foe.mv) { disengage(b, 'chase'); b.aware = 1; b.last.copy(P.pos); return; } // she's off: it's a chase again
@@ -630,6 +632,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       const T = b.sees ? P.pos : b.last;
       walk(b, T.x, T.z, SPEED[b.motive] || 4.5, dt);
     } else if (b.mode === 'flinch') {
+      if (b.owes) { if (time > b.owes || voice(b, 'food')) b.owes = 0; }
       if (b.t < 0.3 && b.away !== undefined) { step.set(b.pos.x + sin(b.away) * dt * 5, b.pos.y, b.pos.z + cos(b.away) * dt * 5); step.y = ground(step.x, b.pos.y, step.z); if (abs(step.y - b.pos.y) < 0.6 && regionOf(step) === b.place) b.pos.copy(step); }
       else if (b.after) { if (b.after.mode === 'leave' || b.after.mode === 'bolt' || b.after.fed) b.face = turn(b.face, Math.atan2(b.after.pos.x - b.pos.x, b.after.pos.z - b.pos.z), dt * 5); else b.after = null; } else if (b.nay > time) b.face = turn(b.face, Math.atan2(dx, dz), dt * 8);
       if (b.t > b.stun) { b.away = undefined; b.after = null; if (b.mood === 'calm' || !hostile(b)) { b.mode = 'back'; b.aware = 0; } else { go('chase'); b.aware = 1; b.last.copy(P.pos); } }
@@ -650,7 +653,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   // or to the water's edge, or the brow. (What they do about the water when nobeast's looking is their own business.)
   const ROAD = [[72, 0], [60, -1.2], [51.4, -1.2], GATE(0)], WAY = {
     'place/mill': [[cellX(7.65) - 1, cellZ(6) + 1.8], [cellX(7.65), cellZ(6) - 1.5], GATE(2)], 'place/ashbridge': ROAD,
-    'place/hill': [[78.6, -35.5], [78.6, -32.5], [73.6, -27.5], [73.6, -11.5], [72.6, -9.6]], 'place/culvert': [[71, 52.6], [68.6, 52.6], [51.8, 34.6], [51.6, 30.4], [49.5, 25], [49.5, 21.8], [45.6, 20.8]],
+    'place/hill': [[78.6, -35.5], [78.6, -32.5], [78, -20], [78, -11.6], [78, -8.2]], 'place/culvert': [[71, 52.6], [68.6, 52.6], [51.8, 34.6], [51.6, 30.4], [49.5, 25], [49.5, 21.8], [45.6, 20.8]],
     'place/burning': [[170.8, 21.4], [171.8, 2.4]], 'place/heron': [[13, 67], [16.4, 64.6]], 'place/pollard': [[127.6, 52.2]], 'place/barnloft': [[102, -21.6], [102, -14]],
   }, OUTFALL = [[84, 52.2], [88.4, 54.6], [92.4, 56], [104.6, 56.8], [106.4, 60]]; // (and while the grate's shut, out by the water to the Carr)
   /** In at the gate, and to its place at the table: by the door, for those that sit indoors. The hall's open on one side only, the north. (Till 12-26 it went straight
@@ -674,7 +677,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   /** What it has to say comes first, to her face, and nobeast's in a hurry; then the pot comes off and goes down where it's standing; and then it's the road
    *  home, for as long as she cares to watch. One that's been frightened off just runs. */
   function leaving(b, dt, d, dx, dz) {
-    const to_ = Math.atan2(dx, dz), f = b.fed, comp = X()?.sys?.companions, rest = b.follows && b.t < 4.6;
+    const to_ = Math.atan2(dx, dz), f = b.fed, comp = X()?.sys?.companions, rest = b.follows && b.t < 4.6, waits = b.follows && !b.pot && b.t < 75 && d < 15 && G.at() === b.place;
     if (b.follows && comp?.where?.(b.m)) { if (b.pot) lay(b); return gone(b); } // companions.js has it from here, on the spot
     if (f && !f.done) {
       b.face = turn(b.face, to_, dt * 8);
@@ -691,6 +694,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (b.runs) { b.pot = false; b.f.helm.visible = false; lay(b); }
       else { b.stoop += dt / 1.1; if (b.stoop > 0.45 && b.f.helm.visible) { b.f.helm.visible = false; lay(b); } if (b.stoop >= 1) { b.pot = false; b.stoop = 0; } return; }
     }
+    if (waits) { if (d > 4.5) walk(b, P.pos.x, P.pos.z, 3, dt); else b.face = turn(b.face, to_, dt * 6); return; } // it has said it's with her: it waits to hear if she'll have it (companions.js, offers)
     if (b.loyal && b.t < 0.7) return;
     const W = b.road; if (!b.yard && b.leg >= W.length - 1) { b.yard = true; const at = W.at(-1); if (Math.abs(at[0]) < 49 && Math.abs(at[1]) < 28) W.push(...yard(b, at)); }
     const q = W[Math.min(b.leg, W.length - 1)], v = b.runs ? 5.6 : f ? 2.5 : 3.1, end = b.leg >= W.length;
@@ -733,9 +737,10 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     const me = combat()?.me; if (out) P.vel.set(sin(aim) * 6, 6.5, cos(aim) * 6); else if (me) { me.kx = sin(aim) * 9; me.kz = cos(aim) * 9; } calm();
     b.mode = 'flinch'; b.t = 0; b.stun = 1.1; b.away = undefined; b.mood = 'calm'; b.re = { k: 'throw', t: 0, T: 0.7 }; soreT = time;
     if (!out) { sore = P.pos.clone(); return; }
+    b.stun = 3.2; threw = { b, t: 0 }; // and it stands there, looking after her
     outT = time; flag('thrown', 1); sore = new THREE.Vector3(0, -99, 0); onCaught(b);
   }
-  const calm = () => { for (const b of beasts.values()) if (b.loyal && b.mode !== 'leave' && b.mode !== 'hurt') { if (b.foe) disengage(b, b.felled ? 'hurt' : 'back'); if (b.mode === 'hurt') { b.done = true; continue; } b.aware = 0; b.mode = 'back'; b.t = 0; } };
+  const calm = () => { for (const b of beasts.values()) if (b.loyal && b.mode !== 'leave' && b.mode !== 'hurt' && b !== threw?.b) { if (b.foe) disengage(b, b.felled ? 'hurt' : 'back'); if (b.mode === 'hurt') { b.done = true; continue; } b.aware = 0; b.mode = 'back'; b.t = 0; } };
 
   // ---------------------------------------------------------------- the firings, as the planner makes them
   const base = (m) => ({ who: PAGE, member: m, crew: G.one(m, 'memberOf'), place: G.at() });
@@ -791,10 +796,10 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return G.may(f).fired ? p : null;
   }
   /** It isn't having any. If it was after her it stops where it is and looks at what's in her paws; it says so, and shakes its head; and it's a moment before it minds her again. */
-  function refused(b) {
-    X()?.sys?.combat?.act?.('offer', 1); b.nays = (b.nays || 0) + 1; b.nay = time + (stood() ? 2.4 : 4.5);
+  function refused(b, unasked = false) {
+    if (!unasked) X()?.sys?.combat?.act?.('offer', 1); b.nays = (b.nays || 0) + 1; b.nay = time + (stood() ? 2.4 : 7);
     if (up_(b)) { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = 2.5; b.mood = 'angry'; b.away = undefined; b.after = null; }
-    b.aware = Math.min(b.aware, 0.2); b.face = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.re = { k: 'no', t: -0.45, T: 1.5 }; if (b.nays < 3 && G.one(b.m, 'sated') !== YES) voice(b, 'food');
+    b.aware = Math.min(b.aware, 0.2); b.face = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.re = { k: 'no', t: -0.45, T: 1.5 }; b.owes = b.nays < 3 && G.one(b.m, 'sated') !== YES && !voice(b, 'food') ? time + 3 : 0; // (somebeast else is talking: it waits for that)
   }
   function offered(p) {
     X()?.sys?.combat?.act?.('offer', 0.9);
@@ -946,6 +951,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (me && (me.guard || me.st === 'attack')) stoodT = time; // a lid up is standing up to them as much as a blade is
     if (sore && P.mode === 'walk') { if (sore.y < -90) sore.copy(P.pos); else if (sore.distanceTo(P.pos) > 3 && time - soreT > LET) sore = null; } // up on her feet and off again
     if (grabbed) { const b = grabbed; grabbed = null; if (P.mode === 'walk') caught(b); }
+    if (threw && ((threw.t += dt) > 2.6 || beasts.get(threw.b.m) !== threw.b || X()?.input?.look?.[0])) threw = null; // who had her by the scruff: she's looking at it by the time she's down, whichever side it came from
+    if (threw) { const q = threw.b, w = Math.atan2(P.pos.x - q.pos.x, P.pos.z - q.pos.z), off = diff(C.yaw, w); q.face = turn(q.face, w, dt * 6); if (abs(off) > 0.4) { C.yaw += off * Math.min(1, dt * 4.5); C.lookT = 0; } }
     // the nearest hungry one that isn't after her smells what she has with her
     const has = P.mode === 'walk' && (!watching || watching === 'ratking') && !asleep && !stood() && !rung() && held().length > 0; let sd = has ? SMELT : 0; const had = smell; smell = null;
     if (has) for (const b of near()) { if (!takes_(b.m) || b.hauls || (watching && !apart(b)) || (b.mode !== 'idle' && b.mode !== 'back' && b.mode !== 'hurt' && !(watching && b.mode === 'watch')) || b.aware > NOTICED || abs(b.pos.y - P.pos.y) > 4) continue; const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) - (b === had ? 1.5 : 0); if (d >= sd) continue; if (b.airT === undefined || time - b.airT > 0.4) { b.airT = time; b.air = !blocked(her.set(P.pos.x, P.pos.y + 1, P.pos.z), eye.set(b.pos.x, b.pos.y + 1.1, b.pos.z)); } if (b.air) { sd = d; smell = b; } }
@@ -1040,10 +1047,11 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     where: (m) => { const b = beasts.get(m); return b && b.g.visible ? b.pos : null; },
     /** A crew's beast as itself, with its pot off, for anything else that draws one or speaks of it (a companion, the
      *  supper): `by` is what it's called, says('table') its line, make({ held: 'bow' }) a rig of it, carrying that. */
-    beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, says: (k) => (typeof f[k] === 'function' ? f[k]((o) => G.at(`member/${o}`) === LIBRARY && G.one(`member/${o}`, 'leans') !== TALLY, G.one('sky/greenstone', 'season') || 'season/autumn') : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
+    beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, with: f.with, says: (k) => (typeof f[k] === 'function' ? f[k]((o) => G.at(`member/${o}`) === LIBRARY && G.one(`member/${o}`, 'leans') !== TALLY, G.one('sky/greenstone', 'season') || 'season/autumn') : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
     /** The ones who are out at his old fires this week, so aren't at home. */ get out() { return turns().map((q) => q.m); },
     /** Where whichever of them here would come for her are, if they knew. */ get about() { return near().filter((b) => hostile(b) && b.mode !== 'leave' && b.mode !== 'hurt' && b.g.visible).map((b) => b.pos); },
-    get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; }, /** She has stood up to them, a moment ago: till then it's only a chase, and company draws no blood over it. */ get fought() { return stood(); },
+    get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; }, /** The one that's eating what she held out, there before her, or null: nobeast walks in between (companions.js; and main.js has a picture of it). */ get giving() { for (const b of beasts.values()) if (b.fed && !b.fed.done && b.mode === 'leave' && b.pos.distanceTo(P.pos) < 5) return b; return null; },
+    /** She has stood up to them, a moment ago: till then it's only a chase, and company draws no blood over it. */ get fought() { return stood(); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };
 }

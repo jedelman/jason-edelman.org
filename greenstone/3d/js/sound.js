@@ -100,8 +100,8 @@ const DESK = {
   step: 0.95, landed: 0.7, sank: 0.7,
   timber: 0.43, hinge: 0.87, latch: 0.64, strikelight: 1, tick: 1.7, tally: 1.5, wheel: 0.28, millknock: 0.34, thud: 0.85, flutter: 0.75, rustle: 0.54, leaves: 0.7, stone: 0.32, pebbles: 1.77, nut: 1.2, scurry: 1.8,
   tread: 0.8, picks: 1.5, bellows: 0.9, geese: 0.6, swifts: 0.6, bookfall: 0.66, page: 0.52, cloth: 0.8, settle: 0.9, spoon: 1.5, ladle: 0.7, pour: 0.64, bucket: 0.5, plip: 0.8, peep: 0.65, lark: 0.82, earth: 0.9, ember: 1.1,
-  snowfall: 1.4, offkey: 0.6, hum: 0.47, mallet: 1.05, pans: 1.2, drumfeet: 0.57, sticks: 1.4, reedcall: 0.63, kee: 0.5, screech: 0.6, boom: 0.19, cough: 0.7, munch: 1.66, scales: 0.7, rattle: 1.9, needles: 2.3, yawn: 0.5,
-  star: 1.2, charged: 0.7, caught: 1.4, snap: 0.75, dark: 0.85, rumble: 0.3, lull: 1,
+  snowfall: 1.4, offkey: 0.6, hum: 0.47, mallet: 1.05, pans: 1.2, drumfeet: 0.57, sticks: 1.4, reedcall: 0.63, kee: 0.5, screech: 0.6, boom: 0.19, cough: 0.7, munch: 1.66, scales: 0.7, hiss: 0.65, rattle: 1.9, needles: 2.3, yawn: 0.5,
+  star: 1.2, charged: 0.7, caught: 1.4, snap: 0.75, pouch: 0.5, dark: 0.85, rumble: 0.3, lull: 1,
   slam: 0.66, swoop: 0.8, loose: 0.9, helm: 0.8, phase: 0.58, foeswing: 1, hammer: 0.8, offer: 0.9, sling: 0.9, thunder: 0.9, way: 0.8, roost: 0.4,
   winded: 0.88, clod: 0.6, badsong: 0.33, barrow: 0.72, post: 0.6, wellfire: 1.7, aghast: 1.3, heap: 0.7, bee: 0.72, cuckoo: 0.75, blackbird: 0.5, robin: 0.72,
   wolfed: 0.46, trundle: 1.1, wants: 0.48, letdown: 0.8, passed: 0.8, sough: 1.4, grasses: 0.42,
@@ -351,7 +351,9 @@ export function makeCues(A) {
     roll(t) { const g = group(); g.noise(t, 0.24, 0.13, { f: 560, to: 240, q: 0.7, type: 'lowpass', at: 0.02 }).noise(t + 0.02, 0.2, 0.04, { f: 2300, to: 1200, q: 0.7, at: 0.05 }).noise(t + 0.2, 0.05, 0.1, { f: 340, type: 'lowpass' }); },
     sip(t) { const g = group(); g.tone(t, 588, 0.03, 0.05, { type: 'triangle' }).noise(t, 0.03, 0.09, { f: 1500, q: 2 }); for (let k = 0; k < 3; k++) g.tone(t + 0.16 + k * 0.19, 330 - k * 18, 0.13, 0.13, { to: 196 - k * 8, at: 0.02 }); g.tone(t + 0.7, note(4), 0.7, 0.05, { at: 0.1 }).tone(t + 0.7, note(2), 0.7, 0.035, { at: 0.14 }); },
     /** The sling, and nothing in it: up, over, and it cracks (sling.js, a twelfth of a second in). */
-    snap(t) { group().noise(t, 0.09, 0.08, { f: 650, to: 1300, q: 1.3, at: 0.05 }).noise(t + 0.08, 0.022, 0.5, { f: 3300, q: 0.7 }).noise(t + 0.085, 0.09, 0.16, { f: 1100, to: 600, q: 0.8 }).noise(t + 0.3, 0.16, 0.03, { f: 1700, q: 0.8, at: 0.06, rel: 0.08 }); },
+    snap(t, { why } = {}) { const k = why === 'acorns' ? 0.45 : 1; group().noise(t, 0.09, 0.08 * k, { f: 650, to: 1300, q: 1.3, at: 0.05 }).noise(t + 0.08, 0.022, 0.5 * k, { f: 3300, q: 0.7 }).noise(t + 0.085, 0.09, 0.16 * k, { f: 1100, to: 600, q: 0.8 }).noise(t + 0.3, 0.16, 0.03 * k, { f: 1700, q: 0.8, at: 0.06, rel: 0.08 }); },
+    /** Her pouch with nothing in it, turned over and shaken: two slack flaps of leather. */
+    pouch(t) { const g = group(); for (const [w, k, f] of [[0.17, 1, 420], [0.31, 0.72, 340]]) g.noise(t + w, 0.075, 0.3 * k, { f, to: f * 0.55, q: 0.7, at: 0.012, rel: 0.05 }).noise(t + w + 0.004, 0.03, 0.05 * k, { f: 1250, to: 800, q: 0.6, at: 0.006 }); },
     empty(t) { group().tone(t, M(0.8), 0.14, 0.09, { type: 'triangle' }).noise(t, 0.04, 0.06, { f: 900, q: 2 }); },
     windup(t, { red, foe } = {}, h) {
       const big = foe?.def?.boss || (foe?.size || foe?.def?.size || 1) > 1.4 ? 0.5 : 1, g = G(h);
@@ -534,7 +536,8 @@ export function makeCues(A) {
 
     // ---------------------------------------------------------------- the air's own creatures
     // a rook: a rough low caw. rough is a waver faster than the ear can follow
-    rook(t, d, h) { const g = G(h, { to: 'air', prio: 0 }), f = 300 * wob(0.12), n = 1 + Math.floor(rand() * 3); for (let k = 0; k < n; k++) for (const [m, v] of [[1.02, 0.12], [2.01, 0.06]]) g.tone(t + k * 0.52, f * m, 0.34, v, { type: 'sawtooth', to: f * m * 0.82, at: 0.03, rel: 0.14, vib: [47, 240], lp: [2300, 1300] }); },
+    // (one that's coming down on her, `foe`, calls twice first, and in front of the rest of the sky)
+    rook(t, d, h) { const on = !!d?.foe, g = G(h, on ? {} : { to: 'air', prio: 0 }), f = (on ? 340 : 300) * wob(0.12), n = on ? 2 : 1 + Math.floor(rand() * 3); for (let k = 0; k < n; k++) for (const [m, v] of [[1.02, 0.12], [2.01, 0.06]]) g.tone(t + k * (on ? 0.4 : 0.52), f * m, 0.34, v * (on ? 1.8 : 1), { type: 'sawtooth', to: f * m * 0.82, at: 0.03, rel: 0.14, vib: [47, 240], lp: [2300, 1300] }); },
     // a jackdaw: short, bright, twice
     daw(t, d, h) { const g = G(h, { to: 'air', prio: 0 }), f = 980 * wob(0.12), n = 1 + Math.floor(rand() * 3); for (let k = 0; k < n; k++) g.tone(t + k * 0.21, f, 0.085, 0.1, { type: 'sawtooth', to: f * 0.62, at: 0.008, rel: 0.035, vib: [61, 160], lp: [4200, 2200] }).noise(t + k * 0.21, 0.05, 0.04, { f: 3000, q: 2 }); },
     // a small bird in the hedge: a thread of notes, never the same twice
@@ -696,6 +699,8 @@ export function makeCues(A) {
     boom(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.35 }); for (let k = 0; k < 3; k++) g.tone(t + k * 1.9, 88, 1.1, 0.24, { to: 80, at: 0.2, rel: 0.6 }).noise(t + k * 1.9 - 0.0, 0.25, 0.03, { f: 420, q: 1.2, at: 0.1 }); },
     cough(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.15 }); for (let k = 0; k < 3; k++) g.noise(t + k * 0.34 * wob(0.15), 0.13, 0.15 * (1 - k * 0.2), { f: 760, to: 480, q: 1.1, at: 0.008 }).tone(t + k * 0.34, 176, 0.1, 0.07, { type: 'sawtooth', to: 130, at: 0.008, rel: 0.05, lp: [900] }); },
     munch(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.1 }); for (let k = 0; k < 5; k++) g.noise(t + k * 0.3 * wob(0.1), 0.09, 0.11, { f: 820 * wob(0.25), q: 1.2, at: 0.02 }).noise(t + k * 0.3 + 0.08, 0.05, 0.06, { f: 1700 * wob(0.25), q: 1.4 }); },
+    // an adder, up off the ground and telling her so: long and dry, and closer than she'd like
+    hiss(t, d, h) { G(h).noise(t, 0.95, 0.2, { f: 5600, to: 4100, q: 0.9, at: 0.07, rel: 0.4 }).noise(t + 0.02, 0.75, 0.07, { f: 8600, q: 0.7, at: 0.12, rel: 0.3 }); },
     scales(t, d, h) { G(h, { to: 'air', prio: 1, wet: 0.45 }).noise(t, 2.8, 0.1, { f: 900, to: 1700, q: 0.8, at: 1, rel: 1.4 }).noise(t + 0.3, 2.4, 0.13, { f: 210, to: 130, q: 1.1, at: 0.9, rel: 1.2 }); },
     rattle(t, d, h) { const g = G(h, { to: 'air', prio: 1 }); for (let k = 0; k < 8; k++) g.noise(t + k * 0.062, 0.035, 0.13, { f: 1500 * wob(0.05), q: 2.4 }).tone(t + k * 0.062, 760, 0.03, 0.04, { type: 'sawtooth', to: 610, at: 0.003, lp: [2600] }); },
     needles(t, d, h) { const g = G(h, { to: 'air', prio: 0 }); for (let k = 0, n = 5 + Math.floor(rand() * 4); k < n; k++) g.tone(t + k * 0.21 * wob(0.12), 2500 * wob(0.1), 0.025, 0.035, { type: 'triangle', at: 0.002 }); },
@@ -995,6 +1000,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     mercy(d, at) { delete owed.mercy; if (d.struck) { sync(); play('mercy', d, at ? hear(at, 40) : undefined); quiet(30); return; } if (X.sys.story?.sounding) return; /* he hasn't struck her yet */ if (once('mercy', 4)) { sync(); play('mercy', { n: d.n, have: home }); quiet(14); } },
     cast() { delete owed.cast; if (once('cast', 6)) { play('cast'); quiet(20); } },
     bell() { delete owed.bell; if (once('bell', 6)) { play('bell'); quiet(24); } },
+    snap(d) { play('snap', d); if (d.why === 'acorns') play('pouch', d); }, // and she looks in it
     draw(d) { play('draw', d, hear(d.pos || d.foe?.pos, 26)); }, // it's loud enough to turn round to, from as far as he can shoot
     find(d) { play('find', d); if (d.id === 'sign/springhead') play('under', {}, { pan: 0.1, near: 1, late: 0.7 }); },
     sank(d) { if (once('sank', 0.6)) play('sank', d); },

@@ -172,15 +172,18 @@ export default function make(X) {
   // ---- ripples, on water
   const RINGS = 18, rings = [];
   const pool = (() => {
-    const m = new THREE.InstancedMesh(new THREE.RingGeometry(0.8, 1, 18, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), RINGS);
+    const m = new THREE.InstancedMesh(new THREE.RingGeometry(0.9, 1, 20, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), RINGS);
     m.setColorAt(0, hue_.set(0xffffff)); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; layer.add(m); return m;
   })();
   function ripple(x, z, r = 1.4, dur = 2.4, n = 2) { const y = lib.waterAt(x, z); if (y === null) return false; for (let i = 0; i < n; i++) if (rings.length < RINGS) rings.push({ x, y: y + 0.07, z, r: r * (1 - i * 0.25), t: -i * 0.4, dur }); return true; }
-  function drawRings(dt) {
-    let n = 0;
-    for (let i = rings.length - 1; i >= 0; i--) {
-      const o = rings[i]; o.t += dt; if (o.t > o.dur) { rings.splice(i, 1); continue; } if (o.t < 0) continue;
-      const k = o.t / o.dur, r = o.r * (0.12 + 0.88 * Math.sqrt(k)), f = (1 - k) * 0.75 * clamp(1.5 - Math.hypot(o.x - camera.position.x, o.z - camera.position.z) / 50);
+  // They grow old by the world's clock, and not by how many pictures have been made of them: a player stepping it a second at a time had nine of
+  // them lying on the mill pool like whitewash (12-26). And a ripple's a thin light on the water, no brighter than the sky it gives back.
+  const stepRings = (dt) => { for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t += dt) > rings[i].dur) rings.splice(i, 1); };
+  function drawRings() {
+    let n = 0; const sky_ = 0.36 * (1 - 0.55 * (sky.night || 0));
+    for (const o of rings) {
+      if (o.t < 0) continue;
+      const k = o.t / o.dur, r = o.r * (0.12 + 0.88 * Math.sqrt(k)), f = (1 - k) * Math.min(1, k * 9) * sky_ * clamp(1.5 - Math.hypot(o.x - camera.position.x, o.z - camera.position.z) / 50);
       m4.makeScale(r, 1, r).setPosition(o.x, o.y, o.z); pool.setMatrixAt(n, m4); pool.setColorAt(n++, hue_.setRGB(0.8 * f, 0.92 * f, f));
     }
     pool.count = n; pool.visible = n > 0; if (n) { pool.instanceMatrix.needsUpdate = true; pool.instanceColor.needsUpdate = true; }
@@ -613,7 +616,7 @@ export default function make(X) {
   first('passing', 'barrows', () => {
     const p = V(-156, lib.height(-156, -47.8) + 1.15, -47.44); if (P.pos.y < 3 || !seen(V(p.x, p.y + 0.4, p.z + 0.5), 3, 19, 0.95)) return null; const l = light(p.x - 1.1, p.y, p.z, 1.15, 0xff9a38);
     return { secs: 8, at: () => l.k > 0.2 && l.p, need: 1.5, step(t) { const k = clamp((t - 0.8) / 5.6); l.p.set(p.x - 1.1 + 2.2 * k, p.y + Math.sin(t * 5) * 0.05, p.z); l.k = swell(k, 1, 0.3) * (0.62 + 0.1 * Math.sin(t * 9)); if (t > 0.8 && !this.a) { this.a = 1; cue('tread', { n: 9, far: 1 }, p); } }, end() { l.gone = true; } };
-  });
+  }, () => G.holds('tool/lantern')); // (not till she has the Sleepers' lantern: sent up here for a light, she took this for it, 12-26)
 
   // Under the barrow: a thread of dust from the roof, and a stone somewhere takes up its weight.
   const sift = (hue, o = {}) => () => {
@@ -679,9 +682,9 @@ export default function make(X) {
       if (!h) { h = t; cue('flutter', { n: 2, size: 1 }, p); } const k = clamp((t - h) / 2.6); r.rotation.y = Math.atan2(to.x - p.x, to.z - p.z); r.position.lerpVectors(p, to, k * k * 0.6 + k * 0.4); b.s.alt = Math.max(0.5, r.position.y - p.y); b.s.climb = 0.6; b.step(dt, null, 7); if (k >= 1) b.off(); }, end() { b.off(); } };
   };
   const bridge = (x, z) => { const y = floor(x, z, 0); return y !== null && Math.abs(y - P.pos.y) < 1.6 ? y : null; };
-  const parapet = (x, z) => { const y = X.floorBelow(x, 26, z, 5)?.point.y; return y && y > 22.4 && y < 24.4 ? y : null; };
+  const parapet = (x, z) => { const y = X.floorBelow(x, 26, z, 5)?.point.y; const d = lib.landmarks.daws?.['place/tower']; return y && y > 22.4 && y < 24.4 && !(d && Math.hypot(d.x - x, d.z - z) < 3.6) ? y : null; };
   first('crow', 'ashbridge', caller('crow', 4.5, 9, bridge), (c) => !c.siege);
-  first('daw', 'tower', caller('jackdaw', 2.5, 9, parapet), (c) => !c.dark && !c.siege);
+  first('daw', 'tower', caller('jackdaw', 2.5, 9, parapet), (c) => !c.dark && !c.siege && !G.holds('tool/call')); // (once she can call them, the one that waits there is the one to look at: crossings.js)
 
   // The stacks: a book comes off its shelf.
   first('book', 'stacks', () => {
@@ -1031,17 +1034,18 @@ export default function make(X) {
       idle = X.speed < 0.25 && P.mode === 'walk' ? idle + dt : 0;
       if (now) { now.t += dt; now.r.step?.(now.t, dt); witness(dt); if (now && now.t > now.r.secs) finish(); }
       for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].go();
-      if (birds.length) stepBirds(dt);
+      if (birds.length) stepBirds(dt); if (rings.length) stepRings(dt);
       if ((tick -= dt) <= 0) { tick = 0.35; if (!wake) direct(); }
       always(dt);
     },
     /** She's sitting by a fire and the world's holding still: the one thing that comes to her there is the First Fire. */
     still(dt) {
+      if (rings.length) stepRings(dt);
       if (!X.sys.hearths?.sitting) return; dt_ = dt; time += dt;
       if (now) { now.t += dt; now.r.step?.(now.t, dt); witness(dt); X.sys.combat?.fx?.update?.(dt); if (now && (now.t > now.r.secs || (X.fade || 0) > 0.9)) finish(); return; }
       if ((tick -= dt) > 0 || !X.sys.hearths.biding) return; tick = 0.5; look(); const m = M.find((q) => q.id === 'feast/firstfire'); if (m && fits(m) && !body.flag(m.key)) { const r = m.go(c); if (r) start(m, r); }
     },
-    draw(dt) { drawBirds(); drawLights(); if (rings.length || pool.visible) drawRings(dt); if (wake && wake.k < 0.6) seeUpdate(camera, a_.copy(P.pos).setY(P.pos.y + 0.5), false); },
+    draw() { drawBirds(); drawLights(); if (rings.length || pool.visible) drawRings(); if (wake && wake.k < 0.6) seeUpdate(camera, a_.copy(P.pos).setY(P.pos.y + 0.5), false); },
   };
   return self;
 }

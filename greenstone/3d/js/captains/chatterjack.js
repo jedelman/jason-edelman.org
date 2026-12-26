@@ -1,5 +1,8 @@
 // Chatterjack, Who Takes the Shiny Things: a magpie, half as big again as he should be, who keeps the fox's ledger.
 //
+// Spared, he gives back what he took, and two flasks of cordial with it: he takes shiny things, and they were hers. It's the
+// breath before the fox (tally.js), and she was sent on to him with nothing left (12-26).
+//
 // The first half of the last fight. He's in the air, and Tally, at his desk, calls the passes: a number, and that many
 // swoops, a stroke lit for each. When the last has come down he's spent on the boards, and that's when to be at him
 // (the magpies taught that), or when he's hanging at the pole's reach (the crows). It's One, alone; then Two; and below
@@ -25,6 +28,8 @@ export const WORDS = {
   again: 'Your pot lid again.',                        // new
   take: 'Take it. The book, the buttons, all of it.',  // new: down, and they're in a row on the boards in front of him
   nest: 'The nest’s up there. I was only minding it.', // new: spared
+  // new: and what he gives her back when he's spared (after combat.js's "Your acorns again, all n.")
+  gives: (n, k) => [n ? `Your acorns again, all ${n}.` : '', k ? `${n ? 'And ' : ''}${k > 1 ? 'two flasks' : 'a flask'} of cordial.` : ''].filter(Boolean).join(' ').replace(/^t/, 'T').replace(/^a /, 'A '),
 };
 
 const SIZE = 2.35;
@@ -55,6 +60,7 @@ export default (X, api) => {
   const WELL = lib.crossings?.find((c) => c.way === 'way/springhead/granary')?.by?.[1], flat = (p, q) => Math.hypot(p.x - q.x, p.z - q.z), diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   const T = () => api.all.get('tally')?.m, probe = new THREE.Vector3(), ASIDE = new THREE.Vector3(C0.x - 5.2, C0.y + 0.05, C0.z - 5.2);
   let aside = null, laying = 0, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null, lies = null; // next: the one he'll open with, so each new thing is met alone
+  let gift = null; // what he's giving her back: { t, n: acorns, k: flasks, got, g }
   let lure = null, due = true, wary = false; // an acorn on the boards; whether he's owed one yet; and he has just come down hard by a wall
   const hush = () => T()?.count().hide(), after = (n) => () => passes >= n;
 
@@ -141,6 +147,7 @@ export default (X, api) => {
 
   function mine(foe) {
     if (own === foe) return; own = foe; const its = Object.getPrototypeOf(foe); grounded(foe, its);
+    const fall = foe.fall; foe.fall = function (o) { this.stole = 0; fall.call(this, o); }; // what he has of hers stays round his neck, where she can see it, till she has spared him (HAS)
     foe.landing = function () { const m = this.mv; return m?.m.t === 'custom' ? m.land ?? 99 : its.landing.call(this); };
     // a fan of feathers from up there: aimed down at her, a pace between each, so standing still costs one and a step to the side another
     foe.loose = function (m) {
@@ -154,7 +161,30 @@ export default (X, api) => {
     foe.steal = function () { const n = Math.min(body.s.acorns, TAKES); if (n > 0) { taken((this.stole || 0) + n); body.acorns(-n, 'magpie'); X.ui.toast(WORDS.has(this.stole)); this.rig.loot(this.stole); } if (this.stole > 0) spill(P.pos, Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z)); }; // and one of them gets away from him, though he has had her last already
     foe.struck = function (dmg, o) { if (X.sys.captains?.fighting !== 'chatterjack') { stung = true; return 'turned'; } const r = its.struck.call(this, dmg, o); if (lid && (r === 'hit' || r === 'down')) { X.sys.combat.fx.toss(this.pos, 1, this.to || 0, 1); back(true); } return r; };
   }
-  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { hush(); put(); body.flag(HAS, 0); foe.rig.book(false); const n = foe.rig.loot(0); if (n) X.sys.combat.fx.burst(probe.set(foe.pos.x, foe.pos.y + 1, foe.pos.z), n * 3, 0xd08a34, { speed: 4.5, size: 0.11, life: 0.9, up: 1.6 }); } }); // what he had, combat.js has just given back
+  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { hush(); put(); foe.rig.book(false); } });
+
+  // Spared: off his neck and on to the boards between them, the acorns in a heap and then a flask and a flask, while he's
+  // saying what he says. Then they come to her. The page could be shut in the middle of it, so it's only done when it's done (GAVE).
+  const GAVE = 'captains/gave/chatterjack';
+  function flask() { const m = new THREE.Mesh(boxes(THREE, [[0.24, 0.24, 0.24, 0, 0.12, 0, 0xf2b632], [0.17, 0.08, 0.17, 0, 0.27, 0, 0xf2b632], [0.1, 0.14, 0.1, 0, 0.36, 0, 0xf8f0dc], [0.08, 0.06, 0.08, 0, 0.45, 0, 0x7c4f26]]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0x4a3410 })); m.visible = false; X.scene.add(m); return m; }
+  function heap(n) { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 5, 4), new THREE.MeshLambertMaterial({ color: 0xd08a34, flatShading: true }), n), m4 = new THREE.Matrix4(); for (let i = 0; i < n; i++) { const a = i * 2.4, q = i < 7 ? 0.085 * Math.sqrt(i) : 0.06 * Math.sqrt(i - 7); m.setMatrixAt(i, m4.makeScale(1, 1.2, 1).setPosition(Math.sin(a) * q * 1.5, i < 7 ? 0.1 : 0.27, Math.cos(a) * q * 1.5)); } m.visible = false; X.scene.add(m); return m; }
+  const SET = 0.75, GO = 0.55; // seconds between one put down and the next; and how long each is on its way
+  function gives(rig, dt, c) {
+    const near = c.restPos.distanceTo(P.pos) < 6; if (!gift) {
+      if (body.flag(GAVE) || !near || c.restAt !== c.place) return; const n = body.flag(HAS) || 0, k = Math.min(2, Math.max(0, body.maxSips - body.s.sips)); if (!n && !k) { if (!c.talk) body.flag(GAVE, 1); return; }
+      gift = { t: 0, n, k, got: 0, g: [...(n ? [heap(Math.min(12, Math.ceil(n / HELD) + 1))] : []), ...Array.from({ length: k }, flask)] };
+    }
+    const G_ = gift, on = G_.g.length, f = rig.root.rotation.y, fx = X.sys.combat.fx; G_.t += dt; const put_ = 0.5 + on * SET;
+    for (let i = 0; i < on; i++) {
+      const m = G_.g[i], at = 0.5 + i * SET, side = (i - (on - 1) / 2) * 0.55, x = c.restPos.x + Math.sin(f) * 1.35 + Math.cos(f) * side, z = c.restPos.z + Math.cos(f) * 1.35 - Math.sin(f) * side, y = c.restPos.y + 0.02;
+      if (G_.t < at) { rig.dip = Math.max(rig.dip || 0, 1 - (at - G_.t) / 0.4); break; } // he bends to it
+      if (!m.visible && !m.gone) { m.visible = true; m.position.set(x, y, z); X.sys.sound?.cue?.(m.isInstancedMesh ? 'nut' : 'latch', { n: 3 }, m.position); if (!c.talk) fx.flash(probe.set(x, y + 0.35, z), 0xffe2a0, { size: 0.5, t: 0.22 }); } /* (nothing flies while a talk holds the world: the star hung there) */
+      if (c.talk || G_.t < put_ + 0.35) { G_.from = G_.t; continue; } // (till he's had his say)
+      const k = clamp((G_.t - G_.from - i * 0.28) / GO); if (!k || m.gone) continue; m.position.set(lerp(x, P.pos.x, k * k), lerp(y, P.pos.y + 0.6, k) + Math.sin(k * Math.PI) * 0.8, lerp(z, P.pos.z, k * k)); m.rotation.y = k * 7;
+      if (k >= 1) { m.gone = true; m.visible = false; X.scene.remove(m); G_.got++; if (m.isInstancedMesh) { body.flag(HAS, 0); body.acorns(G_.n, 'back'); } else { body.s.sips = Math.min(body.maxSips, body.s.sips + 1); body.save(); } X.sys.sound?.cue?.(m.isInstancedMesh ? 'nut' : 'latch', { n: 1 }, P.pos); fx.flash(probe.set(P.pos.x, P.pos.y + 0.9, P.pos.z), 0xffe2a0, { size: 0.7, t: 0.2 }); }
+    }
+    if (G_.got === on) { body.flag(GAVE, 1); gift = null; X.ui.toast(WORDS.gives(G_.n, G_.k)); }
+  }
 
   return {
     title: 'Who Takes the Shiny Things', // v1
@@ -208,9 +238,10 @@ export default (X, api) => {
         if (d > 0.05) { const k = Math.min(1, (4.2 * dt) / d); aside.x += dx * k; aside.z += dz * k; hop = Math.abs(Math.sin(X.time * 9)); rig.root.rotation.y = Math.atan2(dx, dz); } else { aside.copy(ASIDE); if (!c.toward) rig.root.rotation.y = 0.7; }
         c.restPos.copy(aside); p.set(aside.x, aside.y + hop * 0.35, aside.z);
       }
-      const spared = X.G.one('captain/chatterjack', 'sparedBy') === 'player/page', down = home && !spared && !hop; if (down && (aside || api.beaten('tally'))) laying += dt; const k = down ? Math.min(5, Math.floor(laying / 0.8)) : 0; rig.lay(k);
+      const spared = X.G.one('captain/chatterjack', 'sparedBy') === 'player/page'; rig.dip = 0; if (spared) gives(rig, dt, c); rig.loot(gift ? 0 : body.flag(HAS) || 0); const down = home && !spared && !hop; if (down && (aside || api.beaten('tally'))) laying += dt; const k = down ? Math.min(5, Math.floor(laying / 0.8)) : 0; rig.lay(k);
       rig.pose(dt, SIT); if (down && laying < 4) rig.j.head.rotation.x += Math.sin(((laying / 0.8) % 1) * Math.PI) * 0.9; // down with each
-      if (home && api.beaten('tally')) { if (!spared) mutter(X, 'chatterjack', 'spare', WORDS.take, { r: 4 }); else mutter(X, 'chatterjack', 'idle', WORDS.nest, { r: 6, quiet: 0 }); }
+      rig.j.head.rotation.x += rig.dip * 0.9; rig.j.body.rotation.x += rig.dip * 0.25;
+      if (home && api.beaten('tally')) { if (!spared) { if (X.G.at('book/ledger') === c.place) mutter(X, 'chatterjack', 'spare', WORDS.take, { r: 4 }); } /* (the book isn't his to give once she has it) */ else mutter(X, 'chatterjack', 'idle', WORDS.nest, { r: 6, quiet: 0 }); }
       if (!hop) { rig.j.body.position.y -= 0.16; rig.j.legL.rotation.x = rig.j.legR.rotation.x = 1.35; } // down on his feet, as birds are
     },
   };

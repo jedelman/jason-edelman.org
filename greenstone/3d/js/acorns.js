@@ -32,13 +32,13 @@ export default function make(X) {
   // ---------------------------------------------------------------- drawn
   const group = (B) => { const g = new THREE.Group(); for (const m of B.meshes()) { m.receiveShadow = true; g.add(m); } scene.add(g); return g; };
   const away = (g) => { if (!g) return; scene.remove(g); g.traverse((m) => m.geometry?.dispose()); };
-  const LEAF = [0x8cc83c, 0xa8d44c, 0x74b438, 0xc0d85c];
-  /** One of them, `n` weeks old: two leaves and a stalk, then a whip with a tuft at the top, then something with a crown to it. */
+  const LEAF = [0x8cc83c, 0xa8d44c, 0x74b438, 0xc0d85c], TURNED = { 'season/autumn': [0xc8862a, 0xb8682a, 0xd8a040, 0x9a8a34], 'season/winter': [0x8a6844, 0x7a5a3c, 0x9a7850, 0x6e5238] }; // (a young oak keeps its leaves on all winter, brown)
+  /** One of them, `n` weeks old: two leaves and a stalk, then a whip with a tuft at the top, then something with a crown to it. (The week it's set it's green whatever the season: that's what she's done it for.) */
   function sapling(B, x, z, n, r) {
     const y = lib.height(x, z), s = 0.75 + r * 0.5, h = s * (n < 1 ? 0.42 : Math.min(2.7, 0.55 + n * 0.42)), a = r * 40, m = X.mats.cloth, top = V(x + Math.cos(a) * h * 0.08, y + h, z + Math.sin(a) * h * 0.08);
     B.limb(m, V(x, y - 0.1, z), top, 0.028 + 0.016 * Math.min(6, n), 0.014, C(0x7a5a34), { n: 4 });
     const leaves = Math.min(6, 2 + n), w = n < 1 ? 0.13 : Math.min(0.5, 0.13 + n * 0.07), out = n < 2 ? 0.95 : 0.62;
-    for (let k = 0; k < leaves; k++) { const t = a + k * 2.4, f = n < 1 ? 0.92 : 0.66 + 0.36 * (k + 1) / leaves; B.lump(m, x + (top.x - x) * f + Math.cos(t) * w * out, y + h * f - w * 0.3, z + (top.z - z) * f + Math.sin(t) * w * out, w, w * 0.72, w * 0.85, C(LEAF[(k + Math.floor(r * 9)) % 4]), { n: n < 2 ? 5 : 6, rings: n < 2 ? 1 : 2, jitter: 0.32, dark: 0.7, seed: k, turn: t }); }
+    for (let k = 0; k < leaves; k++) { const t = a + k * 2.4, f = n < 1 ? 0.92 : 0.66 + 0.36 * (k + 1) / leaves; B.lump(m, x + (top.x - x) * f + Math.cos(t) * w * out, y + h * f - w * 0.3, z + (top.z - z) * f + Math.sin(t) * w * out, w, w * 0.72, w * 0.85, C((n && TURNED[G.one('sky/greenstone', 'season')] || LEAF)[(k + Math.floor(r * 9)) % 4]), { n: n < 2 ? 5 : 6, rings: n < 2 ? 1 : 2, jitter: 0.32, dark: 0.7, seed: k, turn: t }); }
   }
   const handful = (B, [x, z, w]) => { const n = Math.max(0, week() - w); for (let k = 0; k < 7; k++) { const r = noise(x + k * 3.7, z - k), t = k * 2.4 + r, d = k ? 0.55 + 0.32 * k * (0.7 + r * 0.5) : 0; sapling(B, x + Math.cos(t) * d, z + Math.sin(t) * d, n, r); } };
   function earth(B, v) { // loose, and dark, with the ash drawn back from round it

@@ -1,7 +1,9 @@
 // Tally, Who Counts. The fox, and the last fight: at the granary, once Chatterjack is down and Mercy is whole.
 //
-// The magpie going down doesn't get him up. He goes on with his sum, and counts it aloud, till she comes to his desk, or hits
-// him, or takes the book off it. The well's open till then, and there's a fire at the bottom of it.
+// The magpie going down doesn't get him up. He goes on with his sum, and counts it aloud, and doesn't look up, till she
+// comes to his desk and speaks to him. He answers her sitting; then the book's shut, and he stands. The well's open till then,
+// and the door, and there's a fire at the bottom of the one. If she falls to him, or goes, he sits down to it again. (Her
+// coming near him used to be enough, and two players walked up to talk and were dead before they'd understood, 12-26.)
 //
 // He says a number, and that's how many blows are coming. They fall on an even beat, a stroke over his head filling for
 // each, and when the last is filled it's her turn. So she can hear him, or read him, and either is enough. She learns to
@@ -28,14 +30,14 @@ export const WORDS = {
   one: 'One mouse. Put her down, Chatterjack.',               // new: down in the book
   wait: 'I’ve not got to you yet.',                           // new: if she comes at him before the world would let him fall
   tale: (n) => `Four thousand and ${NUM[n] || `${NUM[n - n % 10]}-${NUM[n % 10]}`}.`, // new: and on from there, one at a time, with the magpie on the floor behind him
-  rise: 'Then I’ll do the count myself.',                     // new: when she comes to his desk
+  rise: 'Then I’ll do the count myself.',                     // new: when she speaks to him at his desk
   lost: 'That’s wrong. Again. From one.',                     // new: at half his life
   fox: 'Well? That’s one fox. Put me down.',                  // new: on the boards, as she comes to him
   mouse: 'One mouse. It was only ever one mouse.',            // new: as she goes off with the ledger
 };
 
 /** He speaks: heard as a murmur, and read where the prompt goes, since a count that's only heard isn't fair. */
-export function speak(X, text) { X.sys.captains.voice('tally', text, { hold: Math.max(1.1, text.split(' ').length * 0.34), up: 2.5 }); X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); }
+export function speak(X, text) { X.sys.captains.voice('tally', text, { hold: Math.max(1.1, text.split(' ').length * 0.34), up: X.sys.captains.all.get('tally')?.m.seated ? 2.1 : 2.5 }); X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); }
 /** Said to nobeast much, and once: over his head, when nothing else is being said. */
 export function mutter(X, id, key, text, { r = 5, quiet = 5.5 } = {}) { const q = X.sys.murmur, at = X.sys.captains.where(`captain/${id}`); return !X.body.flag(`murmur/captain/${id}/${key}`) && q && !q.now && q.quiet <= quiet && !X.sys.combat.inFight && at && at.distanceTo(X.P.pos) < r && X.sys.captains.voice(id, text, { key, r, over: false }); } // quiet: how much of the silence after the last thing said may still be to come
 const tick = (X, k, pos) => X.sys.sound?.cue?.(X.sys.sound.on?.cues?.tally ? 'tally' : 'knock', { k }, pos);
@@ -134,15 +136,15 @@ export function tallyRig(X) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), stick = new THREE.Mesh(whole(THREE), mat);
   j.handL.add(stick); rig.stick = (on) => { stick.visible = on; };
   rig.arm = (on) => { rig.held = on ? 'billhook' : null; rig.show('billhook', on); };
-  rig.raise = 0; rig.desk = 0; rig.sit = 0; rig.notch = 0; let up = 0, time = 0, at = 0; // notch: how far along the stick he's counted
+  rig.raise = 0; rig.desk = 0; rig.sit = 0; rig.notch = 0; rig.eyes = 0; let up = 0, time = 0, at = 0, eyes = 0; const seated = {}, SAT = { a: 'sit' }; // notch: how far along the stick he's counted; eyes: up from his book, at the desk
   rig.pose = (dt, s) => {
-    time += dt; base(dt, s);
+    time += dt; if (rig.desk) { Object.assign(seated, s); seated.act = SAT; seated.speed = 0; } base(dt, rig.desk ? seated : s);
     const a = s.act?.a, free = !a || a === 'threat' || s.act?.st === 'w'; // his left arm is the stick's: held up to be read, whenever he's counting
     if (!rig.sit) up += ((free || rig.desk ? rig.raise : 0) - up) * Math.min(1, dt * 12);
     if (up > 0.02 && !rig.sit) { j.armL.rotation.x = lerp(j.armL.rotation.x, -1.75, up); j.armL.rotation.z = lerp(j.armL.rotation.z, 0.1, up); j.foreL.rotation.x = lerp(j.foreL.rotation.x, -0.75, up); j.handL.rotation.x = lerp(j.handL.rotation.x, 0.9, up); }
     else j.handL.rotation.x = -0.9;
     if (rig.desk) { // on his chair, writing
-      j.armR.rotation.set(-1.05, 0, 0.18 + Math.sin(time * 5) * 0.06); j.foreR.rotation.x = -0.75 + Math.sin(time * 11) * 0.07; j.head.rotation.x = 0.2 - up * 0.3; j.head.rotation.y = Math.sin(time * 0.7) * 0.12;
+      j.armR.rotation.set(-1.05, 0, 0.18 + Math.sin(time * 5) * 0.06); j.foreR.rotation.x = -0.75 + Math.sin(time * 11) * 0.07; j.chest.rotation.x += 0.2; eyes += (rig.eyes - eyes) * Math.min(1, dt * 5); j.head.rotation.x = lerp(0.36, -0.3, eyes); j.head.rotation.y = lerp(Math.sin(time * 0.7) * 0.12, clamp(s.look || 0, -0.9, 0.9), eyes); // right down over it, whoever's in the room
       if (up < 0.02) { j.armL.rotation.set(-0.95, 0, -0.1); j.foreL.rotation.x = -0.8; }
     }
     if (rig.sit) { // across his knees; or held up, and a finger going along the notches
@@ -162,12 +164,20 @@ export default (X, api) => {
   const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), DOOR = C0.z + 7, REACH = 3.5, TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
-  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null, clear = false, said = 7, downT = -9; // downT: when the magpie went down. The blow still in her arm then was meant for him
+  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, shut = false, gone = 0, sumT = 0, waitT = 0, sat = 0, led = 0, lies = null, said = 7; const off = new THREE.Vector3(); // off: where he was when he went back to his desk
   const may = () => G.may(FIRE).fired;
   // The sill of the granary's door is ten centimetres that belong to neither room (land.js, zones), so standing on it she
   // was out on the hill, with no way back in and the fight gone. It's his.
   X.regions?.push((p) => (Math.abs(p.z - C0.z - 7.45) < 0.08 && Math.abs(p.x - C0.x) < 1.7 && p.y > C0.y - 1 && p.y < C0.y + 3 ? 'place/granary' : null));
   const kit = () => { count ||= makeCount(X); strips ||= makeStrips(X); };
+  // The book he has open in front of him: two halves of it on the desk, over where the ledger lies (finds.js). k: 0 open, 1 shut
+  let book = null; const PAGES = lib.spots?.['book/ledger']?.pos; function pages(k) {
+    if (!PAGES) return; if (!book) {
+      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), half = (s) => { const L = []; for (let i = 0; i < 4; i++) L.push([0.34, 0.012, 0.022, s * 0.29, 0.247, -0.24 + i * 0.15, 0x6a4a34]); return new THREE.Mesh(boxes(THREE, [[0.62, 0.05, 0.84, s * 0.31, 0.025, 0, 0x6a2018], [0.57, 0.19, 0.78, s * 0.29, 0.145, 0, 0xefe2c0], ...L]), mat); };
+      book = new THREE.Group(); book.add(half(1), half(-1)); book.position.copy(PAGES); X.scene.add(book);
+    }
+    book.visible = k < 1; book.children[1].rotation.z = -Math.PI * k * k; book.children[1].position.y = 0.24 * Math.sin(Math.min(1, k) * Math.PI * 0.5);
+  }
 
   // ---------------------------------------------------------------- his blows. `say` is what he says as each of a
   // string begins (0: as it all begins), `marks` how many strokes he shows for it; `bar` the red one
@@ -212,58 +222,65 @@ export default (X, api) => {
     if (own === foe) return; own = foe; kit(); const its = Object.getPrototypeOf(foe); grounded(foe, its);
     foe.struck = function (dmg, o) { // until it's his turn he turns every blow, and goes on with his sum
       if (stage === 'fight') return its.struck.call(this, dmg, o);
-      this.jolt = 1; if (stage === 'up' || api.beaten('chatterjack')) stung ||= X.time - downT > 3; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
+      this.jolt = 1; if (stage === 'desk' && waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
     };
     foe.landing = function () { const m = this.mv?.m, a = m?.t === 'custom' ? 99 : its.landing.call(this), c = strips.coming().t; return Math.min(a, c); };
     foe.steal = function () { const n = Math.ceil(body.s.acorns / 10); if (n > 0) { this.stole = (this.stole || 0) + n; body.flag(TOOK, this.stole); body.acorns(-n, 'tithe'); } }; // (he has said it: 'A tenth.' And the count in the corner goes red with it)
   }
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
-  bus.on('find', ({ id }) => { if (id === 'book/ledger') stung = true; }); // the book off his desk
-  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { sumT = -2.5; downT = X.time; } if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
+  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') sumT = -2.5; if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
 
   return {
     title: 'Who Counts', // v1
     def, arena,
     out: (p) => p.z > DOOR + 1, // over the sill she's out of it: he won't come out after her, so she can't stand out there and sling at him
-    /** He comes for her once he's up and she's near him: not the moment a page loads with her standing there, nor as she climbs out of the well. */
-    get near() { return stage === 'up' && (stung || moved && own?.dist < 4.6) ? 99 : -1; },
+    /** On his feet, over the desk: he only ever is because she spoke to him. */
+    get near() { return stage === 'up' ? 99 : -1; },
+    /** The magpie's down, and she's at his desk. */
+    asks(foe) {
+      if (stage !== 'desk' || own !== foe || foe.dist > REACH || !api.beaten('chatterjack') || !may()) return null; const at = CHAIR.clone(); at.y += 1.2;
+      return { text: `Speak with ${foe.def.name}`, rank: 1.6, news: true, at, d: foe.dist, go: () => { stage = 'rise'; t = 0; shut = false; P.face = Math.atan2(CHAIR.x - P.pos.x, CHAIR.z - P.pos.z); } };
+    },
     lines: {
       spare: ['Supper. How many places?'],                                          // new
       spared: 'I had it down to the last grain. I never put down who’d eat it.',                                   // new
       turned: 'I lost count somewhere about the bread.',                                                           // new
     },
     /** For chatterjack.js: the count he keeps from his desk. */
-    get stage() { return stage; }, count: () => { kit(); return count; }, strips: () => { kit(); return strips; },
+    get stage() { return stage; }, get seated() { return !!own?.rig.desk && stage !== 'fight'; }, count: () => { kit(); return count; }, strips: () => { kit(); return strips; },
     call(text, up = 1) { speak(X, text); if (own && stage === 'desk') { own.rig.raise = 1; sumT = -1.1 * up; } },
     tick: (k, pos) => tick(X, k, pos),
 
     waits(dt, foe) {
-      mine(foe); waitT -= dt; from ||= P.pos.clone(); if (!moved && P.pos.distanceTo(from) > 0.8) moved = true;
+      if (own !== foe && stage !== 'desk') stage = 'desk'; // a new page, or she's been right away and come back: he's at his desk
+      mine(foe); waitT -= dt;
       const rig = foe.rig, still = (p, face) => { foe.pos.copy(p); foe.ground = p.y; foe.vel.set(0, 0, 0); foe.still = true; if (face !== undefined) foe.face = face; };
-      if (stage === 'desk') {
-        const down = api.beaten('chatterjack') && !X.sys.captains?.fighting; if (down && foe.dist > REACH + 1) clear = true; // (she may have brought the magpie down at the foot of his desk: then it's when she comes back to it)
-        if (down && (stung || clear && moved && foe.dist < REACH || body.flag('captains/met/tally')) && may()) { t = body.flag('captains/met/tally') ? 9 : 0; stage = 'rise'; } // if they've met, he's on his feet already
-        else {
-          still(CHAIR, 0); rig.desk = 1; rig.arm(false); foe.lift = 0; sumT += dt; if (sumT > 0) rig.raise = 0;
-          if (sumT > 1.6 && !X.sys.captains?.fighting && foe.dist < 11 && !down) { sumT = -40; speak(X, WORDS.sum); }
-          if (down && sumT > 4 && !X.ui.modal && foe.dist < 16) { sumT = 2; if (X.sys.captains.voice('tally', WORDS.tale(said + 1), { key: 'tale', r: 16, up: 2.5, over: false })) { said++; X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); rig.raise = 1; waitT = 1.6; sumT = -5 - (said * 7) % 4; } } else if (down && waitT <= 0) rig.raise = 0;
-          return;
-        }
+      if (stage !== 'desk' && stage !== 'back' && (G.at() !== 'place/granary' || !body.alive)) { if ((gone += dt) > 1.5) { stage = 'back'; t = 0; off.copy(foe.pos); foe.lift = null; } } else gone = 0;
+      if (stage === 'back') { // she's gone: back over it, and sat down, and the book open where it was
+        t += dt; const k = clamp(t / 0.62); rig.arm(false); rig.raise = 0; foe.lit = false; foe.lift = k < 1 ? Math.sin(k * Math.PI) * 1.9 : 0; still(step_.lerpVectors(off, CHAIR, k), 0); if (k < 1) return; stage = 'desk'; foe.home.copy(CHAIR); foe.homeFace = 0; sumT = -3;
       }
-      if (stage === 'rise') { // the book shut; up; over the desk
-        t += dt; const k = clamp((t - 1.5) / 0.62);
-        if (t < 9 && t - dt < 0.5 && t >= 0.5) speak(X, WORDS.rise);
-        if (t > 0.55) { rig.desk = 0; rig.arm(true); }
-        if (t >= 2.6) { stage = 'up'; foe.lift = null; foe.home.copy(FRONT); foe.homeFace = Math.atan2(land.entry.x - FRONT.x, land.entry.z - FRONT.z); still(FRONT); rig.desk = 0; rig.arm(true); return; }
-        still(k ? step_.lerpVectors(CHAIR, FRONT, k) : CHAIR, t > 0.6 ? foe.to : 0); foe.lift = Math.sin(k * Math.PI) * 1.9; if (k >= 1) foe.lift = 0;
+      if (stage === 'desk') {
+        const down = api.beaten('chatterjack') && !X.sys.captains?.fighting;
+        still(CHAIR, 0); rig.desk = 1; rig.eyes = 0; rig.arm(false); foe.lift = 0; pages(0); sumT += dt; if (sumT > 0) rig.raise = 0;
+        if (sumT > 1.6 && !X.sys.captains?.fighting && foe.dist < 11 && !down) { sumT = -40; speak(X, WORDS.sum); }
+        if (down && sumT > 4 && !X.ui.modal && foe.dist < 16) { sumT = 2; if (X.sys.captains.voice('tally', WORDS.tale(said + 1), { key: 'tale', r: 16, up: 2.1, over: false })) { said++; X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); rig.raise = 1; waitT = 1.6; sumT = -5 - (said * 7) % 4; } } else if (down && waitT <= 0) rig.raise = 0;
+        return;
+      }
+      if (stage === 'rise') { // what he has to say, sitting; the book shut; up; over the desk
+        const was_ = t; t += dt; const k = clamp((t - 3.5) / 0.62), at_ = (s) => was_ < s && t >= s;
+        if (at_(0.3)) speak(X, WORDS.rise);
+        rig.raise = 0; if (t > 0.9) rig.eyes = 1; if (t > 2.3) { pages(Math.min(1, (t - 2.3) / 0.24)); if (t > 2.54 && !shut) { shut = true; X.sys.sound?.cue?.('thud', {}, PAGES || CHAIR); if (PAGES) X.sys.combat.fx.burst(step_.copy(PAGES).setY(PAGES.y + 0.25), 9, 0xe8dcc0, { speed: 1.8, size: 0.06, life: 0.6, g: 1.5 }); } }
+        if (t > 2.8) { rig.desk = 0; rig.arm(true); }
+        if (t >= 4.5) { stage = 'up'; foe.lift = null; foe.home.copy(FRONT); foe.homeFace = Math.atan2(land.entry.x - FRONT.x, land.entry.z - FRONT.z); still(FRONT); return; }
+        still(k ? step_.lerpVectors(CHAIR, FRONT, k) : CHAIR, t > 2.8 ? foe.to : 0); foe.lift = k < 1 ? Math.sin(k * Math.PI) * 1.9 : 0;
         if (k >= 1 && !foe.lit) { foe.lit = true; X.shake = Math.max(X.shake, 0.35); X.sys.combat.fx.burst(FRONT, 14, 0xc8a868, { speed: 4, size: 0.1 }); bus.emit('slam', { foe }); }
         return;
       }
       rig.raise = foe.dist > 7 && foe.state === 'idle' ? 1 : 0; // on his feet, going over the stick, till she's near
     },
     begin(foe) {
-      mine(foe); stage = 'fight'; stung = false; calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
+      mine(foe); stage = 'fight'; pages(1); calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
       const stands = foe.constructor.prototype.stands; foe.stands = (x, z) => stands.call(foe, x, z) && (z < 0 || foe.pos.z + z * (foe.r + 0.55) < DOOR); // he won't go out of his own door: a long cut used to carry him through it and down the hill, and there he stood
     },
     step(dt, foe) {
@@ -287,7 +304,7 @@ export default (X, api) => {
       let a = Math.atan2(x, z); const in_ = Math.atan2(land.center.x - w.x, land.center.z - w.z); for (let k = 0; k < 12; k++) { to(a); if (!out()) break; a += Math.sign(Math.atan2(Math.sin(in_ - a), Math.cos(in_ - a)) || 1) * 0.2; }
       return lies;
     },
-    end(foe, won) { calm(foe); if (won) stage = 'down'; else { stage = 'up'; foe.home.copy(FRONT); } },
+    end(foe, won) { calm(foe); if (won) stage = 'down'; else { stage = 'back'; t = 0; off.copy(foe.pos); foe.home.copy(CHAIR); foe.homeFace = 0; } }, // and next time it's as it was: at his desk, and hers to begin
     /** Where he went down, on the boards. Till she spares him he goes on counting: the stick up, a finger along it notch by
      *  notch, and somewhere past the middle it stops. Spared, he leaves it lie. At the Library he has his hands free. */
     seat(rig, dt, c) {

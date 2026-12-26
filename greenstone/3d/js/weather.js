@@ -64,9 +64,10 @@ export function thickness(eye, p, { clear = CLEAR, layer = LAYER } = {}) {
 // otherwise. three.js knows nothing of it: so a material made by any part of the game, whenever it compiles, breathes the
 // same air, and nothing has to be told about it.
 export const LAMPS = 16;
-const AIR = new Float32Array(36 + LAMPS * 4); // bank t0 t1 thick _ · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _ · top: drift x z, cover, how white · lit rgb: the light on the top of it, _ · edge rgb: the light that catches a beast's edges after dark, _ · the lamps nearest her: x y z, how strong
+const HIS = 8; // how many of his crew can be told from hers at once (setHis)
+const AIR = new Float32Array(36 + LAMPS * 4 + HIS * 2).fill(-999, 36 + LAMPS * 4); // bank t0 t1 thick _ · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _ · top: drift x z, cover, how white · lit rgb: the light on the top of it, _ · edge rgb: the light that catches a beast's edges after dark, how red it is · the lamps nearest her: x y z, how strong · where his crew stand: x z, x z
 let ubo = null, uboOf = null, installed = false;
-export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge }) {
+export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge, red = 0 }) {
   const L = LAYER;
   AIR[0] = L.t0; AIR[1] = L.t1; AIR[2] = L.thick;
   AIR[4] = L.near; AIR[5] = L.far; AIR[6] = L.down[0]; AIR[7] = L.down[1];
@@ -77,9 +78,12 @@ export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge }) {
   AIR[24] = L.drift[0]; AIR[25] = L.drift[1]; AIR[26] = L.cover; AIR[27] = white;
   if (lit) { AIR[28] = lit.r; AIR[29] = lit.g; AIR[30] = lit.b; }
   if (edge) { AIR[32] = edge.r; AIR[33] = edge.g; AIR[34] = edge.b; }
+  AIR[35] = red;
 }
 /** The lamps, those that are lit and no others (the shader stops at the first that isn't): x y z, how strong. */
 export function setLamps(lamps) { for (let i = 0; i < LAMPS; i++) AIR.fill(0, 36 + i * 4, 40 + i * 4); lamps.forEach((l, i) => l.toArray(AIR, 36 + i * 4)); }
+/** Whoever's out to hurt her, nearest first, by where each one's mesh stands (x, z): under the red sky their edges are the fires', and everybeast else's aren't. */
+export function setHis(at) { for (let i = 0; i < HIS; i++) { AIR[36 + LAMPS * 4 + i * 2] = at[i]?.x ?? -999; AIR[37 + LAMPS * 4 + i * 2] = at[i]?.z ?? -999; } }
 /** Send this frame's air to the graphics card. Called just before the scene is drawn. */
 export function sendAir(gl) {
   if (uboOf !== gl || !gl.isBuffer(ubo)) {
@@ -91,8 +95,10 @@ export function sendAir(gl) {
   gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo);
 }
 
-export const AIR_GLSL = `
-layout(std140) uniform GsAir { vec4 gsBank; vec4 gsSpan; vec4 gsSun; vec4 gsGlow; vec4 gsEast; vec4 gsSky; vec4 gsTop; vec4 gsLit; vec4 gsEdge; vec4 gsLamp[ ${LAMPS} ]; };
+const AIR_BLOCK = `
+layout(std140) uniform GsAir { vec4 gsBank; vec4 gsSpan; vec4 gsSun; vec4 gsGlow; vec4 gsEast; vec4 gsSky; vec4 gsTop; vec4 gsLit; vec4 gsEdge; vec4 gsLamp[ ${LAMPS} ]; vec4 gsHis[ ${HIS / 2} ]; };
+`;
+export const AIR_GLSL = `${AIR_BLOCK}
 float gsFogF( float y ) { float w = gsBank.y - gsBank.x, u = clamp( y - gsBank.x, 0.0, w ); return min( y, gsBank.x ) + u - u * u / ( 2.0 * w ); }
 float gsFogRho( float y ) { return 1.0 - clamp( ( y - gsBank.x ) / ( gsBank.y - gsBank.x ), 0.0, 1.0 ); }
 // The air's colour along a line of sight: it glows round the sun, and far off the Burning reddens it low in the east.
@@ -137,9 +143,10 @@ vec3 gsTopLit( vec3 c, float haze ) {
 export function installFogBank(THREE) {
   if (installed) return;
   installed = true;
-  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vBeast;\n\tvarying vec3 vFogWorld;\n#endif';
+  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vBeast;\n\tvarying vec3 vFogWorld;\n\t#ifdef USE_SKINNING' + AIR_BLOCK + '\t#endif\n#endif';
   // the world position from the view-space one: the view matrix is a rotation and a move, so undo them in turn
-  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorld = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );\n\tvBeast = 0.0;\n\t#ifdef USE_SKINNING\n\t\tvBeast = 1.0;\n\t#endif\n#endif';
+  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorld = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );\n\tvBeast = 0.0;\n\t#ifdef USE_SKINNING\n\t\tvBeast = 1.0;' + `
+		if ( gsEdge.a > 0.0 ) for ( int i = 0; i < ${HIS / 2}; i ++ ) { vec4 off = abs( gsHis[ i ] - modelMatrix[ 3 ].xzxz ); if ( max( off.x, off.y ) < 0.03 || max( off.z, off.w ) < 0.03 ) vBeast = 2.0; }` + '\n\t#endif\n#endif';
   THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
 	uniform vec3 fogColor;
 	varying float vFogDepth;
@@ -175,7 +182,8 @@ export function installFogBank(THREE) {
 	}
 	for ( int once = 0; once < 1 && vBeast > 0.5 && gsEdge.r > 0.0; once ++ ) {
 		float e = 1.0 - abs( dot( geometryNormal, geometryViewDir ) ), up = dot( geometryNormal, vec3( viewMatrix[ 1 ].xyz ) );
-		reflectedLight.directDiffuse += gsEdge.rgb * ( 0.12 + diffuseColor.rgb ) * smoothstep( 0.25, 0.85, e ) * ( 0.55 + 0.45 * up );
+		float ours = vBeast < 1.5 ? gsEdge.a : 0.0; // (under the red sky: she and her friends, cold against it. His have the fires' own red)
+		reflectedLight.directDiffuse += mix( gsEdge.rgb * ( 1.0 + 0.5 * gsEdge.a ), vec3( 0.8, 1.05, 1.35 ), ours ) * ( 0.12 + diffuseColor.rgb ) * smoothstep( 0.25, 0.85, e ) * ( 0.55 + 0.45 * up ) + ours * diffuseColor.rgb * vec3( 0.34, 0.46, 0.6 ) * ( 0.5 + 0.2 * up + 0.7 * max( 0.0, dot( geometryNormal * mat3( viewMatrix ), vec3( -0.92, 0.35, 0.17 ) ) ) ); // and the last of the evening, out of the west, over against the fires
 	}
 #endif`;
 }
@@ -273,12 +281,30 @@ export function makeCoat(THREE) {
     uLie: { value: new THREE.Vector4() },            // snow lying, frost, wet, _
     uSway: { value: new THREE.Vector4() },           // the wind in the leaves: x, z, time, _
     uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeK: { value: new THREE.Vector2(0, 0.0012) }, // the sun's shadows round her: the map, where it lies, how strong and its bias
+    uDay: { value: 0 },                              // how far it's daylight, for the lamps left burning in it
+    uDusk: { value: 0 },                             // how far the land sinks under the red sky
     uBare: { value: 0 },                             // how many of the crowns have lost their leaves: 0 none, 1 all
     uMay: { value: 0 },                              // the blossom, in spring, a grove here and a grove there
     uStrew: { value: new THREE.Vector2() },          // what lies on the grass: leaves in autumn, daisies in spring
     grass: { value: new THREE.Vector4(1, 1, 1, 0) }, leaf: { value: new THREE.Vector4(1, 1, 1, 0) }, // the season's tone, and how far it goes
     lights: THREE.ShaderChunk.lights_fragment_begin, // three's own loop over the lights, which the shadows go into
   };
+}
+/** The lamps out of doors, which burn all day: by daylight a pane of horn with a small flame low in it, and not a lit square. `at` is where they hang. */
+export function panes(THREE, mat, meshes, at, coat) {
+  const near = new Map(), key_ = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`; for (const p of at) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const k = key_(p.x + i * 4, p.z + j * 4); if (!near.has(k)) near.set(k, []); near.get(k).push(p); }
+  for (const m of meshes) if (m.material === mat) {
+    const P = m.geometry.attributes.position, a = new Float32Array(P.count);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); for (const p of near.get(key_(x, z)) || []) if (Math.abs(p.x - x) < 0.28 && Math.abs(p.z - z) < 0.28 && Math.abs(p.y - y) < 0.34) { a[i] = y > p.y ? 1 : 0.3; break; } }
+    m.geometry.setAttribute('pane', new THREE.BufferAttribute(a, 1));
+  }
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  mat.onBeforeCompile = function (shader, renderer) {
+    prev?.call(this, shader, renderer); shader.uniforms.uDay = coat.uDay;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float pane;\nuniform float uDay;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb = mix( vColor.rgb, vColor.rgb * vec3( 0.36, 0.38, 0.6 ), pane * uDay );');
+  };
+  mat.customProgramCacheKey = () => `${key}|panes`; mat.needsUpdate = true;
 }
 /** Dress one of the land's materials: the season's tone (in the vertex shader, so it costs nothing a pixel), snow, frost
  * and wet on what lies open to the sky, and the sun's shadows. Chains whatever the material already does to its shader. */
@@ -288,7 +314,7 @@ export function dress(mat, coat, what) {
   const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey, toned = what === 'grass' || what === 'leaf', burns = { grass: 1, leaf: 0.94, wood: 0.7 }[what];
   mat.onBeforeCompile = function (shader, renderer) {
     prev?.call(this, shader, renderer);
-    for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK']) shader.uniforms[k] = coat[k];
+    for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK', 'uDusk']) shader.uniforms[k] = coat[k];
     if (toned) shader.uniforms.uTone = coat[what]; if (what === 'leaf') { shader.uniforms.uBare = coat.uBare; shader.uniforms.uMay = coat.uMay; } if (what === 'grass') shader.uniforms.uStrew = coat.uStrew; if (burns) shader.uniforms.uChar = coat.uChar;
     // Grass and leaves turn with the year; the chalk, the char and the bare earth drawn with the same grass don't.
     // (The may's on a grove here and there, and on the Library's own trees.)
@@ -309,7 +335,8 @@ uniform vec4 uLie;
 uniform highp sampler2DShadow uShade;
 uniform mat4 uShadeM;
 uniform vec2 uShadeK;
-${burns ? 'uniform sampler2D uChar;' : ''}${what === 'grass' ? '\nuniform vec2 uStrew;' : ''}
+uniform float uDusk;
+${burns ? 'uniform sampler2D uChar;' : ''}${toned ? ' uniform vec4 uTone;' : ''}${what === 'grass' ? '\nuniform vec2 uStrew;' : ''}
 float gsHash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
 float gsDrift( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsHash( i ), gsHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsHash( i + vec2( 0.0, 1.0 ) ), gsHash( i + 1.0 ), f.x ), f.y ); }
 ${ROOF_GLSL}
@@ -326,7 +353,8 @@ float gsShade() {
 	if ( burnt.r > 0.02 && vFogWorld.y > -2.0 ) {
 		vec2 p = vFogWorld.xz + vFogWorld.y * vec2( 0.7, 0.5 ); float h = gsDrift( p * 0.55 ) * 0.62 + gsDrift( p * 2.3 ) * 0.38, l = dot( diffuseColor.rgb, vec3( 0.33 ) );
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.024, 0.02, 0.018 ) + l * ( 0.1 + 0.22 * smoothstep( 0.6, 0.74, h ) ), smoothstep( 0.1, 0.55, burnt.r + ( h - 0.5 ) * 0.4 ) * ${g(burns)} * min( 1.0, 0.4 + burnt.r ) );
-		${what === 'wood' ? '' : `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.055, 0.12, 0.018 ) * ( 0.6 + 3.0 * l ), smoothstep( 0.0, 0.16, h - mix( 0.86, 0.3, burnt.g ) ) * step( 0.01, burnt.g ) * ${what === 'leaf' ? '0.4' : '0.8'} );`}
+		${what === 'wood' ? '' : `vec3 up = vec3( 0.055, 0.12, 0.018 ) * ( 0.6 + 3.0 * l ); up = mix( up, dot( up, vec3( 0.3, 0.59, 0.11 ) ) * uTone.rgb, smoothstep( 0.6, 0.92, uTone.a ) ); // (what comes up through it goes over in winter with the rest)
+		diffuseColor.rgb = mix( diffuseColor.rgb, up, smoothstep( 0.0, 0.16, h - mix( 0.86, 0.3, burnt.g ) ) * step( 0.01, burnt.g ) * ${what === 'leaf' ? '0.4' : '0.8'} );`}
 	}` : ''}${what === 'grass' ? `
 	// leaves, thick under whatever let them fall and a few blown anywhere; or daisies, in companies, where the grass is open and green
 	if ( uStrew.x + uStrew.y > 0.0 && vFogDepth < 34.0 && vFogWorld.y > -1.6 && gsN.y > 0.5 ) {
@@ -344,6 +372,8 @@ float gsShade() {
 		if ( snow > 0.0 && uLie.x < 0.98 ) { vec2 p = floor( vFogWorld.xz * 9.0 ) / 9.0; float h = gsDrift( p * 0.19 + 7.0 ) * 0.6 + gsDrift( p * 0.9 ) * 0.26 + gsHash( p ) * 0.14; snow = open * smoothstep( h - 0.02, h + 0.02, uLie.x * 1.04 ); }
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.86, 0.95 ) * ( 0.88 + 0.6 * l ), snow );
 	}`)
+      // Under the red sky what isn't by a lamp or in the fires' own light goes back into the dark, and a beast stands out before it.
+      .replace('#include <lights_fragment_end>', 'reflectedLight.indirectDiffuse *= 1.0 - uDusk * vec3( 0.45, 0.5, 0.38 );\n#include <lights_fragment_end>')
       .replace('#include <lights_fragment_begin>', () => coat.lights.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= gsShade();'));
   };
   mat.customProgramCacheKey = function () { return `${key.call(this)}|air-${toned || burns ? what : 'plain'}`; };

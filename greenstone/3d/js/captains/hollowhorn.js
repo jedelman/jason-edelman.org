@@ -14,7 +14,7 @@
 // see). His eyes and the straw are drawn after it.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
-import { dress, manners, strikes, lane, near, falls, falling, mutters, solid, WAYS as BIRD, SHAPE, both, clamp, turn, V, WIND } from './buzzard.js';
+import { dress, manners, strikes, lane, near, falls, falling, mutters, lying, solid, WAYS as BIRD, SHAPE, both, clamp, turn, V, WIND } from './buzzard.js';
 
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), TAU = Math.PI * 2, { SPH, BOX, CONE, DISC } = SHAPE;
 const EYE = 0xf0901a, RED = 0xff2408;
@@ -216,7 +216,7 @@ export default (X, api) => {
 
   const mutter = mutters(X, 'hollowhorn', { // to nobeast, with nothing stopping for it
     get idle() { return crewgone() ? ['I kept meaning to stop.'] : null; }, // new
-    spared: ['You win it, and then you leave it there?', 'It doesn’t matter how many. It’s never enough by the morning.'], // new
+    spared: [['You win it, and then you leave it there?', lying(X, 'piece/hollowhorn')], 'It doesn’t matter how many. It’s never enough by the morning.'], // new
     turned: ['I sit at the end, where I’m not over anybeast. They’ve moved up twice.'], // new
   });
 
@@ -238,7 +238,7 @@ export default (X, api) => {
   }
 
   return {
-    arena, near: 5,
+    arena, near: 5, lets: true,
     title: 'the Owl in the Loft', // new (v1 has him as 'the Owl on the Moor')
     def: { name: 'Hollowhorn', life: 610, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 160, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
     lines: {

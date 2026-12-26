@@ -39,7 +39,7 @@ const CSS = `
 .murmur b { display: block; font: 400 .82em/1.1 var(--names); color: var(--weld); }
 .murmur.big { max-width: min(13em, 78vw); font-size: clamp(1.6rem, 1.05rem + 2.9vmin, 2.5rem); line-height: 1.16; }
 .murmur.big b { font-size: .62em; }`;
-const WORDS = ['notice', 'place', 'look', 'still', 'read', 'chron', 'boss'], BOXES = ['prompt', 'toast', 'teach', 'life', 'breath', 'flask', 'acorns', 'bell']; // what else there is on the glass, by its id in the page: words, which are as wide as they're written, and what has an edge of its own
+const WORDS = ['notice', 'place', 'sign', 'look', 'still', 'read', 'chron', 'boss'], BOXES = ['prompt', 'toast', 'teach', 'life', 'breath', 'flask', 'acorns', 'bell']; // what else there is on the glass, by its id in the page: words, which are as wide as they're written, and what has an edge of its own
 
 export default function make(X) {
   const { P, bus, body, camera, ui } = X;
@@ -69,11 +69,12 @@ export default function make(X) {
     if (!n) { let d = 1e9; for (const b of X.sys.people?.cast || []) if ((b.id === id || b.folk === id) && b.label && b.at) { const e = far(b.at.pos); if (e < d) { d = e; n = b.label; } } }
     n ||= X.named?.(id) || ''; return n && !n.includes('/') ? n[0].toUpperCase() + n.slice(1) : '';
   }
+  /** Everybeast there is to look at, by where they stand. */
+  const heads = () => [...(X.sys.people?.cast || []).map((b) => b.at && b.rig?.root.visible && b.at.pos), ...[...(X.sys.companions?.all?.values() || [])].map((b) => b.rig?.root.visible && b.pos), ...[...(X.sys.captains?.all?.values() || [])].map((c) => c.foe?.pos || (c.rest?.root.visible && c.restPos)), ...(X.sys.combat?.foes || []).map((f) => f.alive && f.pos), ...[...(X.crews.beasts?.values() || [])].map((b) => b.f?.g.visible && b.pos)];
   /** Is there another head as near to where the words would be? */
   function crowded(p, up) {
     const q = seen(p, up, 1.1); if (!q) return false; const x = q.x * innerWidth / 2, y = q.y * innerHeight / 2, near = Math.min(110, innerWidth * 0.2);
-    const others = [...(X.sys.people?.cast || []).map((b) => b.at && b.rig?.root.visible && b.at.pos), ...[...(X.sys.companions?.all?.values() || [])].map((b) => b.rig?.root.visible && b.pos), ...[...(X.sys.captains?.all?.values() || [])].map((c) => c.foe?.pos || (c.rest?.root.visible && c.restPos)), ...(X.sys.combat?.foes || []).map((f) => f.alive && f.pos), ...[...(X.crews.beasts?.values() || [])].map((b) => b.f?.g.visible && b.pos)];
-    return others.some((o) => { if (!o || Math.hypot(o.x - p.x, o.z - p.z) < 0.5 || Math.hypot(o.x - camera.position.x, o.z - camera.position.z) > 16) return false; const r = seen(o, up, 1.1); return !!r && Math.abs(r.x * innerWidth / 2 - x) < near && Math.abs(r.y * innerHeight / 2 - y) < 80; });
+    return heads().some((o) => { if (!o || Math.hypot(o.x - p.x, o.z - p.z) < 0.5 || Math.hypot(o.x - camera.position.x, o.z - camera.position.z) > 16) return false; const r = seen(o, up, 1.1); return !!r && Math.abs(r.x * innerWidth / 2 - x) < near && Math.abs(r.y * innerHeight / 2 - y) < 80; });
   }
   const eye = new THREE.Vector3(), head = new THREE.Vector3(); let hidT = 0, hid = false;
   /** Something solid between the lens and them: a line over it would be the wall's. Asked now and then. */
@@ -158,16 +159,17 @@ export default function make(X) {
     v.set(p.x, p.y + now.up, p.z).applyMatrix4(camera.matrixWorldInverse); const behind = v.z > -0.2, side = v.x < 0 ? -1 : 1;
     v.set(p.x, p.y + now.up, p.z).project(camera); const x0 = (v.x * 0.5 + 0.5) * W, y0 = (0.5 - v.y * 0.5) * H; v.set(p.x, p.y + now.up - 0.6, p.z).project(camera); const deep = Math.min(H * 0.4, Math.max(14, (0.5 - v.y * 0.5) * H - y0)); // how much of the screen the face takes
     const off = behind || x0 < 0 || x0 > W || y0 + deep < 0 || y0 > H * 0.94 || behindWall(p, now.up, dt), boxes = taken(), own = deep * 0.6, faces = ui.faces?.(!!X.sys.combat?.inFight, true) || []; if (!off) faces.push([x0 - own, y0, x0 + own, y0 + deep]);
+    const others = X.sys.combat?.inFight || now.slot && !now.at ? [] : ui.faces?.(false, false, heads().filter((o) => o && Math.hypot(o.x - p.x, o.z - p.z) > 0.5).map((pos) => ({ pos, f: { top: 1.4 } }))) || []; // said from off the glass, it isn't put across another's face: it would be theirs
     let w = node.offsetWidth, h = node.offsetHeight; const mid = () => Math.min(R - w, Math.max(L, x0 - w / 2));
     // his own strokes, or whatever else is drawn over his head (foe.over): his words go up over that, and never across it
-    const o = X.sys.captains?.all?.get(String(now.who).split('/')[1])?.foe?.over || 0; let y1 = y0; if (o > now.up) { v.set(p.x, p.y + o + 0.1, p.z).project(camera); y1 = Math.min(y0, (0.5 - v.y * 0.5) * H); }
+    const o = +X.sys.captains?.all?.get(String(now.who).split('/')[1])?.foe?.over || 0; let y1 = y0; if (o > now.up) { v.set(p.x, p.y + o + 0.1, p.z).project(camera); y1 = Math.min(y0, (0.5 - v.y * 0.5) * H); }
     const over = { above: () => [mid(), y1 - h - 6], ...(now.big ? {} : { right: () => [x0 + own + 10, y0 - h * 0.3], left: () => [x0 - own - w - 10, y0 - h * 0.3], under: () => [mid(), y0 + deep * 1.5 + 8] }) };
     // g: how much air it has about it. It wants some when it takes a place, and hardly any to keep it.
-    const on = ([x, y], low = 0.76) => x >= L - 0.5 && x + w <= R + 0.5 && y >= 10 && y + h <= H * low, room = ([x, y], g) => !boxes.some((b) => cross(b, x, y, w, h, g)), seesFace = ([x, y], g) => !faces.some((b) => cross(b, x, y, w, h, g));
+    const on = ([x, y], low = 0.76) => x >= L - 0.5 && x + w <= R + 0.5 && y >= 10 && y + h <= H * low, room = ([x, y], g) => !boxes.some((b) => cross(b, x, y, w, h, g)), seesFace = ([x, y], g, all = faces) => !all.some((b) => cross(b, x, y, w, h, g));
     const whose = (yes) => { const n = yes ? named(now) : ''; if (by.hidden === !n && by.textContent === n) return; by.textContent = n; by.hidden = !n; w = node.offsetWidth; h = node.offsetHeight; };
     /** The nearest clear place to a point: one edge of it is always against something, so those are the only ones to try. */
     const near = (x, y, low, minds) => {
-      const all = minds ? [...boxes, ...faces.map((f) => [f[0] - 14, f[1] - 8, f[2] + 14, f[3] + 8])] : boxes, g = 9; let best = null, d = 1e9;
+      const all = minds ? [...boxes, ...[...faces, ...(minds > 1 ? others : [])].map((f) => [f[0] - 14, f[1] - 8, f[2] + 14, f[3] + 8])] : boxes, g = 9; let best = null, d = 1e9;
       const xs = [Math.min(R - w, Math.max(L, x)), L, R - w, ...all.flatMap((b) => [b[2] + g, b[0] - g - w])], ys = [Math.min(H * low - h, Math.max(10, y)), 10, H * low - h, ...all.flatMap((b) => [b[3] + g, b[1] - g - h])];
       for (const a of xs) for (const b of ys) { const e = Math.abs(a - x) + Math.abs(b - y); if (e < d && on([a, b], low) && !all.some((q) => cross(q, a, b, w, h, g - 0.5))) { d = e; best = [a, b]; } }
       return best;
@@ -175,14 +177,14 @@ export default function make(X) {
     const take = () => {
       now.lost = 0; now.at = null; whose(now.named); if (!off) for (const k in over) { const q = over[k](); if (on(q) && room(q, 8) && seesFace(q, 4)) return k; }
       whose(true); const x = now.big ? (W - w) / 2 : off ? (side < 0 ? L : R - w) : x0 - w / 2, y = now.big ? H * 0.16 : off ? (behind ? H * 0.3 : Math.min(H * 0.55, Math.max(H * 0.18, y0 - h / 2))) : y1 - h - 6; // a line that's the thing itself, high in the middle
-      now.at = near(x, y, 0.76, true) || near(x, y, 0.94, true) || near(x, y, 0.94, false); return now.at ? 'glass' : '';
+      now.at = near(x, y, 0.76, 2) || near(x, y, 0.76, true) || near(x, y, 0.94, true) || near(x, y, 0.94, false); return now.at ? 'glass' : '';
     };
     // It keeps what it has. If something's put there it goes at once; if it's off the glass, or its head has gone, or a face has been under it for a moment, it fades and comes again.
     if (now.slot) {
       const q = now.at || (off ? null : over[now.slot]()), out = q && !on(q, 0.95); if (q && !out) now.xy = q;
       if (!room(now.xy, 1)) { now.slot = ''; now.k = 0; }
       else {
-        now.lost = out ? 1 : !q || !seesFace(q, 0) ? now.lost + dt : 0;
+        now.lost = out ? 1 : !q || !seesFace(q, 0) || now.at && others.length && !seesFace(q, 0, others) && near(...q, 0.76, 2) ? now.lost + dt : 0;
         if (now.lost > 0.15 && now.at && !near(...now.at, 0.94, true)) now.lost = 0; // there's nowhere clear of him: it stays, and looks again
         if (now.lost > 0.15) { now.k -= dt / 0.16; if (now.k <= 0) now.slot = ''; }
       }

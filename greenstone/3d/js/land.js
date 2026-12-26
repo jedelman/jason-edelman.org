@@ -322,7 +322,7 @@ export function buildLand(world, B, mats, ctx) {
   }
   for (const [a, b, c, d] of [[-12, 0, 46, 58], [-24, 0, 58, 64], [0, POND.x1, POND.z0, 44], [POND.x0, -24, 58, 80]]) sheet(a, b, c, d, WATER.pond, C(0x5e7a84)); // and up to its banks
   for (let k = 0; k < 28; k++) { // the barrow's moat
-    const a = (k / 28) * Math.PI * 2, b = ((k + 1) / 28) * Math.PI * 2, P = (r, t) => V(GB.x + r * Math.cos(t), WATER.moat, GB.z + r * Math.sin(t)), K = (p) => soundings(p.x, p.z, WATER.moat, C(0x56686a)), R = [7.9, 8.7, 9.8, 11, 11.9, 12.6, 13.3];
+    const a = (k / 28) * Math.PI * 2, b = ((k + 1) / 28) * Math.PI * 2, P = (r, t) => V(GB.x + r * Math.cos(t), WATER.moat, GB.z + r * Math.sin(t)), K = (p) => { const d = WATER.moat - height(p.x, p.z); return soundings(p.x, p.z, WATER.moat, C(0x7a949c)).lerp(C(0x35566a), 0.75 * sm((d - 0.5) / 0.3)); }, R = [7.9, 8.7, 9.8, 11, 11.9, 12.6, 13.3]; // (the sky in it, where every other water's near black: ringed with grass it was dark grass at a run, and she ran into it)
     for (let q = 0; q < 6; q++) { const p = [P(R[q], a), P(R[q], b), P(R[q + 1], b), P(R[q + 1], a)]; B.quad(mats.water, ...p, p.map(K), false, 4); }
   }
 
@@ -495,9 +495,10 @@ export function buildLand(world, B, mats, ctx) {
     for (let k = 0; k < P.length - 1; k++) { const A = row(k), Z = row(k + 1); for (let i = 0; i < 3; i++) B.quad(mats.grass, A[i][0], A[i + 1][0], Z[i + 1][0], Z[i][0], [A[i][1], A[i + 1][1], Z[i + 1][1], Z[i][1]], false, 3); }
   };
   /** A lantern on a post, lit: it says somebeast comes this way after dark. */
-  const lanterns = [], lantern = (x, z, g, h) => { lanterns.push(V(x, g + h + 0.1, z)); B.stem(mats.wood, x, g - 0.3, z, 0.13, 0.1, h + 0.3, C(0xb8925a), { n: 5 }); B.lump(mats.ember, x, g + h + 0.1, z, 0.16, 0.21, 0.16, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, g + h + 0.36, z, 0.24, 0.12, 0.24, C(0x4a3828), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
-  /** The same, hung: on a cord from whatever's over it (`from`, how high that is). */
-  const hung = (x, y, z, from) => { lanterns.push(V(x, y, z)); B.limb(mats.cloth, V(x, from, z), V(x, y + 0.26, z), 0.018, 0.018, C(0x8a7a58), { n: 3 }); B.lump(mats.ember, x, y, z, 0.15, 0.19, 0.15, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, y + 0.23, z, 0.22, 0.11, 0.22, C(0x4a3828), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
+  const lanterns = [], lantern = (x, z, g, h) => { lanterns.push(V(x, g + h + 0.1, z)); B.stem(mats.wood, x, g - 0.3, z, 0.13, 0.1, h + 0.3, C(0xb8925a), { n: 5 }); B.lump(mats.ember, x, g + h + 0.1, z, 0.16, 0.21, 0.16, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, g + h + 0.36, z, 0.24, 0.12, 0.24, C(0x8a7050), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
+  /** The same, hung: on a cord from whatever's over it (`from`, how high that is). `day`: one that's to be found by day too. (The lamps burn low by day, by where they're said to hang: weather.js,
+   *  panes. This one's light is said to fall from just under it, so it's left as bright as it's made.) */
+  const hung = (x, y, z, from, day = false) => { lanterns.push(V(x, y - (day ? 0.6 : 0), z)); B.limb(mats.cloth, V(x, from, z), V(x, y + 0.26, z), 0.018, 0.018, C(0x8a7a58), { n: 3 }); B.lump(mats.ember, x, y, z, 0.15, 0.19, 0.15, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, y + 0.23, z, 0.22, 0.11, 0.22, C(0x8a7050), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
   /** A hole with a fire at the bottom of it: the glow small and far down, and the courses of the shaft lit less and less toward the lip. (Warm air comes up it too: crossings.js.) */
   const warmHoles = [];
   const fromBelow = (x, y, z, r, up = 0) => {
@@ -807,7 +808,7 @@ export function buildLand(world, B, mats, ctx) {
   for (let z = CTRENCH.z0; z < CTRENCH.z1; z += 2) { const x = CTRENCH.x1, P = [V(x, -1.6, z), V(x, -1.6, z + 2), V(x, Math.max(-0.88, height(x, z + 2) + 0.03), z + 2), V(x, Math.max(-0.88, height(x, z) + 0.03), z)]; B.quad(mats.grass, ...P, C(0x5a5a3a), false); B.quad(mats.grass, P[3], P[2], P[1], P[0], C(0x5a5a3a), false); } // its lip, where it meets the Carr's bed
   box(mats.flag, GX1, -LANE - 0.3, 55, 2.2, 0.3, 6.2, C(0x8a8676)); // the mouth's floor
   // the mouth's sides, from the gorge's lip to the room: past the lip their level tops were a ledge into the gorge
-  for (const z of [NOTCH.z0 - 0.4, NOTCH.z1 + 0.4]) box(mats.stone, GX1 + 0.4, -LANE - 0.3, z, 3, LANE - 0.6, 0.8, C(0x848272));
+  for (const z of [NOTCH.z0 - 0.4, NOTCH.z1 + 0.4]) box(mats.stone, GX1 - 0.04, -LANE - 0.3, z, 2.08, LANE - 0.6, 0.8, C(0x848272)); // (and no further: they stood a pace into the room, and with its wall left out for the lens they stood there alone, a sheet of brick)
   box(mats.stone, CROOM.x0 - 0.5, -2.6, (NOTCH.z0 + NOTCH.z1) / 2, 1.2, 1.4, NOTCH.z1 - NOTCH.z0 + 1.6, C(0x8a8878)); // its lintel
   box(mats.stone, GX1 + 0.9, -2.9, 55, 1.5, 5.4, 17.4, C(0x8e6a54)); // its head wall, up past the Carr's edge: the slope behind it fell away into the room
   zones.push({ place: 'place/holloway', test: (p) => inRect(p.x, p.z, NOTCH) && p.y < -3 }); // the mouth is the gorge's
@@ -912,13 +913,33 @@ export function buildLand(world, B, mats, ctx) {
     for (const [za, zb] of [[-2.74, z0 + 0.3], [0.34, z1 - 0.3]]) { const p = []; for (let i = 0; i <= 4; i++) { const z = za + (zb - za) * i / 4; p.push([i ? edge(z) + 0.24 : GX1 - 12.2, 0, z]); } railed([...p, [(p[4][0] + x1) / 2, 0, zb], [x1 - 0.3, 0, zb]], { broke: 1 }); }
     for (const z of [-3.15, 0.75]) { lantern(GX1 + 3.1, z, height(GX1 + 3.1, z), 1.6); if (z < 0) rag(GX1 + 3.1, height(GX1 + 3.1, z) + 1.25, z, 1.2, 1.2); } // and where the boards begin, on the hill's side, a lamp either side of them: from up there that's the way home
     zones.push({ place: 'place/ashbridge', test: (p) => p.x > x0 - 0.5 && p.x < GX1 && p.z > z0 - 0.3 && p.z < z1 + 0.3 && p.y > -1.2 });
-    // From the Library's gate it's the trunk that's the way on, and it has to look it (library.js has the trunk and its rails, and the ramp down beside it): the boards rubbed pale
-    // down the middle from the gate's own flags, a lamp hung out on a pole over the near end of it and another further on, and a long red rag. Down the ramp there's nothing lit till she's down there.
+    zones.push({ place: 'place/ashbridge', test: (p) => p.x >= GX1 && p.x < GX1 + 1.9 && p.z > z0 - 0.4 && p.z < z1 + 0.8 && p.y > -1.2 }); // and right up to the hurdles: it's they that stop her there, where she can see them, and not the air a pace and a half short of them (12-26)
+    // From the Library's gate it's the trunk that's the way on, and it has to look it (library.js has the trunk and its rails): the boards rubbed pale
+    // down the middle from the gate's own flags, a lamp hung out on a pole over the near end of it and another further on, and a long red rag.
     for (let x = GX0 - 1.7, k = 0; x < GX1 + 2.3; k++) { const L = 0.5 + 0.4 * noise(k, 6), q = noise(k * 1.3, 2), w = 0.46 + 0.16 * q, o = (noise(k, 9) - 0.5) * 0.22, y = x < GX0 - 0.6 ? 0.052 : 0.007, c = C(0xe8d4aa).multiplyScalar(0.8 + 0.2 * q); B.quad(mats.cloth, V(x, y, -1.2 + o + w), V(x + L, y, -1.2 + o + w * 0.94), V(x + L, y, -1.2 + o - w), V(x, y, -1.2 + o - w * 0.92), c, false, 1); x += L + 0.06 + 0.1 * noise(9, k); }
     turns((t) => t.burnt('place/ashbridge'), () => { // burnt, it still has to be crossed, and it's still the way: new planks, laid end to end down the middle of the black
       for (const [o, w, s] of [[-0.42, 0.36, 0], [0, 0.4, 1.3], [0.43, 0.37, 0.6]]) for (let x = GX0 - 1.2 + s * 0.4, k = 0; x < GX1 + 2.2; k++) { const L = Math.min(2.2 + 1.1 * noise(k, s * 5), GX1 + 2.4 - x), n = noise(k * 1.7, s + 2); B.box(mats.wood, x + L / 2, x < GX0 - 0.7 ? 0.03 : -0.02, -1.2 + o + (n - 0.5) * 0.05, L - 0.05, 0.06, w - 0.04, tint(0xf0d8a4, n, 0.2), { solid: false, tex: 1.2, ry: (n - 0.5) * 0.02 }); x += L; } });
     for (const [x, z] of [[GX0 + 1.5, -2.86], [GX0 + 6.6, -2.86], [GX0 + 6.6, 0.5]]) lantern(x, z, 0, 1.55); rag(GX0 + 1.5, 1.2, -2.72, -0.5, 1.7);
   }
+  /** The sill of the Library's east gate (library.js lays it when it has hung the gate). The gate goes over the trunk and nowhere else: its whole width is
+   *  flagged, and out of its south post a low wall runs slantwise to where the trunk's rail begins, so whoever comes out of it is on the bridge. (The
+   *  Holloway's ramp started in the same gateway till 12-26, and all three newcomers were down it before they knew there were two ways. The way down there is
+   *  by the little doors either side, in the wall.) */
+  const sill = () => {
+    const xa = GX0 - 1.15, xb = GX0 - 0.7, xc = GX0 + 3.0, zn = -2.72, zt = 0.3, zs = 2.62, DEEP = -5.4, F = 0.012, flag = (a, b, c) => tint(0xb7b49c, noise(a.x + b.z, c.z * 1.7), 0.18);
+    const pts = [[xa, zs], [xb, zs], [xc, zt]], L = Math.hypot(xc - xb, zt - zs), at = (t, out, y) => V(xb + (xc - xb) * t + (zs - zt) / L * out, y, zs + (zt - zs) * t + (xc - xb) / L * out); // (out: to the lane's side of the wall)
+    B.quad(mats.flag, V(xa, F, zt), V(xb, F, zt), V(xb, F, zn), V(xa, F, zn), C(0xb0ad96), true, 2.6);
+    for (let k = 0; k < 4; k++) { const z0 = zs + (zt - zs) * k / 4, z1 = zs + (zt - zs) * (k + 1) / 4, X = (z) => xb + (xc - xb) * (zs - z) / (zs - zt), q = [V(xa, F, z0), V(X(z0), F, z0), V(X(z1), F, z1), V(xa, F, z1)]; if (!k) B.tri(mats.flag, q[0], q[2], q[3], flag(...q), true, 2.6); else B.quad(mats.flag, ...q, flag(...q), true, 2.6); }
+    for (let k = 0; k < 5; k++) { // the wall, in courses, coped pale, and its foot down to the lane's bank
+      const a = k / 5, b = (k + 1) / 5, c = tint(0x9aa58e, noise(k, 3), 0.14), lo = c.clone().multiplyScalar(0.6), pale = tint(0xe0dac2, noise(k, 7), 0.1), h = 0.78 + 0.05 * noise(k, 2);
+      B.quad(mats.stone, at(a, 0.36, DEEP), at(b, 0.36, DEEP), at(b, 0.36, h), at(a, 0.36, h), [lo, lo, c, c], true, 1.6); B.quad(mats.stone, at(b, 0, 0), at(a, 0, 0), at(a, 0, h), at(b, 0, h), [lo, lo, c, c], true, 1.6);
+      B.quad(mats.stone, at(a, 0.42, h), at(b, 0.42, h), at(b, -0.06, h), at(a, -0.06, h), pale, true, 1.2); B.quad(mats.stone, at(b, -0.06, h - 0.12), at(a, -0.06, h - 0.12), at(a, -0.06, h), at(b, -0.06, h), pale, false, 1.2);
+    }
+    const e0 = at(1, 0, 0), e1 = at(1, 0.42, 0); B.quad(mats.stone, V(e1.x, DEEP, e1.z), V(e0.x, DEEP, e0.z - 0.02), V(e0.x, 0.82, e0.z - 0.02), V(e1.x, 0.82, e1.z), C(0x8a937e), true, 1.6); // its end, against the trunk
+    lantern(at(1, 0.2, 0).x + 0.05, at(1, 0.2, 0).z + 0.06, 0.6, 0.98);
+    zones.push({ place: 'place/ashbridge', test: (p) => p.x >= GX0 && p.x < xc + 0.8 && p.z > zn - 0.3 && p.z < zs + 0.2 && p.y > -1.2 }); // all of it's the bridge's
+    return { x: xc, pts };
+  };
   // the mill's yard, west of the mill: Gnaw's ground (the mill's own cell is mostly mill)
   const YARD = { x0: -46, x1: cellX(7), z0: 48.6, z1: 64.6 };
   zones.push({ place: 'place/mill', test: (p) => inRect(p.x, p.z, YARD) && p.y > -2 && p.y < 6 });
@@ -962,10 +983,15 @@ export function buildLand(world, B, mats, ctx) {
     thatch(G, x, z, w, d, eave - 0.6, ridge, 0.7, 0xd0a854, BARN.lamps, 0.5);
     for (const l of BARN.lamps) lampAt(l);
     boarded(x, z, w, d, LOFT, eave + 0.2, ridge, 0xb88e5c, BARN.lamps, 0.5, 0, 0.012, 1.05);
-    { // its own door, over the rope: open on the day, a half-hatch across it to her chest, worn pale where she comes over it
+    { // its own door, over the rope: open on the day right to its sill, with one bar across it, worn pale where she comes over it. (There was a half-hatch in it to her chest, and it was taken for a window.)
+      // The old rope that's on the beam comes in over the bar and is made fast to a pin in the floor, what's over in a coil; and there's a lamp hung on the beam, outside, so it's found in the dark.
       const X = x - w / 2 + 0.14, K = (c) => litBy(V(X, LOFT + 1.5, z), C(c), BARN.lamps, 0.75);
       for (const v of [-1.12, 1.12]) B.box(mats.lit, X, LOFT, z + v, 0.24, 2.7, 0.2, K(0xc89a5a), { solid: false }); B.box(mats.lit, X, LOFT + 2.5, z, 0.26, 0.22, 2.4, K(0xc89a5a), { solid: false });
-      B.box(mats.lit, X, LOFT, z, 0.12, 0.86, 2.1, K(0x9a7446), { solid: false, tex: 1 }); B.box(mats.lit, X + 0.03, LOFT + 0.84, z, 0.24, 0.12, 2.2, K(0xf0d08c), { solid: false });
+      B.box(mats.lit, X, LOFT, z, 0.3, 0.09, 2.2, K(0xf0d08c), { solid: false }); B.box(mats.lit, X + 0.06, LOFT + 0.66, z, 0.12, 0.13, 2.4, K(0xf0d08c), { solid: false });
+      const ROPE = (c = 0xe8cc88) => K(c), pin = V(x - w / 2 + 1.7, LOFT + 0.12, z + 0.95), bar = V(X + 0.05, LOFT + 0.84, z + 0.3), hold = V(x - w / 2 - 2, LOFT + 4.1, z); B.limb(mats.lit, hold, bar, 0.05, 0.05, ROPE(), { n: 4 }); B.limb(mats.lit, bar, pin, 0.05, 0.05, ROPE(), { n: 4 });
+      B.stem(mats.lit, pin.x, LOFT, pin.z, 0.09, 0.07, 0.34, K(0xb08a54), { n: 5, solid: false, cap: true }); for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) { const q = (j) => V(pin.x + 0.42 + Math.cos(j / 9 * 6.283) * (0.32 - r * 0.07), LOFT + 0.06 + r * 0.08, pin.z + 0.2 + Math.sin(j / 9 * 6.283) * (0.32 - r * 0.07)); B.limb(mats.lit, q(k), q(k + 1.1), 0.05, 0.05, ROPE(k % 3 ? 0xe8cc88 : 0xc8a860), { n: 4 }); }
+      const f = frame(bar.x + 0.12, bar.z, Math.PI / 2, bar.y); f.lump(mats.lit, 0, 0, 0, 0.1, 0.1, 0.1, 0xe03428, { n: 5, rings: 1, jitter: 0 }); f.quad(mats.lit, [-0.12, 0.04, 0.04], [-0.2, -0.52, 0.08], [0.14, -0.6, 0.1], [0.12, 0.04, 0.04], 0xe03428, { both: true });
+      hung(x - w / 2 - 1.0, LOFT + 1.95, z - 0.62, LOFT + 4.15, true);
     }
     for (const u of [-1, -0.5, 0, 0.5, 1]) for (const o of [-1, 1]) for (const [Q, y0, y1] of [[B, bg + 0.8, LOFT + 0.1], [G, LOFT, eave + 0.1]]) Q.box(mats.wood, x + u * w / 2, y0, z + o * (d / 2 + 0.06), 0.36, y1 - y0, 0.3, C(POST), { solid: false }); // its posts and its braces
     for (const o of [-1, 1]) { B.box(mats.wood, x, LOFT - 0.2, z + o * (d / 2 + 0.08), w + 0.5, 0.34, 0.34, C(POST), { solid: false }); B.box(mats.wood, x + o * (w / 2 + 0.08), LOFT - 0.2, z, 0.34, 0.34, d + 0.3, C(POST), { solid: false }); for (const u of [-0.75, 0.75]) B.limb(mats.wood, V(x + (u - 0.23) * w / 2, bg + 1, z + o * (d / 2 + 0.08)), V(x + (u + 0.23) * w / 2, LOFT - 0.2, z + o * (d / 2 + 0.08)), 0.15, 0.15, C(POST), { n: 4 }); }
@@ -1008,6 +1034,11 @@ export function buildLand(world, B, mats, ctx) {
       G.box(mats.ember, X + sx * 0.03, GEAVE + 0.7, z + D2 * 0.15, 0.1, 1.3, 1.2, C(0xffc860), { solid: false }); } // a light in each gable
     for (const [u, v] of [[-W2, -3.4], [W2, 3.4], [-W2, 3.4], [W2, -3.4]]) { G.box(mats.ember, x + u, gy + 3.5, z + v, 0.12, 1.1, 1.1, C(0xf8b850), { solid: false }); G.box(mats.wood, x + u * 1.005, gy + 3.5, z + v, 0.14, 1.1, 0.09, C(OAKD), { solid: false }); G.box(mats.wood, x + u * 1.005, gy + 4.0, z + v, 0.14, 0.09, 1.1, C(OAKD), { solid: false }); }
     zones.push({ place: 'place/granary', test: inside });
+    { // and the door from inside: a row of the same lit panes over it, and the boards worn pale to it from the middle of the floor (with the lens turned round, one wall was as good as another: 12-26)
+      const Z = z + d / 2 - 0.3; B.box(mats.ember, x, gy + 3.46, Z, 2.7, 0.44, 0.08, C(0xffcc68), { solid: false }); for (let k = 0; k < 5; k++) B.box(mats.wood, x - 1.35 + k * 0.675, gy + 3.42, Z - 0.03, 0.09, 0.52, 0.1, C(OAKD), { solid: false });
+      const K = (u, v, k) => litBy(V(x + u, gy, z + v), C(0xc49a64).lerp(C(0xfff0cc).multiplyScalar(1.5), k), GRAN.lamps, 0.5), n = 6, w = (t) => 0.75 + 0.6 * t * t, v = (t) => 1.6 + (d / 2 - 1.7) * t;
+      for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, m = (t) => 0.75 * sm(t * 1.8 + 0.1), q = (t, o) => V(x + o * w(t), gy + 0.075, z + v(t)); for (const [o0, o1, c0, c1] of [[-1, 0, 0, 1], [0, 1, 1, 0]]) B.quad(mats.lit, q(b, o0), q(b, o1), q(a, o1), q(a, o0), [K(o0 * w(b), v(b), c0 * m(b)), K(o1 * w(b), v(b), c1 * m(b)), K(o1 * w(a), v(a), c1 * m(a)), K(o0 * w(a), v(a), c0 * m(a))], false, 1.8); }
+    }
     // its doors, shut until Red sky (way/barn/granary)
     gate('way/barn/granary', 'doors', (G) => { for (const o of [-0.8, 0.8]) G.box(mats.wood, x + o, gy, z + d / 2 + 0.05, 1.55, 3.3, 0.25, C(0x5a4632)); });
   }
@@ -1041,6 +1072,11 @@ export function buildLand(world, B, mats, ctx) {
     // its foot: worn pale, a lamp either side, and the way to it trodden from the bank she's vaulted, and from the barn
     worn(RAMP.foot.x + ux * 1.1, RAMP.foot.z + uz * 1.1, 2.1, { col: 0xf0d890 }); trodden([[79.6, -15.6], [87.4, -24.6], [RAMP.foot.x + ux * 0.6, RAMP.foot.z + uz * 0.6]], 1.3, 0xd8bc80); trodden([[BARN.x - 11.4, BARN.z - 4], [96.8, -29.6], [RAMP.foot.x + ux * 0.8, RAMP.foot.z + uz * 0.8]], 1.0, 0xc8b07c);
     for (const o of [-1, 1]) { const v = P(1, o * 1.14); lantern(v.x, v.z, height(v.x, v.z), 2.2); const w = P(0.5, o * 1.06); lantern(w.x, w.z, w.y - 0.2, 1.25); }
+    { // over its foot a gate, with a lamp hung in the middle of it and his yellow on the ends: from any side of the house, that's where it starts
+      const a = P(1.0, -1.16), b = P(1.0, 1.16), H = Math.max(a.y, b.y) + 3.15, col = 0x8a6a44; for (const v of [a, b]) { const g = height(v.x, v.z); B.stem(mats.wood, v.x, g - 0.4, v.z, 0.17, 0.14, H - g + 0.4, C(col), { n: 5, solid: false, cap: true }); B.feelBox(v.x, g - 0.4, v.z, 0.34, 2.4, 0.34); }
+      const over = (t) => V(a.x + (b.x - a.x) * t, H - 0.16, a.z + (b.z - a.z) * t); B.limb(mats.wood, over(-0.12), over(1.12), 0.15, 0.15, C(col), { n: 5, end: true }); for (const t of [-0.12, 1.12]) { const v = over(t); B.lump(mats.cloth, v.x, v.y - 0.16, v.z, 0.2, 0.34, 0.2, C(0xf0c038), { n: 5, rings: 1, jitter: 0 }); }
+      const m = over(0.5); hung(m.x, m.y - 0.75, m.z, m.y - 0.1, true);
+    }
     zones.push({ place: 'place/barn', test: (p) => { if (p.y < height(p.x, p.z) + 0.6 || p.z < zb - 0.4) return false; if (p.x > W0 - 0.3 && p.x < W1 + 0.3 && p.z < E2.z + 0.3) return true; const x = p.x - top.x, z = p.z - top.z, t = (x * ux + z * uz) / L; return t > -0.12 && t < 1.02 && Math.abs(x * uz - z * ux) < wide(t) + 0.4; } });
   }
 
@@ -1058,6 +1094,12 @@ export function buildLand(world, B, mats, ctx) {
   };
 
   // ------------------------------------------------------------ what grows and stands in each place
+  for (let k = 0; k < 56; k++) { // round the great barrow's moat a strand of chalk, washed white at the water's edge and gone into the grass a pace and a half out; and on the water the day, in slips
+    const t = (i) => i / 56 * Math.PI * 2, r = (i, j) => [12.5, 13.2, 14.1, 15.2][j] + (noise(i % 56, j * 3) - 0.5) * 0.5, P = (i, j) => { const x = GB.x + Math.cos(t(i)) * r(i, j), z = GB.z + Math.sin(t(i)) * r(i, j); return V(x, height(x, z) + 0.05, z); };
+    const K = (p, j) => (j === 3 ? soil(p.x, p.z) : C([0xd8d8c4, 0xfffcf0, 0xf0ecd4][j]).multiplyScalar(1.12).multiplyScalar(0.92 + 0.12 * noise(p.x * 2, p.z * 2)));
+    for (let j = 0; j < 3; j++) { const q = [P(k, j), P(k + 1, j), P(k + 1, j + 1), P(k, j + 1)]; B.quad(mats.grass, ...q, [K(q[0], j), K(q[1], j), K(q[2], j + 1), K(q[3], j + 1)], false, 3); }
+    if (k % 2) { const n = noise(k, 11), rr = 9.3 + n * 2.6, a = t(k) + n * 0.1, L = 0.07 + 0.08 * noise(k, 5), q = (b, o) => V(GB.x + Math.cos(b) * (rr + o), WATER.moat + 0.02, GB.z + Math.sin(b) * (rr + o)); B.quad(mats.cloth, q(a, -0.08), q(a + L, 0), q(a, 0.08), q(a - L, 0), C(0xe4f0f0), false, 1); }
+  }
   // The Barrows: a ring of stones, and the downs' turf
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * Math.PI * 2, x = cellX(0.45) + Math.cos(a) * 5.5, z = cellZ(0.45) + Math.sin(a) * 5.5;
@@ -1271,18 +1313,31 @@ export function buildLand(world, B, mats, ctx) {
     campfire(cx, cz);
     bush(x - 3.4, z + 6.8, 1.15, 2.0, C(0xb8642c), { tile: 'berry', solid: true }); bush(x - 1.8, z + 3.8, 1.25, 2.1, C(0x9a8a34), { tile: 'berry', solid: true }); // and two thorns between their fire and the way round
     camps['place/hill'] = { x: cx, z: cz, back: Math.PI, drift: 0.9, walk: [[cx - 0.8, cz + 3.6], [cx + 6.2, cz + 3.0]] };
-    // ricks on the strips: cover from the south, and from the east (the crew sits with its back to the bank and the oak)
-    for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x + 8, cz + 7], [x + 9.5, z + 1.5]]) rick(rx, rz, 1.12, 0xcaa04c);
+    // ricks on the strips: cover from the south, and from the east (the crew sits with its back to the bank and the oak). The middle one keeps west of the line from the top of
+    // the bank to the foot of the granary's ramp: it stood square in front of it, and she went round behind the house looking (12-26)
+    for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x + 4.8, cz + 8.2], [x + 9.5, z + 1.5]]) rick(rx, rz, 1.12, 0xcaa04c);
+  }
+  { // Along the hill's edge over the Holloway, a rail. The Library's tower stands straight across from up there, and two of three ran at it and went over (12-26). It turns in at the
+    // bank's corner and runs to the one gap, where the way down is, and there's a lamp on a post at each side of that, and a red rag.
+    const X = GX1 + 1.05, bz = cellZ(3), top = (x, z) => [x, z > bz - 3.1 ? height(x, bz - 3.2) + 0.02 : height(x, z), z], line = (a, b) => { const q = []; for (let z = a; z > b + 0.4; z -= 2) q.push(top(X, z)); q.push(top(X, b)); return q; };
+    railed([top(75.3, bz - 0.55), ...line(bz - 0.55, ARCH_R.z + ARCH_R.half + 0.5)]); railed(line(ARCH_R.z - ARCH_R.half - 0.5, LZ0 + 1));
+    for (const x of [75.55, 80.45]) { const [, y, z] = top(x, bz - 0.75); lantern(x, z, y, 1.75); if (x < 78) rag(x, y + 1.4, z, 0, 1.2); }
+    thorn(X + 1.1, -56.4, 1, { dir: 0.4 }); // a thorn behind it past the arch, bent inland: it's the west wind's side. (None this side of the arch: along there, under the rail, is the quiet way round behind the crew to the barn's rope.)
   }
   // Tithe Hill: a few old thorns on the strips
   // (and none on the line from the top of the bank to the granary's lit door: that's what she's come up to see)
   scatter('H', 12, (x, z, n) => { if (Math.abs((x - 79) * 0.73 + (z + 16) * 0.68) < 8 && x < 101) return; if (n > 0.6 && Math.hypot(x - GRAN.x, z - GRAN.z) > 12 && Math.abs(x - GRAN.x) > 12 && Math.hypot(x - OAK.x, z - OAK.z - 4) > 11) thorn(x, z, 1.1 + n * 0.4); }, 29);
+  /** Ash, as it lies: blown into a long low drift with nothing to its edges, lying across the wind and hooked at the ends. (They were flat pale six-sided plates, and looked like paving.) */
+  const ash = (x, z, L, w, { a = 0.9 + (noise(x, z) - 0.5) * 0.7, col = 0x9c948a, m = mats.grass } = {}) => {
+    const n = 5, at = (k, o) => { const t = k / n * 2 - 1, wide = w * (1 - t * t) + 0.05, u = t * L * 0.5, v = o * wide + t * t * L * 0.22, X = x + Math.cos(a) * u - Math.sin(a) * v, Z = z + Math.sin(a) * u + Math.cos(a) * v; return [V(X, height(X, Z) + 0.03 + (o === 0 ? 0.13 * w * (1 - t * t) : 0), Z), soil(X, Z).lerp(C(col), o ? 0 : (1 - t * t * 0.9) * (0.72 + 0.28 * noise(X * 2, Z * 2)))]; };
+    for (let k = 0; k < n; k++) for (const o of [-1, 0]) { const q = [at(k, o + 1), at(k + 1, o + 1), at(k + 1, o), at(k, o)]; B.quad(m, ...q.map((e) => e[0]), q.map((e) => e[1]), false, 3); }
+  };
   // the Burning: stumps, embers, smoke going up
   scatter('B', 5.2, (x, z, n) => {
     if (Math.hypot(x - BURN.x, z - BURN.z) < 12 || Math.abs(z - CAUSE.z) < 3.4) return; const y = height(x, z);
     if ([[2, 0], [-2, 0], [0, 2], [0, -2]].some(([u, v]) => Math.abs(height(x + u, z + v) - y) > 1.1)) return; // not on the face of the rim: they hung out of it in the air
     if (n > 0.3) { const h = 1.2 + n * 3.4; B.stem(mats.wood, x, y - 0.3, z, 0.4 + n * 0.2, 0.08, h, tint(0x3a322e, n), { n: 5, flare: 0.6, lean: 0.5, dir: n * 50 }); if (n > 0.6) B.limb(mats.wood, V(x, y + h * 0.55, z), V(x + Math.cos(n * 40) * 1.2, y + h * 0.9, z + Math.sin(n * 40) * 1.2), 0.12, 0.03, C(0x332b28)); }
-    if (n < 0.5) { B.lump(mats.ember, x + 1, height(x + 1, z + 1) + 0.03, z + 1, 0.3, 0.12, 0.26, C(n < 0.25 ? 0xff5a18 : 0xffa030), { n: 5, rings: 1, jitter: 0.3, dark: 0.6 }); B.lump(mats.grass, x - 0.6, y, z + 0.8, 0.9, 0.06, 0.8, C(0xb0a89e), { n: 6, rings: 1, cut: 0 }); }
+    if (n < 0.5) { for (let j = 0; j < 3; j++) { const u = x + 1 + Math.cos(j * 2.4 + x) * 0.22 * j, w = z + 1 + Math.sin(j * 2.4 + x) * 0.22 * j, r = 0.13 - j * 0.025; B.lump(mats.ember, u, height(u, w) + 0.02, w, r, r * 0.6, r, C((n < 0.25) === (j < 2) ? 0xff5a18 : 0xffa030), { n: 4, rings: 1, jitter: 0.3, dark: 0.6 }); } if (n < 0.4) ash(x - 0.6, z + 0.8, 1.3 + n * 2.4, 0.5 + noise(z, x) * 0.35); }
   }, 31);
   for (let k = 0; k < 7; k++) { // smoke: puffs rising and leaning with the wind, darkest low
     const x = cellX(15.5) + (noise(k, 4) - 0.5) * 14, z = cellZ(k * 1.2 + 0.3), y = height(x, z);
@@ -1437,6 +1492,30 @@ export function buildLand(world, B, mats, ctx) {
     for (const [x, z, a] of [[-58, 13.6, 0], [-64.6, 17.8, 1], [-55.6, 21, 2], [-108, 15.6, 1], [-113, 20.6, 0.4], [-60, -12.4, 0.2], [-56.4, -19, 1.2]]) { const f = frame(x, z, a); for (let k = 0; k < 5; k++) { const u = (k - 2) * 0.42, v = k % 2 ? 0.25 : -0.2; f.stem(mats.grass, u, f.ground(u, v) - 0.05, v, 0.3, 0.13, 0.85, k % 2 ? 0xe8bc50 : 0xd8a840, { n: 5, tex: 0.6 }); f.stem(mats.grass, u, f.ground(u, v) + 0.8, v, 0.13, 0.34, 0.42, 0xf4d068, { n: 5, tex: 0.6, cap: C(0xf8dc80) }); } }
   }
 
+  { // off the path, under the chalk: a great stone set up on its end with a hole worn through it at the height of a mouse, hung with the hares' ribbons.
+    const x = -75.6, z = -20.4, f = frame(x, z, Math.atan2(12 - x, 0 - z)), g = f.ground(0, 0), N3 = 10, hy = 1.35, rim = (k, r = 1) => { const a = k / N3 * Math.PI * 2; return [Math.sin(a) * 0.62 * r, g + hy + Math.cos(a) * 0.68 * r]; };
+    const OUT = [[0.15, 5.6], [0.85, 4.9], [1.2, 3.4], [1.35, 1.9], [1.45, 0.4], [0.6, -0.5], [-0.7, -0.5], [-1.5, 0.3], [-1.3, 2.0], [-0.95, 3.9]].map(([u, y]) => [u, g + y]), D = (y) => 0.52 - 0.05 * (y - g), pale = (u, y) => tint(0xeae6d4, noise(u * 3, y), 0.14).multiplyScalar(0.72 + 0.28 * sm((y - g + 0.3) / 2.2));
+    for (let k = 0; k < N3; k++) { const n = (k + 1) % N3, a = OUT[k], b = OUT[n], c = rim(k), d = rim(k + 1), P = ([u, y], o) => [u, y, o * D(y)];
+      for (const o of [1, -1]) { const q = [P(a, o), P(b, o), P(d, o), P(c, o)], K = [pale(...a), pale(...b), pale(...d), pale(...c)]; if (o > 0) { q.reverse(); K.reverse(); } B.quad(ROCK, ...q.map((v) => f.P(...v)), K, false, 2); }
+      B.quad(ROCK, f.P(...P(a, 1)), f.P(...P(b, 1)), f.P(...P(b, -1)), f.P(...P(a, -1)), [pale(...a), pale(...b), pale(...b), pale(...a)].map((q) => q.multiplyScalar(0.8)), false, 2); B.quad(ROCK, f.P(...P(d, 1)), f.P(...P(c, 1)), f.P(...P(c, -1)), f.P(...P(d, -1)), C(0xb4ae98), false, 1.4); }
+    f.feel(0, g - 0.4, 0, 2.6, 5.4, 0.9); worn(x, z, 2.6, { col: 0xd8cc94 });
+    for (const [u, y, c, l] of [[-1.1, 3.0, 0x3f7fd8, 1.0], [-1.18, 2.7, 0xf0c038, 0.8], [1.22, 3.3, 0xf4efe0, 0.9], [1.25, 3.0, 0xd8402a, 1.1]]) for (const o of [1, -1]) f.cloth([u, g + y, o * 0.42], [u + Math.sign(u) * 0.12, g + y - l, o * 0.62], 0.15, c); f.limb(mats.cloth, [-1.22, g + 2.95, 0.42], [1.3, g + 3.2, 0.42], 0.05, 0.05, 0xe0c480, { n: 4 }); f.limb(mats.cloth, [-1.22, g + 2.95, -0.42], [1.3, g + 3.2, -0.42], 0.05, 0.05, 0xe0c480, { n: 4 });
+    for (const [u, v, r] of [[-1.9, 0.9, 0.4], [1.8, 1.3, 0.3], [2.3, -0.9, 0.46]]) f.lump(ROCK, u, f.ground(u, v) - 0.05, v, r, r * 0.6, r * 0.8, 0xd4cfb8, { n: 6, rings: 1, cut: 0 });
+  }
+  { // The Holloway's floor. The leaves of both banks come down here and stay: two long drifts against the foot of them, deep enough to lose something in, and somebeast has. (The rats came by with
+    // pans from every kitchen up there, on their way to the Culvert.)
+    const F_ = -LANE, HUE = [0x86583a, 0x94683c, 0x74482e, 0xc87830, 0xe0a840, 0xb05a2c], drift = (x, z, a, L, w, h) => { const f = frame(x, z, a, F_);
+      for (let k = 0; k < 5; k++) { const u = (k - 2) * L * 0.2, q = 1 - ((k - 2) / 2.7) ** 2; f.lump(mats.grass, u, -0.12, (noise(k, x) - 0.5) * 0.5, L * 0.19, h * q, w * (0.62 + 0.38 * q), HUE[k % 3], { n: 8, rings: 2, cut: 0, jitter: 0.22, dark: 0.7, seed: k + x, tex: 1.4 }); }
+      for (let k = 0; k < 90; k++) { const t = k * 2.4, r = Math.sqrt((k + 0.5) / 90), u = Math.cos(t) * r * L * 0.62, v = Math.sin(t) * r * w * 1.35, e = 1 - (u / (L * 0.5)) ** 2 - (v / w) ** 2, y = Math.max(0.03, h * 0.86 * Math.max(0, e) + 0.03), s = 0.13 + 0.09 * noise(k, z), b = noise(k, 3) * 6; f.quad(mats.cloth, [u - Math.cos(b) * s, y, v - Math.sin(b) * s], [u + Math.sin(b) * s * 0.6, y + 0.05, v - Math.cos(b) * s * 0.6], [u + Math.cos(b) * s, y + 0.03, v + Math.sin(b) * s], [u - Math.sin(b) * s * 0.6, y + 0.07, v + Math.cos(b) * s * 0.6], HUE[3 + k % 3], { both: true }); } return f; };
+    drift(67.2, -24.5, 1.45, 6.4, 1.7, 0.8); const f = drift(66.6, 41.4, 1.75, 7.2, 1.9, 0.95);
+    f.drum(mats.cloth, 0.5, 0.72, 0.75, 0.42, 0.26, 0xe08a48, { n: 9, r1: 0.46, rx: 0.9 }); f.limb(mats.cloth, [0.2, 0.86, 1.0], [-0.55, 1.2, 1.35], 0.05, 0.04, 0x6a4a34, { n: 4 }); // a copper pan
+    f.lump(mats.ember, 0.62, 1.02, 0.98, 0.075, 0.075, 0.075, 0xfff0c0, { n: 4, rings: 1, jitter: 0, dark: 1 }); for (const [a, b] of [[0.34, 0], [0, 0.34]]) f.quad(mats.ember, [0.62 - a, 1.02 - b, 1.02], [0.62 + b * 0.1, 1.02 - a * 0.1, 1.02], [0.62 + a, 1.02 + b, 1.02], [0.62 - b * 0.1, 1.02 + a * 0.1, 1.02], 0xffe8b0, { both: true }); // and what light there is, in it
+  }
+  { // the posterns: a door each side of the east gate, and the way down to the Holloway (library.js). Nobeast has swept them: fern in the corners, ivy over the head, last year's leaves blown in at the sill
+    for (const o of [-1, 1]) for (const [x, z, w, h, t] of [[X1 - 1.5, -1.75, 1.5, 1.2, 'fern'], [X1 - 1.9, -2.6, 1.3, 0.9, 'fern'], [X1 - 1.5, 1.85, 1.4, 1.1, 'fern'], [X1 - 2.2, 2.7, 1.2, 0.8, 'fern'], [X1 - 1.3, -3.4, 1.1, 0.8, 'fern']]) tuft(x, o * 21 + z, w, h, t, leafCol(0x74a040, x, z), { cross: true });
+    for (const o of [-1, 1]) for (let k = 0; k < 26; k++) { const x = X1 - 0.2 - noise(k, o) * 4.2, z = o * 21 + (noise(o, k * 1.7) - 0.5) * (2 + (X1 - x) * 0.7), b = k * 1.9, s = 0.13 + 0.07 * noise(k, 9), y = Math.max(0, height(x, z)) + 0.07; B.quad(mats.cloth, V(x - Math.sin(b) * s * 0.6, y + 0.04, z + Math.cos(b) * s * 0.6), V(x + Math.cos(b) * s, y, z + Math.sin(b) * s), V(x + Math.sin(b) * s * 0.6, y + 0.03, z - Math.cos(b) * s * 0.6), V(x - Math.cos(b) * s, y, z - Math.sin(b) * s), C([0xb8602a, 0xd08a30, 0x9a4a24][k % 3]), false, 1); }
+  }
+
   // ---- Lammas Field: hay, bees, apples
   for (const [x, z, s] of [[cellX(1.4), cellZ(6.3), 1], [cellX(3.2), cellZ(6.6), 1.05], [cellX(4.6), cellZ(6.2), 0.9], [cellX(5.8) - 1, cellZ(6.7), 1], [cellX(2.5), cellZ(6.75), 0.9]]) rick(x, z, s);
   {
@@ -1444,6 +1523,13 @@ export function buildLand(world, B, mats, ctx) {
     const f = frame(-68.4, 66.4, 0.2); f.box(mats.wood, 0, 0.45, 0, 3.8, 0.12, 0.8, 0xa88654, { solid: true }); for (const u of [-1.6, 0, 1.6]) f.box(mats.wood, u, -0.3, 0, 0.16, 0.8, 0.6, 0x7a5c38);
     for (const u of [-1.25, 0, 1.25]) { f.stem(mats.grass, u, 0.57, 0, 0.42, 0.4, 0.34, 0xe0b45c, { n: 8, tex: 0.5 }); f.lump(mats.grass, u, 0.9, 0, 0.41, 0.42, 0.41, 0xecc46c, { n: 8, rings: 1, cut: 0, jitter: 0, tex: 0.5, dark: 0.8 }); f.box(mats.cloth, u, 0.6, 0.38, 0.16, 0.12, 0.1, 0x2a1c10); } // straw skeps
     const g = frame(-85.6, 69.4, -0.4); basket(g, 0, 0, 1.3, 0xe03424); basket(g, 1.1, 0.3, 1.2, 0xe8b030); g.limb(mats.wood, [-1.6, 0, 0.4], [-1.2, 3.0, -0.5], 0.06, 0.05, 0xb08a54); g.limb(mats.wood, [-0.9, 0, 0.5], [-0.8, 3.0, -0.5], 0.06, 0.05, 0xb08a54); for (let k = 1; k < 6; k++) g.limb(mats.wood, [-1.6 + k * 0.07, k * 0.5, 0.4 - k * 0.15], [-0.9 + k * 0.02, k * 0.5, 0.5 - k * 0.16], 0.035, 0.035, 0xc8a468); // a ladder in an apple tree
+  }
+  { // Burnt, it's all one grey but for a birch the fire went by: white to the top, black at the foot. And as the weeks go there are shoots, a few and then more.
+    const lost = (t) => t.burnt('place/lammas'), x = -90.6, z = 49.2, y = height(x, z);
+    turns(lost, () => { const top = B.stem(mats.cloth, x, y - 0.3, z, 0.4, 0.17, 7.4, C(0xf4f0e4), { n: 6, lean: 0.5, dir: 0.6, dark: 0.85 }); B.stem(mats.wood, x, y - 0.3, z, 0.47, 0.4, 1.5, C(0x2a2422), { n: 6, solid: false }); B.feelBox(x, y - 0.3, z, 0.7, 2.6, 0.7);
+      for (let k = 0; k < 7; k++) { const a = k * 2.4, h = 2.6 + k * 0.62, f = h / 7.4, X = x + (top.x - x) * f, Z = z + (top.z - z) * f; B.limb(mats.cloth, V(X, y + h, Z), V(X + Math.cos(a) * (1.9 - k * 0.14), y + h + 1.1, Z + Math.sin(a) * (1.9 - k * 0.14)), 0.09, 0.025, C(0xdcd6c6)); B.lump(mats.wood, X + Math.cos(a) * 0.2, y + h - 0.5, Z + Math.sin(a) * 0.2, 0.17, 0.07, 0.17, C(0x3a322c), { n: 5, rings: 1, jitter: 0.2 }); } }); // (its bark's own black marks)
+    const shoots = (i, n, h) => { for (let k = 0; k < n; k++) { const a = (k + i * 7) * 2.4, r = 2.4 + (k + i * 3) * 0.75, X = -84 + Math.cos(a) * r * 1.3, Z = 55 + Math.sin(a) * r * 0.62; if (trackAt(X, Z) > 0.3 || Math.hypot(X + 79, Z - 57) < 2.6) continue; for (let j = 0; j < 3; j++) { const u = X + (noise(k, j) - 0.5) * 0.7, w = Z + (noise(j, k) - 0.5) * 0.7, Y = height(u, w), q = j * 2.1 + k; for (const o of [0, 2.6]) B.limb(mats.grass, V(u, Y - 0.05, w), V(u + Math.cos(q + o) * h * 0.4, Y + h * (0.8 + 0.4 * noise(j, k * 2)), w + Math.sin(q + o) * h * 0.4), 0.05, 0.012, C(k % 3 ? 0x9cd848 : 0x7cc040), { n: 3 }); } } };
+    turns((t) => lost(t) && t.ago('place/lammas') >= 1, () => shoots(0, 9, 0.34)); turns((t) => lost(t) && t.ago('place/lammas') >= 3, () => shoots(1, 16, 0.5));
   }
   { // Thrift's nook, at the far end behind the brambles: she's the last who remembers, and nobeast has asked her
     const T3 = NOOK, ring = (r, a0, a1, k0) => { for (let a = a0, k = k0; a <= a1; a += 1.25 / r, k++) { const x = T3.x + Math.cos(a) * r, z = T3.z + Math.sin(a) * r, n = noise(x, z); if (z < cellZ(8) - 0.6 && x > LX0 + 0.4) bush(x, z, 1.0 + n * 0.4, 2.5 + n * 0.9, k % 2 ? leafCol(0x64803a, x, z) : C(0x7a4a5c), { tile: k % 2 ? 'sprig' : 'berry', cards: 2, solid: true }); } };
@@ -1741,7 +1827,7 @@ export function buildLand(world, B, mats, ctx) {
     const { x, z } = BURN, f = frame(x, z, 0), CHAR = 0x3a322e;
     for (let k = 0; k < 15; k++) { const a = -2.6 + k * 0.372, r = 9.9 + noise(k, 3) * 1.3, u = Math.cos(a) * r, v = Math.sin(a) * r, w = f.ground(u, v), h = 1.2 + noise(k, 7) * 2.6; if (u > 10.4) continue; // the hedge's stems, burnt to points, in the line they were planted in
       f.stem(mats.wood, u, w - 0.3, v, 0.34, 0.06, h + 0.3, CHAR, { n: 5, flare: 0.5, lean: 0.4, dir: a, solid: true }); f.lump(mats.ember, u, w + 0.12, v, 0.42, 0.14, 0.42, k % 2 ? 0xff6a1c : 0xffa030, { n: 6, rings: 1, jitter: 0.3, dark: 0.6 }); if (k % 3 === 0) f.limb(mats.wood, [u, w + h * 0.5, v], [u + 0.9, w + h * 0.8, v + 0.4], 0.09, 0.03, CHAR); }
-    for (let k = 0; k < 22; k++) { const a = k * 2.4, r = 3 + noise(k, 9) * 6.4, u = Math.cos(a) * r, v = Math.sin(a) * r, w = f.ground(u, v); if (k % 2) f.lump(mats.grass, u, w, v, 0.6 + noise(k, 1) * 0.5, 0.05, 0.5, 0xa8a098, { n: 6, rings: 1, cut: 0 }); else f.lump(mats.ember, u, w + 0.02, v, 0.12, 0.05, 0.1, k % 4 ? 0xff5a18 : 0xffa838, { n: 4, rings: 1, jitter: 0.2 }); } // ash, and coals in it
+    for (let k = 0; k < 22; k++) { const a = k * 2.4, r = 3 + noise(k, 9) * 6.4, u = Math.cos(a) * r, v = Math.sin(a) * r, w = f.ground(u, v); if (k % 2) ash(x + u, z + v, 1.8 + noise(k, 1) * 1.6, 0.45 + noise(k, 4) * 0.35); else f.lump(mats.ember, u, w + 0.02, v, 0.12, 0.05, 0.1, k % 4 ? 0xff5a18 : 0xffa838, { n: 4, rings: 1, jitter: 0.2 }); } // ash, and coals in it
     for (const [u, v, a, l] of [[-7.4, 7.6, 0.4, 3], [6.8, -7.8, 2.1, 2.6], [8.4, 5.6, 1.1, 2.4]]) { const w = f.ground(u, v); f.limb(mats.wood, [u, w + 0.25, v], [u + Math.cos(a) * l, w + 0.4, v + Math.sin(a) * l], 0.34, 0.2, 0x2e2826, { n: 6, end: true, solid: true }); f.limb(mats.ember, [u + Math.cos(a) * 0.4, w + 0.44, v + Math.sin(a) * 0.4], [u + Math.cos(a) * l * 0.7, w + 0.5, v + Math.sin(a) * l * 0.7], 0.12, 0.05, 0xff7a24); }
     const g = frame(x + 7.8, z - 4.4, -1); g.limb(mats.wood, [0, 0, 0], [0, 1.9, -0.2], 0.07, 0.05, 0x8a6a40); g.limb(mats.ember, [0, 1.8, -0.2], [0, 2.3, -0.26], 0.16, 0.05, 0xffa030, { n: 5 }); for (let k = 0; k < 4; k++) g.stem(mats.cloth, 0.9 + (k % 2) * 0.55, g.ground(1, 0.4), 0.2 + (k >> 1) * 0.55, 0.22, 0.2, 0.6, k % 2 ? 0x6a4a2a : 0x4a3a30, { n: 7, cap: C(0x18120e) }); // its torch, and the pitch pots
   }
@@ -1813,6 +1899,10 @@ export function buildLand(world, B, mats, ctx) {
     { const u = 4.6, v = -2.8, y = 2.0; for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; f.box(mats.warm, u + Math.cos(a) * 1.05, y, v + Math.sin(a) * 1.05, 0.76, 2.6, 0.36, 0xb8bcb0, { ry: Math.PI / 2 - a }); } for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, b = (k + 1) / 9 * Math.PI * 2; B.tri(mats.ember, f.P(u, y + 2.4, v), f.P(u + Math.cos(a) * 0.95, y + 2.4, v + Math.sin(a) * 0.95), f.P(u + Math.cos(b) * 0.95, y + 2.4, v + Math.sin(b) * 0.95), C(0xd8e8f0), false); } f.limb(mats.dim, [u, y + 2.3, v], [u + 0.05, y + 0.2, v], 0.04, 0.03, 0xc8b070); f.limb(mats.dim, [u + 0.05, y + 0.2, v], [u + 0.2, y - 0.1, v + 0.05], 0.05, 0.02, 0xe0c888); }
     for (const [u, v, h] of [[-7.8, -5, 1.6], [7.9, 4.8, 1.8], [-8, 4.4, 1.3]]) f.limb(mats.dim, [u, 3.6, v], [u * 0.96, 3.6 - h, v * 0.98], 0.12, 0.03, 0x8a7050); // roots
   });
+  turns((t) => !t.burnt('place/underhedge'), () => { // the hedge hangs down over its way out, green with the day behind it: it was one flat grey, and looked like a hole in the wall
+    const x0 = UTRENCH.x0 + 0.5, w = UTRENCH.x1 - UTRENCH.x0 - 1; for (let k = 0; k < 9; k++) { const u = (k + 0.5) / 9, l = 0.95 + 0.7 * Math.abs(u - 0.5) * 2 + 0.3 * noise(k, 4), z = UTRENCH.z1 - 1.0 - (k % 3) * 0.75; B.card(F, x0 + w * u, UROOM.ceil + 0.55 - l, z, 1.25, l, TILES[k % 2 ? 'sprig' : 'spray'], leafCol(k % 3 ? 0x8cc040 : 0xb0d050, k, z).multiplyScalar(1.6), { ry: (noise(k, 2) - 0.5) * 0.5, foot: 0.85 }); }
+    for (const o of [0, 1]) for (let k = 0; k < 3; k++) B.card(F, x0 + (o ? w - 0.25 : 0.25), UROOM.floor + 0.9 + k * 0.75, UTRENCH.z1 - 1.6 - k * 1.3, 1.1, 1.1, TILES.fern, leafCol(0x84b84a, k, o), { ry: (o ? -1 : 1) * 0.9, foot: 0.7 });
+  });
   turns((t) => !t.burnt('place/underhedge'), () => { for (const l of UROOM.lamps) lampAt(l); lampLit(UROOM.lamps, 0.4, () => { // the Underhedge: roots through the roof, and a burrow's worth of stores left behind
     const f = frame((UROOM.x0 + UROOM.x1) / 2, (UROOM.z0 + UROOM.z1) / 2, 0, UROOM.floor);
     for (let k = 0; k < 13; k++) { const u = -6.2 + k * 1.0, v = (noise(k, 3) - 0.5) * 5; f.limb(mats.dim, [u, 2.4, v], [u + (noise(k, 1) - 0.5) * 1.2, 1.2 + noise(k, 7) * 0.7, v + 0.3], 0.12, 0.03, 0x9a7448); }
@@ -1863,6 +1953,18 @@ export function buildLand(world, B, mats, ctx) {
     f.box(mats.wood, -5.6, 0, -2.9, 1.2, 0.5, 0.7, 0x9a7444, { solid: true, ry: 0.3 }); for (let k = 0; k < 4; k++) f.limb(mats.wood, [-6 + k * 0.24, 0.52, -3.2], [-5.9 + k * 0.24, 0.56, -2.5], 0.05, 0.04, 0xc8a468); // wedges, and a box of them (a good pace clear of the legs: she went between them, and stuck)
   }
 
+  { // The Sleepers' light: a small barrow of their own out in the glow-worm meadow, its door open to the west, and in the door, on the ground, whatever they've left there (the lantern:
+    // finds.js). The one light on the downs, on a bent pole over that door, high enough to be seen from the great barrow and from the fire; and a way trodden to it from both.
+    const x = -130.9, z = -40.4, f = frame(x, z, Math.atan2(-134.5 - x, -39 - z)), g = f.ground(0, 0), dr = 1.55;
+    f.lump(mats.grass, 0, g - 0.5, -0.5, 2.7, 2.35, 2.5, C(0x86a848), { n: 11, rings: 3, cut: 0, jitter: 0.08, dark: 0.8, tex: 2, solid: true });
+    for (const o of [-0.78, 0.78]) f.box(ROCK, o, g - 0.3, dr, 0.42, 1.75, 0.6, 0xd4cfb8, { solid: true, tex: 1.2, ry: o * 0.08 }); f.box(ROCK, 0, g + 1.42, dr, 2.3, 0.42, 0.78, 0xdcd8c4, { solid: true, tex: 1.2, rz: 0.03 }); f.box(mats.dim, 0, g - 0.1, dr - 0.12, 1.3, 1.6, 0.1, 0x3a2a14);
+    f.quad(mats.ember, [-0.6, g + 0.02, dr - 0.05], [0.6, g + 0.02, dr - 0.05], [0.5, g + 1.05, dr - 0.05], [-0.5, g + 1.05, dr - 0.05], 0xb87c28); f.quad(mats.ember, [-0.36, g + 0.02, dr - 0.03], [0.36, g + 0.02, dr - 0.03], [0.24, g + 0.7, dr - 0.03], [-0.24, g + 0.7, dr - 0.03], 0xffd878); // lit from in there
+    const pole = [[1.5, -0.3, 1.5], [1.42, 1.9, 1.62], [1.05, 3.2, 1.9], [0.3, 3.75, 2.25]]; for (let k = 0; k < 3; k++) f.limb(mats.wood, [pole[k][0], g + pole[k][1], pole[k][2]], [pole[k + 1][0], g + pole[k + 1][1], pole[k + 1][2]], 0.1 - k * 0.02, 0.08 - k * 0.02, 0xc8a878, { n: 5 });
+    { const p = f.P(0.3, g + 3.1, 2.25); hung(p.x, p.y, p.z, p.y + 0.62, true); }
+    for (const [a, l, c] of [[0.9, 0.95, 0xe8e0c8], [1.0, 0.8, 0x9ac0a0]]) f.cloth([1.42, g + 2.5 - (a - 0.9) * 4, 1.62], [1.42 + l, g + 2.4 - (a - 0.9) * 4, 1.4], 0.3, c); // two slips of their cloth on the pole
+    worn(-134.5, -39, 2.0, { col: 0xd8cc98 }); trodden([[-155, -34.6], [-150.4, -33.4], [-143, -36.8], [-135.6, -38.8]], 1.15, 0xe0d098, 0.95);
+  }
+
   // ---- one thing to look at, where there was nothing: small, and made of what's there
   { // the Rookery, where the jackdaw puts her down: a few flags of some old floor, and past them the stump of an elm with a nest low on it and a rook sitting
     paved([[-107.2, -44.7], [-111.6, -46.4]], 1.1, 0xb8b4a0);
@@ -1874,7 +1976,7 @@ export function buildLand(world, B, mats, ctx) {
   { // the middle of the Mistwood: somebeast has bent a pole over between the trunks and hung a lantern off it, low, over a ring of stones trodden bare
     const x = -138.6, z = -11.4, y = height(x, z), f = frame(x, z, 0.5, y); worn(x, z, 1.7, { col: 0xa89468 });
     f.limb(mats.wood, [-1.3, -0.3, 0], [-1.05, 1.7, 0], 0.09, 0.07, 0xa08458, { n: 5 }); f.limb(mats.wood, [-1.05, 1.7, 0], [-0.55, 2.5, 0], 0.07, 0.05, 0xa08458, { n: 5 }); f.limb(mats.wood, [-0.55, 2.5, 0], [0.1, 2.62, 0], 0.05, 0.03, 0xa08458, { n: 5 }); f.limb(mats.cloth, [0.1, 2.62, 0], [0.1, 2.05, 0], 0.02, 0.02, 0xe0c480, { n: 4 });
-    f.lump(mats.ember, 0.1, 1.76, 0, 0.17, 0.23, 0.17, 0xffc860, { n: 5, rings: 1, jitter: 0, dark: 0.85, light: 1 }); f.lump(mats.wood, 0.1, 2.02, 0, 0.23, 0.1, 0.23, 0x4a3828, { n: 5, rings: 1, jitter: 0, cut: 0 }); { const p = f.P(0.1, 1.76, 0); lanterns.push(V(p.x, p.y, p.z)); }
+    f.lump(mats.ember, 0.1, 1.76, 0, 0.17, 0.23, 0.17, 0xffc860, { n: 5, rings: 1, jitter: 0, dark: 0.85, light: 1 }); f.lump(mats.wood, 0.1, 2.02, 0, 0.23, 0.1, 0.23, 0x8a7050, { n: 5, rings: 1, jitter: 0, cut: 0 }); { const p = f.P(0.1, 1.76, 0); lanterns.push(V(p.x, p.y, p.z)); }
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3; f.lump(ROCK, 0.1 + Math.cos(a) * 1.15, 0, Math.sin(a) * 1.0, 0.2 + 0.08 * noise(k, 2), 0.14, 0.17, k % 2 ? 0xb8b4a0 : 0x9a9a88, { n: 6, rings: 1, cut: 0 }); }
   }
   { // the mill's yard, burnt: a cart went with it, and left a wheel leaning on what was its axle, with the blue still on it
@@ -2140,6 +2242,6 @@ export function buildLand(world, B, mats, ctx) {
     height, waterAt, zones, gates, changes, shells, crossings, underFloor: (p) => Math.abs(p.x - GRAN.x) < GRAN.w / 2 && Math.abs(p.z - GRAN.z) < GRAN.d / 2 && p.y < gy - 1, anchors, agreement, corridors, hooks, camps, spots, arenas, oak, sprig,
     landmarks: { deep, huts, barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
       archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B }, warmHoles, lanterns, daws, millChimney: V(cellX(7.45) + 2.9, height(cellX(7.45), cellZ(6.55)) + 9.5, cellZ(6.55) - 2.4) },
-    glyphAt, worn, trodden, lantern, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH], lampLit, roomLamps: { 'place/delvings': DV.lamps, 'place/springhead': SH.lamps },
+    glyphAt, worn, trodden, lantern, rag, poled, railed, change, sill, ramps: [CTRENCH, UTRENCH], lampLit, roomLamps: { 'place/delvings': DV.lamps, 'place/springhead': SH.lamps },
   };
 }
