@@ -333,18 +333,19 @@ The immediate next step is EXP-16: measuring the free-carrier absorption in Al�
 20. Dettmers, T., et al. (2022). LLM.int8(): 8-bit matrix multiplication for transformers at scale. *NeurIPS 2022*.
 21. Mehler, F.G. (1866). Über die Entwicklung einer Funktion. *J. reine angew. Math.* 66, 161.
 22. DLMF (2022). §18.18. https://dlmf.nist.gov/18.18
-23. Ashtiani, F., Idjadi, M.H., Kim, K. (2026). Integrated photonic neural network with on-chip backpropagation training. *Nature* 651, 927–932.
-24. Park, H., Park, Y. (2026a). PRISM. *arXiv:2603.21576*.
-25. Park, H., Park, Y. (2026b). MRR-AEF. *arXiv:2603.12934*.
-26. Eşlik, D., et al. (2026). Optical fiber RNN. *arXiv:2602.19246*.
-27. Gu, A., Dao, T., et al. (2026). Mamba-3. *ICLR 2026*, *arXiv:2603.15569*.
-28. Wang, Y., et al. (2026). SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers. *arXiv:2609.01343*.
-29. Deng, J., et al. (2026). LT2: Linear-Time Looped Transformers. *arXiv:2605.20670*.
-30. Li, Y., et al. (2026). Rectified Looped Transformer (RLT). *arXiv:2611.16265*.
-31. Li, Z., et al. (2026). DeepLoop: Depth Scaling for Looped Transformers. *arXiv:2607.13491*.
-32. Ekbote, C., et al. (2026). How to Loop Your Transformer. *arXiv:2610.40325*.
+23. Ashtiani, F., Idjadi, M.H., Kim, K. (2026). Integrated photonic neural network with on-chip backpropagation training. *Nature* 651, 927–932. https://doi.org/10.1038/s41586-026-10262-8
+24. Park, H., Park, Y. (2026a). PRISM: Breaking the O(n) memory wall in long-context LLM inference via O(1) photonic block selection. *arXiv:2603.21576*.
+25. Park, H., Park, Y. (2026b). Photonic exponential approximation via cascaded TFLN microring resonators toward softmax. *arXiv:2603.12934*.
+26. Eşlik, D., et al. (2026). Recurrent neural networks implemented through spatiotemporal light propagation in optical fibers. *arXiv:2602.19246*.
+27. Gu, A., Dao, T., et al. (2026). Mamba-3: Improved sequence modeling using state space principles. *ICLR 2026*. *arXiv:2603.15569*.
+28. Wang, S., et al. (2026). SMELT: Scaling laws for compute-matched MoE looped transformers. *arXiv:2609.01343*.
+29. Deng, C., et al. (2026). LT2: Linear-time looped transformers. *arXiv:2605.20670*.
+30. Li, M., et al. (2026). Rectified looped transformer. *arXiv:2611.16265*.
+31. Li, S., et al. (2026). DeepLoop: Depth scaling for looped transformers. *arXiv:2607.13491*.
+32. Ekbote, C., et al. (2026). How to loop your transformer: Loop scaling, specialization, and parallel inference. *arXiv:2610.40325*.
 33. Laine, C. (2026). Physical Context Limits of Dynamic Attention in Photonic Digital Twins. *OA J. Appl. Sci. Technol.* 4(3).
-34. Wang, Z., et al. (2026). GRAPE: Photonic Computing for General Tasks.
-35. Li, H., et al. (2026). Bio-inspired backpropagation-free training for optical neural networks (B-ONN). *Light: Sci. Appl.* 15, 305.
-36. Oguz, I., et al. (2026). Optics as Code. *arXiv:2611.23875*.
-37. Serunjogi, I., et al. (2026). MDTransformer. *arXiv:2607.26016*.
+<!-- VERIFY: reference 33. Not found on 2026-12-26 in Crossref or web search. A related paper by Timo Aukusti Laine ("Softmax Attention as Holographic Readout") is on the publisher's site. Needs a link, or cut it. -->
+34. Wang, Z., et al. (2026). Photonic computing for general tasks. *arXiv:2612.01918*.
+35. Li, T., et al. (2026). Bio-inspired backpropagation-free training for optical neural networks. *Light: Sci. Appl.* 15, 305. https://doi.org/10.1038/s41377-026-02394-3
+36. Oguz, I., et al. (2026). In situ training of optical neural networks by coding agents. *arXiv:2611.23875*.
+37. Serunjogi, S.M., et al. (2026). MDTransformer: A hardware-software co-design of mode-division photonic transformer accelerator with inverse-designed coherent crossbar. *arXiv:2607.26016*.
