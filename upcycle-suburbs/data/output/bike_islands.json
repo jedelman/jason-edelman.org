@@ -1,0 +1,59 @@
+{
+ "rule": "The picture for in-place/: the region's streets once every road posted 35 mph or more is taken out. Pieces that no longer\njoin get their own colour; the colours only tell neighbouring pieces apart. A fast road may still be crossed, as in route.py.\npython3 bikeweek/islands.py   # reads raw/bikeweek/s35.pkl; writes in-place/streets-{light,dark}.webp and prints the counts",
+ "pieces": 759,
+ "pieces_holding_half": 12,
+ "largest_share": 18.8,
+ "calm_km": 13287,
+ "fast_km": 2067,
+ "by_city": {
+  "Chesapeake": {
+   "residents": 165633,
+   "pieces": 218,
+   "in_the_largest": 14.6,
+   "largest": 24133,
+   "pieces_holding_half": 11
+  },
+  "Hampton": {
+   "residents": 117159,
+   "pieces": 83,
+   "in_the_largest": 45.1,
+   "largest": 52781,
+   "pieces_holding_half": 2
+  },
+  "Newport News": {
+   "residents": 46330,
+   "pieces": 26,
+   "in_the_largest": 60.1,
+   "largest": 27833,
+   "pieces_holding_half": 1
+  },
+  "Norfolk": {
+   "residents": 240809,
+   "pieces": 53,
+   "in_the_largest": 77.6,
+   "largest": 186819,
+   "pieces_holding_half": 1
+  },
+  "Portsmouth": {
+   "residents": 100448,
+   "pieces": 38,
+   "in_the_largest": 56.8,
+   "largest": 57078,
+   "pieces_holding_half": 1
+  },
+  "Suffolk": {
+   "residents": 18949,
+   "pieces": 30,
+   "in_the_largest": 42.2,
+   "largest": 7996,
+   "pieces_holding_half": 2
+  },
+  "Virginia Beach": {
+   "residents": 449448,
+   "pieces": 336,
+   "in_the_largest": 8.4,
+   "largest": 37757,
+   "pieces_holding_half": 10
+  }
+ }
+}

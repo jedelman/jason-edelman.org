@@ -1,0 +1,480 @@
+{
+ "osm1 all": {
+  "main_network": 84.0,
+  "15 km/h": {
+   "whole_week": 54.3,
+   "with_todays_bus": 54.5,
+   "but_out_of_town": 82.7,
+   "but_out_of_town_with_bus": 83.0,
+   "needs": {
+    "grocery": 97.1,
+    "pharmacy": 89.9,
+    "clinic": 98.1,
+    "library": 96.8,
+    "worship": 98.2,
+    "travel": 61.9,
+    "park": 91.3,
+    "work": 95.6
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 56.0,
+     "but_out_of_town": 75.3
+    },
+    "Hampton": {
+     "whole_week": 80.1,
+     "but_out_of_town": 80.1
+    },
+    "Newport News": {
+     "whole_week": 58.3,
+     "but_out_of_town": 58.3
+    },
+    "Norfolk": {
+     "whole_week": 82.7,
+     "but_out_of_town": 82.7
+    },
+    "Portsmouth": {
+     "whole_week": 59.0,
+     "but_out_of_town": 94.5
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 33.3
+    },
+    "Virginia Beach": {
+     "whole_week": 32.5,
+     "but_out_of_town": 88.1
+    }
+   }
+  },
+  "12 km/h": {
+   "whole_week": 31.2,
+   "with_todays_bus": 33.5,
+   "but_out_of_town": 65.3,
+   "but_out_of_town_with_bus": 66.0,
+   "needs": {
+    "grocery": 94.9,
+    "pharmacy": 82.8,
+    "clinic": 97.9,
+    "library": 93.3,
+    "worship": 98.2,
+    "travel": 45.1,
+    "park": 83.1,
+    "work": 86.4
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 27.3,
+     "but_out_of_town": 54.5
+    },
+    "Hampton": {
+     "whole_week": 51.3,
+     "but_out_of_town": 51.3
+    },
+    "Newport News": {
+     "whole_week": 48.5,
+     "but_out_of_town": 48.5
+    },
+    "Norfolk": {
+     "whole_week": 62.7,
+     "but_out_of_town": 66.1
+    },
+    "Portsmouth": {
+     "whole_week": 25.8,
+     "but_out_of_town": 78.8
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 11.2,
+     "but_out_of_town": 74.0
+    }
+   }
+  }
+ },
+ "osm1 calm": {
+  "main_network": 14.5,
+  "15 km/h": {
+   "whole_week": 8.5,
+   "with_todays_bus": 13.2,
+   "but_out_of_town": 24.4,
+   "but_out_of_town_with_bus": 29.4,
+   "needs": {
+    "grocery": 71.5,
+    "pharmacy": 54.9,
+    "clinic": 67.3,
+    "library": 59.7,
+    "worship": 85.2,
+    "travel": 15.5,
+    "park": 75.0,
+    "work": 32.1
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 0.0,
+     "but_out_of_town": 5.5
+    },
+    "Hampton": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Newport News": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Norfolk": {
+     "whole_week": 40.4,
+     "but_out_of_town": 43.5
+    },
+    "Portsmouth": {
+     "whole_week": 0.0,
+     "but_out_of_town": 46.0
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 0.0,
+     "but_out_of_town": 26.1
+    }
+   }
+  },
+  "12 km/h": {
+   "whole_week": 5.6,
+   "with_todays_bus": 9.9,
+   "but_out_of_town": 14.5,
+   "but_out_of_town_with_bus": 19.2,
+   "needs": {
+    "grocery": 66.0,
+    "pharmacy": 47.0,
+    "clinic": 66.6,
+    "library": 54.2,
+    "worship": 85.0,
+    "travel": 12.3,
+    "park": 68.3,
+    "work": 22.9
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.4
+    },
+    "Hampton": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Newport News": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Norfolk": {
+     "whole_week": 26.6,
+     "but_out_of_town": 29.0
+    },
+    "Portsmouth": {
+     "whole_week": 0.0,
+     "but_out_of_town": 23.6
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 0.0,
+     "but_out_of_town": 15.8
+    }
+   }
+  }
+ },
+ "osm2 calm": {
+  "main_network": 61.4,
+  "15 km/h": {
+   "whole_week": 21.8,
+   "with_todays_bus": 24.1,
+   "but_out_of_town": 52.7,
+   "but_out_of_town_with_bus": 54.0,
+   "needs": {
+    "grocery": 83.3,
+    "pharmacy": 71.3,
+    "clinic": 84.4,
+    "library": 77.4,
+    "worship": 89.9,
+    "travel": 36.8,
+    "park": 80.0,
+    "work": 67.2
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 13.1,
+     "but_out_of_town": 26.1
+    },
+    "Hampton": {
+     "whole_week": 4.7,
+     "but_out_of_town": 4.7
+    },
+    "Newport News": {
+     "whole_week": 50.4,
+     "but_out_of_town": 50.4
+    },
+    "Norfolk": {
+     "whole_week": 67.6,
+     "but_out_of_town": 67.6
+    },
+    "Portsmouth": {
+     "whole_week": 0.0,
+     "but_out_of_town": 39.1
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 7.8,
+     "but_out_of_town": 72.4
+    }
+   }
+  }
+ },
+ "s35 calm": {
+  "main_network": 18.8,
+  "15 km/h": {
+   "whole_week": 10.0,
+   "with_todays_bus": 14.0,
+   "but_out_of_town": 10.0,
+   "but_out_of_town_with_bus": 17.1,
+   "needs": {
+    "grocery": 59.6,
+    "pharmacy": 41.2,
+    "clinic": 55.3,
+    "library": 44.3,
+    "worship": 80.2,
+    "travel": 23.4,
+    "park": 71.3,
+    "work": 14.6
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Hampton": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Newport News": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Norfolk": {
+     "whole_week": 47.3,
+     "but_out_of_town": 47.3
+    },
+    "Portsmouth": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    }
+   }
+  },
+  "12 km/h": {
+   "whole_week": 7.3,
+   "with_todays_bus": 10.5,
+   "but_out_of_town": 7.3,
+   "but_out_of_town_with_bus": 13.1,
+   "needs": {
+    "grocery": 54.3,
+    "pharmacy": 35.5,
+    "clinic": 54.7,
+    "library": 42.7,
+    "worship": 80.1,
+    "travel": 20.6,
+    "park": 65.1,
+    "work": 11.6
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Hampton": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Newport News": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Norfolk": {
+     "whole_week": 34.7,
+     "but_out_of_town": 34.7
+    },
+    "Portsmouth": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    }
+   }
+  }
+ },
+ "s40 calm": {
+  "main_network": 54.0,
+  "15 km/h": {
+   "whole_week": 30.9,
+   "with_todays_bus": 33.4,
+   "but_out_of_town": 45.7,
+   "but_out_of_town_with_bus": 48.2,
+   "needs": {
+    "grocery": 80.9,
+    "pharmacy": 67.9,
+    "clinic": 84.9,
+    "library": 76.6,
+    "worship": 92.8,
+    "travel": 43.8,
+    "park": 82.8,
+    "work": 59.2
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 21.0,
+     "but_out_of_town": 22.1
+    },
+    "Hampton": {
+     "whole_week": 30.0,
+     "but_out_of_town": 30.0
+    },
+    "Newport News": {
+     "whole_week": 40.5,
+     "but_out_of_town": 49.1
+    },
+    "Norfolk": {
+     "whole_week": 75.5,
+     "but_out_of_town": 75.5
+    },
+    "Portsmouth": {
+     "whole_week": 57.5,
+     "but_out_of_town": 71.5
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 5.2,
+     "but_out_of_town": 38.3
+    }
+   }
+  }
+ },
+ "tiger all": {
+  "main_network": 85.6,
+  "15 km/h": {
+   "whole_week": 56.2,
+   "with_todays_bus": 56.4,
+   "but_out_of_town": 82.8,
+   "but_out_of_town_with_bus": 83.2,
+   "needs": {
+    "grocery": 98.0,
+    "pharmacy": 90.3,
+    "clinic": 99.9,
+    "library": 98.2,
+    "worship": 99.9,
+    "travel": 65.4,
+    "park": 91.7,
+    "work": 97.6
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 55.1,
+     "but_out_of_town": 74.0
+    },
+    "Hampton": {
+     "whole_week": 81.6,
+     "but_out_of_town": 81.6
+    },
+    "Newport News": {
+     "whole_week": 60.1,
+     "but_out_of_town": 60.1
+    },
+    "Norfolk": {
+     "whole_week": 82.5,
+     "but_out_of_town": 82.5
+    },
+    "Portsmouth": {
+     "whole_week": 61.3,
+     "but_out_of_town": 95.9
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 44.4
+    },
+    "Virginia Beach": {
+     "whole_week": 36.8,
+     "but_out_of_town": 87.6
+    }
+   }
+  },
+  "12 km/h": {
+   "whole_week": 35.1,
+   "with_todays_bus": 36.5,
+   "but_out_of_town": 65.5,
+   "but_out_of_town_with_bus": 66.0,
+   "needs": {
+    "grocery": 95.0,
+    "pharmacy": 82.6,
+    "clinic": 99.6,
+    "library": 94.0,
+    "worship": 99.9,
+    "travel": 51.0,
+    "park": 84.0,
+    "work": 88.4
+   },
+   "by_city": {
+    "Chesapeake": {
+     "whole_week": 27.4,
+     "but_out_of_town": 53.4
+    },
+    "Hampton": {
+     "whole_week": 57.9,
+     "but_out_of_town": 57.9
+    },
+    "Newport News": {
+     "whole_week": 48.8,
+     "but_out_of_town": 48.8
+    },
+    "Norfolk": {
+     "whole_week": 65.4,
+     "but_out_of_town": 65.4
+    },
+    "Portsmouth": {
+     "whole_week": 27.7,
+     "but_out_of_town": 79.1
+    },
+    "Suffolk": {
+     "whole_week": 0.0,
+     "but_out_of_town": 0.0
+    },
+    "Virginia Beach": {
+     "whole_week": 17.5,
+     "but_out_of_town": 73.4
+    }
+   }
+  }
+ }
+}
