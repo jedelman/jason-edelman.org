@@ -13,7 +13,7 @@ const WING = Object.fromEntries(Object.entries({
   insect: (i, u) => ({ len: u < .46 ? 1.25 + .75 * Math.sin(u / .46 * Math.PI) : 1.55 + 1.6 * Math.sin((u - .46) / .54 * Math.PI * .8 + .25), wide: .95, tip: .9, ang: u < .46 ? mix(-80, -28, u / .46) : mix(-6, 40, (u - .46) / .54), out: u * .12 }),
   cloth: (i, u) => ({ len: 1.5 - .12 * Math.sin(u * 9), wide: 1.5, tip: 1.05, ang: mix(-90, -72, u), out: u * .34 }), // the blanket round a boy's shoulders
 }).map(([k, f]) => [k, [...Array(NB)].map((_, i) => f(i, i / (NB - 1)))]));
-const HORN = { goat: { len: 1.05, r: .1, curl: 1.7, out: .22, turn: .35, crown: 0 }, ram: { len: 1.75, r: .165, curl: 7.4, out: .2, turn: 1.15, crown: 0 }, stone: { len: .85, r: .13, curl: .1, out: .22, turn: .3, crown: 1 } };
+const HORN = { goat: { len: 1.05, r: .15, curl: 1.7, out: .22, turn: .35, crown: 0 }, ram: { len: 1.75, r: .165, curl: 7.4, out: .2, turn: 1.15, crown: 0 }, stone: { len: .85, r: .13, curl: .1, out: .22, turn: .3, crown: 1 } };
 
 class Wing {
   constructor(s) { this.s = s; const n = NB * NV * 3, g = this.g = new T.BufferGeometry(); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 3); const ix = []; for (let b = 0; b < NB; b++) for (let v = 0; v < NV - 1; v++) for (let h = 0; h < 2; h++) { const a = (b * NV + v) * 3 + h; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } g.setIndex(ix); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('color', new T.BufferAttribute(this.c, 3)); this.mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, flatShading: true, transparent: true, emissive: '#000' }); this.mesh = new T.Mesh(g, this.mat); this.mesh.frustumCulled = false; }
