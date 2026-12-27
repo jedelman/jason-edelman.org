@@ -62,6 +62,30 @@ const STATIC = [
   'urbanism', // every project about cities, and the threads between them (2026-12-15)
 ];
 
+// Upcycle the Suburbs folded nine of its study pages into one, /upcycle-suburbs/what-we-measured/ (2026-12-26, at Jason's
+// ask: "Site could use some trimming!"). Their folders stay in the repo, since the pipeline writes into them and the full
+// text is worth keeping, but they aren't served: each old address redirects to its heading on the new page.
+// Study 4's 3D rooms viewer (study-4/rooms-3d.html and its data) is still served at its own address.
+const FOLDED = {
+  'study-1': 'shops',
+  'study-2': 'walk',
+  'study-3': 'streets',
+  'study-4': 'rooms',
+  'city': 'city',
+  'car-free-hr': 'barcelona',
+  'climate': 'driving',
+  'cars': 'cars',
+  'public-work': 'redlined',
+};
+const STUDY_4_KEPT = new Set(['rooms-3d.html', 'rooms3d']);
+
+/** The paths of the folded studies to leave out of public/, relative to upcycle-suburbs. */
+function foldedPaths() {
+  return Object.keys(FOLDED).flatMap(dir => dir !== 'study-4' ? [dir]
+    : readdirSync(resolve(ROOT, 'upcycle-suburbs', dir))
+        .filter(f => ![...STUDY_4_KEPT].some(k => f.startsWith(k))).map(f => `${dir}/${f}`));
+}
+
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, exclude, after }
 //   buildCmd null: plain static HTML, copied whole (outDir '.').
 //   required: the build fails if the directory is missing (in-repo projects).
@@ -106,7 +130,7 @@ const PROJECTS = [
     buildCmd: null,
     outDir: '.',
     required: true,
-    exclude: ['data', 'research', 'README.md', '.gitignore'],  // the pipeline and notes stay off the site
+    exclude: ['data', 'research', 'README.md', '.gitignore', ...foldedPaths()],  // the pipeline, notes and folded studies
   },
   {
     // Dawn Chorus, the bird game (2026-12-19). In the build so that a branch preview serves it over HTTPS,
@@ -272,6 +296,22 @@ for (const [id, u] of Object.entries(state.units)) {
 
 console.log(`\n♻️  ${built.length} unit(s) built, ${skipped.length} unchanged`);
 if (built.length && built.length <= 12) console.log(`   built: ${built.join(', ')}`);
+
+// ── Redirects ─────────────────────────────────────────────────────────────────
+// Cloudflare reads public/_redirects (it isn't served itself): the first match wins, and 302 is the default, so say 301.
+// Both the bare folder and everything under it are listed, because the docs don't say that `/x/*` matches `/x`.
+{
+  const base = '/upcycle-suburbs', page = `${base}/what-we-measured/`;
+  const html = readFileSync(resolve(ROOT, 'upcycle-suburbs/what-we-measured/index.html'), 'utf8');
+  const lines = ['# Written by scripts/build.mjs from FOLDED. Edit it there.'];
+  for (const [dir, id] of Object.entries(FOLDED)) {
+    if (!html.includes(`id="${id}"`)) throw new Error(`what-we-measured has no #${id}, where ${base}/${dir}/ redirects`);
+    const from = dir === 'study-4' ? ['', '/', '/index.html', '/surfaces', '/surfaces/', '/surfaces.html'] : ['', '/', '/*'];
+    for (const f of from) lines.push(`${base}/${dir}${f} ${page}#${id} 301`);
+  }
+  writeFileSync(resolve(PUBLIC, '_redirects'), lines.join('\n') + '\n');
+  console.log(`\n↪️  _redirects: ${lines.length - 1} rules`);
+}
 
 // ── Build manifest ────────────────────────────────────────────────────────────
 const builtProjects = PROJECTS.filter(p => existsSync(resolve(PUBLIC, p.name)));

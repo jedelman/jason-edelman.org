@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nobody Has to Move · Upcycle the Suburbs</title>
+<meta name="description" content="The other way to live without a car in Hampton Roads: everyone stays put and the neighborhood comes closer. Start with the street, then the strip mall, then the land underneath.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a neighbor with a plan that starts on your block. Three pieces of ground, each needing a bigger yes than the last.
+   IDEA the in-place plan (26 Dec 2026): README "Upcycled in place", data/bikeweek/, data/scripts/strip_malls.py.
+   SIGNATURE the region's streets with the fast roads taken out: Norfolk holds in one color, Virginia Beach comes apart.
+   LAYOUT the map runs full width under the first step; the strip mall gets its curve; the land gets words; then one table. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--line:light-dark(#1757ac,#5596e6);--fast:light-dark(#d9561a,#f07a3c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}
+.alt{background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:var(--blue)}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:clamp(18px,1.9vw,21px);color:var(--mute);max-width:36em;margin:0}
+p{margin:0 0 12px;max-width:38em}
+h2{font-size:clamp(27px,3.4vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;font-weight:800;margin:0 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,5vw,68px);align-items:start}
+figure{margin:0}
+figcaption{font-size:14px;line-height:1.5;color:var(--mute);margin-top:10px;max-width:50em}
+.map{position:relative;margin-top:26px}
+.map img{display:block;width:100%;height:auto}
+.map span{position:absolute;transform:translate(-50%,-50%);font-weight:600;font-size:clamp(11px,1.35vw,16px);line-height:1.15;padding:2px 6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 86%,transparent);white-space:nowrap}
+.map span.w{transform:translateY(-50%)}
+.dash{display:inline-block;width:20px;height:3px;background:var(--fast);margin:0 5px 0 0;vertical-align:4px}
+.after{margin-top:26px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:14px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .v{font-weight:600;fill:var(--ink)}
+.grid line{stroke:var(--rule)}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:5px 9px;font-size:14px;line-height:1.35;white-space:nowrap;display:none}
+.tab{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 0 10px 18px;border-top:1px solid var(--rule);vertical-align:bottom}
+thead th{border-top:0;font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
+th:first-child{text-align:left;padding-left:0;font-weight:600}
+td.b{font-weight:800}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(22px,5vw,68px);margin-top:8px}
+.qa p{margin:0}
+@media(max-width:820px){.two,.qa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){table{font-size:15px}th,td{padding-left:12px}thead th{font-size:13px}}
+.door{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;margin:0 0 8px}.door a{color:inherit;text-decoration:none}.door a:hover q,.door a:focus-visible q{text-decoration:underline;text-underline-offset:3px}.door b{font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-right:.6em}.door q{quotes:none}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="door"><a href="/upcycle-suburbs/#close"><b>Closeness</b><q>Closer together, all of us could.</q></a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 26 December 2026</p>
+<h1>Nobody has to move.</h1>
+<p class="lede"><a href="../unsprawl-hr/">Unsprawled</a> draws a region where nearly everyone could live without a car, and nine in ten of us would change address to get there. This is the other plan. We all stay put, and the neighborhood comes closer. It reaches fewer of us, and it can start on one block.</p>
+</div></section>
+
+<section class="band alt" id="street"><div class="wrap">
+<div class="two">
+<div>
+<h2>Start with the street. It's already ours.</h2>
+<p>If every street were safe to ride, 56 in 100 of us could do a whole week by bike today, at an easy 9 miles an hour: work, groceries, the pharmacy, the doctor, the library, a place of worship, the park, a trip out of town.</p>
+<p>Stay off the roads posted at 35 or more and it's 10 in 100. All of them live in Norfolk.</p>
+</div>
+<div>
+<p>Those roads are about a seventh of our streets, and they cut the rest to pieces. Norfolk mostly holds together: 78% of its residents live on one connected piece. Virginia Beach comes apart into 336, and the largest holds 8%.</p>
+<p>Joining the pieces takes slower speeds and safe crossings on a few roads. It doesn't take a single new building.</p>
+</div>
+</div>
+<figure><div class="map"><picture><source srcset="streets-dark.webp" media="(prefers-color-scheme: dark)"><img src="streets-light.webp" width="1800" height="1490" alt="Every street in Hampton Roads, colored by which streets still join once the fast roads are taken out. Most of Norfolk is one color. Virginia Beach and Chesapeake are a patchwork of dozens of small ones, fenced by orange roads."></picture>
+<span style="left:26%;top:52%">Norfolk</span><span style="left:76%;top:38%">Virginia Beach</span><span style="left:41%;top:21%">Hampton</span><span class="w" style="left:0;top:20%">Newport News</span><span style="left:15%;top:44%">Portsmouth</span><span style="left:52%;top:95%">Chesapeake</span></div>
+<figcaption><i class="dash"></i>Posted at 35 mph or more. Every other street is colored by the streets it still joins, counting a straight crossing of a fast road as a join. The colors repeat and only tell neighbors apart. Freeways aren't drawn.</figcaption></figure>
+<div class="two after">
+<div>
+<h3>And play in it.</h3>
+<p>About 57 children between 5 and 14 live within a five-minute walk of the typical resident here. State law says no one may play in a city street. Two sentences later it says the city "may designate areas on highways under their control where play is permitted."</p>
+</div>
+<div>
+<h3>What you could do</h3>
+<p>Knock on the doors on your block, then ask the city to designate it. We haven't found a form for that in Norfolk. Somebody will have to be first.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="strip-mall"><div class="wrap two">
+<div>
+<h2>Then the strip mall. It needs more neighbors.</h2>
+<p>A supermarket, a pharmacy and a doctor each need a number of people nearby to stay open. Today 30 in 100 of us live where there are enough within a walk to keep all three.</p>
+<p>Put homes on the strip malls, four floors at most, starting where each one helps the most people. After 22,000 homes it's 40 in 100. That's five years of building at the region's usual pace. After 60,000 it's half of us.</p>
+<p>It only works if they bring new neighbors. If the homes just move us around, it stops between 36 and 45. And the shops have to be <a href="../permission/">allowed</a>.</p>
+</div>
+<figure class="chart" id="ch">
+<svg viewBox="0 0 640 330" role="img" aria-label="Line: residents with enough neighbors for a supermarket, a pharmacy and a doctor, out of 100, by homes built on strip malls. 30 today, 40 after 22,000 homes, 50 after 60,000, 57 when the strip malls are full at 105,000.">
+<text x="0" y="-8" class="v">Out of 100 residents, enough neighbors for all three</text>
+<g class="grid"><line x1="44" x2="520" y1="256" y2="256"/><line x1="44" x2="520" y1="176" y2="176"/><line x1="44" x2="520" y1="96" y2="96"/><line x1="44" x2="520" y1="16" y2="16"/></g>
+<text x="34" y="261" text-anchor="end">30</text><text x="34" y="181" text-anchor="end">40</text><text x="34" y="101" text-anchor="end">50</text><text x="34" y="21" text-anchor="end">60</text>
+<text x="44" y="290">today</text><text x="260" y="290" text-anchor="middle">50,000</text><text x="477" y="290" text-anchor="middle">100,000</text><text x="260" y="314" text-anchor="middle">homes built on strip malls</text>
+<path id="ln" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="var(--line)" stroke="var(--bg)" stroke-width="2"><circle cx="138.4" cy="175.7" r="6"/><circle cx="302" cy="95.8" r="6"/><circle cx="499.2" cy="41" r="6"/></g>
+<text x="152" y="196" class="v">5 years</text><text x="314" y="117" class="v">14 years</text><text x="512" y="46" class="v">57, full</text>
+<line id="cur" y1="16" y2="256" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>
+</svg><div id="tip"></div>
+<figcaption>Years are at the 4,319 homes a year the region permitted from 2019 to 2024, if every one went here. Fill the shopping centers and office parks too and it reaches 72, with room for 719,000 more people.</figcaption>
+</figure>
+</div></section>
+
+<section class="band alt" id="land"><div class="wrap two">
+<div>
+<h2>Then the land underneath. Own it together.</h2>
+<p>A street your kids can play in, with groceries around the corner, is worth more. If the land is somebody else's, the rent goes up and the people who made the street pay for it again.</p>
+</div>
+<div>
+<p>So buy in as neighbors. When a few people hold a building in common and rent it at cost, the gain stays on the block. It takes patience: at Ghent's prices, a fourplex bought with cash rents for a fifth under the market, and one bought with a bank loan starts out over it. <a href="../small-trust/">Try it on a building you know</a>.</p>
+<p>These first steps clear nobody's home. The new ones go on parking lots, and behind a house only where its owner wants one.</p>
+</div>
+</div></section>
+
+<section class="band" id="how-far"><div class="wrap">
+<h2>How far it gets</h2>
+<p>Out of 100 residents, how many could meet every need without a car, on foot or by bus:</p>
+<div class="tab"><table>
+<thead><tr><th></th><th>a bus every<br>10 minutes</th><th>and a park and<br>library nearby</th><th>and rapid<br>lines</th></tr></thead>
+<tbody>
+<tr><th>The homes we have</th><td>25</td><td>42</td><td>55</td></tr>
+<tr><th>Strip malls, shopping centers and office parks filled in</th><td>29</td><td>54</td><td>73</td></tr>
+<tr><th>And a second home behind the houses</th><td>30</td><td>56</td><td class="b">74</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px;max-width:52em">With today's homes and today's buses it's 4. In Norfolk the last figure is 91. Unsprawled, where most of us move, reaches 98. Past this point, more homes make room for more people but don't raise the share.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="qa">
+<div><h3>What would it cost me?</h3><p>Running every bus every ten minutes comes to $1,080 a household a year, up from $220 today. The rapid lines would add $1,110. A household here spends about $11,700 a year on its cars. Homes, parks and libraries aren't priced yet, so nobody should quote you a total.</p></div>
+<div><h3>Do I have to give up my car?</h3><p>No. The count is of people who could. A household that needs one car fewer keeps what it cost.</p></div>
+<div><h3>Who would move into the new homes?</h3><p>We don't know. The plan needs newcomers, and nobody has shown yet that they'd come, or what would bring them.</p></div>
+<div><h3>What does the bike number leave out?</h3><p>Weather, hills, bags, and anyone who can't ride. A street with no speed on record counts as calm. And 25,000 jobs within reach might not include yours.</p></div>
+</div>
+<p class="note" style="margin-top:34px;max-width:52em">Bike figures are from Census streets with the state's posted speeds. OpenStreetMap's streets give 54 and 9, and Norfolk alone again. <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs/data/bikeweek">Method, limits and code</a> for the bikes and the strip malls; <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/upcycle_in_place.py">code</a> and <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/output/upcycle_in_place.json">results</a> for the table. The street-play law is <a href="https://law.lis.virginia.gov/vacode/title46.2/chapter8/section46.2-932/">Code of Virginia § 46.2-932</a>. "Hampton Roads" is the 44 by 36 km around Norfolk, 1.11 million people off the bases. Maps: US Census Bureau, Virginia Department of Transportation.</p>
+</div></section>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../unsprawl-hr/"><span class="lab">← Before</span>Hampton Roads, Unsprawled</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · Closeness</span>Closer together, all of us could.</a><a class="nx" href="../precedents/"><span class="lab">Next →</span>Has Anyone Unsprawled?</a></nav>
+<script>
+const S=[[0,30],[1922,31.4],[4042,32.7],[6043,33.9],[8066,34.8],[10257,35.6],[12313,36.4],[14133,37.2],[16066,38],[18061,38.7],[20018,39.4],[22044,40.1],[23992,40.8],[26108,41.5],[27980,42.1],[29897,42.7],[31846,43.3],[33705,43.5],[35563,44.1],[37998,44.7],[39992,45.4],[42422,46],[44388,46.5],[46447,47],[48422,47.5],[51072,48.2],[52873,48.8],[54751,49.1],[56808,49.5],[58697,49.9],[60815,50.1],[62683,50.7],[64763,51.1],[66887,51.5],[69665,51.9],[71910,52.4],[74407,52.9],[76545,53.2],[78444,53.7],[80445,54],[82287,54.3],[84584,54.6],[87101,55],[89136,55.3],[91475,55.5],[94682,55.9],[96688,56.2],[98512,56.3],[100410,56.4],[102746,56.7],[105198,56.9]];
+const X=h=>44+476*h/110000,Y=s=>256-8*(s-30),ch=document.getElementById('ch'),svg=ch.querySelector('svg'),tip=document.getElementById('tip'),cur=document.getElementById('cur');
+document.getElementById('ln').setAttribute('d','M'+S.map(([h,s])=>X(h).toFixed(1)+' '+Y(s).toFixed(1)).join('L'));
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),k=r.width/640,h=((e.clientX-r.left)/k-44)/476*110000,p=S.reduce((a,b)=>Math.abs(b[0]-h)<Math.abs(a[0]-h)?b:a);
+  cur.setAttribute('x1',X(p[0]));cur.setAttribute('x2',X(p[0]));cur.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${p[1].toFixed(0)} in 100</b><br>${p[0]?(Math.round(p[0]/100)*100).toLocaleString('en-US')+' homes':'today'}`;tip.style.display='block';
+  tip.style.left=Math.min(X(p[0])*k+10,r.width-tip.offsetWidth)+'px';tip.style.top=(Y(p[1])*k+14)+'px'});
+svg.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')});
+</script>
+</body>
+</html>

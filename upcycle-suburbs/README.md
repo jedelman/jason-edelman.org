@@ -10,6 +10,16 @@ project. "Upcycle the suburbs". Unsprawl is the capstone. Let's get em all on ja
 `data/`, `research/` or this README, so the pipeline and the notes stay in the repo and off the site.
 `walkgraph.py` builds the walk graph all the studies share; `city/` puts them together.
 
+**What's served now (2026-12-26, Jason: "Site could use some trimming!").** The site went from about 40,000 words to
+about 12,000. `what-we-measured/` gives nine studies a paragraph and a picture each: `study-1` to `study-4`, `city`,
+`car-free-hr`, `climate`, `cars` and `public-work`. Their folders stay here, and `scripts/build.mjs` (`FOLDED`)
+redirects each old address to its heading. `study-4/rooms-3d.html` is still served. `permission/` and `unsprawl-hr/`
+were cut to their findings; the full versions are in git before that date, and their methods are in the sections below.
+Where a section below says "Page:", it means the file in the repo.
+
+`in-place/` is the plan where nobody moves. Its bike and strip-mall work is written up in
+[`data/bikeweek/README.md`](data/bikeweek/README.md), not here, because GitHub stops rendering this file partway down.
+
 ## The direction (Jason, 2026-12-03)
 
 "It's _mostly_ about shops and jobs. When I say "dense" I'm referring to Jane Jacobs' "dense mixture of uses" not

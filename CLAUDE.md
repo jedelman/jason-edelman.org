@@ -97,9 +97,12 @@ pass to make.
 - ghent-streets: https://jason-edelman.org/ghent-streets/ — source: `ghent-streets/` in this repo (was jedelman/ghent-zoning-reform)
 - qri (ORI): https://jason-edelman.org/qri/ — source: `qri/` in this repo (was jedelman/quantum-resonator-inference)
 - abolish-lawns: https://jason-edelman.org/abolish-lawns/ — source: `abolish-lawns/` in this repo (was jedelman/abolish-lawns)
-- upcycle-suburbs: https://jason-edelman.org/upcycle-suburbs/ — source: `upcycle-suburbs/` in this repo. Twelve studies and a
-  front door (Jason, 12-07: "one project. "Upcycle the suburbs". Unsprawl is the capstone"). Its `data/` pipeline,
-  `research/` notes and README stay off the site (`exclude` in `PROJECTS`); its README holds Jason's direction and how to rerun each study.
+- upcycle-suburbs: https://jason-edelman.org/upcycle-suburbs/ — source: `upcycle-suburbs/` in this repo. A
+  front door, nine pages and two 3D views (Jason, 12-07: "one project. "Upcycle the suburbs". Unsprawl is the capstone"; 12-26: "Site could use
+  some trimming!"). Its `data/` pipeline, `research/` notes and README stay off the site (`exclude` in `PROJECTS`); its README holds
+  Jason's direction and how to rerun each study. **Nine study folders (`study-1` to `study-4`, `city`, `car-free-hr`, `climate`,
+  `cars`, `public-work`) are kept but not served:** each redirects to its heading on `what-we-measured/` (`FOLDED` in
+  `scripts/build.mjs`). A new finding goes on an existing page before it gets a page of its own.
 
 ## Monorepo and the incremental build
 Set 2026-11-17 (Jason: "Separate repos are now more of a liability since our context management is tight...
