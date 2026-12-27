@@ -50,7 +50,7 @@ export class Remote extends EventTarget {
     if (!quiet) { this.packets++; this.last = performance.now(); this.first ||= this.last; }
     for (const k of ['click', 'home', 'app', 'down', 'up']) if (s[k] !== !!was[k]) { this.seen.add(k); this.say('button', { key: k, on: s[k] }); }
     if (s.touch && was.touch) { const dx = s.x - was.x, dy = s.y - was.y; if (dx || dy) this.say('swipe', { dx, dy }); }
-    if (s.touch) this.seen.add('pad');
+    if (s.touch) this.seen.add('pad'); else if (was.touch) this.say('lift');
   }
 
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }

@@ -18,6 +18,11 @@ button.link { all: unset; color: var(--lamp); text-decoration: underline; cursor
 [role=status] { display: block; margin-top: .5rem; color: var(--mist); min-height: 1.5em; }
 [data-good=yes] { color: #a8dfa0; }
 [role=alert] { color: #ffb4a3; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: .5rem 0 2rem; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--mist); }
+#who { color: var(--lamp); }
+#who:empty { display: none; }
 .aside { color: var(--mist); }
 textarea { width: 100%; font: .85rem/1.5 ui-monospace, monospace; background: rgb(0 0 0 / .3); color: var(--paper); border: 1px solid var(--mist); border-radius: .6rem; padding: .75rem; margin: .5rem 0 .75rem; }
 #view, #leave { display: none; }

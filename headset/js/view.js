@@ -6,15 +6,15 @@ import { RIDGES, SIGN, heights, twig, name } from './land.js';
 // edge. Community numbers, not Google's own page, which is why there's a dial for the bend.
 export const LENS = { gap: .0639, away: .0393, k: [.4331, -.0856, 1.4535] };
 export const PPI = 428; // Pixel 8
-const IPD = .064, N = 5, RN = 4096;
+const IPD = .064, RN = 4096;
 
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
-const FS = `#version 300 es
+const FS = N => `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray;
 const float PI = 3.14159265, TAU = 6.2831853; const int N = ${N};
-uniform vec2 uRes; uniform float uP, uGap, uMid, uMono, uT, uHold, uChart, uBow, uDot; uniform vec3 uK; uniform mat3 uR;
+uniform vec2 uRes; uniform float uP, uGap, uMid, uMono, uT, uHold, uChart, uBow; uniform vec3 uK; uniform mat3 uR;
 uniform sampler2D uRidge, uSign; uniform sampler2DArray uName, uTwig;
 uniform vec4 uH[N]; uniform vec3 uS[N]; uniform vec3 uSignAt; uniform vec3 uTw[18];
 out vec4 color;
@@ -79,10 +79,9 @@ void main(){
   px = sqrt(f * max(g, .2)) / uP; float R = length(t), lit = uMono > .5 ? 1. : 1. - smoothstep(1.26, 1.36, R);
   if (lit <= 0.) { color = vec4(0., 0., 0., 1.); return; }
   float shift = eye * ${(IPD / 2).toFixed(3)};
-  // where you're looking, and the ring that fills while you hold
+  // the ring that fills while you hold
   vec2 m = t + vec2(shift / 1.3, 0.); float mr = length(m);
   if (uHold > .001) { float a = fract(atan(m.x, m.y) / TAU + 1.); float ring = cov((abs(mr - .042) - .0045) / px); over(a < uHold ? vec3(1.,.78,.43) : vec3(.25,.28,.30), ring * .95); }
-  over(vec3(1.), cov((mr - .0042) / px) * uDot * .8);
   if (uChart > .5) {
     vec2 c = t + vec2(shift, 0.); // one metre off, and it moves with your head, so the lines stay at the lens's edge
     float line = max(edge(c, vec2(.62, .46), .0016), max(edge(c, vec2(.86, .70), .0016), edge(c, vec2(1.06, .90), .0016)));
@@ -91,7 +90,7 @@ void main(){
     if (all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.)))) { vec4 T = textureLod(uSign, vec2(at.x, at.y), log2(${SIGN.w * SIGN.x}. / z.x * px) - .5); over(T.rgb / max(T.a, 1e-3), T.a); }
     over(vec3(.62,.74,.80), line); over(vec3(.027,.035,.047), 1.); color = vec4(col * lit, 1.); return;
   }
-  vec3 neck = uR * vec3(0., .075, -.08) - vec3(0., .075, -.08); o = uR * vec3(shift, 0., 0.) + neck; d = uR * normalize(vec3(t, -1.));
+  o = uR * vec3(shift, 0., 0.); d = uR * normalize(vec3(t, -1.));
   vec2 at;
   if (uSignAt.z > .003 && stand(uSignAt.x, 1.3, at)) {
     vec2 z = vec2(${SIGN.w}., ${SIGN.h}.) / 662.; at = (at - vec2(0., uSignAt.y)) / z + vec2(.5, 0.);
@@ -123,7 +122,7 @@ export class View {
     const g = this.g = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!g) throw new Error('This page needs WebGL2.');
     const make = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
-    const p = g.createProgram(); g.attachShader(p, make(g.VERTEX_SHADER, VS)); g.attachShader(p, make(g.FRAGMENT_SHADER, FS)); g.linkProgram(p);
+    const p = g.createProgram(); g.attachShader(p, make(g.VERTEX_SHADER, VS)); g.attachShader(p, make(g.FRAGMENT_SHADER, FS(houses.length))); g.linkProgram(p);
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); g.useProgram(p);
     this.u = new Proxy({}, { get: (m, k) => m[k] ??= g.getUniformLocation(p, k) });
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(p, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
@@ -152,15 +151,15 @@ export class View {
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, canvas); this.mips(g.TEXTURE_2D); this.wrap(g.TEXTURE_2D, g.CLAMP_TO_EDGE); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
 
-  /** s: { q, mono, t, hold, chart, bow, dot, sign: [angle, height, how solid], scale, mid } */
+  /** s: { yaw, pitch, mono, t, hold, chart, bow, sign: [angle, height, how solid], scale, mid } */
   draw(s) {
     const g = this.g, u = this.u, dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr * s.scale), H = Math.round(innerHeight * dpr * s.scale);
     if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; }
     g.viewport(0, 0, W, H); const ppm = PPI / .0254 * s.scale;
     g.uniform2f(u.uRes, W, H); g.uniform1f(u.uP, s.mono ? Math.max(W / 2.0, H / 1.7) : ppm * LENS.away); g.uniform1f(u.uGap, ppm * LENS.gap); g.uniform1f(u.uMid, s.mono ? 0 : s.mid * s.scale);
-    g.uniform1f(u.uMono, s.mono ? 1 : 0); g.uniform1f(u.uT, s.t % 1000); g.uniform1f(u.uHold, s.hold); g.uniform1f(u.uChart, s.chart ? 1 : 0); g.uniform1f(u.uBow, s.bow); g.uniform1f(u.uDot, s.dot);
-    const [x, y, z, w] = s.q; // columns: where right, up and back point
-    g.uniformMatrix3fv(u.uR, false, [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]);
+    g.uniform1f(u.uMono, s.mono ? 1 : 0); g.uniform1f(u.uT, s.t % 1000); g.uniform1f(u.uHold, s.hold); g.uniform1f(u.uChart, s.chart ? 1 : 0); g.uniform1f(u.uBow, s.bow);
+    const y = Math.sin(s.yaw), Y = Math.cos(s.yaw), p = Math.sin(s.pitch), P = Math.cos(s.pitch); // columns: where right, up and back point
+    g.uniformMatrix3fv(u.uR, false, [Y, 0, y, -y * p, P, Y * p, -y * P, -p, Y * P]);
     g.uniform3fv(u.uS, this.houses.flatMap(h => [h.lit, h.smoke, h.faced])); g.uniform3fv(u.uSignAt, s.sign);
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
