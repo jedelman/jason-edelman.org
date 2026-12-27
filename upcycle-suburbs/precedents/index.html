@@ -3,137 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Has Anyone Unsprawled?</title>
-<meta name="description" content="Since 1990 nearly every city has spread out faster than it filled in. Every piece of unsprawling has been done somewhere: holding an edge, homes where offices were, bases turned into car-light quarters. No city has done them all, and we found none that gave built ground back.">
+<title>Has Anyone Unsprawled? · Upcycle the Suburbs</title>
+<meta name="description" content="Yes, in pieces. A French barracks in Freiburg became a neighborhood with half the cars. London took in two million people without spreading. Nobody we found has given built ground back.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a research finding for one reader who will act on it (as the density and reach pages)
-   IDEA the precedents for Unsprawled (Jason, 12-18: "has any city globally pulled off a density shift this dramatic
-     post-Cold War? My dream is for this area to become a model for unsprawling with all its benefits"). The base rate
-     is thinning; shrinking didn't give ground back; nudging isn't density; what filled in had demand and an edge; the
-     Cold War's bases went both ways; every piece done somewhere, none together, no ground given back
-   PICTURE one table: each piece of Unsprawled, where it was done, what it took; the last row is empty
-   LAYOUT the claim and four figures; the base rate; Leipzig; Toyama; London, Melbourne, Vancouver; the bases;
-     Tysons; the table; the reading; limits; sources. Notes and every source: README, "Has anyone unsprawled?" */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
+   IDEA the precedents (Jason, 12-18: "has any city globally pulled off a density shift this dramatic post-Cold War?")
+   PICTURE two bars for two bases, then one table: each piece, where it was done, how it went; the last row is empty
+   LAYOUT a chain, story then idea: two bases; the pieces; Leipzig, which tried the last one; Johannesburg, where a rule
+     came down; on to the trust. The other cities, limits and sources sit behind folds. Notes: README, "Has anyone unsprawled?" */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00805f,#22b893)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4.4vw,60px) max(5vw,16px)}
 .wrap{max-width:1120px;margin:0 auto}
 .alt{background:var(--panel)}
-h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:26ch}
-h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance;max-width:34ch}
-p{margin:0 0 12px;max-width:68ch}
-.lede{color:var(--mute);max-width:68ch}
+h1{font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(23px,2.8vw,32px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+p{margin:0 0 12px;max-width:62ch}
 .note{font-size:14px;color:var(--mute)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px 28px;margin:22px 0 4px}
-.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
-.figs span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:18px 36px;margin:14px 0 0}
-.cases h3{font-size:14px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0;padding:10px 0 6px;border-top:2px solid var(--ink)}
-.cases p{font-size:15.5px}
-table{border-collapse:collapse;width:100%;font-size:15.5px;margin:14px 0 10px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--mute);font-size:13px;letter-spacing:.04em;text-transform:uppercase;vertical-align:bottom}
-td:first-child{font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.pair h3{font-size:16px;font-weight:800;margin:4px 0 16px;line-height:1.3}.pair dl{margin:0}.pair dt{font-size:16px;margin:0 0 4px}
+.pair dd{margin:0 0 16px;height:30px;display:flex;align-items:center;gap:8px}.pair dd i{height:100%;width:calc(var(--n)/135*(100% - 3em));background:var(--accent);border-radius:0 4px 4px 0}.pair dd b{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:16px 0 18px}
+th,td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px;vertical-align:bottom}
+td:first-child{font-weight:700;width:30%}td:nth-child(2){width:24%}
 tr.none td{border-bottom:2px solid var(--ink)}
-tr.none td:not(:first-child){color:var(--mute);font-style:italic}
-.scroll{overflow-x:auto}
-.reading{font-size:15px;color:var(--mute);font-style:italic}
-ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+tr.none td:nth-child(2){font-weight:700}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch;font-size:15.5px}ul.plain li{margin-bottom:6px}
 .src{font-size:13px;color:var(--mute);max-width:none}
 .src a{color:inherit}
 a{color:var(--blue);text-underline-offset:3px}
 q{quotes:"\201C" "\201D"}
+details.back{border-top:1px solid var(--rule);padding:14px 0}details.back>summary{font-size:18px;font-weight:800;cursor:pointer}details.back>*:not(summary){margin-top:14px}
+.idea1{font-size:clamp(20px,2.2vw,25px);line-height:1.35;font-weight:600;max-width:32em}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}}
+@media(max-width:600px){thead{display:none}table,tbody,tr,td{display:block;width:auto!important}tr{padding:10px 0;border-bottom:1px solid var(--rule)}td{border:0!important;padding:1px 0}td:nth-child(2){color:var(--mute)}tr.none{border-bottom:2px solid var(--ink)}tr.none td:nth-child(2){color:var(--ink)}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
 <style>.door{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;margin:0 0 8px}.door a{color:inherit;text-decoration:none}.door a:hover q,.door a:focus-visible q{text-decoration:underline;text-underline-offset:3px}.door b{font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-right:.6em}.door q{quotes:none}.door .also{font-weight:400;opacity:.75}</style>
-<p class="door"><a href="/upcycle-suburbs/#close"><b>Closeness</b><q>Closer together, all of us could.</q></a></p>
-<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Cities since 1990 · <a href="/">Jason Edelman</a> with Claude · 18 December 2026</p>
-<h1>Every piece of unsprawling has been done somewhere. No city has done them all, and none we found gave built ground back.</h1>
-<p class="lede">We asked: <q>has any city globally pulled off a density shift this dramatic post-Cold War?</q> <a href="../unsprawl-hr/">Hampton Roads, Unsprawled</a> gathers the region's people closer together and gives the ground they leave back to orchard and marsh. We looked for any city that has done the like since 1990: in a record of 200 cities drawn to stand for the world's, and in the cases planners point to.</p>
-<div class="figs">
-<div><b>−1.5% a year</b><span>how fast the density of cities in rich countries fell, 1990–2015. In poorer countries, −2.1%.</span></div>
-<div><b>72 → 35</b><span>people per hectare in Berlin, 1990 to 2013, as the area it covers more than doubled</span></div>
-<div><b>1 in 4</b><span>of the people the 200 cities added were housed inside their 1990 footprint</span></div>
-<div><b>+17%</b><span>Leipzig's built-up area, 1996–2008, while it lost people and tore down homes</span></div>
-</div>
+<p class="door"><a href="/upcycle-suburbs/#close"><b>The neighbors</b><q>Closer together, all of us could.</q></a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Cities since 1990 · <a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<h1>Has anyone done this?</h1>
+<p class="idea1">Yes, in pieces. Start with two places that were handed a big empty site, and see what each one did with it.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap two">
 <div>
-<h2>The base rate: cities thin out</h2>
-<p>Shlomo Angel's team mapped 200 cities from satellite images, a sample drawn to stand for the world's cities. Between 1990 and 2015, their density fell 1.5% a year in rich countries and 2.1% in poorer ones. Only 43 of the 200 were denser in 2014 than in 1990. Berlin, the city the Cold War split, went from 72 people a hectare in 1990 to 35 in 2013, as the area it covers grew from 449 km² to 1,090.</p>
-<p>Growth didn't stop it. Of all the people the 200 cities added, only one in four was housed inside the city's 1990 footprint. The rest went to new ground at the edge.</p>
+<h2>The Cold War ended, and two bases emptied out.</h2>
+<p>The French army left its barracks in Freiburg, Germany, in 1991 and 1992. The city built a neighborhood there called Vauban. If you own a car there, you buy it a space in one of two garages, for about €18,000. Plenty of people don’t own one. Vauban has about half as many cars per person as Freiburg overall.</p>
+<p>In Denver, Lowry Air Force Base closed in 1994. It became a neighborhood too, with one-fifteenth as many people on each acre.</p>
+<p>Both cities got the same kind of chance, and they chose differently.</p>
 </div>
-<div>
-<h2>Shrinking didn't give ground back</h2>
-<p>Leipzig lost 93,000 people between 1989 and 1998, more than a sixth of the city. Grünau, its largest prefab estate, went from 85,000 people to under 48,000. Germany paid to tear down empty flats across the east, and Leipzig demolished about 13,700 of them in 2001–2012. Its planners meant to shrink from the edge in.</p>
-<p>The old inner city did fill back up, but demand did that: researchers at Leipzig's Helmholtz centre found the demolitions did little to bring vacancy down. And the built-up area grew, from 7,165 hectares in 1996 to 8,393 in 2008. In the words of an earlier study there, <q>the city sprawled despite its considerable population loss.</q></p>
-</div>
-</div></section>
-
-<section class="band"><div class="wrap two">
-<div>
-<h2>Moving people toward transit isn't density</h2>
-<p>Since 2005, Toyama has paid people and builders to put homes near its trams, trains and buses, and in 2006 it turned a rail line into a tram. The share of its people living near transit rose from about 28% in 2005 to 40.2% in 2024, against a goal of 42% for 2025.</p>
-<p>The city as a whole still spread and thinned. Its densely settled area grew from 55.6 km² to 62.0 between 2010 and 2020, at 40 people a hectare before and after. The share near transit rose partly because the rest of the city emptied faster.</p>
-</div>
-<div>
-<h2>Where cities filled in, people were arriving and there was an edge</h2>
-<p><b>Greater London</b> added 2.1 million people between 1991 and 2021, a rise of about 30%, inside the same 1,572 km², with a green belt around it. In 2018–19, 88% of its new homes went on land already built on.</p>
-<p><b>Melbourne's business district</b> went from 7,644 residents in 2001 to 60,725 in 2025, eight times as many, on about 2.4 km².</p>
-<p><b>Metro Vancouver</b> draws a line around its urban area, and between 2016 and 2021, 98% of its new homes went inside it. Its downtown is Canada's densest, at 18,837 people per km².</p>
-</div>
-</div></section>
-
-<section class="band alt"><div class="wrap">
-<h2>The Cold War's bases went both ways</h2>
-<p>The end of the Cold War emptied barracks and air bases across Germany and the United States. The same windfall made a car-light quarter in one city and a suburb in another.</p>
-<div class="cases">
-<div><h3>Freiburg: Vauban</h3><p>A French army barracks, left in 1991–92. About 5,500 people on 41 hectares, 135 to the hectare. In 2014 it had 184 cars per 1,000 residents, against 392 in Freiburg as a whole. A household with a car buys a space in one of two neighbourhood garages, for about €18,000.</p></div>
-<div><h3>Tübingen: Französisches Viertel</h3><p>Another French garrison, gone in 1991. About 2,400 people on 10 hectares, 240 to the hectare, built by building groups: residents who commission their own building together and pay what it costs. Their homes came in at up to 20% under developers' prices.</p></div>
-<div><h3>Denver: Lowry Air Force Base</h3><p>Closed in 1994. By 2005 its 1,800 acres held 3,000 homes for 6,500 people, and about 6,000 jobs: around 9 people to the hectare, a fifteenth of Vauban.</p></div>
-</div>
-</div></section>
-
-<section class="band"><div class="wrap two">
-<div>
-<h2>In Virginia</h2>
-<p>Fairfax County planned Tysons in 2010 as a downtown of 100,000 residents by 2050, around four Metro stations. It had about 17,000 residents in 2010 and about 32,000 in 2025. At that pace, a thousand a year, it reaches 100,000 around 2093.</p>
-</div>
-<div>
-<h2>Johannesburg and Pretoria</h2>
-<p>In the 1990s, Angel's team found, <q>only a few cities, most notable among them Johannesburg and Pretoria, registered a significant increase in density.</q> They tie it to the end of apartheid: Johannesburg grew more compact as Black residents could move into the inner, low-density neighbourhoods that had been forbidden to them. A rule that held people apart came down, and the city filled in.</p>
-<p class="reading">Our reading: Norfolk's <a href="../what-we-measured/#redlined">redlining</a> and its <a href="../permission/">zoning</a> are rules of that kind.</p>
-</div>
-</div></section>
-
-<section class="band alt"><div class="wrap">
-<h2>Every piece, somewhere. None together.</h2>
-<div class="scroll"><table>
-<thead><tr><th>The piece of Unsprawled</th><th>Done in</th><th>How it went</th></tr></thead>
-<tbody>
-<tr><td>Fill in, don't spread</td><td>London, Metro Vancouver</td><td>London: 2.1 million more people inside a green belt. Vancouver: 98% of new homes inside its line.</td></tr>
-<tr><td>Homes where offices were</td><td>Melbourne's business district</td><td>7,644 residents in 2001; 60,725 in 2025</td></tr>
-<tr><td>A base into a car-light quarter</td><td>Freiburg, Tübingen</td><td>135 and 240 people a hectare; parking sold apart from the home; residents building for themselves</td></tr>
-<tr><td>Move people toward transit</td><td>Toyama</td><td>A tram and cash per home: 28% to 40% near transit in 19 years, while the city thinned</td></tr>
-<tr><td>Shrink from the edge</td><td>Leipzig tried</td><td>About 13,700 flats torn down; the built-up area still grew 17%</td></tr>
-<tr class="none"><td>Give built ground back</td><td>Nowhere we found</td><td>—</td></tr>
-</tbody>
-</table></div>
-<p>Each piece has been done, in a different city, under different pressure. No one has put them together, and no one we found has given built ground back to orchard, field or marsh. Unsprawled asks for all of it at once. Hampton Roads would not be copying a model. It would be the first whole one, with no proof yet that it can be done.</p>
+<figure class="pair" style="margin:0">
+<h3>People living on each hectare (about two and a half acres)</h3>
+<dl>
+<dt>Vauban</dt><dd style="--n:135"><i></i><b>135</b></dd>
+<dt>Lowry, 2005</dt><dd style="--n:9"><i></i><b>9</b></dd>
+</dl>
+</figure>
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Limits</h2>
+<h2>Four of the six pieces have been done somewhere.</h2>
+<table>
+<thead><tr><th>The piece</th><th>Who did it</th><th>How it went</th></tr></thead>
+<tbody>
+<tr><td>Fill in, don’t spread</td><td>London</td><td>2.1 million more people in 30 years, inside a belt of green</td></tr>
+<tr><td>Homes in a business district</td><td>Melbourne</td><td>7,600 people in 2001, and 60,700 in 2025</td></tr>
+<tr><td>An empty site into a neighborhood with few cars</td><td>Freiburg, Tübingen</td><td>Two French bases, and residents building for themselves</td></tr>
+<tr><td>Move people toward transit</td><td>Toyama, Japan</td><td>From 28% living near it to 40%, in 19 years</td></tr>
+<tr><td>Shrink from the edge</td><td>Leipzig, Germany</td><td>Tried it, and the city spread anyway</td></tr>
+<tr class="none"><td>Give built ground back</td><td>Nobody we found</td><td>Orchard, field and marsh where streets were</td></tr>
+</tbody>
+</table>
+<p><a href="../in-place/">Nobody Has to Move</a> only needs the first three. Poplar Hall’s empty site is a mall. <a href="../unsprawl-hr/">Unsprawled</a> needs all six, and no one has put them together.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Why is the last row empty? Ask Leipzig.</h2>
+<p>Leipzig lost 93,000 people in the nine years after 1989, more than one in six. Germany paid to tear down the empty flats, and the city took down about 13,700 of them. Its planners meant to shrink from the edge in.</p>
+<p>And between 1996 and 2008, the built-up area grew by 17%.</p>
+<p>So don’t count on an emptying place to pull itself together. Where cities did fill in, people were arriving, and there was an edge to stop at.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>And sometimes, a rule in the way.</h2>
+<p>In the 1990s, researchers who mapped cities around the world found only a few that got much closer together. Johannesburg and Pretoria stood out. Apartheid had kept Black South Africans out of the roomy neighborhoods near the center. When it ended, people moved in, and the city filled in.</p>
+<p>Norfolk has had rules that kept people apart, too. The <a href="../what-we-measured/#redlined">redlining maps</a> are one. We’d put today’s <a href="../permission/">zoning</a> on the list.</p>
+<p class="idea1">When a rule comes down, people can come. Then the question is who gets to stay. <a href="../small-trust/">Start with one building.</a></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<details class="back"><summary>The other cities, and the record of 200</summary>
+<p><b>Most cities thin out.</b> Shlomo Angel’s team mapped 200 cities from satellite images, a sample drawn to stand for the world’s. Between 1990 and 2015, their density fell 1.5% a year in rich countries and 2.1% in poorer ones. Only 43 of the 200 were denser in 2014 than in 1990. Of all the people they added, one in four was housed inside the city’s 1990 footprint. Berlin went from 72 people a hectare in 1990 to 35 in 2013.</p>
+<p><b>London</b> grew about 30% between 1991 and 2021, inside the same 1,572 km², with a green belt around it. In 2018–19, 88% of its new homes went on land already built on. <b>Metro Vancouver</b> draws a line around its urban area, and between 2016 and 2021, 98% of its new homes went inside it.</p>
+<p><b>Tübingen’s Französisches Viertel</b> was another French garrison, gone in 1991: about 2,400 people on 10 hectares. Residents commissioned their own buildings together and paid what they cost, up to 20% under developers’ prices.</p>
+<p><b>Vauban</b> holds about 5,500 people on 41 hectares, with 184 cars per 1,000 residents in 2014 against 392 in Freiburg as a whole. <b>Lowry</b> held 6,500 people and about 6,000 jobs on 1,800 acres by 2005.</p>
+<p><b>Toyama</b> has paid people and builders since 2005 to put homes near its trams, trains and buses. The city as a whole still spread, from 55.6 km² to 62.0 between 2010 and 2020. The share near transit rose partly because the rest of the city emptied faster.</p>
+<p><b>Leipzig’s</b> old inner city did fill back up, because people wanted to live there. Researchers at the Helmholtz Centre there found the demolitions did little to bring vacancy down. An earlier study put it this way: <q>the city sprawled despite its considerable population loss.</q></p>
+<p><b>Tysons, Virginia</b> was planned in 2010 as a downtown of 100,000 residents by 2050, around four Metro stations. It had about 17,000 residents then and about 32,000 in 2025. At that pace it gets there around 2093.</p>
+</details>
+<details class="back"><summary>What it can’t say</summary>
 <ul class="plain">
 <li><q>None we found</q> is about our search, not the world. We read Angel's 200 cities, Leipzig, Toyama, three military bases, three cities that filled in, and Tysons. We did not look at China, Korea, Japan's shrinking towns or Detroit.</li>
 <li>Angel's 200 cities are a sample, and its rates and counts cover slightly different years (1990–2015 for the rates, 1990–2014 for the count).</li>
@@ -142,9 +118,12 @@ q{quotes:"\201C" "\201D"}
 <li>Toyama's share near transit counts people near stations and bus stops; part of its rise came from new transit corridors added to the count.</li>
 <li>Tysons' 17,000 and 32,000 are the Tysons Community Alliance's estimates, not Census counts. Vauban's 184 cars per 1,000 counts cars registered to firms as well as households; an earlier city sheet gives 172.</li>
 </ul>
+</details>
+<details class="back"><summary>Sources</summary>
 <p class="src">Sources. The 200 cities: Angel et al., <a href="https://www.lincolninst.edu/sites/default/files/pubfiles/atlas-of-urban-expansion-2016-volume-1-full.pdf"><i>Atlas of Urban Expansion</i>, 2016 edition, vol. 1</a> (rates, p. 3; Berlin, Table 1); Angel et al., <a href="https://doi.org/10.3390/su13073835">Densify and Expand</a>, <i>Sustainability</i>, 2021 (43 of 200; one in four); Angel et al., <a href="https://www.lincolninst.edu/app/uploads/2024/04/1834_1085_angel_final_1.pdf">The Persistent Decline in Urban Densities</a>, Lincoln Institute working paper, 2010 (Johannesburg and Pretoria). Leipzig: City of Leipzig, <a href="https://statistik.leipzig.de/statpubl/content/12_statistik-und-wahlen/jahrbuecher/Kapitel02.pdf">Statistical Yearbook 2024</a>, Table 2-01; Helmholtz Centre for Environmental Research (UFZ), <a href="https://www.ufz.de/export/data/2/304508_Gr%C3%BCnau_Bericht_Homepage%20Projekt-1.12.25.pdf">Grünau report, 2025</a>; Dieter Rink, <a href="https://www.ufz.de/export/data/global/258316_DP_2021_6_Rink.pdf">UFZ Discussion Paper 6/2021</a> (demolitions and vacancy); UFZ, <a href="https://www.ufz.de/export/data/400/39014_WP2_report_Leipzig_Halle_kompr.pdf">Shrink Smart WP2 report, Leipzig and Halle</a>, 2010 (built-up area). Toyama: City of Toyama, <a href="https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/015/487/iinkai061213katsuryokutoshisouzoubu.pdf">committee paper, 13 December 2024</a>, and <a href="https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/018/739/datasyu.pdf">master-plan data</a>; MLIT, <a href="https://www.mlit.go.jp/common/000172449.pdf">Toyama's housing subsidies</a>. London: GLA, <a href="https://data.london.gov.uk/dataset/historical-census-population-expjm">Historical census population</a>; ONS, <a href="https://www.gov.uk/government/publications/census-2021-first-results-england-and-wales/population-and-household-estimates-england-and-wales-census-2021">Census 2021 first results</a>; MHCLG, <a href="https://www.gov.uk/government/statistics/land-use-change-statistics-2018-to-2019/land-use-change-statistics-residential-addresses-2018-to-2019">Land Use Change Statistics: residential addresses, 2018–19</a>. Melbourne: ABS, <a href="https://www.abs.gov.au/statistics/people/population/regional-population/2024-25">Regional population 2024–25</a> (CBD East, North and West) and its 2001–2025 series. Vancouver: Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/220209/dq220209b-eng.htm">The Daily, 9 February 2022</a>; Metro Vancouver, <a href="https://metrovancouver.org/services/regional-planning/metro-2050-performance-monitoring/goal-1/urban-containment/urban-development">Metro 2050 performance monitoring: urban containment</a>. Vauban: City of Freiburg, <a href="https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf">information sheet</a> and <i>Von der Kaserne zum Stadtteil Vauban, 1992–2014</i> (cars, 1 January 2014; parking). Tübingen: Architektenkammer Baden-Württemberg (Tübingen) and BaugemeinschaftsArchitekten Südwest, with the city, <a href="https://www.tuebingen.de/Dateien/planen_bauen_leben.pdf"><i>planen, bauen, leben</i></a>, 2011. Lowry: Gerald Gilmore, <a href="https://www.dvidshub.net/news/printable/538130">American Forces Press Service, 21 June 2005</a>, quoting the Lowry Redevelopment Authority. Tysons: Fairfax County, <a href="https://www.fairfaxcounty.gov/tysons/sites/tysons/files/Assets/Documents/PDF/Annual_Reports/2022-Tysons-Tracker.pdf">Tysons Tracker 2022</a>; FFXnow, <a href="https://www.ffxnow.com/2026/07/29/community-leaders-past-and-present-reflect-on-150-years-of-tysons-in-new-short-film/">29 July 2026</a>, citing the Tysons Community Alliance. Notes, the figures that disagree, and everything we read but didn't use: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/README.md">README</a>, <q>Has anyone unsprawled?</q></p>
+</details>
 </div></section>
 <style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
-<nav class="series" aria-label="Upcycle the Suburbs"><a href="../in-place/"><span class="lab">← Before</span>Nobody Has to Move</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · Closeness</span>Closer together, all of us could.</a><a class="nx" href="../small-trust/"><span class="lab">Next idea: the commons →</span>A Small Housing Trust</a></nav>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../unsprawl-hr/"><span class="lab">← Before</span>Hampton Roads, Unsprawled</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · The neighbors</span>Closer together, all of us could.</a><a class="nx" href="../small-trust/"><span class="lab">Next →</span>A Small Housing Trust</a></nav>
 </body>
 </html>

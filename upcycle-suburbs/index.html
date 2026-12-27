@@ -4,55 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upcycle the Suburbs: what would make this a place people choose to stay?</title>
-<meta name="description" content="What would make Hampton Roads a place people choose to stay? Play in the street. Cars make us poor. Today only 4% of us can live without one; closer together, all of us could. And so improving our neighborhoods doesn't price us out of them, build in common.">
+<meta name="description" content="Play in the street. What would have to be true first? A week you can do without a car, enough neighbors close by, and ground we hold together. One neighborhood in Norfolk shows how.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE concept golf: the whole argument in as few ideas as it will go. One: play in the street. Three: the car,
-         closeness, the commons. Every study hangs on one of the three; read the headlines alone and it's all there
-   LAYOUT the region's question and who leaves; the answer in four words; three doors, each a headline with one
-          picture or proof and the studies behind it; where it starts (Ghent); the trail, every study under its door;
-          the code */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
+/* VOICE a salience chain toward one picture: children playing in the street. It opens on the picture, says the three things that
+         have to be true first, takes them one at a time through one neighborhood, and comes back to the street with all three
+         done. The street is never one of the boxes (Jason, 12-27: "it's a goal that requires all the other boxes to be checked").
+         One new idea a section, few numbers, Jason's own headlines word for word
+   LAYOUT the question; play in the street; then white for story and tint for idea, in turn, each a short column with at most
+          one picture. Each idea opens on the same short list, ticked as far as the story has got, so nobody has to hold it in
+          their head. Then what to do; the pages behind it, under the same three names; every source in one place at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00805f,#22b893);--warn:light-dark(#b9440e,#f0955a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--blue);text-underline-offset:3px}
-.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
-.band.alt{background:var(--panel)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.idea{background:var(--panel)}
 .wrap{max-width:1120px;margin:0 auto}
-.read{max-width:44em}
+p{margin:0 0 .85em;max-width:36em}
 .note{font-size:14px;color:var(--mute);margin:0 0 14px}
 .note a{color:inherit}
 .brand{font-size:clamp(17px,1.8vw,20px);font-weight:800;letter-spacing:-.005em;margin:0 0 10px;color:var(--accent)}
 h1{font-size:clamp(38px,6vw,72px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 clamp(22px,3vw,34px);max-width:13em;text-wrap:balance}
-h2{font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.022em;font-weight:800;margin:0 0 14px;max-width:21em;text-wrap:balance}
-.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:40em;margin:0 0 14px}
-.src{font-size:13px;color:var(--mute);margin:22px 0 0;max-width:52em}
-.src a{color:inherit}
-.play{font-size:clamp(64px,12.5vw,176px);line-height:.9;letter-spacing:-.05em;font-weight:800;margin:0 0 clamp(18px,2.6vw,30px);max-width:6.2em}
-.k{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-ol.doors{list-style:none;margin:0;padding:0;counter-reset:d}
-ol.doors>li{counter-increment:d;display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:0 18px;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--rule)}
-ol.doors>li:first-child{border-top:0;padding-top:0}
-ol.doors>li::before{content:counter(d);font-size:clamp(34px,4vw,48px);font-weight:800;line-height:.95;color:var(--accent);font-variant-numeric:tabular-nums}
-.doors p{margin:0 0 10px;max-width:42em;font-size:17px}
-.doors figure{margin:18px 0 14px}
-.doors figure.tall{max-width:600px}
-.doors img{display:block;width:100%;height:auto;border-radius:6px}
-.doors figcaption{font-size:15px;max-width:40em;margin-top:10px}
-.doors figcaption b{display:block;font-size:clamp(19px,2vw,23px);line-height:1.2;letter-spacing:-.01em;margin-bottom:4px;text-wrap:balance}
-.doors .by{font-size:15px;color:var(--mute);margin-top:12px}
-.doors .by a{font-weight:600}
-.doors .src{font-size:13px;margin-top:14px}
-.trail{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px 40px;margin:18px 0 26px}
-.trail h3{font-size:14px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0;padding:10px 0 8px;border-top:2px solid var(--ink)}
-.trail ol{list-style:none;margin:0;padding:0}
-.trail li{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;line-height:1.35}
-.trail li span{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
-.trail h3 a{color:inherit;text-decoration:none}
-.whole{font-size:clamp(18px,2vw,22px);font-weight:700;margin:0 0 18px}
-.foot p{max-width:46em}
-@media(max-width:600px){ol.doors>li{grid-template-columns:2.3rem minmax(0,1fr);gap:0 10px}}
+.play{font-size:clamp(64px,12.5vw,176px);line-height:.9;letter-spacing:-.05em;font-weight:800;margin:clamp(36px,6vw,80px) 0 0;max-width:6.2em}
+h2{font-size:clamp(23px,2.4vw,29px);line-height:1.18;letter-spacing:-.015em;font-weight:800;margin:0 0 .6em;max-width:24em;text-wrap:balance}
+.after{margin:clamp(22px,3vw,36px) 0 .85em}
+.idea h2{font-size:clamp(32px,5vw,60px);line-height:1.04;letter-spacing:-.028em;max-width:15em;margin-bottom:.5em}
+.turn h2{font-size:clamp(26px,3.2vw,40px);line-height:1.1;letter-spacing:-.02em;margin-bottom:.55em}
+.boxes,.steps{list-style:none;margin:0;padding:0}
+.boxes{font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.012em;line-height:1.25;margin:20px 0 26px;display:grid;gap:12px}
+.boxes li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:start}
+.boxes i,.steps i{display:block;border:2.5px solid var(--ink);border-radius:4px;width:26px;height:26px;margin-top:2px}
+.boxes svg,.steps svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.boxes .on i,.steps .on i{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.steps{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px;font-weight:600;color:var(--mute);margin:0 0 26px}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps i{width:18px;height:18px;border-width:2px;border-radius:3px;margin:0;border-color:var(--mute)}
+.steps .here{color:var(--ink);font-weight:800}.steps .here i{border-color:var(--ink)}
+.steps .last::before{content:"→";margin-right:-2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(32px,5vw,72px);align-items:start}
+.week{list-style:none;margin:4px 0 0;padding:0;max-width:30em}
+.week li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);line-height:1.3}
+.week li:first-child{border-top:0}
+.week svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.week span{color:var(--mute);font-size:16px;font-variant-numeric:tabular-nums;text-align:right}
+.week .miss{border-top:0;margin-top:8px;padding:14px;background:light-dark(#fdeee2,#38261a);border-radius:8px;font-weight:800}
+.week .miss svg{stroke:var(--warn)}
+.week .miss span{color:var(--ink);font-weight:600}
+.walk{margin:4px 0 0;max-width:34em}
+.walk h3{font-size:16px;font-weight:800;margin:0 0 18px;line-height:1.3}
+.walk dl{margin:0;position:relative;padding-bottom:34px}
+.walk dt{font-size:16px;margin:0 0 4px;position:relative;z-index:1;width:fit-content;background:var(--panel);padding-right:6px}
+.walk dd{margin:0 0 16px;height:30px;position:relative}
+.walk dd i{display:block;height:100%;width:calc(var(--n)/9000*100%);background:var(--accent);border-radius:0 4px 4px 0}
+.walk dd b{position:absolute;top:50%;left:calc(var(--n)/9000*100%);transform:translate(calc(-100% - 10px),-50%);color:var(--bg);font-variant-numeric:tabular-nums}
+.walk .need{position:absolute;top:0;bottom:0;left:calc(5630/9000*100%);border-left:2px dashed var(--ink);pointer-events:none}
+.walk .need span{position:absolute;bottom:0;left:0;transform:translateX(-50%);white-space:nowrap;background:var(--panel);padding:0 6px;font-size:15px;font-weight:600}
+.rent{max-width:34em}.rent h3{font-size:16px;font-weight:800;margin:4px 0 16px;line-height:1.3}.rent dl{margin:0}.rent dt{font-size:16px;margin:0 0 4px}
+.rent dd{margin:0 0 14px;height:30px;display:flex;align-items:center;gap:8px}.rent dd i{height:100%;width:calc(var(--n)/1642*(100% - 4.4em));background:var(--accent);border-radius:0 4px 4px 0}.rent dd.now i{background:var(--mute)}.rent dd b{font-variant-numeric:tabular-nums}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{margin-top:14px;font-size:16px;color:var(--mute);max-width:36em}
+.say{font-size:clamp(21px,2.2vw,27px);line-height:1.22;letter-spacing:-.012em;font-weight:800;text-wrap:balance}
+.do{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:26px 32px}
+.do li{padding-top:14px;border-top:2px solid var(--ink)}
+.do b{display:block;font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.play.back{font-size:clamp(56px,10vw,140px);color:var(--accent);margin-top:clamp(20px,3vw,40px)}
+.end{font-size:clamp(23px,2.8vw,34px);line-height:1.25;letter-spacing:-.015em;font-weight:800;max-width:24em;margin:clamp(34px,5vw,60px) 0 0;text-wrap:balance}
+.trail{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 44px;margin:18px 0 30px;font-size:16px}
+.trail h3{font-size:16px;font-weight:800;color:var(--accent);margin:0;padding:10px 0 8px;border-top:2px solid var(--ink)}
+.trail ul{list-style:none;margin:0;padding:0}
+.trail li{padding:9px 0;border-top:1px solid var(--rule);font-weight:600;line-height:1.35}
+.trail li span{display:block;font-weight:400;font-size:15px;color:var(--mute);margin-top:2px}
+.map{position:relative}
+.map span{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:13px;line-height:1.2;padding:2px 6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 88%,transparent);white-space:nowrap}
+details{border-top:1px solid var(--rule);padding:14px 0 0;font-size:15px;line-height:1.55}
+summary{font-size:18px;font-weight:800;cursor:pointer}
+details p{max-width:48em;margin:12px 0 0;color:var(--mute)}
+details a{color:inherit}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -60,83 +91,194 @@ ol.doors>li::before{content:counter(d);font-size:clamp(34px,4vw,48px);font-weigh
 <p class="note"><a href="/">Jason Edelman</a> with Claude · December 2026</p>
 <p class="brand">Upcycle the Suburbs</p>
 <h1>What would make this a place people choose to stay?</h1>
-<p class="lede">A third of those who grow up in Hampton Roads live somewhere else by 26. That's more than in the country as a whole, and less than in most military regions: places with large bases lose more of their young. The rest of us keep moving: in Norfolk, 13 in 100 of us arrived in the past year, and half of households moved into their home in 2020 or later. We already move. The question is where to.</p>
-<p class="src">Who leaves: Census Bureau, <a href="https://www2.census.gov/ces/migration/">Migration Patterns</a>, people born 1984 to 1992, where they lived at 16 and at 26: 66.2% still in Hampton Roads' two commuting zones. Zone by zone, the Southside keeps 64.9% and the Peninsula 57.9%, against 68.7% staying in their own zone nationwide. The data counts military families like any other. Across 635 commuting zones, those where the armed forces are 4% or more of adults keep 58.4% of their young, against 69.0% where they are under 2% (<a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">American Community Survey 2019–2023</a>, table B23025, with zone size held constant). With that taken into account, the Southside keeps its young at about the national rate; the Peninsula still keeps 2.5 to 5.5 points fewer. Scripts: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/young_adult_migration.py"><code>young_adult_migration.py</code></a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/young_adult_military.py"><code>young_adult_military.py</code></a>. Why: <a href="https://www.whro.org/business-growth/2024-07-18/regional-groups-studying-whos-leaving-hampton-roads-and-why-as-region-fights-to-hold-on-to-young-workers">WHRO, 18 July 2024</a>. Who arrives: Census Bureau, <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/">American Community Survey 2024, 1-year estimates</a>, tables B07003 and B25038: 13.3% of Norfolk's residents, give or take 2.1, moved into the city from elsewhere in the year before the survey, against 5.8% for counties nationwide. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/acs_turnover.py"><code>acs_turnover.py</code></a>.</p>
-</div></section>
-
-<section class="band"><div class="wrap">
+<p>A third of those who grew up in Hampton Roads were living somewhere else by 26. Half of Norfolk’s households moved into their home in 2020 or later. People here choose where to live all the time. This is about giving them something to choose.</p>
 <p class="play">Play in the street.</p>
-<p class="lede">A street with no cars to dodge, close enough to everything that you don't need one, on ground we hold together. That's three ideas, and every study here backs one of them.</p>
+<p class="after">That’s the picture: children out front, neighbors at the curb, a friend’s house you can walk to.</p>
+<p>A street gets that way once hardly anyone needs to drive down it. So three other things have to come first.</p>
+<ul class="boxes">
+<li><i></i>The week: you can do it without a car.</li>
+<li><i></i>The neighbors: enough of them, close by.</li>
+<li><i></i>The ground: held together, so we can stay.</li>
+</ul>
+<p>One at a time, then.</p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
-<ol class="doors">
-<li id="car"><div>
-<p class="k">The car</p>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Start in Poplar Hall.</h2>
+<p>It’s about 1,200 homes in the middle of Norfolk, most of them from the late 1950s. Take a house at the north end, and list the places life sends the people in it. We count eight. (The yellow bus goes to school.)</p>
+<p>Now try the list without a car, on foot or on today’s buses. Each place gets its own limit: you’d ride an hour for a train, but a park gets ten minutes on foot, for small legs.</p>
+<p>Seven of the eight are close enough. The park isn’t.</p>
+</div>
+<ul class="week" aria-label="One week, from the north end of Poplar Hall, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Groceries<span>14 of 20 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The pharmacy<span>15 of 20</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>15 of 45</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>10 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>21 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A plane or train out of town<span>41 of 60</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Work<span>91,000 jobs within 45 minutes</span></li>
+<li class="miss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A park<span>15, and the limit is 10</span></li>
+</ul>
+</div></section>
+
+<section class="band idea" id="car"><div class="wrap">
+<ul class="steps" aria-label="Where we are"><li class="here"><i></i>The week</li><li class=""><i></i>The neighbors</li><li class=""><i></i>The ground</li><li class="last">Play in the street</li></ul>
 <h2>Cars make us poor.</h2>
-<p>In Norfolk, parking lots use more land than our homes. With roads and driveways, cars take nearly a quarter of the city's land. And a car costs a household about $6,600 a year.</p>
-<figure class="tall"><a href="/ghent-streets/car-free/"><img src="/ghent-streets/patterns/aerial-five.webp" width="1600" height="1671" loading="lazy" alt="Two maps of Ghent side by side. Today: grey streets and parking threaded through the blocks, red dots for 3,952 cars. Car-free: the streets and parking turned to sidewalks, planted streets and a blue bus way, new homes on the former parking lots, and 12,533 black dots for residents. Bars below show the ground by use: 29% for cars today, none car-free."></a>
-<figcaption><b>Green goes from 36% to 50% of Ghent while the number of people nearly doubles.</b> Yards and parks together; parks alone go from 13% to 21% of the ground. The parking was taking the space.</figcaption></figure>
-<p class="by">Behind it: <a href="unsprawl-hr/#ledger">Norfolk's ground, surface by surface</a>, where the city's land goes; <a href="what-we-measured/#cars">What We Measured</a>, what goes with having fewer; <a href="/ghent-streets/patterns/">Three Ways to Build Where the Cars Were</a>, Ghent's parking lots rebuilt.</p>
-<p class="src">Norfolk's ground: the City's layers (building footprints, road pavement, parking lots, driveways), measured for <a href="unsprawl-hr/#ledger">Hampton Roads, Unsprawled</a>: of 143.1 km² of land, roads cover 14.8, parking lots 15.2, driveways 3.7, and the footprints of homes 10.7. The car's cost: the BLS Consumer Expenditure Surveys for 2025, spread over the cars households here own (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/car_cost.py">script</a>). Ghent: both civic leagues, 1.72 km², today against the five-floor courtyard pattern.</p>
-</div></li>
-<li id="close"><div>
-<p class="k">Closeness</p>
-<h2>Today only 4% of us can live without a car. Closer together, all of us could.</h2>
-<p>Without one means reaching groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, on foot or by bus at the hour each is used. A shop needs enough people within a walk to stay open, and a bus needs enough riders to come often. Spread out as we are, a bus every 15 minutes on every route gets us only to 12%. Closer together, there are people enough for both, and the ground we leave goes back to orchard and marsh. That picture moves nine in ten of us. There's also <a href="in-place/">a plan where nobody has to move</a>: it reaches fewer of us, and it can start on one block.</p>
-<figure><a href="unsprawl-hr/"><picture>
-<source srcset="unsprawled-dark.webp" media="(prefers-color-scheme: dark)">
-<img src="unsprawled-light.webp" width="2160" height="934" loading="lazy" alt="Two maps of Hampton Roads at the same scale. Left, today: homes spread across most of the land. Right, unsprawled: the same people at four floors, gathered in clusters and rings, with the built ground they left given back as orchard and marsh.">
-</picture></a></figure>
-<p class="by">Behind it: <a href="reach/">Transit to What?</a>, the eight needs and who reaches them without a car; <a href="density/">What a Walk Keeps Open</a>, how many kinds of place a walk can keep in business; <a href="unsprawl-hr/">Hampton Roads, Unsprawled</a>, the same people closer together, and <a href="unsprawl-hr/from-the-air/">from the air, in 3D</a>; <a href="in-place/">Nobody Has to Move</a>, the plan that starts with your street.</p>
-<p class="src">Living without a car: every need on foot or by bus at the hour it's used, across the 1.14 million people of the frame. Closer together, with a grocery, a pharmacy and a small park near every home and a bus every 7½ minutes on every street, 98.5% pass (<a href="unsprawl-hr/#hundred">Unsprawled: aim for 100</a>). Of the 17,081 who don't, 16,226 live on a military base, which the model doesn't move; off the bases, 99.92% pass (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/README.md">README</a>).</p>
-</div></li>
-<li id="common"><div>
-<p class="k">The commons</p>
-<h2>How do we keep improving our neighborhoods from pricing us out of them? Build in common.</h2>
-<p>When a household needs one car less, about $6,600 a year goes somewhere. On land sold to the highest bidder, it goes into rent. On land held in a public trust, rent pays the land off once, and then the land is held for the people who live on it.</p>
-<p>Held in common, a home's rent is what its money costs. On Ghent's prices, a fourplex bought with its members' cash rents 22% under the market.</p>
-<p class="by">Behind it: <a href="small-trust/">A Small Housing Trust</a>, a calculator for a few people, one building, rent at cost; <a href="unsprawl-hr/#money">Unsprawled: where the money goes</a>, who pays for the move and who keeps the land; <a href="https://power-explained.jason-edelman.org/">Power Explained</a>, on the commons.</p>
-</div></li>
-</ol>
+<p>In Norfolk, parking lots use more land than our homes. (That’s the houses themselves, not the yards.) And each car costs about $6,600 a year.</p>
+<p>You can’t keep an eighth of one. One missing trip is enough to keep the whole car, and a car that’s kept gets driven down somebody’s street. So the test is the whole week.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
-<p class="k">Where it starts</p>
-<h2>It starts with one rule: corner shops by right in HC-G2.</h2>
-<p class="lede">Ghent's daily needs are already close. The trip to work needs a bus, and its parking lots have room for nearly as many people again.</p>
-<p class="whole"><a href="/ghent-streets/">Ghent Streets, the campaign</a> · <a href="/ghent-streets/policy/brief-03.html">Car-Free Ghent, Streets First</a> · <a href="/ghent-streets/car-free/">Car-Free Ghent, up close</a> · <a href="https://street-smarts.jason-edelman.org/ghent/">Ghent, car-free, in 3D</a></p>
-</div></section>
-
-<section class="band alt"><div class="wrap">
-<h2>The trail, under the idea each page backs.</h2>
-<div class="trail">
-<div><h3><a href="#car">The car</a></h3><ol>
-<li><a href="unsprawl-hr/#ledger">Norfolk's ground, surface by surface</a><span>Parking lots cover more of Norfolk than our homes.</span></li>
-<li><a href="what-we-measured/#cars">What goes with fewer cars</a><span>More homes to the acre, and more jobs a bus can reach.</span></li>
-</ol></div>
-<div><h3><a href="#close">Closeness</a></h3><ol>
-<li><a href="what-we-measured/">What We Measured</a><span>Nine studies of what's here now, one finding and one picture each. With <a href="study-4/rooms-3d.html">rooms you can stand in, in 3D</a>.</span></li>
-<li><a href="permission/">What Permission Would Buy</a><span>25 corner shops could put 8,000 homes within five minutes of one.</span></li>
-<li><a href="reach/">Transit to What?</a><span>Eight needs, and who can reach them without a car.</span></li>
-<li><a href="density/">What a Walk Keeps Open</a><span>Today a walk keeps 11 kinds of place open. Closer together, 37.</span></li>
-<li><a href="unsprawl-hr/">Hampton Roads, Unsprawled</a><span>The same people closer together, and the land given back. And <a href="unsprawl-hr/from-the-air/">from the air, in 3D</a>.</span></li>
-<li><a href="in-place/">Nobody Has to Move</a><span>The other plan: we stay put and the neighborhood comes closer. It starts with your street.</span></li>
-<li><a href="precedents/">Has Anyone Unsprawled?</a><span>Every piece has been done somewhere since 1990. No city has done them all, and none we found gave ground back.</span></li>
-</ol></div>
-<div><h3><a href="#common">The commons</a></h3><ol>
-<li><a href="what-we-measured/#redlined">Who already lives without a car</a><span>The blocks graded hazardous in 1940 are the blocks without cars today.</span></li>
-<li><a href="unsprawl-hr/#money">Unsprawled: where the money goes</a><span>Who pays for the move, and who keeps the land.</span></li>
-<li><a href="small-trust/">A Small Housing Trust</a><span>A few people, one building, rent at cost.</span></li>
-</ol></div>
+<h2>Half of Poplar Hall is one park away from the whole week.</h2>
+<div class="cols"><div>
+<p>They’re in the same spot as that house: one trip short, and it’s the park. One new park in the right place would reach nearly everyone who’s missing one.</p>
+<p>Then 61 in 100 people in Poplar Hall could do their whole week without a car. Today it’s 9. Run the buses every ten minutes too, and it’s 82.</p>
+<p>It takes neighbors asking the city, together. This side of town is good at that. In May, after weeks of pressure from seven civic leagues, the city council put a million dollars toward planning a library and recreation center at Poplar Hall’s old school.</p>
+<p>Everyone still left out is short of the same thing: groceries. A bus can’t fix that one.</p>
 </div>
-<p class="whole"><a href="in-five-pictures/">The short version, in five pictures →</a></p>
-<p class="read">We set out to study <q>turning subdevelopments into high density walkable neighborhoods</q>, and by dense we meant Jane Jacobs' <q>dense mixture of uses</q>, not housing alone. It began with five words on an earlier model of the region's transit: <q>Shorter trips not faster transit.</q> By the ninth study the data pointed the other way, to a faster bus. By the last, it took both.</p>
+<figure><div class="map"><picture><source srcset="poplar-hall-park-dark.webp" media="(prefers-color-scheme: dark)"><img src="poplar-hall-park-light.webp" width="1500" height="1101" loading="lazy" alt="Map of Poplar Hall, a neighborhood of small houses on a creek, west of Military Highway. Houses in the south, near the one park, are green. Most of the houses, to the north, are orange. A dashed circle around a spot in the north takes in nearly all the orange ones."></picture><span style="left:39.7%;top:19.5%">the house</span><span style="left:46%;top:86%">the park</span><span style="left:64%;top:62%">Military Highway</span></div><figcaption>Green homes have a park within a ten-minute walk. Orange ones don’t. The dashed circle is ten minutes from one new park. We haven’t picked a lot.</figcaption></figure>
+</div>
 </div></section>
 
-<section class="band foot"><div class="wrap">
-<h2>Every number comes with the code that made it.</h2>
-<p>Each study gives its sources and its methods, and most say outright what their numbers can't show. The code that made every number, with the scripts that fetch its public data, is in this site's repository, in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs"><code>upcycle-suburbs/</code></a>.</p>
+<section class="band idea" id="close"><div class="wrap">
+<ul class="steps" aria-label="Where we are"><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The week</li><li class="here"><i></i>The neighbors</li><li class=""><i></i>The ground</li><li class="last">Play in the street</li></ul>
+<h2>Today only 4% of us can live without a car. Closer together, all of us could.</h2>
+<div class="cols">
+<div>
+<p>That 4% is the same test, the whole week, for everyone in Hampton Roads. Some of us manage without one anyway, the hard way.</p>
+<p>Poplar Hall is close to passing. Most places aren’t. Seven in ten of us are missing three trips or more, and a park won’t bring a pharmacy.</p>
+<p>More people nearby would. A supermarket lasts where about 5,600 people live within a fifteen-minute walk. Ghent, next to downtown, has 8,450. With fewer than 5,600, it usually sits out on a big road and waits for customers who drive.</p>
+<p>That’s how Poplar Hall gets its groceries: the store is on Military Highway, posted at 45.</p>
+</div>
+<figure class="walk">
+<h3>People living within a fifteen-minute walk</h3>
+<dl><div class="need" aria-hidden="true"><span>a supermarket needs 5,600</span></div>
+<dt>The typical home in Poplar Hall</dt><dd style="--n:3530"><i></i><b>3,500</b></dd>
+<dt>The typical home in Ghent</dt><dd style="--n:8450"><i></i><b>8,450</b></dd></dl>
+</figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Across the road from Poplar Hall there’s an empty mall.</h2>
+<div class="cols"><div>
+<p>Military Circle closed in 2023. It’s surrounded by shopping centers and their parking lots. Keep the stores and add homes, four floors at most. That brings three thousand new neighbors into the walk, and Poplar Hall’s 3,500 becomes 6,500.</p>
+<p>That’s enough to keep a supermarket on neighbors alone. No one in Poplar Hall has moved. And that’s before the mall itself, where the city already owns much of the ground.</p>
+<p>You’d still have to cross Military Highway to get there. That’s why the plan starts by <a href="in-place/#street">slowing the big roads</a>.</p>
+</div>
+<figure><div class="map"><picture><source srcset="poplar-hall-filled-dark.webp" media="(prefers-color-scheme: dark)"><img src="poplar-hall-filled-light.webp" width="1500" height="1101" loading="lazy" alt="The same map with orange squares where homes would go: on the shopping centers north and east of the mall and along Military Highway. Poplar Hall’s houses are untouched."></picture><span style="left:36%;top:48%">Poplar Hall</span><span style="left:77.5%;top:42%">the mall</span></div><figcaption>Orange is where the homes would go. It’s stores and parking lots now.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band idea turn"><div class="wrap">
+<h2>Now do the whole region.</h2>
+<p>Do the same at every strip mall, shopping center and office park. Add a bus every ten minutes, a few rapid lines, and a park and a library where they’re missing. Then 73 in 100 of us could do the whole week without a car, up from 4, and <a href="in-place/">nobody has to move</a>.</p>
+<p>It counts on new neighbors to fill those homes: up to 719,000 of them, on top of the 1.1 million of us here now. At today’s pace that’s a lifetime of building. Start where each new home helps the most people, and the first five years do the most.</p>
+<p>We also drew <a href="unsprawl-hr/">how far closeness can go</a>, if nine in ten of us chose to move in closer. That’s 98 in 100.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Wouldn’t that be crowded?</h2>
+<div class="cols"><div>
+<p>Ghent is the neighborhood people here call crowded. So we drew it without cars, and put homes where the parking lots are.</p>
+<p class="say">Green goes from 36% to 50% of Ghent while the number of people nearly doubles.</p>
+<p>That’s yards and parks together. The parking was taking the space. <a href="/ghent-streets/car-free/">Look closer</a>.</p>
+</div>
+<figure><a href="/ghent-streets/car-free/"><img src="/ghent-streets/patterns/aerial-five.webp" width="1600" height="1671" loading="lazy" alt="Two maps of Ghent side by side. Today: grey streets and parking threaded through the blocks, red dots for 3,952 cars. Car-free: the streets and parking turned to sidewalks, planted streets and a blue bus way, new homes on the former parking lots, and 12,533 black dots for residents. Bars below show the ground by use: 29% for cars today, none car-free."></a></figure>
+</div>
+</div></section>
+
+<section class="band idea" id="common"><div class="wrap">
+<ul class="steps" aria-label="Where we are"><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The week</li><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The neighbors</li><li class="here"><i></i>The ground</li><li class="last">Play in the street</li></ul>
+<h2>How do we keep improving our neighborhoods from pricing us out of them? Build in common.</h2>
+<p>Say the week works and the neighbors come. A quiet street with groceries around the corner is worth more. If you own your home, that’s good news, apart from the tax bill. If you rent, as about half of Poplar Hall does, it’s a rent increase, and it can swallow the $6,600 you saved on the car.</p>
+<p>Then the street is finally ready, and the kids who’d play in it have moved away.</p>
+<p>Unless the landlord is us. When neighbors hold the ground together, in a trust, the rent pays the building off once. After that it only has to cover what the place costs to run.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Start with four homes in Ghent.</h2>
+<div class="cols">
+<div>
+<p>Say some neighbors buy a fourplex together and rent the homes for what they cost. Thirty years on, when the loan is paid, that’s about $850 a month in today’s dollars. The going rent is $1,455.</p>
+<p>The hard part is getting there. The building costs about $830,000, and the group has to put in nearly half. That’s four people with $100,000 each, or forty with $10,000.</p>
+<p>Who lends the rest decides how the first years go. There’s <a href="small-trust/">a calculator</a>. Put in a building you know.</p>
+</div>
+<figure class="rent">
+<h3>A month’s rent, one home, in today’s dollars</h3>
+<dl>
+<dt>Ghent’s going rent</dt><dd class="now" style="--n:1455"><i></i><b>$1,455</b></dd>
+<dt>Held in common, loan paid off</dt><dd style="--n:849"><i></i><b>$850</b></dd>
+<dt>First year, with a public loan</dt><dd style="--n:1467"><i></i><b>$1,470</b></dd>
+<dt>First year, with a bank loan</dt><dd style="--n:1642"><i></i><b>$1,640</b></dd>
+</dl>
+</figure>
+</div>
+</div></section>
+
+<section class="band idea" id="street"><div class="wrap">
+<ul class="steps" aria-label="Where we are"><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The week</li><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The neighbors</li><li class="on "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The ground</li><li class="last here">Play in the street</li></ul>
+<h2>When the rest works, the street is free to play in.</h2>
+<p>There’s a neighborhood that did the rest. About 5,500 people live in Vauban, in Freiburg, Germany. It has everyday shops, a tram, and some homes that belong to co-ops. It has 172 cars for every 1,000 people. We have about 700.</p>
+<p>People there can still own a car. Most of the time it sits in a shared garage. The city says the streets by the homes are for meeting each other, and for children to play mostly out of danger.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Now picture Poplar Hall.</h2>
+<div class="cols"><div>
+<p>Most of its streets are already posted at 20 miles an hour. Roughly 50 children live within a five-minute walk of the typical home.</p>
+<p>State law says no one may play in a city street. Two sentences later, it says a city can name the streets where they may. That’s the last thing to ask for.</p>
+<p>And whatever you’d ask for first, a park, a bus that comes, a store you can walk to, a rent you can pay, it’s on the way to that street.</p>
+</div>
+<figure><div class="map"><picture><source srcset="poplar-hall-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="poplar-hall-today-light.webp" width="1500" height="1101" loading="lazy" alt="The same map of Poplar Hall, with its quiet streets drawn in green. They run past nearly every house."></picture><span style="left:36%;top:52%">Poplar Hall</span></div><figcaption>The green streets are posted at 20 miles an hour.</figcaption></figure>
+</div>
+<p class="play back">Play in the street.</p>
+</div></section>
+
+<section class="band idea"><div class="wrap">
+<h2>Where it starts</h2>
+<ol class="do">
+<li><b>Your block</b>Throw a block party, and let people see the street with nobody driving on it. Norfolk has <a href="https://www.norfolk.gov/362/Permit-Applications-Forms">an application</a>.</li>
+<li><b>Your week</b>Make the list of eight for your own front door. Whatever’s missing is what to ask for, with your neighbors.</li>
+<li><b>Your empty mall</b>As of September, Norfolk hadn’t adopted a plan for Military Circle. Ask for homes on it, and near it.</li>
+<li><b>Your corner</b>A corner shop needs neighbors and permission. In Ghent, we’re asking for the permission. <a href="/ghent-streets/">Ghent Streets</a></li>
+<li><b>Your building</b>A few friends, one building, rent at cost. <a href="small-trust/">Run the numbers</a></li>
+</ol>
+<p class="end">A week you can do without a car, enough neighbors to keep the store open, and ground we hold together. That’s a place people choose to stay.</p>
+</div></section>
+
+<section class="band" id="trail"><div class="wrap">
+<h2>The pages behind it</h2>
+<div class="trail">
+<div><h3>The week</h3><ul>
+<li><a href="reach/">Transit to What?</a><span>The eight places, and who can reach them without a car in four cities.</span></li>
+<li><a href="what-we-measured/">What We Measured</a><span>The notebook: nine studies of what’s here now, a picture each.</span></li>
+</ul></div>
+<div><h3>The neighbors</h3><ul>
+<li><a href="density/">What a Walk Keeps Open</a><span>How many neighbors each kind of place needs.</span></li>
+<li><a href="permission/">What Permission Would Buy</a><span>25 corner shops, 8,000 homes, five minutes.</span></li>
+<li><a href="in-place/">Nobody Has to Move</a><span>The neighborhood comes closer, street by street.</span></li>
+<li><a href="unsprawl-hr/">Hampton Roads, Unsprawled</a><span>How far closeness can go. Also <a href="unsprawl-hr/from-the-air/">from the air, in 3D</a>.</span></li>
+<li><a href="precedents/">Has Anyone Unsprawled?</a><span>What other cities have pulled off, and what none has.</span></li>
+</ul></div>
+<div><h3>The ground</h3><ul>
+<li><a href="small-trust/">A Small Housing Trust</a><span>A few people, one building, rent at cost.</span></li>
+<li><a href="unsprawl-hr/#money">Where the money goes</a><span>Who would pay for it, and who keeps the land.</span></li>
+<li><a href="https://power-explained.jason-edelman.org/">Power Explained</a><span>The commons, from the beginning.</span></li>
+</ul></div>
+</div>
+<p><a href="in-five-pictures/">Five posters to print and put up</a></p>
+<details><summary>Where these numbers come from</summary>
+<p><b>Staying and leaving.</b> Census Bureau, <a href="https://www2.census.gov/ces/migration/">Migration Patterns</a>: of people born 1984 to 1992 who lived in Hampton Roads’ two commuting zones at 16, 66.2% were there at 26. They turned 26 between 2010 and 2018. That’s a little more leaving than in the country as a whole, and less than in most military regions. Turnover: American Community Survey 2024, table B25038.</p>
+<p><b>Poplar Hall’s week.</b> Modeled from Hampton Roads Transit’s timetable and OpenStreetMap, on foot or by bus at the hour each place is used, for the 313 people in the 400-meter square at its north end. The bar for work is 25,000 jobs within 45 minutes. “Half of Poplar Hall” is 52 in 100, and across their squares the walk to a park is 11 to 18 minutes. The new park is the spot that reaches the most people, not a lot anyone has offered: it puts 785 of the 908 orange buildings within ten minutes. The 61 has a park near every home. The 82 adds a bus every ten minutes on today’s routes, and all 18 left are more than 20 minutes from groceries. The walks are straight lines plus 30%, so they can cross water. Children are ages 5 to 14, estimated at the region’s average share. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/poplar_hall.py">poplar_hall.py</a>. Renters: about 53% of households, from two census block groups with wide margins (American Community Survey, 2019–23). Speed limits: City of Norfolk street layer. Street play: <a href="https://law.lis.virginia.gov/vacode/title46.2/chapter8/section46.2-932/">Code of Virginia § 46.2-932</a>. The library vote: <a href="https://www.whro.org/local-government/2026-05-20/052026-cipapproved-saunders">WHRO, 20 May 2026</a>. The mall: <a href="https://www.whro.org/local-government/2026-09-01/260901-militarycircle-saunders">WHRO, 1 September 2026</a>.</p>
+<p><b>4 in 100, and seven in ten.</b> The same test for 1.14 million people in the 44 by 36 km around Norfolk: 3.7% pass and 69% are three or more places short. OpenStreetMap misses some parks. With Norfolk’s own list of parks added it’s 4.5% and 68%, and Poplar Hall doesn’t change.</p>
+<p><b>The car.</b> Bureau of Labor Statistics, Consumer Expenditure Surveys 2025, spread over the cars households here own (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/car_cost.py">script</a>). The average household here spends about $11,700 a year on 1.78 of them. Norfolk’s ground, from the City’s own layers: parking lots cover 15.2 of its 143.1 km² of land, the footprints of homes 10.7.</p>
+<p><b>Neighbors.</b> 5,630 is the number at which US counties of the same density keep one supermarket for the people in a walk (<a href="density/">What a Walk Keeps Open</a>). Poplar Hall’s 6,500 fills the commercial ground around it at four floors and leaves the mall itself empty. The stores’ jobs stay in the count. With the mall filled too it’s 7,300. The walk is a circle on the map, so it crosses roads and water. Maps: City of Norfolk buildings, parking, streets and water; parks © OpenStreetMap contributors. A supermarket near fewer than 5,600 isn’t impossible; it leans on people who drive in. 98 in 100 is 98.5%, and most of the rest live on bases. 719,000 people is about 290,000 homes at 2.5 people a home, and the region permitted 4,319 a year from 2019 to 2024. All of it is a model of what could be reached, not a forecast of who would give up a car.</p>
+<p><b>Ghent.</b> Both civic leagues, 1.72 km², today against the five-floor courtyard pattern, one floor more than we drew by Poplar Hall. Parks alone go from 13% to 21% of the ground. The four homes: $208,000 each, a little under half of it pooled, loans at an investor’s 7.92% or a public lender’s 5.48%, and 3.2% over inflation on the members’ money. The $850 covers running costs and that return. If the members paid the whole price in cash there’d be no loan, but more to pay a return on: $1,137, 22% under the going rent. The going rent is Ghent’s median, 2019–23.</p>
+<p><b>Vauban.</b> City of Freiburg, <a href="https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf">information panels</a>, with figures from 2013: 172 cars per 1,000 residents, homes on “genossenschaftlicher Basis” among others, cars kept in “Quartiersgaragen” and allowed in to load, and streets that are “Räume der Begegnung und des weitgehend gefahrlosen Kinderspiels.” The English is ours. Hampton Roads: 791,000 household cars (American Community Survey, 2019–23) among 1.14 million people, 695 per 1,000. We haven’t counted how much children there play outside.</p>
+<p><b>The code.</b> The scripts that fetched the public data and made every number are in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs">this site’s repository</a>. Most studies say outright what their numbers can’t show.</p>
+</details>
 </div></section>
 </body>
 </html>

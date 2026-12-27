@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transit to What?</title>
+<title>Transit to What? · Upcycle the Suburbs</title>
 <meta name="description" content="In Norfolk, 13% of people can reach all eight things a week asks for without a car: work, groceries, a pharmacy, a clinic, a library, a congregation, a way out of town and a park. In Richmond, a city the same size, 35% can.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
    PICTURE a dot plot (all eight vs near a frequent bus) for four cities; Norfolk's block groups shaded by needs short
    COLOUR white ground, ink; blue for all eight, ring for the bus; one blue ramp for needs short
    TYPE Public Sans 800 + Public Sans
-   LAYOUT the claim; four cities; each need; Norfolk block by block; what a bus can't bring; church and child care;
-     the rule; limits; sources and method */
+   LAYOUT a chain: the house from the front page; four cities; one button; what a bus can't bring, which hands on to the
+     density page. Tables, limits and sources sit behind folds */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);
 --s1:light-dark(#1757ac,#5596e6);--s2:light-dark(#d9561a,#e2672a);
 --q0:light-dark(#dbe6f4,#1f2b3d);--q1:light-dark(#c3d5ee,#26406a);--q2:light-dark(#86abdd,#3a65a6);--q3:light-dark(#3f74c2,#6e9ddf);--q4:light-dark(#173f7a,#bcd3f3)}
@@ -72,6 +72,8 @@ tr.hi td{font-weight:700;border-top:2px solid var(--ink)}
 .tip b{display:block}.tip .short{font-weight:700}.tip table{font-size:13px}.tip td{padding:1px 4px;border:0}
 ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
 .reading{font-size:14px;color:var(--mute);font-style:italic}
+details.back{border-top:1px solid var(--rule);padding:14px 0}details.back>summary{font-size:18px;font-weight:800;cursor:pointer}details.back>*:not(summary){margin-top:14px}
+.idea1{font-size:clamp(20px,2.2vw,25px);line-height:1.35;font-weight:600;max-width:32em}
 .src{font-size:13px;color:var(--mute)}
 a{color:var(--blue)}
 q{quotes:"\201C" "\201D"}
@@ -85,101 +87,81 @@ q{quotes:"\201C" "\201D"}
 <body>
 <section class="band"><div class="wrap">
 <style>.door{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;margin:0 0 8px}.door a{color:inherit;text-decoration:none}.door a:hover q,.door a:focus-visible q{text-decoration:underline;text-underline-offset:3px}.door b{font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-right:.6em}.door q{quotes:none}.door .also{font-weight:400;opacity:.75}</style>
-<p class="door"><a href="/upcycle-suburbs/#close"><b>Closeness</b><q>Closer together, all of us could.</q></a></p>
-<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Norfolk, Richmond, Baltimore, Philadelphia · <a href="/">Jason Edelman</a> with Claude · 9 December 2026</p>
-<h1>In Norfolk, 13% of people can reach all eight things a week asks for without a car. In Richmond, a city the same size, 35% can.</h1>
-<p class="lede">We asked what a bus is for: <q>transit <em>to what</em>?</q> So this page asks of every block group whether eight needs are in reach, on foot or by bus and train, at the hour each one is used. Work at 7:30. Groceries after work. The library on Saturday, a congregation on Sunday morning. Walk Score adds amenities up. Here the weakest need decides, because a household that can reach everything but one still keeps the car for that one.</p>
-<div class="figs" id="figs"></div>
+<p class="door"><a href="/upcycle-suburbs/#car"><b>The week</b><q>Cars make us poor.</q></a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Norfolk, Richmond, Baltimore, Philadelphia · <a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<h1>Transit to what?</h1>
+<p class="idea1">On the front page, a house in Poplar Hall could reach seven of the eight places a week asks for. The eighth kept the car.</p>
+<p>So a bus isn’t for getting downtown. It’s for getting through the week: work at 7:30, groceries on the way home, the library on Saturday, church on Sunday morning. We put the same question to everyone in Norfolk. Then we put it to three other cities.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
-<span class="chip">Modelled</span> <span class="chip">Measured</span>
-<h2>The share near a frequent bus nearly matches the share who can do without a car</h2>
-<p class="lede">Four cities, one rule. Filled dot: people who reach all eight needs. Ring: people within 400 m of a stop served every 15 minutes at midday, on any route.</p>
-<div class="key"><span><i style="background:var(--s1)"></i>All eight needs in reach (modelled)</span><span><i class="ring"></i>Near a bus or train every 15 minutes (measured)</span></div>
+<h2>In Norfolk, 13 people in 100 can do the whole week without a car. In Richmond, a city the same size, 35 can.</h2>
 <div id="dots"></div>
-<p class="reading" style="margin-top:12px">A reading, which four cities can't prove: a frequent bus nearby comes close to predicting who can live without a car. Density sits under both, so this doesn't separate the bus from the neighbourhood it serves.</p>
+<div class="key"><span><i style="background:var(--s1)"></i>can reach all eight places</span><span><i class="ring"></i>live near a bus or train that comes every 15 minutes</span></div>
+<p style="margin-top:14px">Look at how close the dots sit to the rings. In all four cities, about as many people can do without a car as live near a bus that comes often. Four cities can’t prove one causes the other, and the places with good buses are also the places where people live close together.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
-<span class="chip">Modelled</span>
-<h2>Each need, city by city</h2>
-<p class="lede">The share of each city's people whose block group reaches the need within its limit. The last row is everyone who reaches all eight; it's lower than any one need because each fails for different people.</p>
-<div class="scroll"><table id="needs"></table></div>
-</div></section>
-
-<section class="band alt"><div class="wrap">
-<span class="chip">Modelled</span>
-<h2>What Norfolk is short of, block group by block group</h2>
-<p class="lede">Shade: how many of the eight needs a block group's people can't reach. Switch to every route running every 15 minutes, on the stops and paths each runs today, to see what frequency alone would do.</p>
+<h2>So send every bus every 15 minutes. What happens?</h2>
+<p>The darker the block, the more of the eight places are out of reach. Press the second button.</p>
 <div class="toggle" role="group" aria-label="Network"><button type="button" id="bt" aria-pressed="true">Today</button><button type="button" id="bf" aria-pressed="false">Every route every 15 minutes</button></div>
 <div class="mapwrap">
-<div><div class="key" id="mkey"></div><div id="map"></div><p class="note" style="margin-top:6px">Hover or tap a block group for its minutes to each need. Grey: no residents.</p></div>
+<div><div class="key" id="mkey"></div><div id="map"></div><p class="note" style="margin-top:6px">Tap a block for its minutes to each place. Grey: nobody lives there.</p></div>
 <div id="tally"></div>
 </div>
 </div></section>
 
-<section class="band"><div class="wrap two">
-<div>
-<span class="chip">Modelled</span>
-<h2>What a bus can't bring</h2>
-<p id="cantbring"></p>
-<p>That's the other half of reach. Speed is the bus; nearness is what's at the end of a short walk. <a href="../what-we-measured/#shops">What We Measured</a> shows how far Norfolk's homes sit from a shop, <a href="../permission/">What Permission Would Buy</a> what letting shops back into the neighbourhoods might bring, and <a href="../unsprawl-hr/">Unsprawled</a> what happens when the homes come to the shops instead.</p>
-</div>
-<div>
-<span class="chip">Checked</span>
-<h2>Church is the need nearly everyone reaches</h2>
-<p>Every block group in Norfolk and Baltimore has a congregation within 30 minutes on a Sunday morning; Richmond and Philadelphia miss by one block group each. Norfolk has 271 congregations by the 2020 US Religion Census. On the Census Bureau's business count, which sees only places with a payroll, that's 168 congregations to 58 child-care centres. Richmond runs 194 to 27, Baltimore 406 to 131, Philadelphia 661 to 770.</p>
-<p>Child care is the need this page can't score fairly. OpenStreetMap, which supplies every other destination here, shows 6 of Norfolk's child-care centres. So child care is measured but kept out of the eight until there's a list that's equally complete in every city. With the 6 it can see, <span id="ccn"></span> of Norfolk reaches one within 20 minutes.</p>
-</div>
+<section class="band alt"><div class="wrap">
+<h2>What a bus can’t bring</h2>
+<p>Work comes closer. The typical resident could reach 59,000 jobs in 45 minutes, up from 24,000. And still only 21 people in 100 could do the whole week, fewer than in Richmond today.</p>
+<p>Most of those left one place short are missing a park or a pharmacy. A faster bus to a pharmacy across town is still a trip across town.</p>
+<p class="idea1">What’s missing there is the pharmacy around the corner, and that takes enough neighbors to keep it open. <a href="../density/">How many is enough?</a></p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
-<h2>The rule</h2>
-<p class="lede">Every city is measured the same way, against its own published schedules for Wednesday 9, Saturday 12 and Sunday 13 December 2026. Where an earlier study measured a need its own way, it's linked.</p>
+<section class="band"><div class="wrap">
+<details class="back"><summary>Each place, city by city</summary>
+<p>The share of people who can reach each place in time. The last row is lower than any other, because each place is missing for different people.</p>
+<div class="scroll"><table id="needs"></table></div>
+<p class="note">Child care is measured and kept out of the eight, because OpenStreetMap shows only 6 of Norfolk’s child-care centers and the Census counts 58.</p>
+</details>
+<details class="back"><summary>What counts as in reach</summary>
 <div class="scroll"><table class="rule">
-<tr><th>Need</th><th>Counts as</th><th>Within</th><th>When</th><th>Measured before</th></tr>
-<tr><td class="lab">Work</td><td class="lab">jobs where people work (LODES 2024)</td><td>25,000 jobs in 45 min</td><td>weekday 7:30</td><td class="lab"><a href="../what-we-measured/#redlined">who lives without a car</a>, <a href="../what-we-measured/#cars">what goes with fewer</a></td></tr>
-<tr><td class="lab">Groceries</td><td class="lab">a supermarket</td><td>20 min</td><td>weekday 17:30</td><td class="lab"><a href="../what-we-measured/#shops">how far the shop is</a>, <a href="../what-we-measured/#barcelona">beside Barcelona</a></td></tr>
-<tr><td class="lab">Pharmacy</td><td class="lab">a pharmacy</td><td>20 min</td><td>weekday 12:00</td><td class="lab">new here</td></tr>
-<tr><td class="lab">Clinic</td><td class="lab">a hospital or clinic</td><td>45 min</td><td>weekday 12:00</td><td class="lab">new here</td></tr>
-<tr><td class="lab">Library</td><td class="lab">a library</td><td>30 min</td><td>Saturday 11:00</td><td class="lab">new here</td></tr>
-<tr><td class="lab">Worship</td><td class="lab">a place of worship</td><td>30 min</td><td>Sunday 9:00</td><td class="lab">new here</td></tr>
-<tr><td class="lab">Travel</td><td class="lab">an airport with airline service, an Amtrak station or an intercity bus station</td><td>60 min</td><td>weekday 12:00</td><td class="lab">new here</td></tr>
-<tr><td class="lab">Park</td><td class="lab">the edge of a park</td><td>10 min on foot</td><td>any</td><td class="lab">new here</td></tr>
-<tr><td class="lab">The bus itself</td><td class="lab">a stop served every 15 minutes, 400 m away</td><td colspan="2">weekday 12:00–13:00</td><td class="lab"><a href="../what-we-measured/#barcelona">beside Barcelona</a>, <a href="../what-we-measured/#driving">how far people walk</a>, <a href="../unsprawl-hr/">Unsprawled</a></td></tr>
+<tr><th>Need</th><th>Counts as</th><th>Within</th><th>When</th></tr>
+<tr><td class="lab">Work</td><td class="lab">jobs where people work (LODES 2024)</td><td>25,000 jobs in 45 min</td><td>weekday 7:30</td></tr>
+<tr><td class="lab">Groceries</td><td class="lab">a supermarket</td><td>20 min</td><td>weekday 17:30</td></tr>
+<tr><td class="lab">Pharmacy</td><td class="lab">a pharmacy</td><td>20 min</td><td>weekday 12:00</td></tr>
+<tr><td class="lab">Clinic</td><td class="lab">a hospital or clinic</td><td>45 min</td><td>weekday 12:00</td></tr>
+<tr><td class="lab">Library</td><td class="lab">a library</td><td>30 min</td><td>Saturday 11:00</td></tr>
+<tr><td class="lab">Worship</td><td class="lab">a place of worship</td><td>30 min</td><td>Sunday 9:00</td></tr>
+<tr><td class="lab">Travel</td><td class="lab">an airport with airline service, an Amtrak station or an intercity bus station</td><td>60 min</td><td>weekday 12:00</td></tr>
+<tr><td class="lab">Park</td><td class="lab">the edge of a park</td><td>10 min on foot</td><td>any</td></tr>
+<tr><td class="lab">The bus itself</td><td class="lab">a stop served every 15 minutes, 400 m away</td><td colspan="2">weekday 12:00–13:00</td></tr>
 </table></div>
 <p class="note" style="margin-top:10px">Minutes are door to door: walking at 1.34 m/s with a 1.3 detour on straight lines, up to 800 m to a stop and 400 m between stops, a minute to change, up to three changes. Each need is timed for three departures 20 minutes apart from its hour, and the middle one counts.</p>
-</div></section>
-
-<section class="band"><div class="wrap two">
-<div>
-<h2>What it can't say</h2>
+</details>
+<details class="back"><summary>What it can’t say</summary>
 <ul class="plain">
+<li>The map we used misses some parks. With Norfolk’s own list of parks added, 15 people in 100 can do the whole week, not 13, and the share short of a park drops from 44 in 100 to 22.</li>
 <li>It measures from the middle of each block group's people, not from each home.</li>
 <li>It's one weekday, one Saturday and one Sunday in December. Fares are ignored; Richmond's buses are free.</li>
 <li>Destinations come from OpenStreetMap, which holds about 60% of the pharmacies the Census counts in Norfolk, Richmond and Baltimore, and about 30% in Philadelphia, and none of the counters inside supermarkets. The cities can be compared; no single share is exact.</li>
-<li>The work bar is a judgment. At 10,000 jobs or 50,000 the order of the cities doesn't change (<span id="jb"></span>).</li>
+<li>The work bar is a judgment. At 10,000 jobs or 50,000 the order of the cities doesn't change.</li>
 <li>Arlington was meant to be here. Its Metro and buses run on WMATA's schedule, which needs a key to download, and the open copy predates the 2025 bus redesign.</li>
 </ul>
-</div>
-<div>
-<h2>Sources</h2>
+</details>
+<details class="back"><summary>Sources and method</summary>
 <ul class="plain src">
-<li>Transit schedules (GTFS): Hampton Roads Transit, GRTC, Maryland Transit Administration (local bus, light rail, Metro SubwayLink, MARC), SEPTA (bus, trolley, subway, regional rail) and PATCO, each current for 9–13 December 2026. <a href="https://mobilitydatabase.org/">Mobility Database</a> catalogue; GRTC from <a href="https://www.ridegrtc.com/">ridegrtc.com</a>.</li>
-<li>Census Bureau. 2020 Census block-group centres of population; LEHD Origin-Destination Employment Statistics (LODES 8) 2024 workplace files for Virginia, Maryland, Pennsylvania and New Jersey. <a href="https://lehd.ces.census.gov/data/">lehd.ces.census.gov</a></li>
+<li>Transit schedules (GTFS): Hampton Roads Transit, GRTC, Maryland Transit Administration (local bus, light rail, Metro SubwayLink, MARC), SEPTA (bus, trolley, subway, regional rail) and PATCO, each current for 9–13 December 2026. <a href="https://mobilitydatabase.org/">Mobility Database</a> catalog; GRTC from <a href="https://www.ridegrtc.com/">ridegrtc.com</a>.</li>
+<li>Census Bureau. 2020 Census block-group centers of population; LEHD Origin-Destination Employment Statistics (LODES 8) 2024 workplace files for Virginia, Maryland, Pennsylvania and New Jersey. <a href="https://lehd.ces.census.gov/data/">lehd.ces.census.gov</a></li>
 <li>Census Bureau. County Business Patterns 2022: establishments with payroll, NAICS 813110, 624410, 446110 and 445110. <a href="https://www.census.gov/programs-surveys/cbp.html">census.gov</a></li>
 <li>2020 US Religion Census, county membership reports, at the Association of Religion Data Archives. <a href="https://www.thearda.com/us-religion/census/congregational-membership">thearda.com</a></li>
 <li>OpenStreetMap contributors: supermarkets, pharmacies, hospitals and clinics, libraries, places of worship, child care, stations and parks, through an Overpass mirror. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a></li>
 </ul>
-<h2 style="margin-top:20px">Data and method</h2>
 <p class="note">Script: <code>upcycle-suburbs/data/reach/reach.py</code>, one config per city in <code>data/reach/cities/</code>; scoring in <code>score.py</code>, the frequency check in <code>frequent.py</code>, map coverage against the Census counts in <code>coverage.py</code>, this page's data in <code>page.py</code>. Every route every 15 minutes: each route pattern gains a trip wherever its own timetable leaves a gap of 15 minutes or more, across the hours it already runs, at the pattern's typical running times. The rules, results and limits are in the sub-site's README.</p>
-</div>
+</details>
 </div></section>
-
-<nav class="threads" aria-label="Upcycle the Suburbs"><p>Threads from here: speed, in <a href="../what-we-measured/#redlined">who already lives without a car</a>; nearness, in <a href="../what-we-measured/#shops">What We Measured</a> and <a href="../permission/">What Permission Would Buy</a>; both at once, in <a href="../unsprawl-hr/">Unsprawled</a>. <a href="/upcycle-suburbs/">Every study</a>.</p></nav>
 <style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
-<nav class="series" aria-label="Upcycle the Suburbs"><a href="../permission/"><span class="lab">← Before</span>What Permission Would Buy</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · Closeness</span>Closer together, all of us could.</a><a class="nx" href="../density/"><span class="lab">Next →</span>What a Walk Keeps Open</a></nav>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="/upcycle-suburbs/"><span class="lab">← Before</span>The front page</a><a class="mid" href="/upcycle-suburbs/#car"><span class="lab">Upcycle the Suburbs · The week</span>Cars make us poor.</a><a class="nx" href="../density/"><span class="lab">Next →</span>What a Walk Keeps Open</a></nav>
 
 <div class="tip" id="tip"></div>
 <script>
@@ -194,13 +176,6 @@ function hover(node,html,cls=node){const on=ev=>{showTip(ev,typeof html==='funct
 const NAME={work:'Work',grocery:'Groceries',pharmacy:'Pharmacy',clinic:'Clinic',library:'Library',worship:'Worship',travel:'Travel',park:'Park'};
 fetch('reach.json').then(r=>r.json()).then(D=>{
   const C=D.cities, N=C.norfolk, R=C.richmond, F=C.norfolk15;
-  // figures
-  document.getElementById('figs').innerHTML=[
-    [pct(N.all['25000']),`of Norfolk's ${num(N.people)} people reach all eight (modelled, ${N.bgs} block groups)`],
-    [pct(R.all['25000']),`in Richmond: ${num(R.people)} people, in the same state, with a smaller metro (modelled)`],
-    [pct(N.frequent),`of Norfolk lives within 400 m of a stop served every 15 minutes at midday; Richmond ${pct(R.frequent)} (measured)`],
-    [pct(F.all['25000']),`of Norfolk with every route running every 15 minutes: still under Richmond today (modelled)`]
-  ].map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
   // dot plot
   const rows=[['philadelphia','Philadelphia'],['baltimore','Baltimore'],['richmond','Richmond'],['norfolk','Norfolk'],['norfolk15','Norfolk, every route every 15 min']];
   const box=document.getElementById('dots'), W=Math.max(320,box.clientWidth||900), narrow=W<640, L=narrow?0:230, RR=narrow?8:70, rowH=narrow?58:46, top=24, H=top+rows.length*rowH+6;
@@ -225,11 +200,6 @@ fetch('reach.json').then(r=>r.json()).then(D=>{
   h+='<tr class="hi"><td class="lab">All eight</td>'+cols.map(([c])=>`<td>${(C[c].all['25000']*100).toFixed(1)}%</td>`).join('')+'</tr>';
   h+='<tr><td class="lab">Child care, not in the eight<span class="sub">20 min; OpenStreetMap holds a fraction</span></td>'+cols.map(([c])=>`<td>${pct(C[c].childcare)}</td>`).join('')+'</tr>';
   document.getElementById('needs').innerHTML=h;
-  // text figures
-  const one=F.one, tot=Object.values(one).reduce((a,b)=>a+b,0), sh=k=>Math.round(100*(one[k]||0)/tot)+'%';
-  document.getElementById('cantbring').innerHTML=`Run every Norfolk route every 15 minutes and the median resident's jobs within 45 minutes go from ${num(N.med.j45)} to ${num(F.med.j45)}; work passes for ${pct(F.work['25000'])} of Norfolk instead of ${pct(N.work['25000'])}. The share reaching all eight rises from ${pct(N.all['25000'])} to ${pct(F.all['25000'])}, still under Richmond's ${pct(R.all['25000'])} today. Of the people then one need short, ${sh('park')} lack a park within a ten-minute walk, ${sh('pharmacy')} a pharmacy within 20 minutes and ${sh('grocery')} a supermarket.`;
-  document.getElementById('ccn').textContent=pct(N.childcare);
-  document.getElementById('jb').textContent=cols.filter(([c])=>c!=='norfolk15').map(([c,l])=>`${l} ${pct(C[c].all['10000'])} and ${pct(C[c].all['50000'])}`).join('; ');
   // map
   const K=D.keys, lims=D.rule, bgs=D.norfolk;
   const short=v=>{const s=[];K.forEach((k,i)=>{if(k in lims&&v[i]>lims[k])s.push(k)});if(v[K.indexOf('j45')]<D.jobs)s.push('work');return s};

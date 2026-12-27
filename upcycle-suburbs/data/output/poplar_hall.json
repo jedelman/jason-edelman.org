@@ -1,0 +1,263 @@
+{
+ "league": "Poplar Hall",
+ "week": {
+  "people": 2708,
+  "all_eight": 8.9,
+  "one_short": 53.7,
+  "three_or_more_short": 17.6,
+  "short_of_a_park": 63.4,
+  "one_short_of": {
+   "park": 52.2,
+   "grocery": 1.5
+  }
+ },
+ "with_the_citys_parks": {
+  "people": 2708,
+  "all_eight": 8.9,
+  "one_short": 53.7,
+  "three_or_more_short": 17.6,
+  "short_of_a_park": 63.4,
+  "one_short_of": {
+   "park": 52.2,
+   "grocery": 1.5
+  }
+ },
+ "city_park_sites_used": 121,
+ "norfolk": {
+  "people": 238005,
+  "all_eight": 12.8,
+  "one_short": 19.7,
+  "three_or_more_short": 42.4,
+  "short_of_a_park": 43.6,
+  "one_short_of": {
+   "pharmacy": 5.5,
+   "park": 5.2,
+   "grocery": 4.9,
+   "work": 4.1
+  }
+ },
+ "norfolk_with_the_citys_parks": {
+  "people": 238005,
+  "all_eight": 14.9,
+  "one_short": 22.6,
+  "three_or_more_short": 35.7,
+  "short_of_a_park": 21.9,
+  "one_short_of": {
+   "work": 6.9,
+   "grocery": 6.5,
+   "pharmacy": 6.1,
+   "park": 3.1
+  }
+ },
+ "frame": {
+  "people": 1138775,
+  "all_eight": 3.7,
+  "one_short": 9.4,
+  "three_or_more_short": 69.2,
+  "short_of_a_park": 41.7,
+  "one_short_of": {
+   "park": 3.0,
+   "pharmacy": 2.4,
+   "work": 1.4,
+   "grocery": 1.2,
+   "travel": 0.8,
+   "library": 0.5
+  }
+ },
+ "frame_with_norfolks_parks": {
+  "people": 1138775,
+  "all_eight": 4.5,
+  "one_short": 9.3,
+  "three_or_more_short": 67.6,
+  "short_of_a_park": 37.1,
+  "one_short_of": {
+   "pharmacy": 2.7,
+   "park": 2.2,
+   "work": 1.6,
+   "grocery": 1.4,
+   "travel": 0.8,
+   "library": 0.5
+  }
+ },
+ "boxes": {
+  "today": {
+   "all_eight": 8.9,
+   "short_of": {
+    "park": 63.4,
+    "grocery": 39.0,
+    "library": 37.5,
+    "travel": 6.3,
+    "work": 6.3,
+    "pharmacy": 2.5
+   }
+  },
+  "a_park_near_every_home": {
+   "all_eight": 61.0,
+   "short_of": {
+    "grocery": 39.0,
+    "library": 37.5,
+    "travel": 6.3,
+    "work": 6.3,
+    "pharmacy": 2.5
+   }
+  },
+  "and_a_bus_every_ten_minutes": {
+   "all_eight": 81.7,
+   "short_of": {
+    "grocery": 18.3,
+    "library": 7.1,
+    "travel": 6.3,
+    "work": 6.3,
+    "pharmacy": 2.5
+   }
+  },
+  "the_buses_without_the_park": {
+   "all_eight": 29.5,
+   "short_of": {
+    "park": 63.4,
+    "grocery": 18.3,
+    "library": 7.1,
+    "travel": 6.3,
+    "work": 6.3,
+    "pharmacy": 2.5
+   }
+  }
+ },
+ "one_new_park": {
+  "people_within_ten_minutes_percent": 99.7,
+  "lat": 36.853,
+  "lon": -76.22,
+  "spots_that_do_as_well": 5
+ },
+ "squares_short_only_of_a_park": [
+  {
+   "lat": 36.853719,
+   "lon": -76.221219,
+   "pop": 361.2,
+   "grocery": 19.1,
+   "pharmacy": 17.9,
+   "clinic": 20.0,
+   "library": 26.6,
+   "worship": 7.9,
+   "travel": 40.6,
+   "park": 12.1,
+   "j45": 81470
+  },
+  {
+   "lat": 36.85474,
+   "lon": -76.217729,
+   "pop": 312.9,
+   "grocery": 13.8,
+   "pharmacy": 15.2,
+   "clinic": 15.1,
+   "library": 21.3,
+   "worship": 10.4,
+   "travel": 40.6,
+   "park": 15.3,
+   "j45": 91177
+  },
+  {
+   "lat": 36.854601,
+   "lon": -76.213855,
+   "pop": 107.2,
+   "grocery": 9.2,
+   "pharmacy": 12.1,
+   "clinic": 12.4,
+   "library": 16.8,
+   "worship": 15.6,
+   "travel": 39.9,
+   "park": 18.1,
+   "j45": 90657
+  },
+  {
+   "lat": 36.851078,
+   "lon": -76.217624,
+   "pop": 425.0,
+   "grocery": 17.5,
+   "pharmacy": 11.0,
+   "clinic": 20.4,
+   "library": 25.1,
+   "worship": 14.8,
+   "travel": 49.9,
+   "park": 12.0,
+   "j45": 53215
+  },
+  {
+   "lat": 36.850823,
+   "lon": -76.213811,
+   "pop": 198.1,
+   "grocery": 14.6,
+   "pharmacy": 6.2,
+   "clinic": 18.9,
+   "library": 21.7,
+   "worship": 14.8,
+   "travel": 49.9,
+   "park": 11.4,
+   "j45": 54574
+  },
+  {
+   "lat": 36.850267,
+   "lon": -76.210279,
+   "pop": 8.2,
+   "grocery": 14.0,
+   "pharmacy": 3.5,
+   "clinic": 19.4,
+   "library": 20.0,
+   "worship": 10.0,
+   "travel": 39.9,
+   "park": 11.8,
+   "j45": 81382
+  }
+ ],
+ "the_house": {
+  "id": "57_55",
+  "lat": 36.85474,
+  "lon": -76.217729,
+  "pop": 312.9,
+  "play": 0.0,
+  "park_only": 0.0,
+  "childcare": 38.1,
+  "school": 15.9,
+  "j30": 28768,
+  "j45": 91177,
+  "j60": 139412,
+  "pharmacy": 15.2,
+  "clinic": 15.1,
+  "travel": 40.6,
+  "grocery": 13.8,
+  "library": 21.3,
+  "worship": 10.4,
+  "park": 15.3,
+  "stop_m": 137
+ },
+ "walk": {
+  "a_supermarket_needs": 5630,
+  "typical_home_today": 3530,
+  "with_strip_malls_and_centers_filled": 6499,
+  "and_the_mall_itself_filled": 7287,
+  "squares_of_the_mall_the_level_fills": [
+   4,
+   30
+  ],
+  "ghent_today": 8450,
+  "typical_home_in_the_region": 4742,
+  "percent_of_poplar_hall_with_enough": {
+   "today": 0.0,
+   "centres": 67.7,
+   "mall": 68.6
+  },
+  "share_of_the_region_with_enough_for_a_supermarket": 33.8
+ },
+ "children_5_to_14_within_five_minutes": 50,
+ "households_that_rent": {
+  "percent": 53,
+  "households": 1020
+ },
+ "street_length_by_posted_speed_percent": {
+  "15": 1.5,
+  "20": 80.4,
+  "25": 12.8,
+  "45": 5.3,
+  "55": 0.0
+ }
+}

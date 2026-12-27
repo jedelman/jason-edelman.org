@@ -17,6 +17,20 @@ redirects each old address to its heading. `study-4/rooms-3d.html` is still serv
 were cut to their findings; the full versions are in git before that date, and their methods are in the sections below.
 Where a section below says "Page:", it means the file in the repo.
 
+**How the pages are ordered (2026-12-27, Jason: "build salience chains - logical introduction of concepts and interleaving
+explanation with narration to prevent the reader from getting fatigued. Humans don't have the same working memory you
+do!").** The front page starts from the picture everything else is for, children playing in the street, and asks what
+has to be true first: the week, the neighbors, the ground. It takes them one at a time through one neighborhood, Poplar Hall,
+and comes back to the street. "'Play in the street' doesn't check the box - it's a goal that requires all the other boxes to be
+checked. It's a recognizable positive organizing image that connects everything else together, so we're not trapped in an anti
+position" (Jason, 2026-12-27). So never count the street as one of the boxes, and lead with what we're for. White bands tell
+what happens in Poplar Hall, tinted bands give the idea it shows. Each band brings one new idea, uses the same word for it every time, and
+hands on to the next. The depth pages run in the same order, each opening on what the page before it left unanswered:
+`reach/` (the whole week), `density/` (enough neighbors), `permission/`, `in-place/`, `unsprawl-hr/`, `precedents/`,
+`small-trust/`. Tables, limits and sources sit behind folds. `what-we-measured/` is the notebook, and
+`in-five-pictures/` stays short because the printed posters' QR codes point to it. The story's numbers:
+[`data/poplar-hall.md`](data/poplar-hall.md).
+
 `in-place/` is the plan where nobody moves. Its bike and strip-mall work is written up in
 [`data/bikeweek/README.md`](data/bikeweek/README.md), not here, because GitHub stops rendering this file partway down.
 
@@ -7890,7 +7904,7 @@ The Portram, a JR line rebuilt as a tram in 2006: weekday riders 2,266 → 4,988
 estimates (FFXnow, 29 July and 23 September 2026)†; Census counts on a different boundary: 19,627 (2010) and 26,374
 (2020, snippet only). At 1,000 a year, 100,000 comes around 2093 (ours). Jobs about 92,000 against 200,000.
 
-**Our reading.** Every piece of Unsprawled has been done somewhere: filling in inside an edge (London, Vancouver), homes
+**Our reading.** Most pieces of Unsprawled have been done somewhere: filling in inside an edge (London, Vancouver), homes
 in a business district (Melbourne), a base made into a car-light quarter (Vauban, Tübingen), moving people toward
 transit (Toyama). None has been done together, and we found no city whose built footprint shrank: Leipzig, which tore
 homes down, still grew its built-up land. What filled in had demand and a line it didn't build past; what emptied
