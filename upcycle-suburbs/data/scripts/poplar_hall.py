@@ -1,5 +1,7 @@
 """One neighborhood's week: the numbers behind the front door's story (Poplar Hall, Norfolk).
   week      every need's minutes on foot or by today's buses, square by square (output/reach_u/today.json: 400 m squares)
+  boxes     what it would take: a park within ten minutes' walk of every home, then a bus every ten minutes on today's routes
+            (output/reach_u/inplace_today.json). Playing in the street isn't one of the boxes. It's what they're for
   parks     the same count with Norfolk's own list of parks added, because OpenStreetMap misses some
   walk      people within a 15-minute walk of the typical home, today and with the strip malls and shopping centers filled
             (upcycle_in_place's "centres" level), against what a supermarket needs (density_viability.json)
@@ -57,8 +59,23 @@ for r in json.load(open("raw/norfolk_parks_amenities.json")):
 out = {"league": LEAGUE, "week": count(here), "with_the_citys_parks": count(here, sites), "city_park_sites_used": len(sites),
        "norfolk": count(norfolk), "norfolk_with_the_citys_parks": count(norfolk, sites),
        "frame": count(frame), "frame_with_norfolks_parks": count(frame, sites)}
-if_street = sum(b["pop"] for b in here if set(short(b)) <= {"park"}) / sum(b["pop"] for b in here)
-out["if_a_street_to_play_in_counted_as_a_park"] = round(100 * if_street, 1)
+
+
+def boxes(bg, park):
+    """Percent of the people here now who'd have the whole week, and what everyone else is short of."""
+    now = {b["id"]: b for b in bg}; t = sum(b["pop"] for b in here); ok = 0; lack = collections.Counter()
+    for h in here:
+        f = [k for k in short(now[h["id"]]) if not (park and k == "park")]; ok += h["pop"] * (not f)
+        for k in f: lack[k] += h["pop"]
+    return dict(all_eight=round(100 * ok / t, 1), short_of={k: round(100 * v / t, 1) for k, v in lack.most_common()})
+
+
+ten = json.load(open("output/reach_u/inplace_today.json"))["bg"]
+out["boxes"] = {"today": boxes(frame, False), "a_park_near_every_home": boxes(frame, True), "and_a_bus_every_ten_minutes": boxes(ten, True), "the_buses_without_the_park": boxes(ten, False)}
+# one new park could do it: the spot that puts the most people within ten minutes, counting the park that's there
+spots = [(sum(b["pop"] for b in here if min(b["park"], on_foot(b, la, lo)) <= 10), la, lo) for la in np.arange(36.843, 36.857, .0005) for lo in np.arange(-76.224, -76.208, .0005)]
+best = max(spots); out["one_new_park"] = {"people_within_ten_minutes_percent": round(100 * best[0] / sum(b["pop"] for b in here), 1), "lat": round(float(best[1]), 4), "lon": round(float(best[2]), 4),
+                                         "spots_that_do_as_well": sum(s[0] >= best[0] - 1 for s in spots)}
 out["squares_short_only_of_a_park"] = [{k: b[k] for k in ("lat", "lon", "pop", *RULE, "j45")} for b in here if short(b) == ["park"]]
 out["the_house"] = max((b for b in here if short(b) == ["park"]), key=lambda b: b["park"] if b["pop"] > 300 else 0)
 
@@ -84,6 +101,7 @@ W = {"mall": I.walkshed(both), "today": I.walkshed(pop), "centres": I.walkshed(L
 out["walk"] = {"a_supermarket_needs": round(T["grocery"]), "typical_home_today": median(W["today"][ph], pop[ph]), "with_strip_malls_and_centers_filled": median(W["centres"][ph], pop[ph]),
                "and_the_mall_itself_filled": median(W["mall"][ph], pop[ph]), "squares_of_the_mall_the_level_fills": [int((MALL & (L["centres"] - pop > 1)).sum()), int(MALL.sum())],
                "ghent_today": median(W["today"][gh], pop[gh]), "typical_home_in_the_region": median(W["today"][live], pop[live]),
+               "percent_of_poplar_hall_with_enough": {k: round(100 * pop[ph & (W[k] >= T["grocery"])].sum() / pop[ph].sum(), 1) for k in ("today", "centres", "mall")},
                "share_of_the_region_with_enough_for_a_supermarket": round(100 * pop[live & (W["today"] >= T["grocery"])].sum() / pop[live].sum(), 1)}
 
 # children within five minutes along the streets

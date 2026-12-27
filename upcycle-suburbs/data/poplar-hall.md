@@ -2,12 +2,12 @@
 
 The front page follows one neighborhood, Poplar Hall in Norfolk, from the car to the commons. The story's
 counts come from `scripts/poplar_hall.py` (output: `output/poplar_hall.json`), its home count and building dates from Study 1
-(`study-1/leagues.json`), and the two maps from `scripts/poplar_hall_map.py`.
+(`study-1/leagues.json`), and the three maps from `scripts/poplar_hall_map.py`.
 
 ```
 curl -A research-fetch/0.1 "https://data.norfolk.gov/resource/46ui-daq6.json?$limit=5000" -o raw/norfolk_parks_amenities.json
 python3 scripts/poplar_hall.py       # from data/, a few seconds
-python3 scripts/poplar_hall_map.py   # about 25 seconds; writes ../poplar-hall-{today,filled}-{light,dark}.webp
+python3 scripts/poplar_hall_map.py   # about 40 seconds; writes ../poplar-hall-{park,filled,today}-{light,dark}.webp
 ```
 
 ## The week
@@ -22,8 +22,27 @@ a park within 10 on foot, and 25,000 jobs within 45.
 | Norfolk | 12.8 | 19.7 | 42.4 | 43.6 |
 | Hampton Roads | 3.7 | 9.4 | 69.2 | 41.7 |
 
-Count a street you can play in as a park, and 61.0 in Poplar Hall pass. That "if" is ours. Poplar Hall is unusually close:
-most of the region is three or more short, and a play street wouldn't get it there.
+## The boxes
+
+What it would take for the people who live there now, one step at a time (the two tables count the same way):
+
+| | Whole week | Who's left out, and what they're short of |
+|---|---|---|
+| Today | 8.9 | park 63.4, groceries 39.0, library 37.5 |
+| A park within ten minutes of every home | 61.0 | groceries 39.0, library 37.5 |
+| ...and a bus every ten minutes on today's routes | 81.7 | groceries 18.3 (everyone left), library 7.1 |
+
+One new park could do nearly all of the first step. The best spot is at the north end (36.853, -76.220), and four others half
+a street away do as well. It reaches 785 of the 908 buildings that have no park within ten minutes. It's a spot on a map, not
+a lot anyone has picked or offered.
+
+Homes on the shopping centers put enough neighbors for a supermarket within a walk of 68% of Poplar Hall (today, none of it).
+We don't count that as fixing the last 18, because they live on the west side, where the count still falls short.
+
+**Playing in the street isn't one of the boxes.** An earlier draft counted a play street as a park, which got to 61 without
+building one. Jason, 2026-12-27: "'Play in the street' doesn't check the box - it's a goal that requires all the other boxes to
+be checked. It's a recognizable positive organizing image that connects everything else together, so we're not trapped in an
+anti position."
 
 "The house" is one 400 m square at the north end (313 people), and its minutes are measured from the square's center.
 From a particular door they could be a minute or two either way.
@@ -60,6 +79,14 @@ water that a person on foot would have to go around.
 
 The in-place plan's shopping-center level fills 4 of the mall's 30 squares, so the 6,499 is nearly all from the centers
 around it. The third row puts four floors on the whole mall site.
+
+## The street
+
+Vauban, in Freiburg, is the place we found that did the rest and then got the street. The city's [panels](https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf) (figures from about 2013) give 172 cars per
+1,000 residents, everyday shops, a tram, co-op homes among others, and cars kept in shared garages, and say the residential
+streets are "Räume der Begegnung und des weitgehend gefahrlosen Kinderspiels" (places for meeting, and for children to play
+mostly out of danger). Hampton Roads has 791,114 household cars (ACS 2019–23, B25044) among 1,138,775 people: 695 per 1,000.
+The two counts differ a little: ours leaves out company cars.
 
 ## The rest
 

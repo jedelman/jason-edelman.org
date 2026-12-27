@@ -19,8 +19,12 @@ Where a section below says "Page:", it means the file in the repo.
 
 **How the pages are ordered (2026-12-27, Jason: "build salience chains - logical introduction of concepts and interleaving
 explanation with narration to prevent the reader from getting fatigued. Humans don't have the same working memory you
-do!").** The front page follows one neighborhood, Poplar Hall, and turns story and idea by turns: white bands tell what
-happens there, tinted bands give the idea it shows. Each band brings one new idea, uses the same word for it every time, and
+do!").** The front page starts from the picture everything else is for, children playing in the street, and asks what
+has to be true first: the week, the neighbors, the ground. It takes them one at a time through one neighborhood, Poplar Hall,
+and comes back to the street. "'Play in the street' doesn't check the box - it's a goal that requires all the other boxes to be
+checked. It's a recognizable positive organizing image that connects everything else together, so we're not trapped in an anti
+position" (Jason, 2026-12-27). So never count the street as one of the boxes, and lead with what we're for. White bands tell
+what happens in Poplar Hall, tinted bands give the idea it shows. Each band brings one new idea, uses the same word for it every time, and
 hands on to the next. The depth pages run in the same order, each opening on what the page before it left unanswered:
 `reach/` (the whole week), `density/` (enough neighbors), `permission/`, `in-place/`, `unsprawl-hr/`, `precedents/`,
 `small-trust/`. Tables, limits and sources sit behind folds. `what-we-measured/` is the notebook, and
