@@ -43,6 +43,7 @@ export const LESSONS = [
   ['up', '', 'Strike up', 'drop'], ['down', '', 'Strike down', 'crawl'], ['squat', '', 'Get down', 'arch'], ['jump', '', 'Jump up', 'fence'],
 ];
 export const HOW = {
-  leanL: 'Shoulders over, feet where they are.', leanR: 'Shoulders over, feet where they are.', block: 'Sweep an arm across your body.', parry: 'Swipe an arm out to the side.', up: 'Both hands, low to high.',
-  down: 'Both hands, high to low.', squat: 'Squat, and stay there.', jump: 'Stand up fast.', shout: 'Throw both arms back. Out loud, if you can.',
+  leanL: 'Shoulders over, as the ring closes.', leanR: 'Shoulders over, feet where they are.', block: 'Sweep an arm across your body.', parry: 'Swipe an arm out to the side.', up: 'Both hands, low to high.',
+  down: 'Both hands, high to low.', squat: 'Squat, and stay down.', jump: 'Stand up fast.', shout: 'Throw both arms back. Out loud, if you can.',
 };
+export const KEYHOW = { leanL: 'Press the left arrow as the ring closes.', leanR: 'Press the right arrow.', block: 'Press A.', parry: 'Press D.', up: 'Press the up arrow.', down: 'Press the down arrow.', squat: 'Hold S.', jump: 'Let go of S.', shout: 'Press Space.' };

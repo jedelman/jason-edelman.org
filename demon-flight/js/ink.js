@@ -13,10 +13,10 @@ vec3 lay(vec3 P[4],float l){float k=l*3.;return k<1.?mix(P[0],P[1],k):k<2.?mix(P
 void main(){vec2 q=u;float a=px.x/px.y;vec2 d=(u-at)*vec2(a,1.);float r=length(d);float w=ring>0.?exp(-pow((r-ring)*9.,2.)):0.;q-=normalize(d+1e-5)*w*.03/vec2(a,1.);
  float band=step(.988,h(vec2(floor(q.y*64.),floor(t*7.))))*rough;q.x+=band*.005*(1.+hurt*6.);vec3 c=texture2D(m,q).rgb;float l=dot(c,vec3(.3,.59,.11)),ch=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
  vec2 g=gl_FragCoord.xy;float n=h(floor(g/1.5)+floor(t*12.)*7.),line=abs(fract((g.x+g.y*.6)/5.+n2(g/60.)*.8)-.5)*2.;l=smoothstep(.02,.94,l);l+=(line-.5)*.17*(1.-abs(l-.45)*1.4)+(n-.5)*.16*(.4+.6*rough);l+=w*.5;
- l*=1.-.45*smoothstep(.42,.95,length((u-.5)*vec2(1.,.9)));l*=1.-dim*.62;l=clamp(l+flash*.6,0.,1.);float s=l*3.,fl=floor(s);l=(fl+smoothstep(.36,.64,s-fl))/3.;
+ l*=1.-.45*smoothstep(.42,.95,length((u-.5)*vec2(1.,.9)));l*=(1.-dim*.55)*(1.-hurt*.7);l=clamp(l+flash*.6,0.,1.);float s=l*3.,fl=floor(s);l=(fl+smoothstep(.36,.64,s-fl))/3.;
  float edge=r+n2(u*9.+t*.2)*.12;vec3 o=lay(A,l),o2=lay(B,l);o=mix(o,o2,smoothstep(flood,flood-.03,edge));float keep=smoothstep(.2,.32,ch);o=mix(o,c*(1.-dim*.45)*(.9+.2*n),keep);
  if(shine>0.){float k=n2(g/70.+vec2(t*.7,-t*.4))+r*1.5-t*.6;vec3 rb=.5+.5*cos(6.283*(k+vec3(0.,.33,.67)));o=mix(o,o*.45+rb*.75,shine*smoothstep(.25,.9,l)*.75);}
- o=mix(o,1.-o,step(.55,hurt)*.9);gl_FragColor=vec4(o,1.);}`;
+ gl_FragColor=vec4(o,1.);}`;
 
 export class Ink {
   constructor(canvas) {

@@ -12,5 +12,6 @@ export class Band {
   get q() { return this.now ? this.ac.currentTime - this.now.t0 - (this.ac.outputLatency || 0) : 0; } // seconds into the song, as you hear it
   wind(k, slow = 1.2) { this.air.gain.setTargetAtTime(k, this.ac.currentTime, slow / 3); }
   hurt(b) { if (Math.abs(b - this.breath) < .01) return; this.breath = b; this.low.frequency.setTargetAtTime(320 * (20000 / 320) ** Math.max(0, Math.min(1, b)), this.ac.currentTime, .05); } // out of breath: the music goes under water
+  duck(to = .5, secs = .5) { const g = this.music.gain, t = this.ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.8 * to, t, .012); g.setTargetAtTime(.8, t + secs, .18); } // the band steps back so one sound can be heard
   async hit(name, { gain = 1, rate = 1, pan = 0 } = {}) { const b = await this.load('sfx'), [at, len] = SOUNDS[name === 'boom' ? 'hit' : name], s = new AudioBufferSourceNode(this.ac, { buffer: b, playbackRate: name === 'boom' ? .5 : rate }), g = new GainNode(this.ac, { gain: name === 'boom' ? 1.3 : gain }); s.connect(g).connect(new StereoPannerNode(this.ac, { pan })).connect(this.fx); s.start(0, at, len); }
 }

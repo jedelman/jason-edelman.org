@@ -3,7 +3,7 @@
 export const JOINTS = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26]; // nose, shoulders, elbows, wrists, hips, knees (left first)
 export const WORLD = [0, 11, 12, 13, 14, 15, 16, 23, 24];
 export const MOVES = {
-  leanL: 'Lean left', leanR: 'Lean right', block: 'Block', parry: 'Parry', up: 'Strike up', down: 'Strike down', squat: 'Squat', jump: 'Stand up fast', shout: 'Shout',
+  leanL: 'Lean left', leanR: 'Lean right', block: 'Block', parry: 'Parry', up: 'Strike up', down: 'Strike down', squat: 'Get down', jump: 'Jump up', shout: 'Shout',
 };
 // Distances are in torsos (shoulders to hips, standing), so the numbers hold for any body at any distance.
 export const T = { lean: 9.5, leanOff: 5, reach: .5, crossTo: -.08, outTo: .98, strike: .75, vStrike: 2.2, vArm: 1.5, squat: .3, stand: .16, gap: .55, open: .28 };
