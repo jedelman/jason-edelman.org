@@ -234,6 +234,52 @@ article details.nights li { display: grid; grid-template-columns: 4.2rem 1fr; ga
 article details.nights time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); padding-top: 0.15rem; }
 article details.nights li a { justify-self: start; }
 
+/* A chain of story and idea by turns: each step leaves a question, and the next one answers it */
+article figure.cascade ol { list-style: none; display: flex; flex-direction: column; }
+article figure.cascade li { width: 74%; }
+article figure.cascade li.idea { align-self: flex-end; }
+article figure.cascade li p { border: 1px solid var(--border); border-radius: 4px; padding: 0.7rem 0.95rem 0.8rem; font-size: 0.95rem; line-height: 1.5; }
+article figure.cascade li.idea p { background: var(--surface); border-color: var(--accent-dim); color: oklch(94% 0.008 145); }
+article figure.cascade b { display: block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 400; color: var(--muted); }
+article figure.cascade li.idea b { color: var(--accent); }
+article figure.cascade i { display: block; padding: 0.55rem 0.95rem 0.6rem; font-size: 0.95rem; line-height: 1.4; color: var(--link); text-align: right; }
+article figure.cascade li.idea i { text-align: left; }
+
+/* Something to use, kept folded */
+article details.fold { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0.7rem 0; }
+article details.fold summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.78rem; color: var(--link); }
+article details.fold summary:hover { color: var(--link-hover); }
+article details.fold p { margin-top: 0.8rem; font-size: 0.95rem; }
+article details.fold ol { margin: 0.5rem 0 0.3rem 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.95rem; line-height: 1.5; }
+
+/* Rings of light: many places looking a short way, then few places looking a long way */
+article figure.rings svg { display: block; width: 100%; height: auto; }
+article figure.rings path { stroke: oklch(74% 0.09 70); stroke-width: 0.8; fill: none; }
+article figure.rings circle { fill: oklch(92% 0.05 80); }
+article figure.rings .key { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; max-width: none; text-align: center; font-size: 0.9rem; line-height: 1.35; }
+
+/* Streets at night: a lamp wherever the page says a thing again (salience-radiance/lamps.js) */
+article figure.lamps .night { position: relative; display: none; }
+article figure.lamps.live .night { display: block; }
+article figure.lamps.live img { display: none; }
+article figure.lamps:not(.live) .say, article figure.lamps:not(.live) .do { display: none; }
+article figure.lamps canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+article figure.lamps ol { list-style: none; position: relative; }
+article figure.lamps li p, article figure.lamps .head, article figure.lamps .foot { position: relative; max-width: none; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+article figure.lamps li p { padding: 0.75rem 0 0.35rem; font-size: 0.95rem; line-height: 1.35; }
+article figure.lamps .name { font-weight: 400; color: oklch(92% 0.010 145); }
+article figure.lamps .gap { font-family: var(--font-mono); font-size: 0.75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+article figure.lamps .head, article figure.lamps .foot { font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+article figure.lamps .foot { padding-top: 0.4rem; }
+article figure.lamps .road { position: relative; height: 3rem; cursor: pointer; }
+article figure.lamps .road i { position: absolute; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: oklch(97% 0.045 90); }
+article figure.lamps .road i.mine { background: oklch(96% 0.07 150); }
+article figure.lamps .say { min-height: 3.2em; margin-top: 0.8rem; font-size: 0.95rem; line-height: 1.6; }
+article figure.lamps .do { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+article figure.lamps button { min-height: 44px; padding: 0 1rem; font-family: var(--font-body); font-size: 0.95rem; color: var(--text); background: var(--surface); border: 1px solid var(--accent-dim); border-radius: 4px; cursor: pointer; }
+article figure.lamps button:hover { color: var(--link-hover); border-color: var(--link); }
+article figure.lamps button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 480px) {
   html { font-size: 16px; }

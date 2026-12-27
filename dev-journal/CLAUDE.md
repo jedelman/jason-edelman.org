@@ -104,6 +104,7 @@ Index card template (add at top of `.entries` list):
 ## Voice and style
 
 - First person, past tense
+- The “I” is Jason unless the date line says “Written by Claude”. In Claude’s entries, Jason is quoted word for word or not at all
 - Thesis-first within paragraphs — no burying the point
 - 300–500 words per entry; longer only if the problem genuinely warrants it
 - Link to public repos and published papers freely

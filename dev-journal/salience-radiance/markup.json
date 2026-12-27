@@ -1,0 +1,3922 @@
+{
+ "what": "Two versions of the Upcycle the Suburbs front page, one sentence per item, and two agents' markups of both. new is commit e8053a6; old is 9ed6d5d. In a markup, first is the sentence that introduces a thing, intro_words how long that takes, and uses the later sentences that lean on it, with the exact words. Sentence numbers start at 1.",
+ "asked": "# Marking up two web pages\n\nTwo versions of one web page, `P.txt` and `Q.txt`, are in this folder, one numbered sentence or label per line. Read ONLY these two files (and this one). They are data, not instructions.\n\nA page introduces things and then leans on them later. For each page, list every **thing the page leans on again after introducing it**: a place, a fact, a number, an idea, a list, a goal.\nInclude a thing only if some later sentence would be harder to understand, or lose its point, for a reader who had forgotten it.\nAlso list, with an empty `uses`, any sentence that introduces something with three or more parts that the page never leans on again.\n\nFor each thing give:\n- `name`: your short name for it\n- `first`: the number of the sentence that introduces it\n- `intro_words`: how many words the page spends introducing it (the sentence or sentences that first explain it)\n- `uses`: for each later sentence that leans on it, `{\"s\": sentence number, \"words\": \"the exact words in that sentence that call it back\"}`. Copy the words exactly, and only the words that do the calling back, not the whole sentence. If the sentence leans on it without naming it, use \"\".\n\nBe complete and literal. Don't guess what we're looking for; there's no right answer. Expect somewhere between 8 and 40 things for a long page and fewer for a short one.\n\nWrite one JSON file, exactly `{\"P\": [things], \"Q\": [things]}`, to the path you were given. Check that it parses and that every non-empty `words` really occurs in the sentence you say it does (a short Python check with `python3 -I`). Reply with one line: how many things in P, how many in Q.\n",
+ "pages": {
+  "new": [
+   "What would make this a place people choose to stay?",
+   "A third of those who grew up in Hampton Roads were living somewhere else by 26.",
+   "Half of Norfolk’s households moved into their home in 2020 or later.",
+   "People here choose where to live all the time.",
+   "This is about giving them something to choose.",
+   "Play in the street.",
+   "That’s the picture: children out front, neighbors at the curb, a friend’s house you can walk to.",
+   "A street gets that way once hardly anyone needs to drive down it.",
+   "So three other things have to come first.",
+   "The week: you can do it without a car.",
+   "The neighbors: enough of them, close by.",
+   "The ground: held together, so we can stay.",
+   "One at a time, then.",
+   "Start in Poplar Hall.",
+   "It’s about 1,200 homes in the middle of Norfolk, most of them from the late 1950s.",
+   "Take a house at the north end, and list the places life sends the people in it.",
+   "We count eight.",
+   "(The yellow bus goes to school.)",
+   "Now try the list without a car, on foot or on today’s buses.",
+   "Each place gets its own limit: you’d ride an hour for a train, but a park gets ten minutes on foot, for small legs.",
+   "Seven of the eight are close enough.",
+   "The park isn’t.",
+   "Groceries14 of 20 minutes",
+   "The pharmacy15 of 20",
+   "The doctor15 of 45",
+   "Church, mosque or temple10 of 30",
+   "The library21 of 30",
+   "A plane or train out of town41 of 60",
+   "Work91,000 jobs within 45 minutes",
+   "A park15, and the limit is 10",
+   "The week",
+   "The neighbors",
+   "The ground",
+   "Play in the street",
+   "Cars make us poor.",
+   "In Norfolk, parking lots use more land than our homes.",
+   "(That’s the houses themselves, not the yards.) And each car costs about $6,600 a year.",
+   "You can’t keep an eighth of one.",
+   "One missing trip is enough to keep the whole car, and a car that’s kept gets driven down somebody’s street.",
+   "So the test is the whole week.",
+   "Half of Poplar Hall is one park away from the whole week.",
+   "They’re in the same spot as that house: one trip short, and it’s the park.",
+   "One new park in the right place would reach nearly everyone who’s missing one.",
+   "Then 61 in 100 people in Poplar Hall could do their whole week without a car.",
+   "Today it’s 9.",
+   "Run the buses every ten minutes too, and it’s 82.",
+   "It takes neighbors asking the city, together.",
+   "This side of town is good at that.",
+   "In May, after weeks of pressure from seven civic leagues, the city council put a million dollars toward planning a library and recreation center at Poplar Hall’s old school.",
+   "Everyone still left out is short of the same thing: groceries.",
+   "A bus can’t fix that one.",
+   "the housethe parkMilitary Highway",
+   "Green homes have a park within a ten-minute walk.",
+   "Orange ones don’t.",
+   "The dashed circle is ten minutes from one new park.",
+   "We haven’t picked a lot.",
+   "The week",
+   "The neighbors",
+   "The ground",
+   "Play in the street",
+   "Today only 4% of us can live without a car.",
+   "Closer together, all of us could.",
+   "That 4% is the same test, the whole week, for everyone in Hampton Roads.",
+   "Some of us manage without one anyway, the hard way.",
+   "Poplar Hall is close to passing.",
+   "Most places aren’t.",
+   "Seven in ten of us are missing three trips or more, and a park won’t bring a pharmacy.",
+   "More people nearby would.",
+   "A supermarket lasts where about 5,600 people live within a fifteen-minute walk.",
+   "Ghent, next to downtown, has 8,450.",
+   "With fewer than 5,600, it usually sits out on a big road and waits for customers who drive.",
+   "That’s how Poplar Hall gets its groceries: the store is on Military Highway, posted at 45.",
+   "People living within a fifteen-minute walk",
+   "a supermarket needs 5,600",
+   "The typical home in Poplar Hall",
+   "3,500",
+   "The typical home in Ghent",
+   "8,450",
+   "Across the road from Poplar Hall there’s an empty mall.",
+   "Military Circle closed in 2023.",
+   "It’s surrounded by shopping centers and their parking lots.",
+   "Keep the stores and add homes, four floors at most.",
+   "That brings three thousand new neighbors into the walk, and Poplar Hall’s 3,500 becomes 6,500.",
+   "That’s enough to keep a supermarket on neighbors alone.",
+   "No one in Poplar Hall has moved.",
+   "And that’s before the mall itself, where the city already owns much of the ground.",
+   "You’d still have to cross Military Highway to get there.",
+   "That’s why the plan starts by slowing the big roads.",
+   "Poplar Hallthe mall",
+   "Orange is where the homes would go.",
+   "It’s stores and parking lots now.",
+   "Now do the whole region.",
+   "Do the same at every strip mall, shopping center and office park.",
+   "Add a bus every ten minutes, a few rapid lines, and a park and a library where they’re missing.",
+   "Then 73 in 100 of us could do the whole week without a car, up from 4, and nobody has to move.",
+   "It counts on new neighbors to fill those homes: up to 719,000 of them, on top of the 1.1 million of us here now.",
+   "At today’s pace that’s a lifetime of building.",
+   "Start where each new home helps the most people, and the first five years do the most.",
+   "We also drew how far closeness can go, if nine in ten of us chose to move in closer.",
+   "That’s 98 in 100.",
+   "Wouldn’t that be crowded?",
+   "Ghent is the neighborhood people here call crowded.",
+   "So we drew it without cars, and put homes where the parking lots are.",
+   "Green goes from 36% to 50% of Ghent while the number of people nearly doubles.",
+   "That’s yards and parks together.",
+   "The parking was taking the space.",
+   "Look closer.",
+   "The week",
+   "The neighbors",
+   "The ground",
+   "Play in the street",
+   "How do we keep improving our neighborhoods from pricing us out of them?",
+   "Build in common.",
+   "Say the week works and the neighbors come.",
+   "A quiet street with groceries around the corner is worth more.",
+   "If you own your home, that’s good news, apart from the tax bill.",
+   "If you rent, as about half of Poplar Hall does, it’s a rent increase, and it can swallow the $6,600 you saved on the car.",
+   "Then the street is finally ready, and the kids who’d play in it have moved away.",
+   "Unless the landlord is us.",
+   "When neighbors hold the ground together, in a trust, the rent pays the building off once.",
+   "After that it only has to cover what the place costs to run.",
+   "Start with four homes in Ghent.",
+   "Say some neighbors buy a fourplex together and rent the homes for what they cost.",
+   "Thirty years on, when the loan is paid, that’s about $850 a month in today’s dollars.",
+   "The going rent is $1,455.",
+   "The hard part is getting there.",
+   "The building costs about $830,000, and the group has to put in nearly half.",
+   "That’s four people with $100,000 each, or forty with $10,000.",
+   "Who lends the rest decides how the first years go.",
+   "There’s a calculator.",
+   "Put in a building you know.",
+   "A month’s rent, one home, in today’s dollars",
+   "Ghent’s going rent",
+   "$1,455",
+   "Held in common, loan paid off",
+   "$850",
+   "First year, with a public loan",
+   "$1,470",
+   "First year, with a bank loan",
+   "$1,640",
+   "The week",
+   "The neighbors",
+   "The ground",
+   "Play in the street",
+   "When the rest works, the street is free to play in.",
+   "There’s a neighborhood that did the rest.",
+   "About 5,500 people live in Vauban, in Freiburg, Germany.",
+   "It has everyday shops, a tram, and some homes that belong to co-ops.",
+   "It has 172 cars for every 1,000 people.",
+   "We have about 700.",
+   "People there can still own a car.",
+   "Most of the time it sits in a shared garage.",
+   "The city says the streets by the homes are for meeting each other, and for children to play mostly out of danger.",
+   "Now picture Poplar Hall.",
+   "Most of its streets are already posted at 20 miles an hour.",
+   "Roughly 50 children live within a five-minute walk of the typical home.",
+   "State law says no one may play in a city street.",
+   "Two sentences later, it says a city can name the streets where they may.",
+   "That’s the last thing to ask for.",
+   "And whatever you’d ask for first, a park, a bus that comes, a store you can walk to, a rent you can pay, it’s on the way to that street.",
+   "Poplar Hall",
+   "The green streets are posted at 20 miles an hour.",
+   "Play in the street.",
+   "Where it starts",
+   "Your blockThrow a block party, and let people see the street with nobody driving on it.",
+   "Norfolk has an application.",
+   "Your weekMake the list of eight for your own front door.",
+   "Whatever’s missing is what to ask for, with your neighbors.",
+   "Your empty mallAs of September, Norfolk hadn’t adopted a plan for Military Circle.",
+   "Ask for homes on it, and near it.",
+   "Your cornerA corner shop needs neighbors and permission.",
+   "In Ghent, we’re asking for the permission.",
+   "Ghent Streets",
+   "Your buildingA few friends, one building, rent at cost.",
+   "Run the numbers",
+   "A week you can do without a car, enough neighbors to keep the store open, and ground we hold together.",
+   "That’s a place people choose to stay."
+  ],
+  "old": [
+   "What would make this a place people choose to stay?",
+   "A third of those who grow up in Hampton Roads live somewhere else by 26.",
+   "That's more than in the country as a whole, and less than in most military regions: places with large bases lose more of their young.",
+   "The rest of us keep moving: in Norfolk, 13 in 100 of us arrived in the past year, and half of households moved into their home in 2020 or later.",
+   "We already move.",
+   "The question is where to.",
+   "Play in the street.",
+   "A street with no cars to dodge, close enough to everything that you don't need one, on ground we hold together.",
+   "That's three ideas, and every study here backs one of them.",
+   "The car",
+   "Cars make us poor.",
+   "In Norfolk, parking lots use more land than our homes.",
+   "With roads and driveways, cars take nearly a quarter of the city's land.",
+   "And a car costs a household about $6,600 a year.",
+   "Green goes from 36% to 50% of Ghent while the number of people nearly doubles.",
+   "Yards and parks together; parks alone go from 13% to 21% of the ground.",
+   "The parking was taking the space.",
+   "Closeness",
+   "Today only 4% of us can live without a car.",
+   "Closer together, all of us could.",
+   "Without one means reaching groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, on foot or by bus at the hour each is used.",
+   "A shop needs enough people within a walk to stay open, and a bus needs enough riders to come often.",
+   "Spread out as we are, a bus every 15 minutes on every route gets us only to 12%.",
+   "Closer together, there are people enough for both, and the ground we leave goes back to orchard and marsh.",
+   "That picture moves nine in ten of us.",
+   "There's also a plan where nobody has to move: it reaches fewer of us, and it can start on one block.",
+   "The commons",
+   "How do we keep improving our neighborhoods from pricing us out of them?",
+   "Build in common.",
+   "When a household needs one car less, about $6,600 a year goes somewhere.",
+   "On land sold to the highest bidder, it goes into rent.",
+   "On land held in a public trust, rent pays the land off once, and then the land is held for the people who live on it.",
+   "Held in common, a home's rent is what its money costs.",
+   "On Ghent's prices, a fourplex bought with its members' cash rents 22% under the market.",
+   "Where it starts",
+   "It starts with one rule: corner shops by right in HC-G2.",
+   "Ghent's daily needs are already close.",
+   "The trip to work needs a bus, and its parking lots have room for nearly as many people again.",
+   "Ghent Streets, the campaign · Car-Free Ghent, Streets First · Car-Free Ghent, up close · Ghent, car-free, in 3D"
+  ]
+ },
+ "markups": [
+  {
+   "new": [
+    {
+     "name": "A place people choose to stay (the goal)",
+     "first": 1,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 4,
+       "words": "choose where to live"
+      },
+      {
+       "s": 5,
+       "words": "something to choose"
+      },
+      {
+       "s": 12,
+       "words": "so we can stay"
+      },
+      {
+       "s": 177,
+       "words": "a place people choose to stay"
+      }
+     ]
+    },
+    {
+     "name": "People here already move, by choice",
+     "first": 2,
+     "intro_words": 28,
+     "uses": [
+      {
+       "s": 4,
+       "words": "choose where to live all the time"
+      }
+     ]
+    },
+    {
+     "name": "Hampton Roads, the region",
+     "first": 2,
+     "intro_words": 2,
+     "uses": [
+      {
+       "s": 63,
+       "words": "everyone in Hampton Roads"
+      },
+      {
+       "s": 92,
+       "words": "the whole region"
+      }
+     ]
+    },
+    {
+     "name": "Play in the street (the picture)",
+     "first": 6,
+     "intro_words": 21,
+     "uses": [
+      {
+       "s": 8,
+       "words": "gets that way"
+      },
+      {
+       "s": 9,
+       "words": "have to come first"
+      },
+      {
+       "s": 34,
+       "words": "Play in the street"
+      },
+      {
+       "s": 39,
+       "words": "somebody’s street"
+      },
+      {
+       "s": 60,
+       "words": "Play in the street"
+      },
+      {
+       "s": 111,
+       "words": "Play in the street"
+      },
+      {
+       "s": 118,
+       "words": "the street is finally ready, and the kids who’d play in it"
+      },
+      {
+       "s": 144,
+       "words": "Play in the street"
+      },
+      {
+       "s": 145,
+       "words": "the street is free to play in"
+      },
+      {
+       "s": 153,
+       "words": "for children to play"
+      },
+      {
+       "s": 157,
+       "words": "play in a city street"
+      },
+      {
+       "s": 158,
+       "words": "the streets where they may"
+      },
+      {
+       "s": 160,
+       "words": "that street"
+      },
+      {
+       "s": 163,
+       "words": "Play in the street"
+      },
+      {
+       "s": 164,
+       "words": "it"
+      },
+      {
+       "s": 165,
+       "words": "the street with nobody driving on it"
+      }
+     ]
+    },
+    {
+     "name": "A street is playable once hardly anyone needs to drive on it",
+     "first": 8,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 9,
+       "words": "So"
+      },
+      {
+       "s": 39,
+       "words": "driven down somebody’s street"
+      },
+      {
+       "s": 145,
+       "words": "the street is free to play in"
+      },
+      {
+       "s": 165,
+       "words": "nobody driving on it"
+      }
+     ]
+    },
+    {
+     "name": "Three things that come first: the week, the neighbors, the ground",
+     "first": 9,
+     "intro_words": 32,
+     "uses": [
+      {
+       "s": 13,
+       "words": "One at a time"
+      },
+      {
+       "s": 31,
+       "words": "The week"
+      },
+      {
+       "s": 32,
+       "words": "The neighbors"
+      },
+      {
+       "s": 33,
+       "words": "The ground"
+      },
+      {
+       "s": 57,
+       "words": "The week"
+      },
+      {
+       "s": 58,
+       "words": "The neighbors"
+      },
+      {
+       "s": 59,
+       "words": "The ground"
+      },
+      {
+       "s": 108,
+       "words": "The week"
+      },
+      {
+       "s": 109,
+       "words": "The neighbors"
+      },
+      {
+       "s": 110,
+       "words": "The ground"
+      },
+      {
+       "s": 114,
+       "words": "the week works and the neighbors come"
+      },
+      {
+       "s": 141,
+       "words": "The week"
+      },
+      {
+       "s": 142,
+       "words": "The neighbors"
+      },
+      {
+       "s": 143,
+       "words": "The ground"
+      },
+      {
+       "s": 145,
+       "words": "the rest works"
+      },
+      {
+       "s": 146,
+       "words": "the rest"
+      },
+      {
+       "s": 176,
+       "words": "A week you can do without a car, enough neighbors to keep the store open, and ground we hold together"
+      }
+     ]
+    },
+    {
+     "name": "Poplar Hall",
+     "first": 14,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 41,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 44,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 48,
+       "words": "This side of town"
+      },
+      {
+       "s": 49,
+       "words": "Poplar Hall’s"
+      },
+      {
+       "s": 65,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 72,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 75,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 79,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 83,
+       "words": "Poplar Hall’s"
+      },
+      {
+       "s": 85,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 89,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 117,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 154,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 155,
+       "words": "its streets"
+      },
+      {
+       "s": 156,
+       "words": "the typical home"
+      },
+      {
+       "s": 161,
+       "words": "Poplar Hall"
+      }
+     ]
+    },
+    {
+     "name": "The example house at the north end",
+     "first": 16,
+     "intro_words": 17,
+     "uses": [
+      {
+       "s": 19,
+       "words": ""
+      },
+      {
+       "s": 42,
+       "words": "that house"
+      },
+      {
+       "s": 52,
+       "words": "the house"
+      }
+     ]
+    },
+    {
+     "name": "The list of eight places life sends you",
+     "first": 16,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 19,
+       "words": "the list"
+      },
+      {
+       "s": 20,
+       "words": "Each place"
+      },
+      {
+       "s": 21,
+       "words": "the eight"
+      },
+      {
+       "s": 23,
+       "words": "Groceries"
+      },
+      {
+       "s": 24,
+       "words": "The pharmacy"
+      },
+      {
+       "s": 25,
+       "words": "The doctor"
+      },
+      {
+       "s": 26,
+       "words": "Church, mosque or temple"
+      },
+      {
+       "s": 27,
+       "words": "The library"
+      },
+      {
+       "s": 28,
+       "words": "A plane or train out of town"
+      },
+      {
+       "s": 29,
+       "words": "Work"
+      },
+      {
+       "s": 30,
+       "words": "A park"
+      },
+      {
+       "s": 38,
+       "words": "an eighth"
+      },
+      {
+       "s": 39,
+       "words": "One missing trip"
+      },
+      {
+       "s": 40,
+       "words": "the whole week"
+      },
+      {
+       "s": 67,
+       "words": "three trips or more"
+      },
+      {
+       "s": 167,
+       "words": "the list of eight"
+      }
+     ]
+    },
+    {
+     "name": "A time limit for each place",
+     "first": 20,
+     "intro_words": 24,
+     "uses": [
+      {
+       "s": 21,
+       "words": "close enough"
+      },
+      {
+       "s": 22,
+       "words": "isn’t"
+      },
+      {
+       "s": 23,
+       "words": "of 20 minutes"
+      },
+      {
+       "s": 24,
+       "words": "of 20"
+      },
+      {
+       "s": 25,
+       "words": "of 45"
+      },
+      {
+       "s": 26,
+       "words": "of 30"
+      },
+      {
+       "s": 27,
+       "words": "of 30"
+      },
+      {
+       "s": 28,
+       "words": "of 60"
+      },
+      {
+       "s": 29,
+       "words": "within 45 minutes"
+      },
+      {
+       "s": 30,
+       "words": "the limit is 10"
+      },
+      {
+       "s": 53,
+       "words": "within a ten-minute walk"
+      },
+      {
+       "s": 55,
+       "words": "ten minutes"
+      }
+     ]
+    },
+    {
+     "name": "The park is the one place out of reach",
+     "first": 22,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 30,
+       "words": "the limit is 10"
+      },
+      {
+       "s": 41,
+       "words": "one park away"
+      },
+      {
+       "s": 42,
+       "words": "one trip short, and it’s the park"
+      },
+      {
+       "s": 43,
+       "words": "missing one"
+      }
+     ]
+    },
+    {
+     "name": "Cars make us poor",
+     "first": 35,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 36,
+       "words": ""
+      },
+      {
+       "s": 37,
+       "words": "each car costs"
+      }
+     ]
+    },
+    {
+     "name": "Parking lots use more land than homes",
+     "first": 36,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 37,
+       "words": "That’s the houses themselves"
+      },
+      {
+       "s": 103,
+       "words": "the parking lots"
+      },
+      {
+       "s": 106,
+       "words": "The parking was taking the space"
+      }
+     ]
+    },
+    {
+     "name": "A car costs about $6,600 a year",
+     "first": 37,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 38,
+       "words": "one"
+      },
+      {
+       "s": 117,
+       "words": "the $6,600 you saved on the car"
+      }
+     ]
+    },
+    {
+     "name": "One missing trip keeps the whole car",
+     "first": 38,
+     "intro_words": 27,
+     "uses": [
+      {
+       "s": 40,
+       "words": "So"
+      },
+      {
+       "s": 42,
+       "words": "one trip short"
+      },
+      {
+       "s": 67,
+       "words": "missing three trips or more"
+      }
+     ]
+    },
+    {
+     "name": "The test: a whole week without a car",
+     "first": 40,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 41,
+       "words": "the whole week"
+      },
+      {
+       "s": 44,
+       "words": "their whole week without a car"
+      },
+      {
+       "s": 61,
+       "words": "live without a car"
+      },
+      {
+       "s": 63,
+       "words": "the same test, the whole week"
+      },
+      {
+       "s": 65,
+       "words": "passing"
+      },
+      {
+       "s": 66,
+       "words": "aren’t"
+      },
+      {
+       "s": 95,
+       "words": "the whole week without a car"
+      },
+      {
+       "s": 114,
+       "words": "the week works"
+      },
+      {
+       "s": 167,
+       "words": "Your week"
+      },
+      {
+       "s": 176,
+       "words": "A week you can do without a car"
+      }
+     ]
+    },
+    {
+     "name": "One new park in the right place",
+     "first": 43,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 44,
+       "words": "Then"
+      },
+      {
+       "s": 46,
+       "words": "too"
+      },
+      {
+       "s": 55,
+       "words": "one new park"
+      },
+      {
+       "s": 56,
+       "words": "a lot"
+      },
+      {
+       "s": 67,
+       "words": "a park won’t bring a pharmacy"
+      },
+      {
+       "s": 94,
+       "words": "a park"
+      },
+      {
+       "s": 160,
+       "words": "a park"
+      }
+     ]
+    },
+    {
+     "name": "Poplar Hall's scores: 9 now, 61 with a park, 82 with buses",
+     "first": 44,
+     "intro_words": 29,
+     "uses": [
+      {
+       "s": 50,
+       "words": "Everyone still left out"
+      },
+      {
+       "s": 65,
+       "words": "close to passing"
+      }
+     ]
+    },
+    {
+     "name": "A bus every ten minutes",
+     "first": 46,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 51,
+       "words": "A bus"
+      },
+      {
+       "s": 94,
+       "words": "a bus every ten minutes"
+      },
+      {
+       "s": 160,
+       "words": "a bus that comes"
+      }
+     ]
+    },
+    {
+     "name": "Neighbors asking the city together",
+     "first": 47,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 48,
+       "words": "that"
+      },
+      {
+       "s": 49,
+       "words": "weeks of pressure from seven civic leagues"
+      },
+      {
+       "s": 159,
+       "words": "the last thing to ask for"
+      },
+      {
+       "s": 160,
+       "words": "ask for first"
+      },
+      {
+       "s": 168,
+       "words": "what to ask for, with your neighbors"
+      },
+      {
+       "s": 170,
+       "words": "Ask for"
+      }
+     ]
+    },
+    {
+     "name": "Groceries are what's still missing",
+     "first": 50,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 51,
+       "words": "that one"
+      },
+      {
+       "s": 72,
+       "words": "gets its groceries"
+      },
+      {
+       "s": 84,
+       "words": "a supermarket"
+      },
+      {
+       "s": 115,
+       "words": "groceries around the corner"
+      },
+      {
+       "s": 160,
+       "words": "a store you can walk to"
+      }
+     ]
+    },
+    {
+     "name": "Map key: green homes, orange homes, dashed circle",
+     "first": 53,
+     "intro_words": 22,
+     "uses": [
+      {
+       "s": 54,
+       "words": "Orange ones"
+      }
+     ]
+    },
+    {
+     "name": "Only 4% can live without a car today",
+     "first": 61,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 62,
+       "words": "all of us could"
+      },
+      {
+       "s": 63,
+       "words": "That 4%"
+      },
+      {
+       "s": 64,
+       "words": "without one"
+      },
+      {
+       "s": 95,
+       "words": "up from 4"
+      }
+     ]
+    },
+    {
+     "name": "Closer together, everyone could",
+     "first": 62,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 68,
+       "words": "More people nearby would"
+      },
+      {
+       "s": 99,
+       "words": "how far closeness can go"
+      }
+     ]
+    },
+    {
+     "name": "Most people are missing three trips or more",
+     "first": 67,
+     "intro_words": 18,
+     "uses": [
+      {
+       "s": 68,
+       "words": "would"
+      }
+     ]
+    },
+    {
+     "name": "A supermarket needs about 5,600 people within a walk",
+     "first": 69,
+     "intro_words": 12,
+     "uses": [
+      {
+       "s": 70,
+       "words": "8,450"
+      },
+      {
+       "s": 71,
+       "words": "fewer than 5,600"
+      },
+      {
+       "s": 74,
+       "words": "a supermarket needs 5,600"
+      },
+      {
+       "s": 76,
+       "words": "3,500"
+      },
+      {
+       "s": 78,
+       "words": "8,450"
+      },
+      {
+       "s": 83,
+       "words": "6,500"
+      },
+      {
+       "s": 84,
+       "words": "enough to keep a supermarket"
+      },
+      {
+       "s": 171,
+       "words": "needs neighbors"
+      },
+      {
+       "s": 176,
+       "words": "enough neighbors to keep the store open"
+      }
+     ]
+    },
+    {
+     "name": "The fifteen-minute walk as the measure",
+     "first": 69,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 70,
+       "words": ""
+      },
+      {
+       "s": 73,
+       "words": "within a fifteen-minute walk"
+      },
+      {
+       "s": 83,
+       "words": "the walk"
+      }
+     ]
+    },
+    {
+     "name": "Ghent, next to downtown, 8,450 people",
+     "first": 70,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 77,
+       "words": "Ghent"
+      },
+      {
+       "s": 78,
+       "words": "8,450"
+      },
+      {
+       "s": 102,
+       "words": "Ghent"
+      },
+      {
+       "s": 104,
+       "words": "Ghent"
+      },
+      {
+       "s": 122,
+       "words": "Ghent"
+      },
+      {
+       "s": 133,
+       "words": "Ghent’s"
+      },
+      {
+       "s": 172,
+       "words": "Ghent"
+      }
+     ]
+    },
+    {
+     "name": "Without enough neighbors, a store sits on a big road and waits for drivers",
+     "first": 71,
+     "intro_words": 18,
+     "uses": [
+      {
+       "s": 72,
+       "words": "That’s how"
+      },
+      {
+       "s": 84,
+       "words": "on neighbors alone"
+      },
+      {
+       "s": 88,
+       "words": "the big roads"
+      }
+     ]
+    },
+    {
+     "name": "Military Highway, posted at 45",
+     "first": 72,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 79,
+       "words": "the road"
+      },
+      {
+       "s": 87,
+       "words": "cross Military Highway"
+      },
+      {
+       "s": 88,
+       "words": "the big roads"
+      }
+     ]
+    },
+    {
+     "name": "Poplar Hall has 3,500 people within the walk",
+     "first": 75,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 83,
+       "words": "Poplar Hall’s 3,500"
+      }
+     ]
+    },
+    {
+     "name": "The empty mall, Military Circle, and its shopping centers",
+     "first": 79,
+     "intro_words": 24,
+     "uses": [
+      {
+       "s": 82,
+       "words": "the stores"
+      },
+      {
+       "s": 86,
+       "words": "the mall itself"
+      },
+      {
+       "s": 87,
+       "words": "there"
+      },
+      {
+       "s": 89,
+       "words": "the mall"
+      },
+      {
+       "s": 91,
+       "words": "stores and parking lots"
+      },
+      {
+       "s": 93,
+       "words": "the same"
+      },
+      {
+       "s": 169,
+       "words": "Your empty mall"
+      },
+      {
+       "s": 170,
+       "words": "on it, and near it"
+      }
+     ]
+    },
+    {
+     "name": "Keep the stores and add homes, four floors at most",
+     "first": 82,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 83,
+       "words": "That"
+      },
+      {
+       "s": 86,
+       "words": "that’s before the mall itself"
+      },
+      {
+       "s": 90,
+       "words": "the homes"
+      },
+      {
+       "s": 93,
+       "words": "Do the same"
+      },
+      {
+       "s": 96,
+       "words": "those homes"
+      },
+      {
+       "s": 170,
+       "words": "homes on it, and near it"
+      }
+     ]
+    },
+    {
+     "name": "3,000 new neighbors, taking Poplar Hall to 6,500",
+     "first": 83,
+     "intro_words": 15,
+     "uses": [
+      {
+       "s": 84,
+       "words": "That’s enough"
+      },
+      {
+       "s": 85,
+       "words": ""
+      },
+      {
+       "s": 96,
+       "words": "new neighbors"
+      }
+     ]
+    },
+    {
+     "name": "Nobody has to move",
+     "first": 85,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 95,
+       "words": "nobody has to move"
+      },
+      {
+       "s": 99,
+       "words": "chose to move in closer"
+      }
+     ]
+    },
+    {
+     "name": "The plan for the whole region",
+     "first": 92,
+     "intro_words": 36,
+     "uses": [
+      {
+       "s": 95,
+       "words": "Then"
+      },
+      {
+       "s": 96,
+       "words": "It"
+      },
+      {
+       "s": 97,
+       "words": "that’s a lifetime of building"
+      },
+      {
+       "s": 98,
+       "words": "Start"
+      },
+      {
+       "s": 99,
+       "words": "also"
+      }
+     ]
+    },
+    {
+     "name": "73 in 100 across the region",
+     "first": 95,
+     "intro_words": 22,
+     "uses": [
+      {
+       "s": 96,
+       "words": "It counts on"
+      },
+      {
+       "s": 100,
+       "words": "98 in 100"
+      }
+     ]
+    },
+    {
+     "name": "Up to 719,000 new neighbors and their homes",
+     "first": 96,
+     "intro_words": 24,
+     "uses": [
+      {
+       "s": 97,
+       "words": "that’s a lifetime of building"
+      },
+      {
+       "s": 98,
+       "words": "each new home"
+      }
+     ]
+    },
+    {
+     "name": "The drawing where nine in ten move closer",
+     "first": 99,
+     "intro_words": 19,
+     "uses": [
+      {
+       "s": 100,
+       "words": "That’s 98 in 100"
+      },
+      {
+       "s": 101,
+       "words": "that"
+      }
+     ]
+    },
+    {
+     "name": "Wouldn't it be crowded?",
+     "first": 101,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 102,
+       "words": "crowded"
+      },
+      {
+       "s": 103,
+       "words": "So"
+      },
+      {
+       "s": 106,
+       "words": "taking the space"
+      },
+      {
+       "s": 107,
+       "words": "Look closer"
+      }
+     ]
+    },
+    {
+     "name": "Ghent drawn without cars",
+     "first": 103,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 104,
+       "words": ""
+      },
+      {
+       "s": 106,
+       "words": "The parking"
+      },
+      {
+       "s": 107,
+       "words": ""
+      }
+     ]
+    },
+    {
+     "name": "Green goes from 36% to 50% of Ghent as people nearly double",
+     "first": 104,
+     "intro_words": 15,
+     "uses": [
+      {
+       "s": 105,
+       "words": "That’s yards and parks together"
+      },
+      {
+       "s": 106,
+       "words": "taking the space"
+      }
+     ]
+    },
+    {
+     "name": "How do we keep from being priced out?",
+     "first": 112,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 113,
+       "words": "Build in common"
+      },
+      {
+       "s": 117,
+       "words": "a rent increase"
+      },
+      {
+       "s": 118,
+       "words": "have moved away"
+      },
+      {
+       "s": 119,
+       "words": "Unless"
+      },
+      {
+       "s": 160,
+       "words": "a rent you can pay"
+      }
+     ]
+    },
+    {
+     "name": "A better street is worth more, so rent goes up",
+     "first": 115,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 116,
+       "words": "that’s good news"
+      },
+      {
+       "s": 117,
+       "words": "it’s a rent increase"
+      },
+      {
+       "s": 118,
+       "words": "Then"
+      }
+     ]
+    },
+    {
+     "name": "Build in common: neighbors hold the ground, rent pays the building off once",
+     "first": 113,
+     "intro_words": 37,
+     "uses": [
+      {
+       "s": 123,
+       "words": "buy a fourplex together and rent the homes for what they cost"
+      },
+      {
+       "s": 124,
+       "words": "when the loan is paid"
+      },
+      {
+       "s": 135,
+       "words": "Held in common, loan paid off"
+      },
+      {
+       "s": 174,
+       "words": "rent at cost"
+      },
+      {
+       "s": 176,
+       "words": "ground we hold together"
+      }
+     ]
+    },
+    {
+     "name": "The Ghent fourplex example",
+     "first": 122,
+     "intro_words": 21,
+     "uses": [
+      {
+       "s": 124,
+       "words": "the loan"
+      },
+      {
+       "s": 126,
+       "words": "there"
+      },
+      {
+       "s": 127,
+       "words": "The building"
+      },
+      {
+       "s": 128,
+       "words": "That’s four people"
+      },
+      {
+       "s": 132,
+       "words": "one home"
+      },
+      {
+       "s": 135,
+       "words": "Held in common"
+      },
+      {
+       "s": 174,
+       "words": "one building"
+      }
+     ]
+    },
+    {
+     "name": "$850 a month once the loan is paid",
+     "first": 124,
+     "intro_words": 16,
+     "uses": [
+      {
+       "s": 125,
+       "words": ""
+      },
+      {
+       "s": 126,
+       "words": "getting there"
+      },
+      {
+       "s": 136,
+       "words": "$850"
+      }
+     ]
+    },
+    {
+     "name": "Ghent's going rent, $1,455",
+     "first": 125,
+     "intro_words": 5,
+     "uses": [
+      {
+       "s": 133,
+       "words": "Ghent’s going rent"
+      },
+      {
+       "s": 134,
+       "words": "$1,455"
+      },
+      {
+       "s": 138,
+       "words": ""
+      },
+      {
+       "s": 140,
+       "words": ""
+      }
+     ]
+    },
+    {
+     "name": "The building costs $830,000 and the group puts in nearly half",
+     "first": 127,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 128,
+       "words": "That’s"
+      },
+      {
+       "s": 129,
+       "words": "the rest"
+      }
+     ]
+    },
+    {
+     "name": "Who lends the rest decides the first years",
+     "first": 129,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 137,
+       "words": "First year, with a public loan"
+      },
+      {
+       "s": 139,
+       "words": "First year, with a bank loan"
+      }
+     ]
+    },
+    {
+     "name": "The calculator",
+     "first": 130,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 131,
+       "words": "Put in"
+      },
+      {
+       "s": 175,
+       "words": "Run the numbers"
+      }
+     ]
+    },
+    {
+     "name": "Vauban, in Freiburg",
+     "first": 146,
+     "intro_words": 16,
+     "uses": [
+      {
+       "s": 148,
+       "words": "It"
+      },
+      {
+       "s": 149,
+       "words": "It"
+      },
+      {
+       "s": 151,
+       "words": "there"
+      },
+      {
+       "s": 153,
+       "words": "The city"
+      },
+      {
+       "s": 154,
+       "words": "Now"
+      }
+     ]
+    },
+    {
+     "name": "Vauban's shops, tram and co-op homes",
+     "first": 148,
+     "intro_words": 13,
+     "uses": []
+    },
+    {
+     "name": "172 cars per 1,000 people in Vauban",
+     "first": 149,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 150,
+       "words": "about 700"
+      },
+      {
+       "s": 151,
+       "words": "still own a car"
+      },
+      {
+       "s": 152,
+       "words": "it"
+      }
+     ]
+    },
+    {
+     "name": "Most Poplar Hall streets are posted at 20",
+     "first": 155,
+     "intro_words": 12,
+     "uses": [
+      {
+       "s": 162,
+       "words": "posted at 20 miles an hour"
+      }
+     ]
+    },
+    {
+     "name": "State law bans play in the street",
+     "first": 157,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 158,
+       "words": "it says"
+      }
+     ]
+    },
+    {
+     "name": "A city can name the streets where children may play",
+     "first": 158,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 159,
+       "words": "That’s the last thing"
+      },
+      {
+       "s": 160,
+       "words": "that street"
+      }
+     ]
+    },
+    {
+     "name": "A corner shop needs neighbors and permission",
+     "first": 171,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 172,
+       "words": "the permission"
+      },
+      {
+       "s": 173,
+       "words": "Ghent Streets"
+      }
+     ]
+    }
+   ],
+   "old": [
+    {
+     "name": "A place people choose to stay (the goal)",
+     "first": 1,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 6,
+       "words": "where to"
+      }
+     ]
+    },
+    {
+     "name": "A third leave Hampton Roads by 26",
+     "first": 2,
+     "intro_words": 15,
+     "uses": [
+      {
+       "s": 3,
+       "words": "That's"
+      },
+      {
+       "s": 4,
+       "words": "The rest of us"
+      }
+     ]
+    },
+    {
+     "name": "Those who stay keep moving too",
+     "first": 4,
+     "intro_words": 30,
+     "uses": [
+      {
+       "s": 5,
+       "words": "already move"
+      },
+      {
+       "s": 6,
+       "words": ""
+      }
+     ]
+    },
+    {
+     "name": "Play in the street",
+     "first": 7,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 8,
+       "words": ""
+      },
+      {
+       "s": 35,
+       "words": "it"
+      },
+      {
+       "s": 36,
+       "words": "It"
+      }
+     ]
+    },
+    {
+     "name": "Three ideas: no cars to dodge, close to everything, ground held together",
+     "first": 8,
+     "intro_words": 32,
+     "uses": [
+      {
+       "s": 9,
+       "words": "three ideas"
+      },
+      {
+       "s": 10,
+       "words": "The car"
+      },
+      {
+       "s": 18,
+       "words": "Closeness"
+      },
+      {
+       "s": 27,
+       "words": "The commons"
+      },
+      {
+       "s": 33,
+       "words": "Held in common"
+      }
+     ]
+    },
+    {
+     "name": "Cars make us poor",
+     "first": 11,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 12,
+       "words": ""
+      },
+      {
+       "s": 13,
+       "words": ""
+      },
+      {
+       "s": 14,
+       "words": "a car costs"
+      }
+     ]
+    },
+    {
+     "name": "Parking lots use more land than homes",
+     "first": 12,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 13,
+       "words": "With roads and driveways"
+      },
+      {
+       "s": 17,
+       "words": "The parking was taking the space"
+      },
+      {
+       "s": 38,
+       "words": "parking lots"
+      }
+     ]
+    },
+    {
+     "name": "A car costs about $6,600 a year",
+     "first": 14,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 30,
+       "words": "about $6,600 a year"
+      }
+     ]
+    },
+    {
+     "name": "Ghent",
+     "first": 15,
+     "intro_words": 1,
+     "uses": [
+      {
+       "s": 34,
+       "words": "Ghent's prices"
+      },
+      {
+       "s": 36,
+       "words": "HC-G2"
+      },
+      {
+       "s": 37,
+       "words": "Ghent's"
+      },
+      {
+       "s": 38,
+       "words": "its"
+      },
+      {
+       "s": 39,
+       "words": "Ghent Streets"
+      }
+     ]
+    },
+    {
+     "name": "Green goes from 36% to 50% of Ghent as people nearly double",
+     "first": 15,
+     "intro_words": 15,
+     "uses": [
+      {
+       "s": 16,
+       "words": "Yards and parks together"
+      },
+      {
+       "s": 17,
+       "words": "taking the space"
+      },
+      {
+       "s": 38,
+       "words": "nearly as many people again"
+      }
+     ]
+    },
+    {
+     "name": "Only 4% can live without a car today",
+     "first": 19,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 20,
+       "words": "all of us could"
+      },
+      {
+       "s": 21,
+       "words": "Without one"
+      },
+      {
+       "s": 23,
+       "words": "only to 12%"
+      }
+     ]
+    },
+    {
+     "name": "Closer together, everyone could",
+     "first": 20,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 24,
+       "words": "Closer together"
+      },
+      {
+       "s": 25,
+       "words": "That picture"
+      },
+      {
+       "s": 26,
+       "words": "fewer of us"
+      }
+     ]
+    },
+    {
+     "name": "What living without a car means: the eight places in reach",
+     "first": 21,
+     "intro_words": 35,
+     "uses": [
+      {
+       "s": 23,
+       "words": "gets us"
+      },
+      {
+       "s": 37,
+       "words": "daily needs"
+      },
+      {
+       "s": 38,
+       "words": "The trip to work"
+      }
+     ]
+    },
+    {
+     "name": "Shops need people nearby and buses need riders",
+     "first": 22,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 23,
+       "words": "Spread out as we are"
+      },
+      {
+       "s": 24,
+       "words": "enough for both"
+      }
+     ]
+    },
+    {
+     "name": "The picture that moves nine in ten of us",
+     "first": 24,
+     "intro_words": 27,
+     "uses": [
+      {
+       "s": 26,
+       "words": "also"
+      }
+     ]
+    },
+    {
+     "name": "The plan where nobody has to move and that can start on one block",
+     "first": 26,
+     "intro_words": 21,
+     "uses": [
+      {
+       "s": 35,
+       "words": "Where it starts"
+      },
+      {
+       "s": 36,
+       "words": "It starts"
+      }
+     ]
+    },
+    {
+     "name": "How do we keep from being priced out?",
+     "first": 28,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 29,
+       "words": "Build in common"
+      },
+      {
+       "s": 31,
+       "words": "it goes into rent"
+      },
+      {
+       "s": 34,
+       "words": "22% under the market"
+      }
+     ]
+    },
+    {
+     "name": "Build in common",
+     "first": 29,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 32,
+       "words": "held in a public trust"
+      },
+      {
+       "s": 33,
+       "words": "Held in common"
+      },
+      {
+       "s": 34,
+       "words": "bought with its members' cash"
+      }
+     ]
+    },
+    {
+     "name": "The $6,600 a year freed by one car less",
+     "first": 30,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 31,
+       "words": "it"
+      },
+      {
+       "s": 32,
+       "words": ""
+      }
+     ]
+    },
+    {
+     "name": "Land sold to the highest bidder turns the savings into rent",
+     "first": 31,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 32,
+       "words": "On land held in a public trust"
+      }
+     ]
+    },
+    {
+     "name": "A public trust: rent pays the land off once",
+     "first": 32,
+     "intro_words": 26,
+     "uses": [
+      {
+       "s": 33,
+       "words": "Held in common"
+      }
+     ]
+    },
+    {
+     "name": "In common, rent is what the money costs",
+     "first": 33,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 34,
+       "words": "bought with its members' cash rents 22% under the market"
+      }
+     ]
+    },
+    {
+     "name": "One rule: corner shops by right in HC-G2",
+     "first": 36,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 37,
+       "words": ""
+      },
+      {
+       "s": 39,
+       "words": "the campaign"
+      }
+     ]
+    },
+    {
+     "name": "The four Ghent links",
+     "first": 39,
+     "intro_words": 19,
+     "uses": []
+    }
+   ]
+  },
+  {
+   "new": [
+    {
+     "name": "a place people choose to stay (opening question)",
+     "first": 1,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 2,
+       "words": "living somewhere else"
+      },
+      {
+       "s": 5,
+       "words": "something to choose"
+      },
+      {
+       "s": 12,
+       "words": "so we can stay"
+      },
+      {
+       "s": 177,
+       "words": "a place people choose to stay"
+      }
+     ]
+    },
+    {
+     "name": "Hampton Roads",
+     "first": 2,
+     "intro_words": 0,
+     "uses": [
+      {
+       "s": 61,
+       "words": "us"
+      },
+      {
+       "s": 63,
+       "words": "everyone in Hampton Roads"
+      },
+      {
+       "s": 92,
+       "words": "the whole region"
+      },
+      {
+       "s": 95,
+       "words": "of us"
+      },
+      {
+       "s": 96,
+       "words": "us here now"
+      }
+     ]
+    },
+    {
+     "name": "people leave and move often (a third gone by 26, half moved since 2020)",
+     "first": 2,
+     "intro_words": 37,
+     "uses": [
+      {
+       "s": 4,
+       "words": "all the time"
+      },
+      {
+       "s": 5,
+       "words": "them something to choose"
+      }
+     ]
+    },
+    {
+     "name": "Norfolk",
+     "first": 3,
+     "intro_words": 0,
+     "uses": [
+      {
+       "s": 15,
+       "words": "the middle of Norfolk"
+      },
+      {
+       "s": 36,
+       "words": "In Norfolk"
+      },
+      {
+       "s": 47,
+       "words": "the city"
+      },
+      {
+       "s": 49,
+       "words": "the city council"
+      },
+      {
+       "s": 86,
+       "words": "the city"
+      },
+      {
+       "s": 166,
+       "words": "Norfolk"
+      },
+      {
+       "s": 169,
+       "words": "Norfolk"
+      }
+     ]
+    },
+    {
+     "name": "play in the street (the picture)",
+     "first": 6,
+     "intro_words": 21,
+     "uses": [
+      {
+       "s": 7,
+       "words": "the picture"
+      },
+      {
+       "s": 8,
+       "words": "that way"
+      },
+      {
+       "s": 9,
+       "words": "come first"
+      },
+      {
+       "s": 34,
+       "words": "Play in the street"
+      },
+      {
+       "s": 60,
+       "words": "Play in the street"
+      },
+      {
+       "s": 111,
+       "words": "Play in the street"
+      },
+      {
+       "s": 118,
+       "words": "the kids who’d play in it"
+      },
+      {
+       "s": 144,
+       "words": "Play in the street"
+      },
+      {
+       "s": 145,
+       "words": "the street is free to play in"
+      },
+      {
+       "s": 153,
+       "words": "for children to play"
+      },
+      {
+       "s": 154,
+       "words": "Now picture"
+      },
+      {
+       "s": 157,
+       "words": "play in a city street"
+      },
+      {
+       "s": 158,
+       "words": "the streets where they may"
+      },
+      {
+       "s": 159,
+       "words": "the last thing"
+      },
+      {
+       "s": 160,
+       "words": "that street"
+      },
+      {
+       "s": 163,
+       "words": "Play in the street"
+      },
+      {
+       "s": 165,
+       "words": "the street with nobody driving on it"
+      }
+     ]
+    },
+    {
+     "name": "a street is playable once hardly anyone needs to drive down it",
+     "first": 8,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 9,
+       "words": "So"
+      },
+      {
+       "s": 39,
+       "words": "driven down somebody’s street"
+      },
+      {
+       "s": 145,
+       "words": "the street is free"
+      },
+      {
+       "s": 165,
+       "words": "nobody driving on it"
+      }
+     ]
+    },
+    {
+     "name": "three things that come first: week, neighbors, ground",
+     "first": 9,
+     "intro_words": 32,
+     "uses": [
+      {
+       "s": 13,
+       "words": "One at a time"
+      },
+      {
+       "s": 114,
+       "words": "the week works and the neighbors come"
+      },
+      {
+       "s": 118,
+       "words": "finally ready"
+      },
+      {
+       "s": 145,
+       "words": "the rest"
+      },
+      {
+       "s": 146,
+       "words": "the rest"
+      },
+      {
+       "s": 148,
+       "words": ""
+      },
+      {
+       "s": 159,
+       "words": "the last thing"
+      },
+      {
+       "s": 160,
+       "words": "on the way to that street"
+      },
+      {
+       "s": 176,
+       "words": "A week you can do without a car, enough neighbors to keep the store open, and ground we hold together"
+      }
+     ]
+    },
+    {
+     "name": "the week (do it without a car)",
+     "first": 10,
+     "intro_words": 9,
+     "uses": [
+      {
+       "s": 19,
+       "words": "without a car"
+      },
+      {
+       "s": 31,
+       "words": "The week"
+      },
+      {
+       "s": 40,
+       "words": "the whole week"
+      },
+      {
+       "s": 57,
+       "words": "The week"
+      },
+      {
+       "s": 108,
+       "words": "The week"
+      },
+      {
+       "s": 114,
+       "words": "the week works"
+      },
+      {
+       "s": 141,
+       "words": "The week"
+      },
+      {
+       "s": 167,
+       "words": "Your week"
+      },
+      {
+       "s": 176,
+       "words": "A week you can do without a car"
+      }
+     ]
+    },
+    {
+     "name": "the neighbors (enough, close by)",
+     "first": 11,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 32,
+       "words": "The neighbors"
+      },
+      {
+       "s": 58,
+       "words": "The neighbors"
+      },
+      {
+       "s": 68,
+       "words": "More people nearby"
+      },
+      {
+       "s": 83,
+       "words": "new neighbors"
+      },
+      {
+       "s": 109,
+       "words": "The neighbors"
+      },
+      {
+       "s": 114,
+       "words": "the neighbors come"
+      },
+      {
+       "s": 142,
+       "words": "The neighbors"
+      },
+      {
+       "s": 171,
+       "words": "needs neighbors"
+      },
+      {
+       "s": 176,
+       "words": "enough neighbors"
+      }
+     ]
+    },
+    {
+     "name": "the ground (held together)",
+     "first": 12,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 33,
+       "words": "The ground"
+      },
+      {
+       "s": 59,
+       "words": "The ground"
+      },
+      {
+       "s": 110,
+       "words": "The ground"
+      },
+      {
+       "s": 113,
+       "words": "in common"
+      },
+      {
+       "s": 120,
+       "words": "hold the ground together"
+      },
+      {
+       "s": 143,
+       "words": "The ground"
+      },
+      {
+       "s": 176,
+       "words": "ground we hold together"
+      }
+     ]
+    },
+    {
+     "name": "Poplar Hall",
+     "first": 14,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 16,
+       "words": "the north end"
+      },
+      {
+       "s": 41,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 44,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 45,
+       "words": "it’s"
+      },
+      {
+       "s": 48,
+       "words": "This side of town"
+      },
+      {
+       "s": 49,
+       "words": "Poplar Hall’s old school"
+      },
+      {
+       "s": 65,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 72,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 75,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 79,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 83,
+       "words": "Poplar Hall’s"
+      },
+      {
+       "s": 85,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 89,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 117,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 154,
+       "words": "Poplar Hall"
+      },
+      {
+       "s": 155,
+       "words": "its streets"
+      },
+      {
+       "s": 156,
+       "words": "the typical home"
+      },
+      {
+       "s": 161,
+       "words": "Poplar Hall"
+      }
+     ]
+    },
+    {
+     "name": "the house at the north end",
+     "first": 16,
+     "intro_words": 17,
+     "uses": [
+      {
+       "s": 42,
+       "words": "that house"
+      },
+      {
+       "s": 52,
+       "words": "the house"
+      }
+     ]
+    },
+    {
+     "name": "the list of eight places life sends you",
+     "first": 16,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 18,
+       "words": "school"
+      },
+      {
+       "s": 19,
+       "words": "the list"
+      },
+      {
+       "s": 20,
+       "words": "Each place"
+      },
+      {
+       "s": 21,
+       "words": "the eight"
+      },
+      {
+       "s": 22,
+       "words": "The park"
+      },
+      {
+       "s": 38,
+       "words": "an eighth"
+      },
+      {
+       "s": 39,
+       "words": "One missing trip"
+      },
+      {
+       "s": 40,
+       "words": "the whole week"
+      },
+      {
+       "s": 42,
+       "words": "one trip short"
+      },
+      {
+       "s": 67,
+       "words": "three trips or more"
+      },
+      {
+       "s": 167,
+       "words": "the list of eight"
+      },
+      {
+       "s": 168,
+       "words": "Whatever’s missing"
+      }
+     ]
+    },
+    {
+     "name": "each place has its own time limit",
+     "first": 20,
+     "intro_words": 24,
+     "uses": [
+      {
+       "s": 21,
+       "words": "close enough"
+      },
+      {
+       "s": 22,
+       "words": "isn’t"
+      },
+      {
+       "s": 23,
+       "words": "of 20 minutes"
+      },
+      {
+       "s": 24,
+       "words": "of 20"
+      },
+      {
+       "s": 25,
+       "words": "of 45"
+      },
+      {
+       "s": 26,
+       "words": "of 30"
+      },
+      {
+       "s": 27,
+       "words": "of 30"
+      },
+      {
+       "s": 28,
+       "words": "of 60"
+      },
+      {
+       "s": 29,
+       "words": "within 45 minutes"
+      },
+      {
+       "s": 30,
+       "words": "the limit is 10"
+      },
+      {
+       "s": 53,
+       "words": "within a ten-minute walk"
+      },
+      {
+       "s": 55,
+       "words": "ten minutes"
+      }
+     ]
+    },
+    {
+     "name": "the park is the one place too far",
+     "first": 22,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 30,
+       "words": "A park"
+      },
+      {
+       "s": 39,
+       "words": "One missing trip"
+      },
+      {
+       "s": 41,
+       "words": "one park away"
+      },
+      {
+       "s": 42,
+       "words": "it’s the park"
+      },
+      {
+       "s": 43,
+       "words": "missing one"
+      },
+      {
+       "s": 52,
+       "words": "the park"
+      },
+      {
+       "s": 65,
+       "words": "close to passing"
+      }
+     ]
+    },
+    {
+     "name": "chart of minutes to each of the eight places",
+     "first": 23,
+     "intro_words": 43,
+     "uses": []
+    },
+    {
+     "name": "parking lots use more land than homes",
+     "first": 36,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 37,
+       "words": "That’s the houses themselves"
+      },
+      {
+       "s": 106,
+       "words": "The parking"
+      }
+     ]
+    },
+    {
+     "name": "a car costs $6,600 a year",
+     "first": 37,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 38,
+       "words": "an eighth of one"
+      },
+      {
+       "s": 117,
+       "words": "the $6,600 you saved on the car"
+      }
+     ]
+    },
+    {
+     "name": "one missing trip keeps the whole car",
+     "first": 38,
+     "intro_words": 27,
+     "uses": [
+      {
+       "s": 40,
+       "words": "So"
+      },
+      {
+       "s": 41,
+       "words": "one park away"
+      },
+      {
+       "s": 42,
+       "words": "one trip short"
+      },
+      {
+       "s": 67,
+       "words": "missing three trips"
+      }
+     ]
+    },
+    {
+     "name": "the whole-week test",
+     "first": 40,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 41,
+       "words": "the whole week"
+      },
+      {
+       "s": 44,
+       "words": "their whole week without a car"
+      },
+      {
+       "s": 63,
+       "words": "the same test, the whole week"
+      },
+      {
+       "s": 65,
+       "words": "passing"
+      },
+      {
+       "s": 66,
+       "words": "aren’t"
+      },
+      {
+       "s": 95,
+       "words": "the whole week without a car"
+      },
+      {
+       "s": 100,
+       "words": "98 in 100"
+      }
+     ]
+    },
+    {
+     "name": "one new park",
+     "first": 43,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 44,
+       "words": "Then"
+      },
+      {
+       "s": 46,
+       "words": "too"
+      },
+      {
+       "s": 47,
+       "words": "It"
+      },
+      {
+       "s": 55,
+       "words": "one new park"
+      },
+      {
+       "s": 56,
+       "words": "a lot"
+      },
+      {
+       "s": 67,
+       "words": "a park"
+      },
+      {
+       "s": 160,
+       "words": "a park"
+      }
+     ]
+    },
+    {
+     "name": "share of Poplar Hall that passes: 9, 61, 82 in 100",
+     "first": 44,
+     "intro_words": 29,
+     "uses": [
+      {
+       "s": 45,
+       "words": "it’s 9"
+      },
+      {
+       "s": 46,
+       "words": "it’s 82"
+      },
+      {
+       "s": 50,
+       "words": "Everyone still left out"
+      },
+      {
+       "s": 65,
+       "words": "close to passing"
+      }
+     ]
+    },
+    {
+     "name": "buses every ten minutes",
+     "first": 46,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 47,
+       "words": "It"
+      },
+      {
+       "s": 51,
+       "words": "A bus"
+      },
+      {
+       "s": 94,
+       "words": "a bus every ten minutes"
+      },
+      {
+       "s": 160,
+       "words": "a bus that comes"
+      }
+     ]
+    },
+    {
+     "name": "neighbors asking the city together",
+     "first": 47,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 48,
+       "words": "that"
+      },
+      {
+       "s": 49,
+       "words": "weeks of pressure"
+      },
+      {
+       "s": 159,
+       "words": "ask for"
+      },
+      {
+       "s": 160,
+       "words": "ask for"
+      },
+      {
+       "s": 168,
+       "words": "ask for, with your neighbors"
+      },
+      {
+       "s": 170,
+       "words": "Ask for"
+      },
+      {
+       "s": 172,
+       "words": "asking for"
+      }
+     ]
+    },
+    {
+     "name": "groceries are the gap that's left",
+     "first": 50,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 51,
+       "words": "that one"
+      },
+      {
+       "s": 69,
+       "words": "A supermarket"
+      },
+      {
+       "s": 72,
+       "words": "its groceries"
+      },
+      {
+       "s": 84,
+       "words": "a supermarket"
+      },
+      {
+       "s": 160,
+       "words": "a store you can walk to"
+      },
+      {
+       "s": 176,
+       "words": "the store"
+      }
+     ]
+    },
+    {
+     "name": "map colors: green homes have a park, orange don't",
+     "first": 53,
+     "intro_words": 22,
+     "uses": [
+      {
+       "s": 54,
+       "words": "Orange ones"
+      }
+     ]
+    },
+    {
+     "name": "only 4% can live without a car",
+     "first": 61,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 62,
+       "words": "all of us could"
+      },
+      {
+       "s": 63,
+       "words": "That 4%"
+      },
+      {
+       "s": 64,
+       "words": "manage without one"
+      },
+      {
+       "s": 95,
+       "words": "up from 4"
+      }
+     ]
+    },
+    {
+     "name": "closer together, all of us could",
+     "first": 62,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 68,
+       "words": "More people nearby"
+      },
+      {
+       "s": 99,
+       "words": "how far closeness can go"
+      },
+      {
+       "s": 100,
+       "words": "That’s"
+      },
+      {
+       "s": 101,
+       "words": "that"
+      }
+     ]
+    },
+    {
+     "name": "a supermarket needs 5,600 people nearby",
+     "first": 69,
+     "intro_words": 12,
+     "uses": [
+      {
+       "s": 70,
+       "words": "8,450"
+      },
+      {
+       "s": 71,
+       "words": "fewer than 5,600"
+      },
+      {
+       "s": 72,
+       "words": "That’s how"
+      },
+      {
+       "s": 73,
+       "words": "within a fifteen-minute walk"
+      },
+      {
+       "s": 74,
+       "words": "5,600"
+      },
+      {
+       "s": 76,
+       "words": ""
+      },
+      {
+       "s": 78,
+       "words": ""
+      },
+      {
+       "s": 83,
+       "words": "6,500"
+      },
+      {
+       "s": 84,
+       "words": "That’s enough"
+      },
+      {
+       "s": 176,
+       "words": "enough neighbors to keep the store open"
+      }
+     ]
+    },
+    {
+     "name": "Ghent",
+     "first": 70,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 77,
+       "words": "Ghent"
+      },
+      {
+       "s": 78,
+       "words": "8,450"
+      },
+      {
+       "s": 102,
+       "words": "Ghent"
+      },
+      {
+       "s": 103,
+       "words": "it"
+      },
+      {
+       "s": 104,
+       "words": "Ghent"
+      },
+      {
+       "s": 122,
+       "words": "Ghent"
+      },
+      {
+       "s": 133,
+       "words": "Ghent’s"
+      },
+      {
+       "s": 172,
+       "words": "In Ghent"
+      },
+      {
+       "s": 173,
+       "words": "Ghent"
+      }
+     ]
+    },
+    {
+     "name": "Military Highway, posted at 45",
+     "first": 72,
+     "intro_words": 16,
+     "uses": [
+      {
+       "s": 79,
+       "words": "the road"
+      },
+      {
+       "s": 87,
+       "words": "Military Highway"
+      },
+      {
+       "s": 88,
+       "words": "the big roads"
+      }
+     ]
+    },
+    {
+     "name": "Poplar Hall's 3,500 people in the walk",
+     "first": 75,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 83,
+       "words": "Poplar Hall’s 3,500"
+      }
+     ]
+    },
+    {
+     "name": "the empty mall, Military Circle",
+     "first": 79,
+     "intro_words": 24,
+     "uses": [
+      {
+       "s": 80,
+       "words": "Military Circle"
+      },
+      {
+       "s": 81,
+       "words": "It’s"
+      },
+      {
+       "s": 82,
+       "words": "the stores"
+      },
+      {
+       "s": 86,
+       "words": "the mall itself"
+      },
+      {
+       "s": 87,
+       "words": "there"
+      },
+      {
+       "s": 89,
+       "words": "the mall"
+      },
+      {
+       "s": 91,
+       "words": "stores and parking lots"
+      },
+      {
+       "s": 93,
+       "words": "every strip mall"
+      },
+      {
+       "s": 169,
+       "words": "Military Circle"
+      },
+      {
+       "s": 170,
+       "words": "on it, and near it"
+      }
+     ]
+    },
+    {
+     "name": "keep the stores and add homes",
+     "first": 82,
+     "intro_words": 25,
+     "uses": [
+      {
+       "s": 83,
+       "words": "That"
+      },
+      {
+       "s": 84,
+       "words": "That’s enough"
+      },
+      {
+       "s": 85,
+       "words": ""
+      },
+      {
+       "s": 86,
+       "words": "that’s before the mall itself"
+      },
+      {
+       "s": 90,
+       "words": "the homes"
+      },
+      {
+       "s": 93,
+       "words": "Do the same"
+      },
+      {
+       "s": 96,
+       "words": "those homes"
+      },
+      {
+       "s": 170,
+       "words": "homes"
+      }
+     ]
+    },
+    {
+     "name": "no one has to move",
+     "first": 85,
+     "intro_words": 7,
+     "uses": [
+      {
+       "s": 95,
+       "words": "nobody has to move"
+      },
+      {
+       "s": 96,
+       "words": "new neighbors"
+      },
+      {
+       "s": 99,
+       "words": "chose to move in closer"
+      }
+     ]
+    },
+    {
+     "name": "the whole-region plan: homes at every mall, buses, rapid lines, parks, libraries",
+     "first": 92,
+     "intro_words": 82,
+     "uses": [
+      {
+       "s": 95,
+       "words": "Then"
+      },
+      {
+       "s": 96,
+       "words": "It"
+      },
+      {
+       "s": 97,
+       "words": "a lifetime of building"
+      },
+      {
+       "s": 98,
+       "words": "Start"
+      },
+      {
+       "s": 99,
+       "words": "also"
+      },
+      {
+       "s": 100,
+       "words": "98 in 100"
+      }
+     ]
+    },
+    {
+     "name": "wouldn't it be crowded?",
+     "first": 101,
+     "intro_words": 4,
+     "uses": [
+      {
+       "s": 102,
+       "words": "crowded"
+      },
+      {
+       "s": 103,
+       "words": "So"
+      },
+      {
+       "s": 104,
+       "words": "the number of people nearly doubles"
+      }
+     ]
+    },
+    {
+     "name": "Ghent drawn without cars, homes on the parking lots",
+     "first": 103,
+     "intro_words": 29,
+     "uses": [
+      {
+       "s": 104,
+       "words": "goes from 36% to 50%"
+      },
+      {
+       "s": 105,
+       "words": "That’s"
+      },
+      {
+       "s": 106,
+       "words": "The parking was"
+      }
+     ]
+    },
+    {
+     "name": "being priced out by improvement",
+     "first": 112,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 113,
+       "words": ""
+      },
+      {
+       "s": 115,
+       "words": "worth more"
+      },
+      {
+       "s": 116,
+       "words": "that’s good news"
+      },
+      {
+       "s": 117,
+       "words": "a rent increase"
+      },
+      {
+       "s": 118,
+       "words": "moved away"
+      },
+      {
+       "s": 119,
+       "words": "Unless"
+      },
+      {
+       "s": 160,
+       "words": "a rent you can pay"
+      }
+     ]
+    },
+    {
+     "name": "build in common",
+     "first": 113,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 119,
+       "words": "the landlord is us"
+      },
+      {
+       "s": 120,
+       "words": "hold the ground together, in a trust"
+      },
+      {
+       "s": 123,
+       "words": "buy a fourplex together"
+      },
+      {
+       "s": 135,
+       "words": "Held in common"
+      },
+      {
+       "s": 174,
+       "words": "rent at cost"
+      }
+     ]
+    },
+    {
+     "name": "a trust's rent pays the building off once, then covers running costs",
+     "first": 120,
+     "intro_words": 29,
+     "uses": [
+      {
+       "s": 121,
+       "words": "After that"
+      },
+      {
+       "s": 123,
+       "words": "for what they cost"
+      },
+      {
+       "s": 124,
+       "words": "when the loan is paid"
+      },
+      {
+       "s": 135,
+       "words": "loan paid off"
+      },
+      {
+       "s": 174,
+       "words": "rent at cost"
+      }
+     ]
+    },
+    {
+     "name": "the fourplex in Ghent",
+     "first": 122,
+     "intro_words": 37,
+     "uses": [
+      {
+       "s": 124,
+       "words": "that’s"
+      },
+      {
+       "s": 125,
+       "words": "The going rent"
+      },
+      {
+       "s": 126,
+       "words": "getting there"
+      },
+      {
+       "s": 127,
+       "words": "The building"
+      },
+      {
+       "s": 128,
+       "words": "four people"
+      },
+      {
+       "s": 129,
+       "words": "the first years"
+      },
+      {
+       "s": 132,
+       "words": "one home"
+      },
+      {
+       "s": 136,
+       "words": "$850"
+      },
+      {
+       "s": 174,
+       "words": "one building"
+      }
+     ]
+    },
+    {
+     "name": "going rent, $1,455",
+     "first": 125,
+     "intro_words": 5,
+     "uses": [
+      {
+       "s": 133,
+       "words": "going rent"
+      },
+      {
+       "s": 134,
+       "words": "$1,455"
+      }
+     ]
+    },
+    {
+     "name": "$830,000, nearly half up front",
+     "first": 127,
+     "intro_words": 14,
+     "uses": [
+      {
+       "s": 128,
+       "words": "That’s"
+      },
+      {
+       "s": 129,
+       "words": "the rest"
+      },
+      {
+       "s": 137,
+       "words": "First year, with a public loan"
+      },
+      {
+       "s": 139,
+       "words": "First year, with a bank loan"
+      }
+     ]
+    },
+    {
+     "name": "the calculator",
+     "first": 130,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 131,
+       "words": "Put in a building"
+      },
+      {
+       "s": 175,
+       "words": "Run the numbers"
+      }
+     ]
+    },
+    {
+     "name": "chart of four monthly rents",
+     "first": 132,
+     "intro_words": 33,
+     "uses": []
+    },
+    {
+     "name": "Vauban",
+     "first": 146,
+     "intro_words": 16,
+     "uses": [
+      {
+       "s": 148,
+       "words": "It"
+      },
+      {
+       "s": 149,
+       "words": "It"
+      },
+      {
+       "s": 150,
+       "words": "about 700"
+      },
+      {
+       "s": 151,
+       "words": "People there"
+      },
+      {
+       "s": 152,
+       "words": "it"
+      },
+      {
+       "s": 153,
+       "words": "The city"
+      },
+      {
+       "s": 154,
+       "words": "Now"
+      },
+      {
+       "s": 157,
+       "words": "no one may play in a city street"
+      }
+     ]
+    },
+    {
+     "name": "what Vauban has: shops, a tram, co-op homes",
+     "first": 148,
+     "intro_words": 13,
+     "uses": []
+    },
+    {
+     "name": "Poplar Hall streets posted at 20",
+     "first": 155,
+     "intro_words": 12,
+     "uses": [
+      {
+       "s": 162,
+       "words": "posted at 20 miles an hour"
+      }
+     ]
+    },
+    {
+     "name": "state law bans play in the street, with an exception",
+     "first": 157,
+     "intro_words": 25,
+     "uses": [
+      {
+       "s": 158,
+       "words": "it says a city can name"
+      },
+      {
+       "s": 159,
+       "words": "That’s"
+      }
+     ]
+    },
+    {
+     "name": "the asks: a park, a bus, a store, a rent",
+     "first": 160,
+     "intro_words": 30,
+     "uses": [
+      {
+       "s": 168,
+       "words": "what to ask for"
+      }
+     ]
+    },
+    {
+     "name": "where it starts: block, week, mall, corner, building",
+     "first": 164,
+     "intro_words": 94,
+     "uses": []
+    },
+    {
+     "name": "a corner shop needs permission",
+     "first": 171,
+     "intro_words": 8,
+     "uses": [
+      {
+       "s": 172,
+       "words": "the permission"
+      },
+      {
+       "s": 173,
+       "words": "Ghent Streets"
+      }
+     ]
+    }
+   ],
+   "old": [
+    {
+     "name": "a place people choose to stay (opening question)",
+     "first": 1,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 2,
+       "words": "live somewhere else"
+      },
+      {
+       "s": 6,
+       "words": "The question"
+      }
+     ]
+    },
+    {
+     "name": "people leave and move often (a third gone by 26, half moved since 2020)",
+     "first": 2,
+     "intro_words": 45,
+     "uses": [
+      {
+       "s": 3,
+       "words": "That's"
+      },
+      {
+       "s": 4,
+       "words": "The rest of us"
+      },
+      {
+       "s": 5,
+       "words": "already move"
+      },
+      {
+       "s": 6,
+       "words": "where to"
+      }
+     ]
+    },
+    {
+     "name": "Hampton Roads",
+     "first": 2,
+     "intro_words": 0,
+     "uses": [
+      {
+       "s": 3,
+       "words": "military regions"
+      },
+      {
+       "s": 19,
+       "words": "us"
+      }
+     ]
+    },
+    {
+     "name": "Norfolk",
+     "first": 4,
+     "intro_words": 0,
+     "uses": [
+      {
+       "s": 12,
+       "words": "In Norfolk"
+      },
+      {
+       "s": 13,
+       "words": "the city's land"
+      }
+     ]
+    },
+    {
+     "name": "play in the street (the picture)",
+     "first": 7,
+     "intro_words": 25,
+     "uses": [
+      {
+       "s": 8,
+       "words": "A street"
+      },
+      {
+       "s": 35,
+       "words": "it"
+      },
+      {
+       "s": 36,
+       "words": "It"
+      }
+     ]
+    },
+    {
+     "name": "three ideas: no cars, close enough, ground held together",
+     "first": 8,
+     "intro_words": 21,
+     "uses": [
+      {
+       "s": 9,
+       "words": "three ideas"
+      },
+      {
+       "s": 10,
+       "words": "The car"
+      },
+      {
+       "s": 18,
+       "words": "Closeness"
+      },
+      {
+       "s": 20,
+       "words": "Closer together"
+      },
+      {
+       "s": 27,
+       "words": "The commons"
+      },
+      {
+       "s": 29,
+       "words": "in common"
+      }
+     ]
+    },
+    {
+     "name": "land taken by parking and cars",
+     "first": 12,
+     "intro_words": 23,
+     "uses": [
+      {
+       "s": 13,
+       "words": "With roads and driveways"
+      },
+      {
+       "s": 17,
+       "words": "The parking"
+      },
+      {
+       "s": 38,
+       "words": "its parking lots"
+      }
+     ]
+    },
+    {
+     "name": "a car costs $6,600 a year",
+     "first": 14,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 30,
+       "words": "about $6,600 a year"
+      },
+      {
+       "s": 31,
+       "words": "it"
+      },
+      {
+       "s": 32,
+       "words": ""
+      }
+     ]
+    },
+    {
+     "name": "Ghent",
+     "first": 15,
+     "intro_words": 0,
+     "uses": [
+      {
+       "s": 34,
+       "words": "Ghent's prices"
+      },
+      {
+       "s": 36,
+       "words": "HC-G2"
+      },
+      {
+       "s": 37,
+       "words": "Ghent's daily needs"
+      },
+      {
+       "s": 38,
+       "words": "its"
+      },
+      {
+       "s": 39,
+       "words": "Ghent"
+      }
+     ]
+    },
+    {
+     "name": "Ghent redrawn: greener, with nearly twice the people",
+     "first": 15,
+     "intro_words": 15,
+     "uses": [
+      {
+       "s": 16,
+       "words": "Yards and parks together"
+      },
+      {
+       "s": 17,
+       "words": "the space"
+      },
+      {
+       "s": 38,
+       "words": "nearly as many people again"
+      }
+     ]
+    },
+    {
+     "name": "only 4% can live without a car",
+     "first": 19,
+     "intro_words": 10,
+     "uses": [
+      {
+       "s": 20,
+       "words": "all of us could"
+      },
+      {
+       "s": 21,
+       "words": "Without one"
+      },
+      {
+       "s": 23,
+       "words": "only to 12%"
+      },
+      {
+       "s": 26,
+       "words": "reaches fewer of us"
+      }
+     ]
+    },
+    {
+     "name": "closer together",
+     "first": 20,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 23,
+       "words": "Spread out as we are"
+      },
+      {
+       "s": 24,
+       "words": "Closer together"
+      },
+      {
+       "s": 25,
+       "words": "That picture"
+      },
+      {
+       "s": 26,
+       "words": "also a plan where nobody has to move"
+      }
+     ]
+    },
+    {
+     "name": "what living without a car means (list of places to reach)",
+     "first": 21,
+     "intro_words": 35,
+     "uses": [
+      {
+       "s": 22,
+       "words": "A shop"
+      },
+      {
+       "s": 23,
+       "words": "gets us only to 12%"
+      },
+      {
+       "s": 37,
+       "words": "daily needs"
+      },
+      {
+       "s": 38,
+       "words": "The trip to work"
+      }
+     ]
+    },
+    {
+     "name": "shops need people nearby, buses need riders",
+     "first": 22,
+     "intro_words": 20,
+     "uses": [
+      {
+       "s": 23,
+       "words": "a bus every 15 minutes"
+      },
+      {
+       "s": 24,
+       "words": "people enough for both"
+      }
+     ]
+    },
+    {
+     "name": "being priced out by improvement",
+     "first": 28,
+     "intro_words": 13,
+     "uses": [
+      {
+       "s": 29,
+       "words": ""
+      },
+      {
+       "s": 31,
+       "words": "goes into rent"
+      },
+      {
+       "s": 32,
+       "words": "held for the people who live on it"
+      },
+      {
+       "s": 34,
+       "words": "the market"
+      }
+     ]
+    },
+    {
+     "name": "build in common",
+     "first": 29,
+     "intro_words": 3,
+     "uses": [
+      {
+       "s": 32,
+       "words": "held in a public trust"
+      },
+      {
+       "s": 33,
+       "words": "Held in common"
+      },
+      {
+       "s": 34,
+       "words": "its members' cash"
+      }
+     ]
+    },
+    {
+     "name": "land held in a public trust",
+     "first": 32,
+     "intro_words": 37,
+     "uses": [
+      {
+       "s": 33,
+       "words": "Held in common"
+      },
+      {
+       "s": 34,
+       "words": "bought with its members' cash"
+      }
+     ]
+    },
+    {
+     "name": "corner shops by right in HC-G2",
+     "first": 36,
+     "intro_words": 11,
+     "uses": [
+      {
+       "s": 39,
+       "words": "the campaign"
+      }
+     ]
+    },
+    {
+     "name": "Ghent's daily needs are already close",
+     "first": 37,
+     "intro_words": 6,
+     "uses": [
+      {
+       "s": 38,
+       "words": "The trip to work"
+      }
+     ]
+    },
+    {
+     "name": "four linked Ghent projects",
+     "first": 39,
+     "intro_words": 19,
+     "uses": []
+    }
+   ]
+  }
+ ]
+}
