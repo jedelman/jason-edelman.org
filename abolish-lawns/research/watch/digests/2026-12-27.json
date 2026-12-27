@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr9BtAPRoifExeQhzki",
+  "summary": "A NewsBreak post relaying a City of Cypress, California notice says the city will stop using drinking water on certain decorative grass such as street medians from January 1, 2027, under AB 1572. Nothing else new and verifiable in scope turned up in the feeds checked.",
+  "checked": [
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "City of Cypress, CA (via a NewsBreak post): from Jan. 1, 2027 the city will stop using drinking water on certain decorative grass such as street medians",
+      "url": "https://www.newsbreak.com/cypress-ca-daily-brief-373153541/5088257499979-cypress-to-stop-watering-decorative-turf-starting-jan-1-2027",
+      "publisher": "NewsBreak (Cypress CA Daily Brief)",
+      "origin": "City of Cypress, California (its AB 1572 notice), as relayed by a NewsBreak account",
+      "kind": "news",
+      "published": null,
+      "quote": "The City will stop using drinking water on certain decorative grass, like: Grass in street medians Decorative lawns around City facilities Some grassy public rights-of-way",
+      "note": "The page does not give its own date (it says '3 days ago'); the Google News feed listed it on 2026-12-24. The post is a NewsBreak account's relay of the city's notice, not the city's own page, which could not be opened; the page carries a disclaimer that its content was summarized and organized with AI tools; it also says sports fields and gathering spaces can still be watered and that single-family lawns are not covered by the law.",
+      "claims": [
+        "cypress-ca-stop-drinking-water-on-decorative-turf-2027"
+      ],
+      "verified": "2026-12-27T10:27:37.099Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.cypressca.org/",
+      "why": "403"
+    }
+  ]
+}

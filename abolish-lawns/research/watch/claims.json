@@ -521,6 +521,24 @@
           "verified": "2026-12-23T10:28:00.829Z"
         }
       ]
+    },
+    {
+      "id": "cypress-ca-stop-drinking-water-on-decorative-turf-2027",
+      "statement": "A NewsBreak post relaying a City of Cypress, California notice says the city will stop using drinking water on decorative grass such as street medians, lawns around city facilities and some public rights-of-way from January 1, 2027, under AB 1572.",
+      "topic": "nonfunctional turf",
+      "first_seen": "2026-12-27",
+      "sources": [
+        {
+          "url": "https://www.newsbreak.com/cypress-ca-daily-brief-373153541/5088257499979-cypress-to-stop-watering-decorative-turf-starting-jan-1-2027",
+          "publisher": "NewsBreak (Cypress CA Daily Brief)",
+          "origin": "City of Cypress, California (its AB 1572 notice), as relayed by a NewsBreak account",
+          "date": null,
+          "seen": "2026-12-27",
+          "stance": "asserts",
+          "quote": "The City will stop using drinking water on certain decorative grass, like: Grass in street medians Decorative lawns around City facilities Some grassy public rights-of-way",
+          "verified": "2026-12-27T10:27:37.099Z"
+        }
+      ]
     }
   ]
 }
