@@ -90,7 +90,7 @@ const WORDS = {
     brackwater: ['new', 'Brackwater has the great pollard, out on the water past the Carr. The Carr folk don’t like to talk about it.'],
     springhead: ['new', 'There’s a way down, under Brackwater’s floor.'],
     oldsmoke: ['new', 'That leaves Old Smoke, out where the fields are burning. Some of that fire is Tally’s. The rest is personal.'],
-    casting: ['new', 'Go and stand where Delve can see you.'],
+    casting: ['new', 'Delve’s in the garden, by the bell frame.'],
     granary: ['new', 'Go on, then. Up the hill. We’ll keep the pot on.'], // v1: "Go on, then. Up the Tor. We’ll keep the pot on."
     ledger: ['new', 'Is that his book? Put it on the shelf with the others. Somebeast will want to know how it went.'],
     ring: ['v1', 'Delve says she’s whole. Go and ring her, page. I’d do it myself, but it ought to be you.'],
@@ -131,7 +131,7 @@ const WORDS = {
     brackwater: ['new', 'Brackwater has the great pollard, out on the water past the Carr.'], // Rue's
     under: ['new', 'There’s a way down.'],                                        // Rue's, for Brackwater, whose floor it's under
     oldsmoke: ['new', 'That leaves Old Smoke, out where the fields are burning.'], // Rue's
-    casting: ['new', 'Go and stand where Delve can see you.'], // Rue's
+    casting: ['new', 'Delve’s in the garden, by the bell frame.'], // Rue's
     ledger: ['new', 'Is that his book? Put it on the shelf with the others.'],    // Rue's
     ring: ['v1', 'Delve says she’s whole. Go and ring her, page.'],               // Rue's
   },

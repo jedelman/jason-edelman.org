@@ -44,7 +44,7 @@ export default async function make(X) {
   let fight = null, wonT = 0, struck = -9, owed = null; bus.on('hurt', () => { struck = X.time; });
   // Letting her go: in a place with one door, she stands at it and doesn't lift her paw, and after three seconds he's done with her (`lets` in his file). A blow, a
   // roll or a flask, and she isn't leaving yet. He doesn't start on her again till she's come back in from it, or struck him.
-  const LETS = 3, at_ = new THREE.Vector3(), door = new THREE.Vector3(); let stands = 0, freed = null; for (const e of ['swing', 'roll', 'sip']) bus.on(e, () => { stands = 0; });
+  const LETS = 3, at_ = new THREE.Vector3(), door = new THREE.Vector3(); let stands = 0, freed = null; for (const e of ['swing', 'roll', 'sip', 'tire']) bus.on(e, () => { stands = 0; }); // (nor is one who won't strike him leaving while she's behind her lid, or as his blow goes by her; and once he's tiring, and so longer between, she has three times as long. Brackwater's is nearly all door, and he was whole again under her)
   const doors = (c) => { const best = { d: 9 }, by = (p, r) => { if (!p) return; const d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z); if (d < r && Math.abs(p.y - P.pos.y) < 1.8 && d < best.d) { best.d = d; door.copy(p); } };
     for (const w of X.sys.crossings?.list || []) { if (w.to === c.place) by(w.top, 1.8); if (w.from === c.place && (!w.tool || G.holds(w.tool))) by(w.foot, 1.1); } const j = lib.landmarks.daws?.[c.place]; by(j && at_.set(j.x, P.pos.y, j.z), 1.8); return best.d < 9; };
   const lying = { id: null, pos: null, tall: 1, r: 0.5, rig: null }; // (get fallen)
@@ -302,7 +302,7 @@ export default async function make(X) {
         if (c === fight) {
           c.m.step?.(dt, c.foe); heavy(c, dt);
           const out = c.m.out?.(P.pos) || d > c.arena.r + 7 || Math.abs(P.pos.y - c.arena.center.y) > 7 || G.at() !== c.place; c.away = out ? c.away + dt : 0;
-          if (c.m.lets && !out && P.mode === 'walk' && doors(c)) { stands += dt; if (stands > 1.4 && !c.foe.mv) c.foe.cd = Math.max(c.foe.cd, 0.5); if (stands > LETS) { freed = { at: door.clone(), life: c.foe.maxLife }; leave(false); continue; } } else stands = 0; // (he has stopped coming at her before that: he's watching her go)
+          if (c.m.lets && !out && P.mode === 'walk' && (c.foe.hers || !X.sys.combat.guarding) && doors(c)) { const lets = LETS * (!c.foe.hers && c.foe.life < c.foe.maxLife ? 3 : 1); stands += dt; if (stands > lets - 1.6 && !c.foe.mv) c.foe.cd = Math.max(c.foe.cd, 0.5); if (stands > lets) { freed = { at: door.clone(), life: c.foe.maxLife }; leave(false); continue; } } else stands = 0; // (he has stopped coming at her before that: he's watching her go)
           if (c.away > (X.time - struck < 5 ? 7 : 3) || !body.alive || P.mode !== 'walk' && G.at() !== c.place) leave(false); // knocked out of a doorway isn't leaving; gone down a well is
           continue;
         }

@@ -97,6 +97,8 @@ export default function make(X) {
   const weight = (c) => (c.big ? 2 : cap(c.who) ? 1 : 0), cap = (id) => String(id || '').startsWith('captain/');
   function gone() { if (!now.had) lastOf.delete(now.id); now = null; node.hidden = true; }
   function drop(all, quick) { if (now && (all || !now.through)) { now.hold = Math.min(now.hold, now.t); if (quick) now.quick = true; } }
+  /** One's eating what she held out, and this isn't its own word: that's its picture, and anybeast else can wait. */
+  const aside = (c, p) => { const e = X.crews?.giving; return !!e && !c.big && !!p && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) > 0.8; };
   const loud = () => (X.paused && !X.sys.hearths?.biding) || ui.modal || X.sys.finds?.regarding || /* she's looking at a thing with no words to it */ X.sys.story?.scene || X.sys.combat?.inFight || X.sys.combat?.busy || X.hushed || body.s.life <= 0 || (X.fade || 0) > 0.05;
 
   function pick() {
@@ -122,6 +124,7 @@ export default function make(X) {
     mute = Math.max(0, mute - dt);
     if (loud()) { if (now) drop(X.paused || (X.fade || 0) > 0.05 || body.s.life <= 0, body.s.life <= 0); if (X.sys.combat?.inFight) hush(AFTER.fight); }
     if (now && large()) drop(true, true); // a name up in the middle of the glass: one thing to read at a time
+    if (now && aside(now, now.p)) drop(true, true);
     if (now) {
       now.t += dt; const p = whereIs(now), off = !!p && Math.hypot(p.x - now.p.x, p.z - now.p.z) > 4; if (p && !off) now.p = p; // gone all at once (into the dark, or to the table): what it said stays where it said it
       if ((!p && !now.big) || far(now.p) > (now.r ?? 6) + (now.through ? 5 : 3.5)) drop(true); // she has walked on
@@ -132,7 +135,7 @@ export default function make(X) {
       return;
     }
     if (quiet > 0) { quiet -= dt; return; }
-    if ((beat -= dt) > 0 || loud()) return;
+    if ((beat -= dt) > 0 || loud() || X.crews?.giving) return;
     beat = 0.4; // asked for a few times a second, not every step
     if (X.gate?.() || ui.state.toast) return; // there's something to read already: at a gate, where she's only a moment, or on a card
     const c = pick(); if (c) say(c);
@@ -199,6 +202,7 @@ export default function make(X) {
   X.murmur = (c) => {
     if ((ui.modal && !X.sys.hearths?.biding) || large() || X.sys.finds?.regarding || body.s.life <= 0 || (mute > 0 && !cap(c.who))) return false;
     if (now && now.t < now.hold && (!c.over || weight(c) < weight(now))) return false;
+    if (aside(c, whereIs(c))) return false;
     return say(c);
   };
   X.hush = hush;

@@ -685,21 +685,22 @@ export function makeUI(X) {
   function ahead(near = 16) {
     if (time < foeT) return foe_ < near; foeT = time + 0.25; X.camera.updateMatrixWorld(); const P = X.P.pos; eyeH.set(P.x, P.y + 1.3, P.z);
     foe_ = 99; for (const b of [...(X.crews.beasts?.values() || []), ...(X.sys.combat?.foes || [])]) {
-      const d = b.pos ? b.pos.distanceTo(P) : 99; if (b.loyal === false || b.alive === false || /^(leave|hurt)$/.test(b.mode) || d > 16 || d >= foe_) continue;
+      const d = b.pos ? b.pos.distanceTo(P) : 99; if (b.loyal === false || b.alive === false || b.mind || b.resident || /^(leave|hurt)$/.test(b.mode) || d > 16 || d >= foe_) continue; // (nor one that's at her acorns, or that she has fed: gentle.js)
       v.set(b.pos.x, b.pos.y + 1, b.pos.z).project(X.camera); if (v.z > 1 || Math.abs(v.x) > 0.8 || Math.abs(v.y) > 0.9) continue;
       eyeB.set(b.pos.x, b.pos.y + 1, b.pos.z); if (X.clearTo(eyeH, eyeB) > eyeH.distanceTo(eyeB) - 0.7) foe_ = d;
     }
     return foe_ < near;
   }
+  const swings = () => holdsBlade && !X.sys.gentle?.tied; // (tied down, a press of it's only a paw to the hilt, and she isn't told to)
   const LESSONS = [ // first come, first shown; `want` is when it matters, which for a fighting one is when there's somebeast before her to fight, and a verb she has used is never taught
     { id: 'walk', want: () => idle > 1.2 },
     { id: 'look', want: () => paces > 3 },
     { id: 'sip', want: () => L < 0.6 && body.s.sips > 0 },
-    { id: 'strike', want: () => holdsBlade && (ahead() || pressed() === 'strike') },
-    { id: 'guard', want: () => holdsLid && (pressed() === 'guard' || (learnt('strike') && ahead())) },
+    { id: 'strike', want: () => swings() && (ahead() || pressed() === 'strike') },
+    { id: 'guard', want: () => holdsLid && (pressed() === 'guard' || ((learnt('strike') || !swings()) && ahead())) },
     { id: 'roll', want: () => pressed() === 'roll' },
     { id: 'run', want: () => away && paces > 40 && X.speed > 1 },
-    { id: 'heavy', want: () => holdsBlade && fights > 0 && ahead(8) }, // (these two are for one that's near enough to try it on)
+    { id: 'heavy', want: () => swings() && fights > 0 && ahead(8) }, // (these two are for one that's near enough to try it on)
     { id: 'lock', want: () => holdsBlade && fights > 0 && ahead(8) },
     { id: 'map', want: () => away && paces > 60 },
     { id: 'menu', want: () => handed },
@@ -744,7 +745,7 @@ export function makeUI(X) {
   }
   let taught = '';
   /** The button to light under her thumb: the lesson that's up, or in a fight the one that would help now and she hasn't used. */
-  const pressed = () => (!breathing() || knowing() ? '' : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') ? 'strike' : ''), lit = () => (breathing() ? pressed() : taught);
+  const pressed = () => (!breathing() || knowing() ? '' : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') && swings() ? 'strike' : ''), lit = () => (breathing() ? pressed() : taught);
 
   // ---------------------------------------------------------------- her thumbs
   const pad = $('touch'), stick = el('div', 'rest'), TB = {}; stick.id = 'stick'; stick.append(el('i')); pad.append(stick); const HOLDS = ['guard', 'item', 'heavy', 'lock']; // the ones that go on for as long as the thumb's down
@@ -944,7 +945,7 @@ export function makeUI(X) {
     const line = (h.read || '').trim(), first = stilling(held ? 0 : dt, line, held || fighting || looking || large || !!X.sys.murmur?.now?.big);
     const read = reading(dt, held || fighting || looking || large || first || toastT > 0 ? '' : line, sits);
     const busy = looking || large || first || !!read || toastT > 0, told = busy || !!X.sys.murmur?.now;
-    naming(dt, h, idleNow && !told && !ui._boss && !sits && !taught, held || sits || !!X.hushed);
+    naming(dt, h, idleNow && !told && !ui._boss && !sits && !taught && !X.crews?.giving, held || sits || !!X.hushed);
     // the chronicle: what the world has just done, out of her sight (main.js chooses). One thing, and nothing beside it
     const news = held || fighting || told || placeA > 0 ? [] : h.chron.slice(-1), box = $('chron');
     if (put(box, '#key', news.map((c) => c.text).join('\n'))) box.replaceChildren(...news.map((c) => el('div', '', c.text)));

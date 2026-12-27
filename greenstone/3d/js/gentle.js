@@ -6,6 +6,9 @@
 //   she next rests. Whoever's with it, of its own kind, holds off a few seconds, looking.
 // - A DISH. Beside one that's had her acorns, she can hold out what she's brought from Tamsin's table. That's for good. It takes off
 //   what it was carrying for Tally and leaves it lying there, and the acorns it had on it are hers.
+//   With no acorns by her she can hold it out as she is, and it'll come and have that.
+// - HER LID. If she hasn't struck it, each blow of its own that comes to nothing on her takes some of the fight out of it, as it does a captain
+//   (combat.js, SPENT), and when that's gone it sits down where it is and gets its breath. It's no more trouble that week, either.
 // - AFTER. It lives there. It has a fire, or a net, or a flat stone in the sun, and looks up as she goes by. It isn't
 //   there to be fought, it isn't swapped for a harder one, and nothing says so: no word, no button.
 // - MANNERS. Each kind has one small true thing about how it takes what it's given. Seen, and not said.
@@ -18,7 +21,7 @@
 // Cost: acorns on the ground are one draw, fires another, and none when there are none. A beast that lives somewhere is
 // itself, and one mesh of what's round it.
 //
-// For the others (X.sys.gentle): clean, tied, fed(), keeps(id), has(foe). The bus says 'settled' and 'fed', { foe }.
+// For the others (X.sys.gentle): clean, tied, fed(), keeps(id), has(foe), wild(foe) can it be worn out, wind(foe) it has been. The bus says 'settled' and 'fed', { foe }.
 import { KINDS, WILD, makeBeast, makeThing } from './foes.js';
 
 const TAU = Math.PI * 2, PAGE = 'player/page', YES = 'status/yes';
@@ -145,7 +148,7 @@ export default function make(X) {
       for (let i = 0; i <= 7; i++) for (let k = 0; k < 6; k++) { const u = i / 7, a = k / 6, b = (k + 1) / 6, dy = y(u, b) - y(u, a), dz = z(b) - z(a); P('BOX', col, 0.02, 0.02, Math.hypot(dy, dz) * 1.05, x0 + u * w * (1 + a * 0.3) - a * 0.16, (y(u, a) + y(u, b)) / 2, (z(a) + z(b)) / 2, -Math.atan2(dy, dz), 0, 0, 0); }
       for (let k = 0; k <= 6; k++) { const v = k / 6; for (let i = 0; i < 7; i++) P('BOX', col, (w * (1 + v * 0.3)) / 7 * 1.05, 0.02, 0.02, x0 - v * 0.16 + ((i + 0.5) / 7) * w * (1 + v * 0.3), (y(i / 7, v) + y((i + 1) / 7, v)) / 2, z(v), 0, 0, 0, 0); }
       for (let k = 0; k < 4; k++) P('BALL', 0x8a5a34, 0.06, 0.05, 0.06, x0 - 0.16 + k * 0.47, 0.05, 1.47); },
-    basks: (P, lay, s) => { if (s === 'winter') return logs(P, hot('basks')); P('DISC', 0xa8a294, 0.55, 0.1, 0.5, 0, 0.03, 0.1, 0, 0.4); P('SPH', 0x9a9486, 0.2, 0.14, 0.17, -0.62, 0.06, 0.35); },
+    basks: (P, lay, s) => { if (s === 'winter') return logs(P, hot('basks')); P('DISC', 0xa8a294, 0.6, 0.1, 0.82, 0, 0.03, 0.32, 0, 0); P('SPH', 0x9a9486, 0.2, 0.14, 0.17, -0.62, 0.06, 0.35); },
     fishes: (P) => { P('TAPER', 0xa8824a, 0.17, 0.24, 0.17, -0.55, 0.12, 0.1, Math.PI); P('BALL', 0x9ab0c0, 0.05, 0.04, 0.14, -0.55, 0.26, 0.1, -0.5); P('BALL', 0x8aa4b4, 0.045, 0.04, 0.13, -0.5, 0.25, 0.04, -0.3, 0.8); P('BOX', 0xe8e4d0, 0.008, 1.02, 0.008, 0, 0.55, 2.42, 0, 0, 0, 0); P('BALL', 0xd8402a, 0.05, 0.05, 0.05, 0, 0.05, 2.42, 0, 0, 0, 0); },
     sweeps: (P, lay, s) => { const c = { autumn: [0xb8682a, 0xd8a040, 0x9a4a24], winter: [0xe8ecec, 0xd0d8dc, 0xf4f6f6], spring: [0xf0c8d0, 0xe8e4d8, 0x9ac05a], summer: [0xc8b06a, 0x9aa04a, 0xb89a50] }[s]; P('SPH', c[0], 0.34, 0.16, 0.3, 0.1, 0.03, 0.95); for (let k = 0; k < 16; k++) { const a = k * 2.4, r = 0.2 + k * 0.028; P('BALL', c[k % 3], 0.075, 0.02, 0.05, 0.1 + Math.sin(a) * r, 0.17 - r * 0.24 + (k % 3) * 0.012, 0.95 + Math.cos(a) * r, 0.3 * Math.sin(k), a, 0.2); } },
     dines: (P, lay) => { P('TAPER', 0x7a5a3a, 0.24, 0.34, 0.24, 0, 0.17, 0.78); lay('board', 0, 0.38, 0.78, -Math.PI / 2, 0, 0.3); P('CONE', 0xa8622c, 0.13, 0.12, 0.13, -0.12, 0.47, 0.72, Math.PI); P('DISC', 0xc89048, 0.11, 0.02, 0.11, -0.12, 0.53, 0.72, 0, 0, 0, 0); P('SPH', 0xc88a44, 0.11, 0.07, 0.08, 0.17, 0.46, 0.86, 0, 0.5); },
@@ -197,6 +200,10 @@ export default function make(X) {
   function takeUp(b) { if (!b.laid) return; const f = b.f; show(f, LAYS[b.laid], true); f.rig.held = f.def.rig.o?.held || null; b.laid = null; b.trim?.free(); b.trim = null; }
 
   const STEPS = {
+    puffed(b, dt) { // it's got no more in it: down, and looking at her, and blowing
+      const f = b.f, Q = f.doing, bird = f.rig.kind === 'bird', snake = f.rig.kind === 'snake'; turn(f, toHer(f), dt * 3); if (snake) coil(f, dt); else if (!bird) Q.a = 'sit'; Q.look = b.t % 2.6 < 1.9 ? eyes(f, P.pos) : 0;
+      const n = Math.floor(b.t / 0.8); if (n !== b.n) { b.n = n; pant(f, Math.max(2, 6 - n)); } if (b.t > 6.5) home(b); return null;
+    },
     stop(b, dt) { // it's seen them
       const f = b.f, m = b.m; turn(f, Math.atan2(b.at.x - f.pos.x, b.at.z - f.pos.z), dt * 9); f.doing.look = eyes(f, b.at); if (f.alt > 0.25) { b.t = Math.min(b.t, 0.2); return null; }
       if (m.bow || m.plants || m.seat) { if (b.t > 0.18 && !b.laid) { if (m.wet) puff(v0.set(f.pos.x + Math.sin(f.face - 0.5) * 0.5, f.ground + 0.25, f.pos.z + Math.cos(f.face - 0.5) * 0.5), 9, 0xb8b4ac, { speed: 0.9, size: 0.13, g: -1.2, up: 0.7, life: 0.9, drag: 2 }); lay(b, m.bow ? 'bow' : m.plants ? 'spear' : 'board'); cue('armor', { foe: f }, f.pos); } f.doing.a = 'reach'; f.doing.k = clamp(b.t / 0.6); if (b.t < 0.62) return null; }
@@ -207,7 +214,7 @@ export default function make(X) {
       const f = b.f, m = b.m, near = m.coils ? 0.12 : m.circles ? 1.0 : 0.74; f.doing.look = eyes(f, b.at);
       const r = to(b, b.at.x, b.at.z, near, f.def.speed * (m.quick || 0.62), dt); if (r) return r;
       if (!b.told) { b.told = true; bus.emit('settled', { foe: f }); }
-      go(b, m.circles ? 'round' : m.counts ? 'count' : m.coils ? 'curl' : m.off ? 'grab' : m.back ? 'grab' : 'eat'); b.a0 = Math.atan2(f.pos.x - b.at.x, f.pos.z - b.at.z); return null;
+      go(b, m.circles ? 'round' : m.counts ? 'count' : m.coils ? 'curl' : m.off ? 'grab' : m.back || m.seat ? 'grab' : 'eat'); b.a0 = Math.atan2(f.pos.x - b.at.x, f.pos.z - b.at.z); return null;
     },
     round(b, dt) { // all the way round them, with an eye on them
       const f = b.f, a = b.a0 + 0.35 + (b.t * 1.45) / 0.95, x = b.at.x + Math.sin(a) * 1.0, z = b.at.z + Math.cos(a) * 1.0; b.far = 9; f.doing.look = eyes(f, b.at);
@@ -221,7 +228,7 @@ export default function make(X) {
     },
     grab(b, dt) { // the lot, in one
       const f = b.f; f.doing.a = 'reach'; f.doing.k = clamp(b.t / 0.5); if (b.t > 0.25 && b.left.length) { for (const o of b.left) eat(o); b.paw = b.left.length; b.left = []; }
-      if (b.t < 0.5) return null; if (b.m.back) { go(b, 'eat'); return null; }
+      if (b.t < 0.5) return null; if (b.m.back || b.m.seat) { go(b, 'eat'); return null; }
       const a0 = Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z); b.go = null; for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]) { const x = P.pos.x + Math.sin(a0 + da) * 5, z = P.pos.z + Math.cos(a0 + da) * 5, h = X.floorBelow(x, f.ground + 1.4, z, 3), w = lib.waterAt(x, z); if (h && Math.abs(h.point.y - f.ground) < 1 && (w === null || w < h.point.y + 0.05) && !X.solidBetween(v0.set(x, h.point.y + 0.9, z), v1.set(P.pos.x, P.pos.y + 0.8, P.pos.z)) && !X.solidBetween(v0, v1.set(f.pos.x, f.ground + 0.8, f.pos.z))) { b.go = h.point.clone(); break; } }
       if (b.go) off(b, b.go.x, b.go.z); go(b, b.go ? 'off' : 'eat'); return null;
     },
@@ -229,7 +236,7 @@ export default function make(X) {
     eat(b, dt) {
       const f = b.f, m = b.m, Q = f.doing, n = b.paw ?? b.left.length, all = b.paw !== undefined; if (b.k === 0) { b.k = 1; b.n = n; b.ate = 0; b.nextCue = 0; b.away = m.back ? toHer(f) + Math.PI + 0.5 : null; const own = f.def.rig.o?.held; if (!b.laid && TRIM[own]) lay(b, own, -1.1); if (m.seat && b.seat) off(b, b.seat.x, b.seat.z); }
       if (m.seat && b.seat && !b.sat) { b.t = 0; b.wait = (b.wait || 0) + dt; b.t = b.wait; const r = to(b, b.seat.x, b.seat.z, 0.16, 1.6, dt); b.t = 0; if (r) return r; b.sat = true; }
-      turn(f, m.back ? b.away : m.off ? toHer(f) : Math.atan2(b.at.x - f.pos.x, b.at.z - f.pos.z), dt * 6);
+      turn(f, m.back ? b.away : m.off || m.seat ? toHer(f) : Math.atan2(b.at.x - f.pos.x, b.at.z - f.pos.z), dt * 6);
       const each = m.each, i = Math.floor(b.t / each), q = (b.t % each) / each, stop = b.n - (m.leaves || 0); if (b.t > b.nextCue && i < stop) { b.nextCue = b.t + 2.2; cue('gnawing', { size: f.sz }, f.pos); }
       Q.y = b.sat ? 0.1 : 0;
       if (i < stop) {
@@ -313,6 +320,13 @@ export default function make(X) {
     const ids = settled(), id = idOf(f); if (!ids.includes(id)) body.flag('gentle/settled', [...ids, id]);
     for (const q of C.foes) if (q !== f && q.kind === f.kind && q.alive && !q.mind && !q.boss && flat(q.pos, f.pos) < 14) q.waits = Math.max(q.waits || 0, X.time + 4.5); // (time for the next pawful)
   }
+  const LIPS = V(), pant = (f, n) => { const h = f.rig.j?.head; if (!h || f.alt > 1) return; h.getWorldPosition(LIPS); const z = f.rig.size || 1; puff(LIPS.set(LIPS.x + Math.sin(f.face) * 0.26 * z, LIPS.y - 0.02, LIPS.z + Math.cos(f.face) * 0.26 * z), n, 0xf0ead8, { speed: 1.1, size: 0.075, g: -0.8, up: 0.4, drag: 3.2, life: 0.6 }); };
+  /** It has hammered at her lid till there's nothing left in it, and she never touched it. */
+  function wind(f) {
+    if (f.mind || !f.alive) return; f.life = f.maxLife; begin(f, { st: 'puffed', at: f.pos.clone() }); cue('settle', {}, f.pos); const ids = settled(), id = idOf(f); if (!ids.includes(id)) body.flag('gentle/settled', [...ids, id]);
+    for (const q of combat().foes) if (q !== f && q.kind === f.kind && q.alive && !q.mind && !q.boss && flat(q.pos, f.pos) < 14) q.waits = Math.max(q.waits || 0, X.time + 2.5); // (and whoever's with it has seen it)
+  }
+  bus.on('tire', ({ foe }) => { if (foe.boss || !idOf(foe)) return; pant(foe, 5 + Math.round(6 * (1 - foe.life / foe.maxLife))); cue('worn', { size: foe.rig.size || 1 }, foe.pos); foe.cd = Math.max(foe.cd, 0.3) + 0.5 * (1 - foe.life / foe.maxLife); });
   /** She's struck it, after all that; or it's another week. */
   function release(f, rested) {
     const b = about.get(f); if (!b || b.fed) return; about.delete(f); takeUp(b); b.thing?.free(); f.mind = null; f.doing.a = null; f.doing.y = 0; f.gentleId = null; for (const o of b.left) eat(o);
@@ -374,15 +388,15 @@ export default function make(X) {
   // ================================================================ what she can do about it
   /** Acorns, for one that hasn't had any; a dish, for one that has. The one that's after her before the one that isn't; then the one she's turned to. */
   function prompt() {
-    const C = combat(); if (!C || P.mode !== 'walk' || X.crews?.giving) return null; let best = null, bs = 1e9; const food = holds(), rich = body.s.acorns >= PAWFUL, captain = !!X.sys.captains?.fighting;
+    const C = combat(); if (!C || P.mode !== 'walk') return null; const eats = !!X.crews?.giving; let best = null, bs = 1e9; const food = holds(), rich = body.s.acorns >= PAWFUL, captain = !!X.sys.captains?.fighting;
     for (const f of C.foes) {
-      if (!f.alive || f.resident || f.asleep || f.hers) continue; const id = idOf(f); if (!id || !kindOf(f)) continue;
-      const d = flat(f.pos, P.pos), a = Math.abs(diff(P.face, Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z))), had = !!f.mind, y = f.pos.y - (f.alt || 0); if (d > (had ? NEAR : REACH) || Math.abs(y - P.pos.y) > 1.9 || a > (d < 1.2 ? 2 : 0.95) || (had ? !food || captain : !rich)) continue;
-      const b = about.get(f); if (had && (!b || /^(stop|eye|come)$/.test(b.st))) continue; if (had && !G.may(feeding(f, food)).fired) continue;
-      const s = d + a * 2 - (f.on && !had ? 4 : 0); if (s < bs) { bs = s; best = { f, d, had, on: f.on && !had, y }; }
+      if (!f.alive || f.resident || f.asleep || f.hers || eats && (f.mind || !f.on || !rich)) continue; /* (while one's eating out of her paws, only what's coming at her) */ const id = idOf(f); if (!id || !kindOf(f)) continue;
+      const d = flat(f.pos, P.pos), a = Math.abs(diff(P.face, Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z))), had = !!f.mind, dish = had || !rich, y = f.pos.y - (f.alt || 0); if (d > (dish ? NEAR : REACH) || Math.abs(y - P.pos.y) > 1.9 || a > (d < 1.2 ? 2 : 0.95) || dish && (!food || captain)) continue;
+      const b = about.get(f); if (had && (!b || /^(stop|eye|come)$/.test(b.st))) continue; if (dish && !G.may(feeding(f, food)).fired) continue;
+      const s = d + a * 2 - (f.on && !had ? 4 : 0); if (s < bs) { bs = s; best = { f, d, dish, on: f.on && !had, y }; }
     }
-    if (!best) return null; const { f, d, had, on, y } = best, at = V(f.pos.x, y + 0.8, f.pos.z);
-    if (had) return { text: WORDS.dish(name(food)), f: feeding(f, food), d, at, rank: 1.35, go: () => feed(f, food) };
+    if (!best) return null; const { f, d, dish, on, y } = best, at = V(f.pos.x, y + 0.8, f.pos.z);
+    if (dish) return { text: WORDS.dish(name(food)), f: feeding(f, food), d, at, rank: on ? 1.7 : 1.35, quick: on, over: on, go: () => { if (!f.mind) begin(f, { at: f.pos.clone() }); feed(f, food); } }; // (not a pawful to her name, and a bowl of stew: a player stood behind the first rat with one, and nothing was said, 12-26)
     return { text: WORDS.acorns, d, at, rank: on ? 1.7 : 1, quick: on, over: on, go: () => C.putDown(() => tempt(f), f.pos) }; // (over: they go down at her own feet, so a tree between her and what's after her is no matter. At the hill's foot it was offered to nobeast behind one, 12-27)
   }
 
@@ -394,6 +408,7 @@ export default function make(X) {
     keeps: (id) => mine.some((r) => r.id === id),
     /** What's going on with this one, for tests: { st, t, ... } */
     has: (f) => about.get(f) || null, prompt, sync,
+    wild: (f) => !!idOf(f) && !!kindOf(f) && !f.mind && !f.resident, wind,
     update(dt) { T += dt; if (nuts.length || nutMesh.count) drawNuts(dt); if ((slowT -= dt) <= 0) { slowT = 0.3; mindful(); } burn(); },
   };
 }

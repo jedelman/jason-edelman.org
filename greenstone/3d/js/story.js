@@ -906,9 +906,9 @@ export default function make(X) {
     begin({
       id: 'bell', len: 17.4, kind: 'slide', stand: [HAND0[0], F.y, HAND0[1], Math.PI / 2],
       shots: [
-        shot(0, 5.6, [16.6, 1.5, 18.6], [21.6, 2.3, 12], [18.4, 1.7, 18.2], [22.6, 2.6, 12], { up: [21, 2.4, 12.1] }),
+        shot(0, 5.6, [16.6, 1.5, 18.6], [21.6, 2.3, 12], [18.4, 1.7, 18.2], [22.6, 2.6, 12], { up: [22.4, 2.4, 12] }),
         shot(5.6, 8.5, [31.6, 5.2, 12.8], [19, 1.5, 12.4], [30.4, 4.7, 13.6], [18.5, 1.45, 12.5]),
-        { t0: 8.5, t1: 11.4, open: true, back: 0, fov: 28, fn: (t, e, l) => { const d = team.find((b) => b.id === 'npc/delve') || team[0]; if (!d) { e.set(31, 5, 13); l.set(18, 1.4, 12.6); return; } const y = F.y + d.rig.height * 0.8; e.set(d.pos.x + 1.55 - t * 0.06, y + 0.12, d.pos.z + 1.9 - t * 0.06); l.set(d.pos.x + 0.08, y + 0.02, d.pos.z); } }, // the one who cast her, hearing her
+        { t0: 8.5, t1: 11.4, open: true, back: 0.7, fov: 28, fn: (t, e, l) => { const d = team.find((b) => b.id === 'npc/delve') || team[0]; if (!d) { e.set(31, 5, 13); l.set(18, 1.4, 12.6); return; } const y = F.y + d.rig.height * 0.8; e.set(d.pos.x + 1.55 - t * 0.06, y + 0.12, d.pos.z + 1.9 - t * 0.06); l.set(d.pos.x + 0.08, y + 0.02, d.pos.z); } }, // the one who cast her, hearing her
         shot(11.4, 17.6, [9.5, 5, 21.5], [23, 3.2, 11], [3.5, 12.5, 23.5], [21, 3.2, 8], { open: true, back: 0.22 }),
       ],
       start() {
@@ -1102,7 +1102,7 @@ export default function make(X) {
         shot(FOX, HIS, [foxAt.x - 2.7, 1.8, T.z - 0.2], [foxAt.x, 1.2, foxAt.z - 0.5], [foxAt.x - 2.1, 1.35, T.z + 0.05], [foxAt.x, 0.92, foxAt.z - 0.6], { back: 0.4, up: [foxAt.x, 1.05, foxAt.z - 1.0] }), // down the table, and the bell behind him
         shot(HIS, OVER, [COT.x + 0.35, 1.42, COT.z - 2.75], [COT.x - 0.36, 0.64, COT.z], [COT.x + 0.15, 1.34, COT.z - 2.3], [COT.x - 0.42, 0.64, COT.z], { back: 0.2, open: true }), // the old porter, and nobeast by
         { t0: OVER, t1: HEARTH, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); if (loft) { e.set(-22.4 + k * 0.7, 1.7, 13.8); l.set(11 - k, 17.5 + k * 6, 0); return; } e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it: and past her, if she's there
-        shot(HEARTH, DAWN, [H.x - 2.0, 1.25, H.z - 3.6], [H.x + 0.7, 0.45, H.z - 1.1], [H.x - 1.7, 1.15, H.z - 3.3], [H.x + 0.7, 0.45, H.z - 1.1], { back: 0.2 }),
+        shot(HEARTH, DAWN, [H.x + 0.9, 1.2, H.z - 3.8], [H.x, 0.35, H.z - 1.3], [H.x + 0.8, 1.1, H.z - 3.4], [H.x, 0.35, H.z - 1.3], { back: 0.5, up: [H.x - 0.3, 0.35, H.z - 1.4] }),
         shot(DAWN, DAWN + 3, [2.6, 3.6, -2.4], [-10.5, 1.3, 12.4], [1.4, 3.3, -1.6], [-10.5, 1.4, 12.4], { back: 0.3, open: true }),
       ],
       start() {
@@ -1119,7 +1119,7 @@ export default function make(X) {
         // up, in ones and twos: a bowl put down, and off along the back of the bench
         [8.6, () => { const row = [...mine.values()].filter((b) => b.eats && b.rig.root.visible && b.pos.z < T.z).sort((a, b) => b.pos.x - a.pos.x); row.forEach((b, i) => { b.down = 8.9 + (i >> 1) * (5.4 / Math.max(1, row.length / 2)) + (i % 2) * 0.35 * (b.h % 3); }); crowd.push(...row); }],
         [15.4, () => { // down, all of them, wherever there's room
-          company_(false); cord.visible = false; still('sleep', [H.x + 0.9, 0.02, H.z - 1.35, -0.6]);
+          company_(false); cord.visible = false; still('sleep', [H.x - 0.42, 0.06, H.z - 1.74, Math.PI / 2]); /* on her blanket (hearths.js, HALLBED) */
           const crews = [...mine.values()].filter((b) => G.at(b.id) === LIBRARY && G.one(b.id, 'leans') === 'pole/common'); crews.forEach((b, i) => { const q = LAWN[i]; b.eats = false; b.up = null; if (!q) { b.rig.root.visible = false; return; } put(b, q[0], lib.height(q[0], q[1]), q[1], q[2]); hold(b, null); load(b, false); b.act.a = 'sleep'; b.s.act = b.act; });
           N.coats.visible = true; N.coats.count = Math.min(crews.length, LAWN.length);
           for (const g of [X.crews.layer, X.scene]) for (const o of g.children) if (o.visible && o !== X.page.root && o.children.some((m) => m.isSkinnedMesh) && Math.abs(o.position.x - H.x) < 4 && Math.abs(o.position.z - H.z) < 3) { o.visible = false; up_.push(o); } N.tamsin.rig.root.visible = true; // Tamsin's crews.js's, and whoever's come to sit by the fire is hearths.js's: hers lies down here, and the other's gone home

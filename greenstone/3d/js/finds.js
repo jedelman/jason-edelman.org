@@ -941,7 +941,8 @@ export default function make(X) {
     const faces = (p, d) => d < 0.4 || (Math.sin(P.face) * (p.x - P.pos.x) + Math.cos(P.face) * (p.z - P.pos.z)) / d > 0.8;
     // what's lying here to be taken comes first of mine, and still gives way to a fight's, a talk's and a rope's
     for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call' && !X.sys.captains?.fighting && !(t.id === 'book/ledger' && G.one('captain/tally', 'beaten') !== YES) /* (it's under his paws) */) { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
-    if (X.sys.combat?.inFight) return best && best();
+    const drops = () => { for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 2.3 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.9 ? 1 : 0.45, dropPrompt, c); } };
+    if (X.sys.combat?.inFight) { if (body.s.acorns < 5 && !X.sys.captains?.fighting) drops(); return best && best(); } // (with not a pawful to put down before what's after her, a heap at her feet is all that'd stop it: gentle.js)
     for (const g of gates) {
       if (!g.shut || (g.crawl && g.place !== here)) continue;
       const d = near(g.box, P.pos); if (d < 1.7 && P.pos.y > g.box.min.y - 1.5 && P.pos.y < g.box.max.y && (g.ends.includes(here) || overLine(g, here))) consider(d, G.holds(g.tool) || opening(g) ? 1.5 : 0.8, gatePrompt, g);
@@ -951,7 +952,7 @@ export default function make(X) {
       if (n.got || n.place !== here || Math.abs(n.pos.y - P.pos.y) > 1.6) continue;
       if (n.seal && !n.open) { const d = dist(n.front); if (d < 1.9) consider(d, d < 1.5 ? 1 : 0.7, sealPrompt, n); } else { const d = dist(n.pos); if (d < 1.8) consider(d, d < 1.5 ? 1 : 0.7, nookPrompt, n); }
     }
-    for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 2.3 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.9 ? 1 : 0.45, dropPrompt, c); }
+    drops();
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 2.2 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;

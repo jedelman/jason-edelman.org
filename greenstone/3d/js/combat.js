@@ -32,6 +32,7 @@ const POLE = { w: 0.4, a: 0.15, r: 0.48, dmg: 26, poise: 24, reach: 3.7, arc: 0.
 const SHOVE = { w: 0.1, a: 0.12, r: 0.3, dmg: 4, poise: 12, reach: 1.35, arc: 1.7, step: 0.5, br: 12, sw: 'X', knock: 5.5 };
 const CHARGE = 0.55;                       // how long past the wind-up a heavy blow can be held; full, it hits half as hard again
 const ROLL = { dur: 0.56, speed: 9.2, safe: 0.4, br: 22 }, HOP = { dur: 0.36, speed: 6.6, safe: 0.22, br: 14 };
+const SPENT = { roll: 0.14, miss: 0, guard: 0.14, parry: 0.34 }; // and what it takes out of a wild one, or one of Tally's posts: three blows turned as they land, and it has to sit down (gentle.js, wind)
 const TIRES = { roll: 1 / 60, miss: 1 / 60, guard: 1 / 120, parry: 1 / 20 }; // what a blow of a captain's that comes to nothing takes out of him, of his whole life, if his def.tires doesn't say (in life, not in parts of it)
 const PARRY = 0.17;                        // the guard went up this short a time before the blow landed (v1)
 const SHOVE_R = 1.9, SHOVE_BR = 12;        // raising the guard shoves beasts this near, for this much breath
@@ -273,7 +274,7 @@ export default function make(X) {
    * send back if it's parried, dot: only a burn, over: it comes down on her from above }. Gives back 'none' 'dodged' 'parried' 'blocked' 'broken' or 'hit'.
    */
   function hurt(dmg, from, o = {}) {
-    if (me.st === 'down' || s.life <= 0 || P.mode !== 'walk' || X.ui.modal) return 'none';
+    if (me.st === 'down' || s.life <= 0 || P.mode !== 'walk' || X.ui.modal) return 'none'; if (X.gift && !o.dot) return 'none'; // (somebeast's eating what she held out, and the lens is on the two of them: a rat she couldn't see had her twice in the middle of the first pasty, 12-26)
     if (me.st === 'roll' && me.t > 0.03 && me.t < me.roll.safe) { if (!me.dodged) { me.dodged = true; s.breath = Math.min(body.maxBreath, s.breath + 6); } if (!o.dot) o.foe?.wears?.('roll', o.blow); return 'dodged'; }
     if (me.grace > 0 && !o.dot) return 'none';
     // Her lid's before her if she's facing the blow, or the beast whose blow it is; and what comes from above, a lid held up
@@ -444,12 +445,12 @@ export default function make(X) {
     /** One blow of his has come to nothing: 'roll' under it, 'guard' on her lid, 'parry', or 'miss', stepped out of. Once a blow, however many frames it's out
      *  (`blow` is what tells one from the next; a move of his own making with several in it has them told apart by the quiet between). */
     wears(how, blow) {
-      if (!this.boss || !this.alive || this.hers) return; const p = this.paid, t = now(), own = !blow && (!this.mv || this.mv.m.t === 'custom'), b = blow || this.mv && (this.mv.blow ||= {}) || this;
-      const same = p.blow === b && (!own || t - p.seen < 0.3); p.blow = b; p.seen = t; if (same || t - p.at < 0.22) return; p.at = t; this.tire(this.def.tires?.[how] ?? this.maxLife * TIRES[how], how);
+      if (!this.alive || this.hers || !(this.boss || X.sys.gentle?.wild?.(this))) return; const p = this.paid, t = now(), own = !blow && (!this.mv || this.mv.m.t === 'custom'), b = blow || this.mv && (this.mv.blow ||= {}) || this;
+      const same = p.blow === b && (!own || t - p.seen < 0.3); p.blow = b; p.seen = t; if (same || t - p.at < 0.22) return; p.at = t; this.tire(this.def.tires?.[how] ?? this.maxLife * (this.boss ? TIRES : SPENT)[how] * (this.green ? 1.5 : 1), how);
     }
     /** So much of the fight gone out of him. What follows (his second half; and at nothing, he sits down) comes at his next step, or when the blow he's in the middle of is over. */
-    tire(n, how) { if (!this.boss || !this.alive || this.hers || !(n > 0)) return; this.life = Math.max(0, this.life - n); this.worn = 0.8; this.say('tire', { n, how }); }
-    wore(dt) { this.worn -= dt; if (this.life > 0) { this.worn = 0; this.half(); } else if (this.mv?.st !== 'a' || this.worn <= 0) { this.worn = 0; this.fall({ tired: true, from: P.pos }); } }
+    tire(n, how) { if (!this.alive || this.hers || !(n > 0) || !(this.boss || X.sys.gentle?.wild?.(this))) return; this.life = Math.max(0, this.life - n); this.worn = 0.8; this.say('tire', { n, how }); }
+    wore(dt) { this.worn -= dt; if (this.life > 0) { this.worn = 0; this.half(); } else if (this.mv?.st !== 'a' || this.worn <= 0) { this.worn = 0; if (this.boss) this.fall({ tired: true, from: P.pos }); else X.sys.gentle.wind(this); } }
     /** Is she standing to it: near enough for it, and two paces over, and not running? (Running rings round him costs him nothing.) */
     stoodTo(dist) { const m = this.mv.m, H = m.hits ? m.hits[this.mv.i] : m; if (dist - 0.28 <= (H.reach || H.radius || 2.5) + 2 && (me.guard || me.st === 'roll' || strolling())) this.stood = now(); }
     /** Something of his came down close by her. */
@@ -495,7 +496,7 @@ export default function make(X) {
           const far = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z), leash = d.leash ?? 20;
           if (!this.boss && (me.st === 'down' || (far > leash && dist > 5) || dist > leash + 4 || (this.id.startsWith('stray/') && indoors()) || P.mode !== 'walk' && this.last > 3 || (dy > SIGHT_UP + 1 && this.last > 4) || this.stuck > 3.5)) { this.forget(); break; }
           this.face = turnTo(this.face, to, dt * (this.boss ? 4 : 6.5)); if (d.fly) this.altT = d.fly;
-          this.cd -= dt * (me.spent ? 2.2 : 1); const m = this.cd <= 0 && dy < SIGHT_UP && this.choose(dist);
+          if (X.gift && !this.boss) this.cd = Math.max(this.cd, 0.8); this.cd -= dt * (me.spent ? 2.2 : 1); const m = this.cd <= 0 && dy < SIGHT_UP && this.choose(dist);
           if (m) { this.begin(m); break; }
           const wait = !this.pressing && press.n > 0 && !d.ranged ? 1.1 : 0, keep = (d.keep || 2) + this.r * 0.4 + wait, near = dist - keep, fx_ = Math.sin(to), fz = Math.cos(to);
           let f = near > 0.35 ? 1 : near < -0.7 ? (d.ranged ? -0.85 : -0.5) : 0; if (dist < 1.1 && !d.ranged) f = -0.4;
@@ -664,7 +665,7 @@ export default function make(X) {
       w.speed = Math.hypot(this.vel.x, this.vel.z) / this.sz; w.run = clamp((w.speed - 2) / 2.4); w.alt = this.alt; w.jolt = this.jolt; w.act = null; w.climb = clamp(this.altT - this.alt); w.look = this.on ? clamp(diff(this.face, this.to), -0.9, 0.9) : undefined;
       if (this.def.fly && this.alt < 0.3) w.alt = 0;
       a.k = 0; a.st = undefined; a.a = null;
-      if (this.asleep) { a.a = 'sleep'; w.act = a; w.speed = 0; }
+      if (this.asleep) { a.a = 'sleep'; w.act = a; w.speed = 0; if (this.mind) r.root.position.y += this.doing.y; } // (on its perch, if that's where it lives)
       else if (!this.alive) { a.a = this.tired ? 'sit' : 'down'; a.k = clamp(this.t / 1.1); w.act = a; }
       else if (this.stun > 0) { a.a = this.dazed ? 'dazed' : 'stagger'; a.k = clamp(this.t / 0.5); w.act = a; }
       else if (mv && (mv.st || mv.sw)) { a.a = mv.sw; a.st = mv.sw === 'dive' ? undefined : mv.st; a.k = mv.k; if (mv.sw === 'dive' && mv.stage !== 2) a.a = null; w.act = a; if (mv.m.t === 'lunge' || mv.m.t === 'charge') w.speed = mv.st === 'a' ? 3 : 0; else if (mv.sw !== 'dive') w.speed = 0; }

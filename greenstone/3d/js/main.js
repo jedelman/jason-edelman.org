@@ -1047,7 +1047,7 @@ function faceShot(dt) {
 let given = null;
 function giving(dt) {
   const eats = !given && P.mode === 'walk' && crews.giving; if (eats && !eats.fed.eased) { eats.fed.eased = true; given = { b: eats, fed: eats.fed, t: 0, k: 0, shot: null, over: false }; }
-  const S = given; if (!S) return; S.t += dt; const { b } = S, rig = b.f.rig;
+  const S = given; X.gift = !!S && !S.over && S.t > 0.4 && !!S.shot; if (!S) return; S.t += dt; const { b } = S, rig = b.f.rig;
   if (b.fed !== S.fed || b.fed.done || b.mode !== 'leave' || S.t > 9 || P.mode !== 'walk' || X.view || (S.t > 0.35 && (Math.hypot(...input.move) > 0.3 || override || input.look[0] || input.look[1] || Object.keys(input.hit).length)) || X.sys.combat?.busy) S.over = true;
   headOf(rig, fb, b.pos, (rig?.height || 1.2) * 0.85); headOf(page.rig, fa, P.pos, 1.1);
   if (!S.shot && S.t > 0.4 && !S.over) { // the side that's clear, and the one the lens is on already if they both are

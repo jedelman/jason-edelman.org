@@ -109,7 +109,7 @@ What the systems lend each other:
 - `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `where(id)`, `enter(id)` (tests); `fallen` the one she's beaten and not done with (drawn whole, and the lens goes round him); `voice(id, text, { key, hold })`
   over his own head, and nothing stops ·
   `held` the place she's fighting him in: a border doesn't count till it's done. What he lets fall is flag
-  `finds/fell/<captain>`. Each captain is a file under `js/captains/`; the head of captains.js says what it gives (`asks(foe)` a prompt before it; `lets: true` in a place with one door: three seconds at it without lifting her paw, and he's done with her)
+  `finds/fell/<captain>`. Each captain is a file under `js/captains/`; the head of captains.js says what it gives (`asks(foe)` a prompt before it; `lets: true` in a place with one door: three seconds at it without lifting her paw, and he's done with her; nine, and her lid down, for one who's wearing him out)
 - `sys.story`: `cast()` `ring()` play the scenes · `scene` which is playing, or null (it sets `X.hushed` and `X.crews.asleep`: nobeast
   chatters or attacks) · `where(id)` a keeper at the gates in the siege, and round the bell after · `table` `keepers` who's there · `drawn(id)` who's sitting in for a captain ·
   `outs()` who's up on Tithe Hill at work this week, and where
