@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Salience Cascade — Dev Journal</title>
+  <meta name="description" content="A way to order a page so each idea arrives when the story has just made you want it, and the page does the remembering.">
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/" class="home">← jason-edelman.org</a>
+      <a href="index.html">Dev Journal</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>The Salience Cascade</h1>
+        <p class="date">December 27, 2026</p>
+      </header>
+
+      <section>
+        <p>
+          Claude and I had just cut <a href="/upcycle-suburbs/">Upcycle the
+          Suburbs</a>, our study of turning subdivisions into walkable
+          neighborhoods, from 39,835 words to 12,118. I asked for one more pass,
+          built on what I was calling salience chains: “logical introduction of
+          concepts and interleaving explanation with narration to prevent the
+          reader from getting fatigued. Humans don’t have the same working memory
+          you do!”
+        </p>
+        <p>
+          A model with a whole project in its context can hold every idea and
+          every number at once, and it writes as if you can too. One sentence on
+          our front page listed all eight places a week sends you, from groceries
+          to a way out of town. A fresh Claude instance, handed the page, stopped
+          right there.
+        </p>
+
+        <h2>One place that needs every idea</h2>
+        <p>
+          Claude searched our data for one place that could carry the whole
+          argument and found Poplar Hall, about 1,200 homes in Norfolk, across
+          the road from a dead mall. A house at its north end can reach seven of
+          the eight places without a car. Look for the case that almost works:
+          the one thing it’s missing is your first idea. In a README, that might
+          be a task that goes fine until one step.
+        </p>
+
+        <figure class="cascade">
+          <ol>
+            <li><p><b>Story</b> A house in Poplar Hall reaches seven of its eight places without a car.</p><i>Isn’t seven enough?</i></li>
+            <li class="idea"><p><b>Idea</b> One missing trip keeps the whole car.</p><i>So which trip is missing?</i></li>
+            <li><p><b>Story</b> For half the neighborhood, the park. Put one near every home, and the people who could live without a car go from 9 in 100 to 61.</p><i>Who’s still left out?</i></li>
+            <li class="idea"><p><b>Idea</b> People too far from groceries. A store needs neighbors.</p><i>Where would they live?</i></li>
+            <li><p><b>Story</b> On the shopping centers around the empty mall.</p><i>And when the rent goes up?</i></li>
+            <li class="idea"><p><b>Idea</b> Neighbors own the ground together, in a trust, so they can stay.</p><i>What’s it all for?</i></li>
+            <li><p><b>Story</b> A street the kids can play in.</p></li>
+          </ol>
+          <figcaption>The chain, with some links left out. The page never prints the questions. Each band is meant to leave you holding one.</figcaption>
+        </figure>
+
+        <p>
+          Each idea answers a question the story has just raised. That’s the
+          salience: it shows up at the moment you want it, and gets used before
+          the next one arrives. It keeps one name all the way down, and a small
+          checklist ticks off the ones you already have, so the page does the
+          remembering.
+        </p>
+
+        <figure>
+          <img src="/img/dev-journal/salience-cascade/front-page.webp" width="1800" height="1602" loading="lazy"
+               alt="The whole Upcycle the Suburbs front page in three strips. White bands with maps and lists alternate with pale blue bands that carry a large headline. Play in the street appears in very large type near the top, in black, and again near the end, in green.">
+          <figcaption>The front page, read down each strip. White bands tell the story; tinted bands carry the ideas.</figcaption>
+        </figure>
+
+        <h2>The goal isn’t a step</h2>
+        <p>
+          Keep the goal out of the chain. The first version, the one that got me
+          calling this a cascade, didn’t. The page’s biggest line is <em>Play in
+          the street</em>, and half of Poplar Hall was one park short, so the
+          draft said to “count a street you can play in as a park.” I wrote back
+          that playing in the street “doesn’t check the box - it’s a goal that
+          requires all the other boxes to be checked.”
+        </p>
+        <p>
+          The street moved to both ends of the page: the picture you start with
+          and the place you arrive. That gave the chain a link it had been
+          missing. With a real park near every home, everyone still left out is
+          short of groceries, and that hands you the next idea.
+        </p>
+
+        <h2>Ask for it back</h2>
+        <p>
+          To test the order, we had two more instances read it, one as a wary
+          homeowner and one as a renter with two kids, and tell the ideas back.
+          Both broke at the same link: what does holding land together have to do
+          with children in the street? Nothing on the page said. Now one sentence
+          does: “Then the street is finally ready,
+          and the kids who’d play in it have moved away.”
+        </p>
+        <details class="fold">
+          <summary>What we asked them, trimmed</summary>
+          <p>Read the page once, top to bottom. Then, without rereading:</p>
+          <ol>
+            <li>What does the page want, and how does it say you get there?</li>
+            <li>What is it for, and what is it against? Which feels stronger?</li>
+            <li>List the ideas in the order you met them. Mark any place where you didn’t see why the next one followed.</li>
+            <li>Quote the sentences where you got lost, got tired, or stopped believing it.</li>
+            <li>What will you remember tomorrow?</li>
+          </ol>
+        </details>
+        <p>
+          The parts are old. Writing teachers call the sentence-sized one
+          <a href="https://writing.rochester.edu/faculty/wsap/resources/given-new/">given-new</a>:
+          readers expect what they “can easily bring into working memory” to come
+          before anything new. And a
+          <a href="https://doi.org/10.3758/s13423-020-01853-1">2021 meta-analysis</a>
+          found that stories were “more easily understood and better recalled than
+          essays.” The cascade tries both across a whole page.
+        </p>
+        <p>
+          It costs words: the front page went from 1,300 to about 1,700. And I
+          can’t say yet that it does what I asked for. A model can show you where
+          the logic breaks, but it doesn’t get tired, and even a fresh instance
+          loads our project notes, so it’s no stranger. That test needs people. <a href="/upcycle-suburbs/">Read the page</a> and
+          <a href="/#contact">tell me</a> where you wore out.
+        </p>
+      </section>
+    </article>
+
+    <a href="index.html" class="back-link">← All entries</a>
+  </main>
+</body>
+</html>
