@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What a Walk Keeps Open</title>
-<meta name="description" content="Within a 15-minute walk, today's Hampton Roads keeps 11 kinds of place open. Closer together, it would keep 37. How density selects which businesses and services a neighbourhood can hold.">
+<title>What a Walk Keeps Open · Upcycle the Suburbs</title>
+<meta name="description" content="Within a 15-minute walk, today's Hampton Roads keeps 11 kinds of place open. Closer together, it would keep 37. How density selects which businesses and services a neighborhood can hold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,8 @@
      emoji mark where each city's people live (top) and where its shops land (each row)
    COLOUR white ground, ink; grey ribbons, pale before the threshold, dark after; one hue per city, emoji carry identity
    TYPE Public Sans 800 + Public Sans
-   LAYOUT the claim; the ladder; the four cities; density selects; region totals; limits; sources and method */
+   LAYOUT a chain: the supermarket from the front page; ten kinds and their numbers; Barcelona's bakeries; what closeness
+     lets go; then permission. The 55-row ladder, tables, limits and sources sit behind folds */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);
 --grid:light-dark(#eef0f3,#20252b);--r0:light-dark(#e3e5e8,#2f353c);--r1:light-dark(#9a9fa6,#7f878f);
 --hr:light-dark(#f47230,#e76624);--ny:light-dark(#257de0,#338ced);--sd:light-dark(#00b894,#00a888);--bc:light-dark(#8a5a00,#e3c54a)}
@@ -42,6 +43,12 @@ th:first-child,td:first-child{text-align:left}
 td.dim{color:var(--mute)}
 .scroll{overflow-x:auto}
 .e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal}
+details.back{border-top:1px solid var(--rule);padding:14px 0}details.back>summary{font-size:18px;font-weight:800;cursor:pointer}details.back>*:not(summary){margin-top:14px}
+.idea1{font-size:clamp(20px,2.2vw,25px);line-height:1.35;font-weight:600;max-width:32em}
+.need{margin:18px 0 0;display:grid;grid-template-columns:minmax(8.5em,auto) minmax(0,1fr);gap:7px 16px;align-items:center;max-width:900px;--n0:light-dark(#b9c0c8,#4b525b);--n1:light-dark(#00805f,#22b893);--n2:light-dark(#d9641e,#e8803f)}
+.need dt{font-weight:600}.need dd{margin:0;display:flex;align-items:center;gap:10px}.need dd i{height:22px;width:calc(var(--n)/18000*(100% - 4.5em));background:var(--n0);border-radius:0 4px 4px 0;flex:none}.need .has i{background:var(--n1)}.need .would i{background:var(--n2)}.need .off i{border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.need dd b{font-variant-numeric:tabular-nums}.key{--n0:light-dark(#b9c0c8,#4b525b);--n1:light-dark(#00805f,#22b893);--n2:light-dark(#d9641e,#e8803f)}.key i.sq{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cities button{border-left:1px solid var(--rule)!important;border-bottom:3px solid var(--c)!important}
 .cities{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
 .cities button{font:400 14px/1.3 "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:6px;padding:7px 11px;cursor:pointer;text-align:left}
 .cities button b{font-weight:700}
@@ -93,21 +100,56 @@ q{quotes:"\201C" "\201D"}
 <section class="band"><div class="wrap">
 <style>.door{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;margin:0 0 8px}.door a{color:inherit;text-decoration:none}.door a:hover q,.door a:focus-visible q{text-decoration:underline;text-underline-offset:3px}.door b{font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-right:.6em}.door q{quotes:none}.door .also{font-weight:400;opacity:.75}</style>
 <p class="door"><a href="/upcycle-suburbs/#close"><b>Closeness</b><q>Closer together, all of us could.</q></a></p>
-<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Hampton Roads, New York, San Diego, Barcelona · <a href="/">Jason Edelman</a> with Claude · 10 December 2026</p>
-<h1>Within a 15-minute walk, today's Hampton Roads keeps 11 kinds of place open. Closer together, it would keep 37.</h1>
-<p class="lede">We asked: <q>Look at success rate and margins for all businesses and public service utilization as a function of density, and then let's construct a viability model that selects as density increases.</q> Every kind of place needs enough people within reach before one can open. US counties show how many of each kind they keep per person at each density, so for every resident we can ask which kinds their walk can hold.</p>
-<div class="figs">
-<div class="fig1"><b>11 of 55</b><span>kinds of place within the median resident's walk today</span></div>
-<div class="fig1"><b>37</b><span>Unsprawled: the same 1.14 million people at four floors</span></div>
-<div class="fig1"><b>48</b><span>at ten floors</span></div>
-<div class="fig1"><b>1,000 · 1,600</b><span>Hampton Roads has shops like a place of 1,000 people per km². Its people live at 1,600.</span></div>
-</div>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Hampton Roads and Barcelona · <a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<h1>How many neighbors does a bakery need?</h1>
+<p class="idea1">A supermarket needs about 5,600 people within a fifteen-minute walk. Poplar Hall has 3,500, so its shops wait out on the big roads for customers who drive.</p>
+<p>Every kind of place has a number like that. We worked out 55 of them. Here are ten.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
-<span class="chip">Measured</span> <span class="chip">Modelled</span>
-<h2>Each kind of place opens once enough people live within a walk</h2>
-<p class="lede">Each row is a kind of place, in the order it comes within a 15-minute walk as density rises. The dot is where one fits in the walk: pale before, dark after. A row's thickness is how many of that kind US counties keep per person at each density. Each city's emoji at the top marks where its people live. On each row, the same emoji sits where the city's own count per person lands: the density at which US counties keep that many.</p>
+<h2>People within a fifteen-minute walk, for one to last</h2>
+<dl class="need" aria-label="How many people each kind of place needs within a fifteen-minute walk">
+<dt>A doctor’s office</dt><dd class="has" style="--n:1807"><i></i><b>1,800</b></dd>
+<dt>A hair salon</dt><dd class="would" style="--n:3633"><i></i><b>3,600</b></dd>
+<dt>A café</dt><dd class="would" style="--n:4090"><i></i><b>4,100</b></dd>
+<dt>Child care</dt><dd class="would" style="--n:4188"><i></i><b>4,200</b></dd>
+<dt>A supermarket</dt><dd class="would" style="--n:5630"><i></i><b>5,600</b></dd>
+<dt>A pharmacy</dt><dd class="would" style="--n:5903"><i></i><b>5,900</b></dd>
+<dt>A gym</dt><dd class="" style="--n:6885"><i></i><b>6,900</b></dd>
+<dt>A bar</dt><dd class="" style="--n:9255"><i></i><b>9,300</b></dd>
+<dt>A bakery</dt><dd class="" style="--n:16926"><i></i><b>17,000</b></dd>
+<dt>A bookstore</dt><dd class=" off" style="--n:18000"><i></i><b>43,000</b></dd>
+</dl>
+<div class="key" style="margin-top:14px"><span><i class="sq" style="background:var(--n1)"></i>Poplar Hall’s 3,500 can hold it</span><span><i class="sq" style="background:var(--n2)"></i>6,500 could, with homes on the shopping centers nearby</span><span><i class="sq" style="background:var(--n0)"></i>not yet</span></div>
+<p style="margin-top:18px">So three thousand more neighbors bring the salon, the café, the child care, the supermarket and the pharmacy into the walk. The bakery is a longer way off.</p>
+<p class="note">Counted from every county in the US: how many of each kind they keep per person, from the emptiest to New York. It says what places like this do keep, not what would open here.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>In Barcelona the bakery is downstairs</h2>
+<p>People there live closer together than in New York. In 2024 the city counted what was on every ground floor. It has 13 times as many bakeries per person as the Bronx, Brooklyn, Manhattan and Queens. Bookstores, 11 times.</p>
+<p>Some of that is how Spain shops, in small stores. One city can’t tell us how much.</p>
+</div></section>
+
+<section class="band alt" id="same"><div class="wrap">
+<h2>Closeness also decides what we stop needing</h2>
+<p>Take the same 1.14 million people in Hampton Roads and gather them into <a href="../unsprawl-hr/">neighborhoods four floors tall</a>. The region would keep more than twice the supermarkets and under half the car dealers.</p>
+<div class="scroll"><table style="max-width:560px">
+<thead><tr><th>Kind of place</th><th>Today</th><th>Gathered</th></tr></thead>
+<tbody>
+<tr><td>Supermarkets</td><td>197</td><td>443</td></tr>
+<tr><td>Cafés</td><td>288</td><td>424</td></tr>
+<tr><td>Theater companies</td><td>9</td><td>33</td></tr>
+<tr><td>Gas stations</td><td>307</td><td>158</td></tr>
+<tr><td>Car dealers</td><td>155</td><td>68</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px">A walk still can’t hold everything. Nowhere in the country do people live close enough for a typical walk to hold its own hospital or department store. For those there’s the bus.</p>
+<p class="idea1">So the neighbors come first and the shops follow. On much of Norfolk’s ground, though, a shop isn’t allowed. <a href="../permission/">What would permission buy?</a></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<details class="back"><summary>All 55 kinds, against four cities</summary>
+<p>Each row is a kind of place. The dot is where one fits in a fifteen-minute walk, and a row’s thickness is how many US counties keep per person as they get denser. A typical walk here holds 11 of the 55 today. Gathered at four floors it would hold 37, and at ten floors 48. Each city’s emoji at the top marks where its people live. On a row, it marks the density whose shops that city’s own count looks like: Hampton Roads, with 1,600 people per km², has the shops of a place with 1,000.</p>
 <div class="cities" id="cities" role="group" aria-label="Show one city"></div>
 <div class="key">
 <span><svg width="40" height="12" aria-hidden="true"><polygon points="0,4.7 40,1 40,11 0,7.3" fill="var(--r1)"/></svg>thickness: places per person, linear; 1× is counties as dense as Hampton Roads, cut at 5×</span>
@@ -117,68 +159,14 @@ q{quotes:"\201C" "\201D"}
 </div>
 <div class="scroll" id="ladder" aria-label="Ladder chart of 55 kinds of place by the density at which each comes within a walk"></div>
 <p class="note" style="margin-top:8px"><span class="swipe">On a phone, swipe sideways to see the whole ladder. </span>Hover a row or an emoji for its numbers. Pick a city above to see only its marks. The axis is people per km² within a 15-minute walk, on a log scale; it matches the density of the tract the average resident lives in.</p>
-<details><summary>The figure as a table</summary>
-<div class="scroll"><table id="tbl"></table></div>
+
+<details><summary>The figure as a table</summary><div class="scroll"><table id="tbl"></table></div></details>
 </details>
-</div></section>
-
-<section class="band"><div class="wrap two">
-<div>
-<h2>Hampton Roads keeps fewer places than its density would</h2>
-<p>A city's shops can be read as a density of their own: put each count per person where US counties keep that many, and take the middle. Hampton Roads' seven cities have shops like a place of about 1,000 people per km², while their people live at about 1,600. Of the 28 kinds that place clearly, 18 land below its own density. Private schools, cafés, hospitals, dentists and bakeries land lowest; for hospitals that's partly because federal ones aren't counted.</p>
-<p>San Diego County lands about where its people live: shops like 2,700, people at 2,900. New York's five boroughs make up most of the densest band, so they land at the top by construction.</p>
-<p>Barcelona mostly runs past the end of the US curves: <a href="#barcelona">it keeps more shops per person than any US county</a>.</p>
-</div>
-<div>
-<h2>Density selects</h2>
-<p>Denser places open and close more shops, and the same money buys a different mix.</p>
-<div class="tiles" style="grid-template-columns:minmax(0,1fr)">
-<div><b>7.6% → 10.7%</b><span>Retail shops closing each year in counties as dense as Hampton Roads, and in counties over 8,000 people per km². More open, too.</span></div>
-<div><b>−0.31</b><span>How sewer spending per resident moves with a city's density (streets −0.15). Police, fire, trash, parks and libraries don't move.</span></div>
-<div><b>102 trips</b><span>on transit per resident a year in the nine US urban areas over 2,000 people per km², against 21–27 between 1,000 and 2,000.</span></div>
-</div>
-<p>The same grocery money goes to more, smaller, closer supermarkets. And money moves from gas stations, used cars and dollar stores to bakeries, bookstores and cafés.</p>
-</div>
-</div></section>
-
-<section class="band alt" id="barcelona"><div class="wrap">
-<span class="chip">Measured</span>
-<h2>Barcelona keeps more shops per person than the densest US counties</h2>
-<p>Barcelona's census of ground-floor premises found <span id="b-active"></span> in use in 2024, in a city of 1.70 million. Its people live at about 28,300 per km², a little denser than New York's. In 15 of the 19 kinds the census matches cleanly to a US industry, Barcelona keeps more per person than the Bronx, Brooklyn, Manhattan and Queens, the densest counties in the US: 13 times the bakeries, 11 times the bookstores, twice the pharmacies.</p>
-<p>The census counts one-person shops, and the US counts on the ladder leave them out. Add every US sole proprietor, home-based ones included, and Barcelona still keeps more bakeries, restaurants, pharmacies, bookstores, electronics shops, hardware stores and furniture stores than those four boroughs. It keeps fewer fast-food places, gas stations, congregations and liquor stores.</p>
-<p class="reading">A reading, which one city can't prove: past New York the US has nowhere denser to measure, and Barcelona suggests the curve keeps rising. Part of the gap is how Spain shops, in small stores, which density alone doesn't explain.</p>
-<details><summary>All 19 kinds, per 100,000 residents</summary>
+<details class="back" id="barcelona"><summary>Barcelona, kind by kind</summary>
+<p>Barcelona’s census found <span id="b-active"></span> in use in 2024. It counts one-person shops and the US counts leave them out, so the last column adds every US sole proprietor, home-based ones included. Per 100,000 residents:</p>
 <div class="scroll"><table id="btbl" style="max-width:860px"></table></div>
-<p class="note" style="margin-top:8px">US storefronts lie between the two US columns: sole proprietors include people who work from home. Where the nonemployer count isn't published for a kind, the second column is blank.</p>
 </details>
-</div></section>
-
-<section class="band"><div class="wrap">
-<span class="chip">Modelled</span>
-<h2>The same 1.14 million people would keep more than twice the supermarkets and under half the car dealers</h2>
-<p class="lede">Places the region would sustain on US rates, for each layout of the same people.</p>
-<div class="scroll"><table style="max-width:720px">
-<thead><tr><th>Kind of place</th><th>Today</th><th>Unsprawled</th><th>Ten floors</th></tr></thead>
-<tbody>
-<tr><td>Supermarkets</td><td>197</td><td>443</td><td>659</td></tr>
-<tr><td>Pharmacies</td><td>131</td><td>233</td><td>327</td></tr>
-<tr><td>Cafés</td><td>288</td><td>424</td><td>450</td></tr>
-<tr><td>Child care centres</td><td>280</td><td>438</td><td>412</td></tr>
-<tr><td>Bars</td><td>130</td><td>232</td><td>220</td></tr>
-<tr><td>Laundromats</td><td>34</td><td>92</td><td>181</td></tr>
-<tr><td>Theater companies</td><td>9</td><td>33</td><td>71</td></tr>
-<tr><td>Gas stations</td><td>307</td><td>158</td><td>110</td></tr>
-<tr><td>Car dealers, new and used</td><td>155</td><td>68</td><td>49</td></tr>
-<tr><td>Auto parts stores</td><td>117</td><td>55</td><td>40</td></tr>
-<tr><td>Self storage</td><td>68</td><td>37</td><td>33</td></tr>
-<tr><td>Congregations</td><td>515</td><td>413</td><td>394</td></tr>
-</tbody></table></div>
-<p style="margin-top:12px">Some places never fit in a walk: hospitals, department stores and bowling alleys don't reach one per walk at any US density, and warehouse clubs, home centers and cinemas would need walks denser than any US county. They serve a region, so they need the rapid lines of <a href="../unsprawl-hr/#hundred">Aim for 100</a>, not a walk. A car business can still come within a walk at high density while the region keeps fewer of them: few per person, many people per walk.</p>
-</div></section>
-
-<section class="band alt"><div class="wrap two">
-<div>
-<h2>What it can't say</h2>
+<details class="back"><summary>What it can’t say</summary>
 <ul class="plain">
 <li>The curves compare places as they are. They show what US places of each density keep, not what Hampton Roads would become. The densest bands are New York, Philadelphia, San Francisco and Boston, richer and more visited than this region.</li>
 <li>The chance of a place within a walk assumes places spread like people. They gather on main streets, so for kinds the map counts well the model runs high today: supermarkets 55% of residents against 38% mapped.</li>
@@ -186,9 +174,8 @@ q{quotes:"\201C" "\201D"}
 <li>Where a curve is flat, as for fast food and restaurants, a count can't place a city. The bulge in the artists row is Los Angeles. Thickness is cut at 5×: theater companies and artists reach 11×, paid parking 9×, laundromats 7×.</li>
 <li>Barcelona's census and the US counts define a shop differently: every ground-floor premises there, establishments with employees here. The table brackets the difference with US sole proprietors. Its categories match 19 of the 55 kinds; the rest (bars and cafés, clothing, banks, doctors, car dealers and others) are counted together with something else. Barcelona is the municipality; its density is measured on the satellite population grid, which puts 1.83 million people inside the city line against the official 1.70 million.</li>
 </ul>
-</div>
-<div>
-<h2>Sources</h2>
+</details>
+<details class="back"><summary>Sources and method</summary>
 <ul class="plain src">
 <li>Census Bureau. <a href="https://www.census.gov/programs-surveys/cbp.html">County Business Patterns 2022</a>, every county, by NAICS; <a href="https://www.census.gov/programs-surveys/economic-census.html">2022 Economic Census</a> receipts by metro; <a href="https://www.census.gov/programs-surveys/bds.html">Business Dynamics Statistics</a>, county by sector; <a href="https://www.census.gov/programs-surveys/gov-finances.html">2022 Census of Governments</a>, city finances; American Community Survey 2019–2023 tract populations and the 2023 Gazetteer's land areas, for density.</li>
 <li>IRS. <a href="https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics-zip-code-data-soi">Individual income tax statistics by ZIP code, 2022</a>.</li>
@@ -197,14 +184,11 @@ q{quotes:"\201C" "\201D"}
 <li>European Commission JRC, GHSL population grid, and OpenStreetMap contributors for the city boundary and the map check. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a></li>
 <li>Read against <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/">Bettencourt et al. 2007</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4759798/">Youn et al. 2016</a>, <a href="https://doi.org/10.1093/jeg/lbu040">Schiff 2015</a>, <a href="https://doi.org/10.1111/j.1435-5957.2010.00325.x">Renski 2011</a>, <a href="https://doi.org/10.1068/b12847">Carruthers and Ulfarsson 2003</a>, <a href="https://doi.org/10.1080/00420989220080321">Ladd 1992</a> and <a href="https://doi.org/10.1080/01944361003766766">Ewing and Cervero 2010</a>; what each found is in the project README.</li>
 </ul>
-<h2 style="margin-top:20px">Data and method</h2>
 <p class="note">Scripts: <code>upcycle-suburbs/data/scripts/density_measure.py</code> (the measures), <code>density_viability.py</code> (the model), <code>density_cities.py</code> (where each city lands) and <code>density_page.py</code> (this page's <code>density.json</code>). Density is population-weighted: the density of the tract the average resident lives in. A resident whose 15-minute walk holds W people sits at W ÷ 2.705 km², which matches the tract scale on Hampton Roads today (1,817 against 1,838). A kind comes within the walk where the county rate times W reaches one. The README's "Density selects" section has every table and the literature.</p>
-</div>
+</details>
 </div></section>
-
-<nav class="threads" aria-label="Upcycle the Suburbs"><p>Threads from here: the 15-minute test, in <a href="../unsprawl-hr/#fifteen">Unsprawled</a>; what a household reaches by bus, in <a href="../reach/">Transit to What?</a>; the corner shop, in <a href="../what-we-measured/#shops">What We Measured</a> and <a href="../permission/">What Permission Would Buy</a>. <a href="/upcycle-suburbs/">All the studies</a>.</p></nav>
 <style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
-<nav class="series" aria-label="Upcycle the Suburbs"><a href="../reach/"><span class="lab">← Before</span>Transit to What?</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · Closeness</span>Closer together, all of us could.</a><a class="nx" href="../unsprawl-hr/"><span class="lab">Next →</span>Hampton Roads, Unsprawled</a></nav>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../reach/"><span class="lab">← Before</span>Transit to What?</a><a class="mid" href="/upcycle-suburbs/#close"><span class="lab">Upcycle the Suburbs · Closeness</span>Closer together, all of us could.</a><a class="nx" href="../permission/"><span class="lab">Next →</span>What Permission Would Buy</a></nav>
 
 <div class="tip" id="tip"></div>
 <script>
