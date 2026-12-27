@@ -1284,6 +1284,7 @@ export default function make(X) {
   let first = true, seenCast = state() === 'cast' || state() === 'rung', pending = false, eighth = false;
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
   bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') { eighth = true; body.flag('story/eighth', 1); } }); // Delve did it, in the middle of a talk: the scene comes when he's done
+  hang(); // the title's a picture of the world as it is, and nothing's been stepped yet: the tower stood empty behind it every winter after the supper (12-27)
   return {
     cast, shelve, ring, lull, WORDS, sounds: true, get sounding() { return knell ? { n: knell.n, t: knell.t } : null; }, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : close; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
