@@ -34,7 +34,7 @@ export class Reader {
     if (!p) { this.f = null; this.log = []; return []; }
     const f = this.measure(t, p, w); this.f = f; if (!this.base) { this.settle(f); return []; }
     const L = this.log; L.push(f); while (L.length && t - L[0].t > .75) L.shift(); const out = []; const H = this.held;
-    const say = (move, side, hold = T.gap) => { if (t - (this.last[move] ?? -9) < hold) return false; this.last[move] = t; out.push({ t, move, side }); return true; };
+    const say = (move, side, hold = T.gap, v = 0, reach = 0) => { if (t - (this.last[move] ?? -9) < hold) return false; this.last[move] = t; out.push({ t, move, side, v, reach }); return true; };
     const ago = (s) => { let q = L[0]; for (const x of L) { if (x === f) break; q = x; if (t - x.t <= s) break; } return q; }, a = ago(.14), dt = Math.max(.03, t - a.t);
     // lean: the angle from hips to nose. The torso line alone reads far too shallow
     const tilt = f.tilt - this.base.tilt; if (!H.lean && Math.abs(tilt) > T.lean) { H.lean = Math.sign(tilt); say(H.lean < 0 ? 'leanL' : 'leanR'); } else if (H.lean && tilt * H.lean < T.leanOff) H.lean = 0;
@@ -42,12 +42,12 @@ export class Reader {
     const low = Math.min(f.drop, f.hdrop + .12); if (!H.squat && low > T.squat && f.hdrop > .12) { H.squat = true; H.low = low; say('squat'); } else if (H.squat) { H.low = Math.max(H.low, low); if (low < Math.min(T.stand, H.low * .5)) { H.squat = false; say('jump'); } }
     // both hands together, a long way, fast
     const vy = [(f.L[1] - a.L[1]) / dt, (f.R[1] - a.R[1]) / dt], ys = (k) => [Math.min(...L.map((q) => q[k][1])), Math.max(...L.map((q) => q[k][1]))], yL = ys('L'), yR = ys('R'); let both = false;
-    if (vy[0] < -T.vStrike && vy[1] < -T.vStrike && yL[1] - f.L[1] > T.strike && yR[1] - f.R[1] > T.strike && f.L[1] < -.05 && f.R[1] < -.05) { both = true; say('up', '', .9); }
-    if (vy[0] > T.vStrike && vy[1] > T.vStrike && f.L[1] - yL[0] > T.strike && f.R[1] - yR[0] > T.strike && yL[0] < -.1 && yR[0] < -.1 && f.L[1] > .25) { both = true; say('down', '', .9); }
+    if (vy[0] < -T.vStrike && vy[1] < -T.vStrike && yL[1] - f.L[1] > T.strike && yR[1] - f.R[1] > T.strike && f.L[1] < -.05 && f.R[1] < -.05) { both = true; say('up', '', .9, -(vy[0] + vy[1]) / 2, yL[1] - f.L[1]); }
+    if (vy[0] > T.vStrike && vy[1] > T.vStrike && f.L[1] - yL[0] > T.strike && f.R[1] - yR[0] > T.strike && yL[0] < -.1 && yR[0] < -.1 && f.L[1] > .25) { both = true; say('down', '', .9, (vy[0] + vy[1]) / 2, f.L[1] - yL[0]); }
     // one arm: in across the body, or out past the shoulder. A wind-up can read as the opposite move, and both are reported
     if (!both) for (const [k, s] of [['L', -1], ['R', 1]]) { const x = f[k][0] * s, y = f[k][1], v = (f[k][0] - a[k][0]) * s / dt, xs = L.filter((q) => t - q.t < .5).map((q) => q[k][0] * s), o = k === 'L' ? 'R' : 'L', ov = Math.hypot(f[o][0] - a[o][0], f[o][1] - a[o][1]) / dt; if (y > .95 || y < -.6 || H.squat) continue;
-      if (v < -T.vArm && x < T.crossTo && Math.max(...xs) - x > T.reach) say('block', k === 'L' ? 'right' : 'left');
-      if (v > T.vArm && x > T.outTo && x - Math.min(...xs) > T.reach && ov < 2.6) say('parry', k === 'L' ? 'left' : 'right'); }
+      if (v < -T.vArm && x < T.crossTo && Math.max(...xs) - x > T.reach) say('block', k === 'L' ? 'right' : 'left', T.gap, -v, Math.max(...xs) - x);
+      if (v > T.vArm && x > T.outTo && x - Math.min(...xs) > T.reach && ov < 2.6) say('parry', k === 'L' ? 'left' : 'right', T.gap, v, x - Math.min(...xs)); }
     // the shout, by body alone
     const sh = this.shout(f, L, t); f.sh = sh; if (sh.go && !H.lean) say('shout', '', .9);
     return out;

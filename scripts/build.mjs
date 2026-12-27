@@ -138,14 +138,14 @@ const PROJECTS = [
     exclude: ['test', 'README.md', 'package.json'],
   },
   {
-    // Demon Flight (2026-12-25): a test page that asks whether a webcam can read the game's moves. Served so a branch
-    // preview has HTTPS, which the camera needs. Not linked, and kept out of the sitemap: listing it is Jason's call.
+    // Demon Flight (2026-12-25): Jason's game, played through a webcam. Its music is made by the code in band/, which
+    // isn't served. Not linked, and kept out of the sitemap: listing it is Jason's call.
     name: 'demon-flight',
     dir: 'demon-flight',
     buildCmd: null,
     outDir: '.',
     required: true,
-    exclude: ['test', 'README.md'],
+    exclude: ['test', 'band', 'README.md'],
   },
   {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
