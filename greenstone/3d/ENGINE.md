@@ -172,7 +172,7 @@ She need never strike a blow. `X.sys.gentle` (gentle.js): `clean` she hasn't, an
 `tied` get or set, and then a press of strike is only a paw to the hilt · `fed()` the wild ones she's fed, `[{ id, kind, place, opts }]` (one that lives in the open is `foe.resident`: nothing locks on it or strikes it). The first blow of hers to land
 fires `custom/striking strike` and sets `foe.hers`; a friend's isn't hers, nor its own arrow come back to it. A captain she hasn't struck tires by each blow of his that comes to nothing
 (`foe.tire(n, how)`, `def.tires`), and then sits down (`def.sits`); `foe.hush` stops his drums. While he isn't `hers`, a friend's blow is only a push, and it
-does a deed of its own instead (companions.js); a crew wears out too (crews.js); and with the blade tied a stone comes down before their feet (sling.js). At the supper's end story.js fires `unstruck`; after the last card there's one more (`ui.pacifier()`), and a mark
+does a deed of its own instead, which takes nothing off anybeast (companions.js); a wild beast or a post wears out on her lid as well (`gentle.wild(foe)`, `gentle.wind(foe)`; combat.js, `SPENT`); a crew wears out too (crews.js); and with the blade tied a stone comes down before their feet (sling.js). At the supper's end story.js fires `unstruck`; after the last card there's one more (`ui.pacifier()`), and a mark
 on the title, kept in the browser beside the saves. **Nobody tells her any of it's there**, and a save not counted hears nothing, nor why.
 
 ## Writing it
