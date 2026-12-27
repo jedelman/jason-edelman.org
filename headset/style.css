@@ -1,0 +1,27 @@
+:root { --night: #101c33; --dusk: #2a3f66; --lamp: #ffc66e; --paper: #f6eedd; --mist: #b4c0cf; }
+* { box-sizing: border-box; }
+html { background: var(--night); color: var(--paper); font: 1.0625rem/1.5 system-ui, Roboto, sans-serif; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(var(--night), var(--dusk) 60%, #7d6880 100%) fixed; }
+main { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: 2.1rem; line-height: 1.1; margin: 0 0 .75rem; color: var(--lamp); letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 0 0 .15rem; }
+p { margin: 0 0 .75rem; }
+.lede { font-size: 1.15rem; margin-bottom: 2rem; }
+ol { margin: 0 0 2rem; padding-left: 1.6rem; }
+li { margin-bottom: 1.75rem; padding-left: .35rem; }
+li::marker { color: var(--lamp); font-weight: 700; }
+button { font: inherit; font-weight: 600; min-height: 3rem; padding: .5rem 1.1rem; border-radius: .6rem; border: 1px solid var(--mist); background: transparent; color: var(--paper); cursor: pointer; }
+button:hover { border-color: var(--lamp); }
+button.main { background: var(--lamp); border-color: var(--lamp); color: #22180a; min-width: 9rem; font-size: 1.2rem; }
+button.link { all: unset; color: var(--lamp); text-decoration: underline; cursor: pointer; padding: .4rem 0; }
+:focus-visible, button.link:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+[role=status] { display: block; margin-top: .5rem; color: var(--mist); min-height: 1.5em; }
+[data-good=yes] { color: #a8dfa0; }
+[role=alert] { color: #ffb4a3; }
+.aside { color: var(--mist); }
+textarea { width: 100%; font: .85rem/1.5 ui-monospace, monospace; background: rgb(0 0 0 / .3); color: var(--paper); border: 1px solid var(--mist); border-radius: .6rem; padding: .75rem; margin: .5rem 0 .75rem; }
+#view, #leave { display: none; }
+body[data-mode] { overflow: hidden; background: #000; }
+body[data-mode] main { display: none; }
+body[data-mode] #view { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body[data-mode=screen] #leave { display: block; position: fixed; top: 1rem; right: 1rem; background: rgb(8 13 17 / .7); }

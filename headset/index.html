@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Headset test</title>
+<meta name="description" content="A test page for an old phone headset: does looking, holding a button and talking work in there?">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c33">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="A valley at dusk seen from up a tree, with five small houses"></canvas>
+<button id="leave" type="button">Leave</button>
+<main>
+  <h1>Five houses at dusk</h1>
+  <p class="lede">A test for the Daydream View and its remote. You’re up a tree, and each lit house checks one thing: looking, saying yes, talking, reading, and whether the picture is straight.</p>
+  <p id="trouble" role="alert" hidden></p>
+  <ol>
+    <li>
+      <h2>Wake the remote</h2>
+      <p>Hold its bottom button until the light pulses.</p>
+      <button id="pair" type="button">Connect the remote</button> <span id="pair-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Let it hear you</h2>
+      <p>Chrome sends the sound to Google to turn it into words. Nothing else leaves your phone. Skip this if you’d rather.</p>
+      <button id="hear" type="button">Allow the microphone</button> <span id="hear-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Put the phone in</h2>
+      <p>Press start, slide the phone in sideways, and look straight ahead for a moment. If “ahead” drifts, hold the bottom button.</p>
+      <button id="go" type="button" class="main">Start</button>
+    </li>
+  </ol>
+  <p class="aside">No remote? A Bluetooth trackball works too: left button for yes, right button to talk, wheel to scroll.</p>
+  <p class="aside">No headset? <button id="peek" type="button" class="link">Look at it on this screen</button>. Drag to look around and press and hold for yes. With a keyboard: arrows, hold Enter for yes, hold T to talk, R for the straight lines.</p>
+  <section id="after" hidden>
+    <h2>What it saw</h2>
+    <textarea id="result" readonly rows="11" aria-label="Test results"></textarea>
+    <button id="copy" type="button">Copy this</button>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
