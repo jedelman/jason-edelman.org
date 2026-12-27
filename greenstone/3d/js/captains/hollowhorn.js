@@ -116,7 +116,7 @@ export default (X, api) => {
   };
 
   // ---------------------------------------------------------------- his blows
-  const mind = (f) => (f.mind ||= { plan: 'hunt', n: 0, grips: 0, hunts: 0 }), planned = (w) => (f) => mind(f).plan === w;
+  const mind = (f) => (f.wits ||= { plan: 'hunt', n: 0, grips: 0, hunts: 0 }), planned = (w) => (f) => mind(f).plan === w;
   function decide(f, after) { // up into the dark, and down, and what he can reach from there
     const m = mind(f); m.n++;
     if (f.phase === 2 && !m.grips) m.plan = 'grip';
@@ -150,11 +150,11 @@ export default (X, api) => {
           const k = clamp((t - (W - dive)) / dive); mv.st = 'w'; mv.k = k; mv.sw = 'stoop'; f.glow = 1; r.eyes.to = 1; f.face = mv.a; f.pos.x = lerp(mv.sx, mv.x, k); f.pos.z = lerp(mv.sz, mv.z, k); f.lift = lerp(mv.sh, 0, k * k); f.vel.set(0, 0, 0); shade.position.set(mv.x, LOFT + 0.05, mv.z); shade.scale.setScalar(1.8 - 0.6 * k);
           if (k >= 1) {
             mv.stage = 4; mv.t = 0; mv.ring.end(); mv.ring = null; shade.visible = false; f.lift = null; f.alt = f.altT = 0; f.ground = LOFT; f.okT = 0; f.glow = 0; fly(f, false); h.fx.burst(P1.set(mv.x, LOFT + 0.2, mv.z), 14, 0xd8b868, { speed: 5, size: 0.09 }); shed(P1, LOFT + 0.4, 6, 2.4); X.shake = Math.max(X.shake, 0.35); f.say('slam'); found(f);
-            if (Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z) < this.radius + 0.28) h.hurt(this.dmg, from.set(mv.x - Math.sin(f.face) * 0.9, LOFT, mv.z - Math.cos(f.face) * 0.9), { foe: f, knock: 4, demand: this.demand });
+            if (Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z) < this.radius + 0.28) h.hurt(this.dmg, from.set(mv.x - Math.sin(f.face) * 0.9, LOFT, mv.z - Math.cos(f.face) * 0.9), { foe: f, knock: 4, demand: this.demand }); else { mv.near = Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z); f.went(this.radius); }
           }
         } else { // and here he is
           mv.sw = 'sprawl'; mv.st = 'r'; f.altT = 0; f.face = turn(f.face, f.to, dt * 0.7); mv.k = clamp(t / this.r);
-          if (mv.again && t >= 0.5) { mv.again = 0; mv.t = W - dive - 0.62; mv.stage = 2.5; mv.sx = f.pos.x; mv.sz = f.pos.z; fly(f, true); return; } // not enough. Up, and at her again
+          if (mv.again && t >= 0.5) { mv.again = 0; mv.blow = null; mv.t = W - dive - 0.62; mv.stage = 2.5; mv.sx = f.pos.x; mv.sz = f.pos.z; fly(f, true); return; } // not enough. Up, and at her again
           if (t >= this.r) { decide(f, 'hunt'); return true; }
         }
       },
@@ -173,7 +173,7 @@ export default (X, api) => {
         const t = mv.t; f.altT = 0; mv.sw = 'mantle';
         if (mv.stage === 0) {
           if (!mv.ring) mv.ring = h.fx.ring(P1.set(f.pos.x, LOFT, f.pos.z), this.radius, this.w, { hold: true }); mv.st = 'w'; mv.k = clamp(t / this.w); h.glow(this.w - t); h.track(3); mv.ring.at(f.pos.x, LOFT, f.pos.z);
-          if (t >= this.w) { mv.stage = 1; mv.t = 0; mv.ring.end(); mv.ring = null; f.glow = 0; P1.set(f.pos.x, LOFT, f.pos.z); h.fx.burst(from.copy(P1).setY(LOFT + 0.3), 24, 0xd8b868, { speed: 8, size: 0.1, life: 0.6 }); h.fx.halo(from, 0xd8b868, this.radius, 0.3, true); shed(P1, LOFT + 0.4, 16, 5); X.shake = Math.max(X.shake, 0.45); f.say('slam'); if (f.dist < this.radius + 0.28) h.hurt(this.dmg, P1, { foe: f, knock: 7, demand: this.demand }); }
+          if (t >= this.w) { mv.stage = 1; mv.t = 0; mv.ring.end(); mv.ring = null; f.glow = 0; P1.set(f.pos.x, LOFT, f.pos.z); h.fx.burst(from.copy(P1).setY(LOFT + 0.3), 24, 0xd8b868, { speed: 8, size: 0.1, life: 0.6 }); h.fx.halo(from, 0xd8b868, this.radius, 0.3, true); shed(P1, LOFT + 0.4, 16, 5); X.shake = Math.max(X.shake, 0.45); f.say('slam'); if (f.dist < this.radius + 0.28) h.hurt(this.dmg, P1, { foe: f, knock: 7, demand: this.demand }); else f.went(this.radius); }
         } else { mv.st = t < 0.16 ? 'a' : 'r'; mv.k = clamp(t < 0.16 ? t / 0.16 : (t - 0.16) / this.r); if (t >= this.r) { decide(f, 'wings'); return true; } }
       },
     },
@@ -192,8 +192,8 @@ export default (X, api) => {
           if (t >= go) { mv.stage = 1; mv.off = t; mv.sx = f.pos.x; mv.sz = f.pos.z; within(P1.set(mv.x - Math.sin(mv.a) * over, 0, mv.z - Math.cos(mv.a) * over)); mv.ex = P1.x; mv.ez = P1.z; mv.L = Math.hypot(mv.ex - mv.sx, mv.ez - mv.sz); mv.v = Math.hypot(mv.x - mv.sx, mv.z - mv.sz) / RUN; f.face = Math.atan2(mv.ex - mv.sx, mv.ez - mv.sz); f.def.ghost = true; f.say('swoop', { red: true }); }
         } else if (mv.stage === 1) {
           mv.st = 'w'; mv.sw = 'rake'; f.glow = 1; was.copy(f.pos); const k = Math.min(1, ((t - mv.off) * mv.v) / mv.L); f.pos.x = lerp(mv.sx, mv.ex, k); f.pos.z = lerp(mv.sz, mv.ez, k); f.vel.set(0, 0, 0); f.lift = k < 0.7 ? 0.45 : lerp(0.45, 0, (k - 0.7) / 0.3); red.show(f.pos, P1.set(mv.ex, 0, mv.ez), LOFT, 1, 1);
-          if (!mv.hit && near(P.pos, was, f.pos) < 1.2) { const got = h.hurt(this.dmg, from.set(P.pos.x + Math.sin(mv.a), LOFT, P.pos.z + Math.cos(mv.a)), { foe: f, knock: 5, red: true, demand: this.demand }); if (got !== 'none') mv.hit = true; if (got === 'hit') { f.life = Math.min(f.maxLife, f.life + f.maxLife * 0.06); h.fx.burst(from.setY(LOFT + 1), 10, 0xff5a30, { speed: 2.5, size: 0.09, g: -1, life: 0.8 }); } }
-          if (k >= 1) { mv.stage = 2; mv.t = 0; found(f); red.hide(); f.def.ghost = false; r.eyes.red = false; f.lift = null; f.alt = f.altT = 0; f.okT = 0; f.glow = 0; fly(f, false); shed(f.pos, LOFT + 0.4, 10, 3); h.fx.burst(from.set(f.pos.x, LOFT + 0.2, f.pos.z), 12, 0xd8b868, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.25); }
+          const by = near(P.pos, was, f.pos); mv.near = Math.min(mv.near ?? 99, by); if (!mv.hit && by < 1.2) { const got = h.hurt(this.dmg, from.set(P.pos.x + Math.sin(mv.a), LOFT, P.pos.z + Math.cos(mv.a)), { foe: f, knock: 5, red: true, demand: this.demand }); if (got !== 'none') mv.hit = true; if (got === 'hit') { f.life = Math.min(f.maxLife, f.life + f.maxLife * 0.06); h.fx.burst(from.setY(LOFT + 1), 10, 0xff5a30, { speed: 2.5, size: 0.09, g: -1, life: 0.8 }); } }
+          if (k >= 1) { f.went(1.2); mv.stage = 2; mv.t = 0; found(f); red.hide(); f.def.ghost = false; r.eyes.red = false; f.lift = null; f.alt = f.altT = 0; f.okT = 0; f.glow = 0; fly(f, false); shed(f.pos, LOFT + 0.4, 10, 3); h.fx.burst(from.set(f.pos.x, LOFT + 0.2, f.pos.z), 12, 0xd8b868, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.25); }
         } else { mv.sw = 'sprawl'; mv.st = 'r'; mv.k = clamp(t / this.r); f.altT = 0; f.face = turn(f.face, f.to, dt * 1.4); if (t >= this.r) { decide(f, 'grip'); return true; } }
       },
     },
@@ -240,7 +240,7 @@ export default (X, api) => {
   return {
     arena, near: 5, lets: true,
     title: 'the Owl in the Loft', // new (v1 has him as 'the Owl on the Moor')
-    def: { name: 'Hollowhorn', life: 610, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 160, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
+    def: { name: 'Hollowhorn', tires: { roll: 26, miss: 26, guard: 10, parry: 64 }, life: 610, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 160, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
     lines: {
       meet: 'You’ll have brought nothing, then. No. You’ve brought yourself.', // new
       get idle() { return crewgone() ? 'There were more of us up here.' : 'It’s always dusk up here. I like it.'; }, // new
@@ -249,9 +249,10 @@ export default (X, api) => {
       turn: ['That’s for me. Nobeast ever carried anything up here for me.', 'Is there a place to sit, where that’s from?'], // new
       turned: 'They fill it again when it’s empty. I keep looking at the bowl.', // new
     },
+    sinks(rig, dt) { rig.way = 'slump'; rig.pose(dt, SITTING); },
     seat(rig, dt, c) {
       seen = rig; if (going) { dim(dt, 0, null); away(rig, dt, c); return; }
-      solid(X, rig, 0.8); mutter(c, dt); tilt(dt, false); if (straw.visible) drift(dt); if (c.restAt === here) { if (c.restPos.y > LOFT + 1) rig.root.position.copy(c.restPos.copy(land.foe)); dim(dt, 0, null); } rig.way = c.restAt === here ? 'slump' : 'settled'; look(dt, rig, 0.6 + 0.4 * Math.sign(Math.sin(X.time * 0.9) + 0.9)); rig.pose(dt, SITTING);
+      solid(X, rig, 0.8); mutter(c, dt); tilt(dt, false); if (straw.visible) drift(dt); if (c.restAt === here) { if (c.restPos.y > LOFT + 1) rig.root.position.copy(c.restPos.copy(land.foe)); dim(dt, 0, null); } rig.way = c.restAt === here ? 'slump' : 'settled'; look(dt, rig, (c.waits ? 0.45 : 1) * (0.6 + 0.4 * Math.sign(Math.sin(X.time * 0.9) + 0.9))); rig.pose(dt, SITTING);
     },
     sync() {
       const now = G.at(me), f = body.flag('captains/fell/hollowhorn'); if (seen && f && saw === here && now === 'place/library' && G.at() === here) { going = { t: 0, p: V(f[0], f[1], f[2]), face: f[3] }; X.hush?.(9); }
@@ -260,12 +261,12 @@ export default (X, api) => {
     /** Asleep on his beam. It gets darker the nearer she comes; and then he isn't asleep. */
     waits(dt, f) {
       hatch(f); const r = f.rig, e = Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z), in_ = G.at() === here && Math.abs(P.pos.y - LOFT) < 3; still(); found(f); drift(dt); tilt(dt, in_ && e < 13); dim(dt, in_ ? 0.45 : 0, f);
-      f.mind = null; f.turnT = 9; f.wx = f.pos.x; f.wz = f.pos.z; f.vel.set(0, 0, 0); f.okT = 1; f.ground = f.gy = LOFT; if (f.state !== 'idle') return;
+      f.wits = null; f.turnT = 9; f.wx = f.pos.x; f.wz = f.pos.z; f.vel.set(0, 0, 0); f.okT = 1; f.ground = f.gy = LOFT; if (f.state !== 'idle') return;
       const dx = PERCH.x - f.pos.x, dz = PERCH.z - f.pos.z, d = Math.hypot(dx, dz), up = BEAM - f.alt; f.def.ghost = false;
       if (d > 0.15 || Math.abs(up) > 0.15) { const s = Math.min(1, (dt * 8) / Math.max(d, Math.abs(up))); r.perched = false; r.way = 'soar'; f.pos.x += dx * s; f.pos.z += dz * s; f.lift = f.alt + up * Math.min(1, s * 1.6); if (d > 1) f.face = turn(f.face, Math.atan2(dx, dz), dt * 6); look(dt, r, 1); }
       else { r.perched = true; f.lift = BEAM; f.face = turn(f.face, f.homeFace, dt * 2); r.way = 'sleep'; look(dt, r, in_ && e < 9.5 ? 0.22 : 0); }
     },
-    begin(f) { hatch(f); f.mind = null; mind(f); f.rig.way = 'stare'; },
+    begin(f) { hatch(f); f.wits = null; mind(f); f.rig.way = 'stare'; },
     step(dt, f) {
       const r = f.rig; drift(dt);
       if (!f.alive) { still(); found(f); tilt(dt, false); r.perched = false; dim(dt, 0, f); look(dt, r, 0.4); falling(f, dt); return; }
@@ -277,7 +278,7 @@ export default (X, api) => {
       if (f.unseen && X.lock === f) { X.lock = null; f.kept = true; } tilt(dt, f.unseen && f.mv?.m.plan === 'hunt' && f.mv.stage < 2);
       look(dt, r, r.eyes.to ?? 1, r.eyes.red ? RED : EYE);
     },
-    end(f, won) { still(); fly(f, false); tip.was !== null && (X.C.pitch = tip.was, tip.was = null); if (won || !f?.alive) return; f.unseen = f.kept = false; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; if (Math.abs(at.x - O.x) < 8.6) { f.pos.copy(at); f.alt = f.lift = alt; } /* followed her out through the gable: he goes home, or he hangs over the rope and can't get in */ f.rig.perched = false; f.rig.eyes.red = false; f.def.ghost = false; },
+    end(f, won) { still(); fly(f, false); tip.was !== null && (X.C.pitch = tip.was, tip.was = null); if (won || !f?.alive) return; f.unseen = f.kept = false; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.wits = null; if (Math.abs(at.x - O.x) < 8.6) { f.pos.copy(at); f.alt = f.lift = alt; } /* followed her out through the gable: he goes home, or he hangs over the rope and can't get in */ f.rig.perched = false; f.rig.eyes.red = false; f.def.ghost = false; },
   };
 };
 const SITTING = { speed: 0, run: 0, act: null, alt: 0 }, ALOFT = { speed: 1, run: 0, act: null, alt: 3, climb: 1 }, NOWHERE = V(0, -99, 0);

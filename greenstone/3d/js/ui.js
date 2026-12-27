@@ -43,6 +43,9 @@ const WORDS = {
   nth: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth'],
   burning: { haze: ['There is smoke on the horizon.', 'new'], ash: ['There is ash in the east.', 'new'], embers: ["The Carr's water has gone grey, and crews prowl the hill.", 'new'], redsky: ['The night stays red.', 'new'] }, siege: ['The Library is under siege.', 'new'],
 
+  clean: ['Clean.', 'new'], tie: ['Tie it down', 'new'], untie: ['Untie it', 'new'], // the porter's blade
+  // What there is for somebeast who has come to the end of it and struck nobeast. The name's this one string, and the card, the title and the satchel all have it from here
+  pacifier: ['The Pacifier', 'new'], struck: ['Nobeast was struck.', 'new'],
   gave: ['For somebeast else.', 'new'], // a dish off the table: she can't eat it herself
   // what a thing she holds is for, when neither the facts nor finds.js (WORDS.tool) says
   things: {
@@ -308,7 +311,7 @@ export function makeUI(X) {
   // ---------------------------------------------------------------- what the facts say she holds, knows and has met
   const every = (fn) => { for (const [k, alts] of G.w.facts) { const i = k.indexOf('\u0000'); fn(k.slice(0, i), k.slice(i + 1), alts); } };
   const has = (alts, node) => alts.some((a) => a.node === node);
-  const line = (id) => G.one(id, 'line') || G.one(id, 'text') || X.sys.finds?.WORDS?.tool?.[id]?.[1] || w(`things.${id}`); // (a recipe with no words of its own is its name, and no more)
+  const line = (id) => (id === 'tool/blade' && X.sys.gentle?.clean ? w('clean') : '') || G.one(id, 'line') || G.one(id, 'text') || X.sys.finds?.WORDS?.tool?.[id]?.[1] || w(`things.${id}`); // (a recipe with no words of its own is its name, and no more)
   const nameOf = (id) => cap(id.startsWith('food/') ? X.crews.dish(id) : X.thing(id));
   function pieces() {
     const out = [];
@@ -387,12 +390,17 @@ export function makeUI(X) {
     back.a = clamp(back.a + (back.out ? -dt / (still.matches ? 0.01 : 0.7) : dt / 0.6)); put(n, 'opacity', (back.a * back.a * (3 - 2 * back.a)).toFixed(2)); put(n, 'pointerEvents', back.out ? 'none' : 'auto'); if (back.out && back.a <= 0) { back = null; n.hidden = true; }
   }
 
+  /** Something to press that's part of an entry. */
+  const press = (word, go) => { const b = el('button', 'go', word), i = book.rows.length; b.type = 'button'; b.tabIndex = -1; b.move = () => { tick('ok'); go(i); }; b.last = true; b.addEventListener('click', (e) => { e.stopPropagation(); b.move(); }); book.rows.push(b); return b; };
+  /** The blade's own: tied down with a bit of red round the hilt, or not. What comes of that is gentle.js's. */
+  const tied = () => !!X.sys.gentle?.tied, knot = () => X.sys.gentle && press(w(tied() ? 'untie' : 'tie'), (i) => { X.sys.gentle.tied = !tied(); X.sys.sound?.cue?.('knot', { off: !tied() }); refresh(i); });
+
   const PAGES = {
     hold() {
       const to = leads(), said = to.length && el('blockquote', 'lead'); for (const l of to) { said.append(el('p', '', l.text)); if (l.who) said.append(el('cite', '', l.who)); }
       const held = []; every((s, p, alts) => { if (p === 'heldBy' && has(alts, PAGE) && !s.startsWith('piece/') && !s.startsWith('satchel/')) held.push(s); });
       const order = ['tool/blade', 'tool/lid', 'tool/sling', 'tool/lantern', 'tool/billhook', 'tool/pole', 'tool/mattock', 'tool/rope', 'tool/coracle', 'tool/call'], rank = (id) => (order.indexOf(id) + 1 || 99), kind = (k) => held.filter((id) => id.startsWith(k)).sort((a, b) => rank(a) - rank(b));
-      let gave = false; const thing = (id) => { const dish = id.startsWith('food/') && !gave; if (dish) gave = true; return entry(art(id), nameOf(id), dish ? `${line(id)} ${w('gave')}` : line(id)); }, out = [];
+      let gave = false; const thing = (id) => { const dish = id.startsWith('food/') && !gave; if (dish) gave = true; return entry(id === 'tool/blade' && tied() ? BOUND : art(id), nameOf(id), dish ? `${line(id)} ${w('gave')}` : line(id), id === 'tool/blade' && knot()); }, out = [];
       const fl = el('div', 'sips'); fl.innerHTML = `${flask()}`;
       const carried = [...kind('tool/').map(thing), entry(ART.flask, w('cordial'), w('cordialFor'), fl)];
       if (body.s.acorns || body.flag('acorns')) carried.push(entry(ART.acorn, `${w('acorns')}: ${body.s.acorns}`, rung() ? (G.holds('tool/sling') ? w('acornsSling') : '') : w(G.holds('tool/sling') ? 'acornsFor' : 'acornsPot'))); // nobeast pays at a pot once Mercy has rung
@@ -426,7 +434,6 @@ export function makeUI(X) {
       const n = at.size + Object.values(guests).reduce((a, g) => a + g.length, 0), row = el('div', 'bowls'); row.innerHTML = ART.bowl.repeat(Math.min(n + 1, 60)); // hers too
       const called = (id) => cap(K?.name?.(id) || (X.named(id) === id.split('/').pop() ? G.one(id, 'name') || X.named(id) : X.named(id)));
       const about = (id) => G.one(id, 'line') || (id === 'npc/delve' && (ended || G.one('mercy/bell', 'state') === 'cast') ? w('beasts.npc/delve/cast') : id === 'npc/wick' && G.one('captain/stillwater', 'beaten') === YES ? w('beasts.npc/wick/heron') : w(`beasts.${id}`));
-      const press = (word, go) => { const b = el('button', 'go', word), i = book.rows.length; b.type = 'button'; b.tabIndex = -1; b.move = () => { tick('ok'); go(i); }; b.last = true; b.addEventListener('click', (e) => { e.stopPropagation(); b.move(); }); book.rows.push(b); return b; };
       const free = (id) => K?.can?.(id) && !ended && !along.includes(id) && !hurt.includes(id) && G.at() === YARD && !breathing() && (id !== 'npc/wick' || !!body.flag('said/wick/first') || !!body.flag(`company/knows/${id}`));
       const send = (id) => (i) => { K.stay(id); refresh(i); };
       const ask = (id) => (i) => { if (along.length < (K.slots || 1)) { K.join(id); refresh(i); return; } ui.menu(w('sits'), [{ label: w('nobeast') }, ...along.map((o) => ({ label: called(o), go: () => { K.stay(o); K.join(id); } }))]).then(() => refresh(i)); }; // nobeast is sent home by a press meant for another
@@ -450,6 +457,7 @@ export function makeUI(X) {
       const saw = [...new Set([...k, ...bell])].filter((id) => /^(detail|fact|sign)\//.test(id) && id !== 'detail/squirrelcache' && layer(id) < 3 && text(id)).sort(late);
       if (rung()) out.push(el('p', '', w('before')), el('br'));
       if (saw.length) out.push(list('seen', few(saw, 7).map((id) => el('li', '', text(id)))));
+      if (G.one(PAGE, 'struckNobeast') === YES && body.flag('story/pacifier')) out.push(list('seen', [el('li', '', `${w('pacifier')}. ${w('struck')}`)]));
       if (more) { const b = rowNode({ label: w('older') }, 0, () => b.move(), () => {}); b.last = true; b.move = () => { const y = book.tale.scrollTop; book.all = true; tick('ok'); showTab('seen'); book.tale.scrollTop = y; }; b.classList.add('rest'); book.rows = [b]; out.push(b); }
       const read = [...k].filter((id) => id.startsWith('member/')).sort().map((id) => { const b = X.crews.beast(id), tell = b.says('tell'); return cap(tell ? `${b.by} ${tell}.` : b.by); }); if (read.length) out.push(el('h3', '', w('read')), list('seen', [...new Set(read)].map((t) => el('li', '', t)))); // what she saw it do, in the words she saw it in (crews.js); one with none of its own has only its name
       const books = [...k].filter((id) => /^(book|path)\//.test(id)); if (books.length) out.push(el('h3', '', w('books')), list('things', books.map((id) => entry(ART.book, nameOf(id), G.one(id, 'line') || G.one(id, 'text') || ''))));
@@ -774,7 +782,12 @@ export function makeUI(X) {
   }
 
   // ---------------------------------------------------------------- the title: the name, and the land behind it
-  const title = $('title'), rows = title.querySelector('.rows'); let menuRows = null, tsel = 0, tt = 0;
+  // Somebeast came to the end of it in this browser and struck nobeast: the blade's under the name from then on. It's kept beside the saves and
+  // not in one, so it's there when they've been begun again; and with nowhere to keep it, it isn't kept, and nothing else is different.
+  const MARK = 'greenstone3d-pacifier', marked = () => { try { return !!localStorage.getItem(MARK); } catch { return false; } };
+  /** The last card of all. */
+  ui.pacifier = () => { try { localStorage.setItem(MARK, '1'); } catch { /* a private window */ } ui.notice(w('pacifier'), w('struck')); };
+  const title = $('title'), rows = title.querySelector('.rows'); if (titled && marked()) { const m = el('div'); m.id = 'mark'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', w('pacifier')); m.innerHTML = LEVEL; title.querySelector('h1').append(m); } let menuRows = null, tsel = 0, tt = 0;
   $('glass').hidden = titled;
   const loud = () => settings.sound > 0 || settings.music > 0;
   function setLoud(on) { if (on) { settings.sound = settings.soundWas || 0.8; settings.music = settings.musicWas || 0.6; } else { settings.soundWas = settings.sound; settings.musicWas = settings.music; settings.sound = settings.music = 0; } saveSettings('sound'); }
@@ -976,6 +989,9 @@ const ART = {
   map: '<svg viewBox="0 0 30 30" fill="none" stroke="#f5f1e4" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l8-3 8 3 8-3v19l-8 3-8-3-8 3zM11 4v19M19 7v19"/></svg>',
   satchel: '<svg viewBox="0 0 30 30" fill="none" stroke="#f5f1e4" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 11h20v14H5zM5 11c0 7 20 7 20 0M10 11c0-9 10-9 10 0M15 16v4"/></svg>',
 };
+// The blade tied down, a rag round the hilt and the ends of it hanging; and the same laid level, to go under the name on the title
+const RAG = '#c23a22', BOUND = pic('<path d="M41 5 20 30l-4-3.500L37 4z" fill="#dfe3e6"/><path d="M38 7 18.500 28.500" stroke-width="1.300"/><path d="m12 24 11 9.500" stroke-width="4"/><path d="M16.500 29.500 8 39.500" stroke="#7c4f26" stroke-width="5.500"/><circle cx="6.500" cy="41.500" r="2.600" fill="#f2b632"/><path d="M12 36c4 0 7 2 7.500 6.500l3.500-1.500c1 1.500 1.500 2.500 1.500 4C27 38.500 22 33 14 32z" fill="' + RAG + '" stroke-width="1.700"/><path d="M8.500 31.500l7.500 6.200" stroke-width="9"/><path d="M8.500 31.500l7.500 6.200" stroke="' + RAG + '" stroke-width="5.400"/><path d="M7.500 35l5 4.200M11 30.500l5.500 4.500" stroke="#8f2415" stroke-width="1"/>');
+const LEVEL = pic('<path d="M39 13.300h74l9.500 3.700-9.500 3.700H39z" fill="#dfe3e6"/><path d="M43 17h68" stroke-width="1"/><path d="M37 7.500v19" stroke-width="6"/><path d="M37 8.500v17" stroke="#b98a3a" stroke-width="2.800"/><path d="M12 17h22" stroke-width="9.500"/><path d="M12 17h22" stroke="#7c4f26" stroke-width="6"/><circle cx="8" cy="17" r="3.700" fill="#f2b632"/><path d="M22 18c-1 7-7 9-6.500 18l4.500-3 3 4.500c2.500-6 4-11 4-19z" fill="' + RAG + '" stroke-width="1.800"/><path d="M25 18c1 5 6 7 6.500 12.500l3.500-1.500 2 2.500C37 24 32 21 29 17z" fill="' + RAG + '" stroke-width="1.800"/><path d="M20.500 13v8M25.500 13v8" stroke-width="8.400"/><path d="M20.500 13v8M25.500 13v8" stroke="' + RAG + '" stroke-width="4.800"/><path d="M23 13.500v7" stroke="#8f2415" stroke-width="1.200"/>', '0 0 126 40');
 const art = (id) => ART[{ stew1: 'broth', cordial: 'flask' }[id.split('/')[1]] || id.split('/')[1]] || (id.startsWith('book/') ? ART.book : ART.bag);
 
 // Mercy, in the eight parts she broke into: canons, crown, shoulder, waist, the band of letters, sound-bow, lip, clapper.

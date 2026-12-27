@@ -7,7 +7,7 @@
 // Whose it is is the world's (tool/sling heldBy her). The throw is combat.js's shot, so what an acorn does to a beast is
 // what any blow does. It takes breath, as a blow does. With no acorn, or no breath to swing one, nothing's said: the cord
 // cracks with nothing in it, and she looks in her empty paw. Says: sling { charged } · snap { why: 'acorns' | 'breath' } ·
-// acorn { pos }, where it fetched up (there's one who can't leave it lying: captains/chatterjack.js).
+// acorn { pos }, where it fetched up (there's one who can't leave it lying: captains/chatterjack.js). With her blade tied (gentle.js) it's thrown at no beast.
 const WIND = 0.3, FULL = 0.95, REST = 0.36, PEEK = 0.2, DRY = 0.78; // whirled; whirled full, once she knows how; after; held this long, the camera comes in; how long she looks at nothing
 const QUICK = { dmg: 5, poise: 8, knock: 1.6, stun: 1.3, speed: 21, br: 12 };
 const CHARGED = { dmg: 16, poise: 45, knock: 7, stun: 2, speed: 30, br: 22, heavy: true };
@@ -18,6 +18,8 @@ export default function make(X) {
   const { THREE, scene, camera, G, P, C, lib, body, bus, input, Q } = X;
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2;
   const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), TRY = Q.has('dummies') || Q.has('arms'); // the practice ground arms her here too
+  // Her blade tied down (Jason, 12-26), nor does she throw at anybeast: it comes down before its feet, and it looks round to see what that was. (Whatever else she throws at, she throws at.)
+  const tied = () => !!X.sys.gentle?.tied, looks = { f: null, t: 0, p: new THREE.Vector3() };
   let mine = false, state = null, t = 0, face = 0, full = false, peek = 0, whirl = 0, wish = 0, target = null, led = false, pitch = 0;
   const from = V(), to = V(), dir = V(), eye = V(), look = V(), last = V(), vel = V(), hand = V(), q0 = new THREE.Quaternion();
 
@@ -55,7 +57,8 @@ export default function make(X) {
   /** Where it goes: ahead of a beast that's moving, or out along the way she's looking. */
   function aimAt(speed) {
     from.set(P.pos.x + Math.sin(face) * 0.35, P.pos.y + 1.3, P.pos.z + Math.cos(face) * 0.35);
-    if (target) { middle(target, to); const T = Math.min(0.9, from.distanceTo(to) / speed); to.addScaledVector(vel, T); }
+    if (target && tied()) { const f = target, a = Math.atan2(P.pos.x - f.pos.x, P.pos.z - f.pos.z), r = f.r + 0.55; to.set(f.pos.x + Math.sin(a) * r, f.ground, f.pos.z + Math.cos(a) * r); }
+    else if (target) { middle(target, to); const T = Math.min(0.9, from.distanceTo(to) / speed); to.addScaledVector(vel, T); }
     else { const u = peek > 0.3 ? el() : 0.08; to.set(P.pos.x - Math.sin(C.yaw) * Math.cos(u) * FAR, P.pos.y + 1.3 + Math.sin(u) * FAR, P.pos.z - Math.cos(C.yaw) * Math.cos(u) * FAR); }
     return dir.subVectors(to, from).normalize();
   }
@@ -69,7 +72,8 @@ export default function make(X) {
     const c = combat(), K = full ? CHARGED : QUICK, f = target; aimAt(K.speed);
     if (!TRY) body.acorns(-1, 'sling');
     // A plain acorn stings a bird that's already falling on her, and doesn't stop it. A charged one does.
-    c.fx.shot({ kind: 'acorn', side: 'page', by: 'sling', pos: from, vel: dir.clone().multiplyScalar(K.speed), dmg: K.dmg, heavy: K.heavy, knock: K.knock, stun: K.stun, life: 2, onEnd: (p) => bus.emit('acorn', { pos: p }), get poise() { return !full && diving(f) ? 0.01 : big(f) ? (f.firm > 0 ? 0.01 : full ? 50 : 26) : K.poise; } });
+    if (tied()) c.fx.shot({ kind: 'acorn', side: 'air', pos: from, vel: dir.clone().multiplyScalar(K.speed), dmg: 0, life: 2, onEnd: (p) => { c.fx.burst(p, full ? 12 : 7, 0xb8a888, { speed: full ? 3.2 : 2.2, size: 0.08, up: 1.4, life: 0.4 }); X.sys.sound?.cue?.('thud', {}, p); bus.emit('acorn', { pos: p }); if (f?.alive && f.pos.distanceTo(p) < f.r + 3) { looks.f = f; looks.t = full ? 1.3 : 0.9; looks.p.copy(p); f.jolt = 1; } } });
+    else c.fx.shot({ kind: 'acorn', side: 'page', by: 'sling', pos: from, vel: dir.clone().multiplyScalar(K.speed), dmg: K.dmg, heavy: K.heavy, knock: K.knock, stun: K.stun, life: 2, onEnd: (p) => bus.emit('acorn', { pos: p }), get poise() { return !full && diving(f) ? 0.01 : big(f) ? (f.firm > 0 ? 0.01 : full ? 50 : 26) : K.poise; } });
     body.s.breath = Math.max(-10, body.s.breath - K.br); if (c.me) { c.me.wait = Math.max(c.me.wait, 0.6); c.me.drawn = X.time; }
     if (full) { c.fx.flash(from, WHITE, { size: 0.8, t: 0.12 }); X.shake = Math.max(X.shake, 0.1); }
     bus.emit('sling', { charged: full }); state = 'thrown'; t = 0;
@@ -106,6 +110,7 @@ export default function make(X) {
           if (state === 'dry') face = P.face; if (state) { P.face = face; P.faceV = 0; const v = Math.hypot(P.vel.x, P.vel.z); if (v > SLOW && P.grounded && state !== 'dry') { P.vel.x *= SLOW / v; P.vel.z *= SLOW / v; } }
         }
       }
+      if (looks.f) { const f = looks.f; looks.t -= dt; if (looks.t <= 0 || !f.alive || f.stun > 0) looks.f = null; else if (!f.mv) { f.face += diff(f.face, Math.atan2(looks.p.x - f.pos.x, looks.p.z - f.pos.z)) * Math.min(1, dt * 12); f.cd = Math.max(f.cd, looks.t); f.vel.x *= Math.exp(-8 * dt); f.vel.z *= Math.exp(-8 * dt); } }
       const inHand = state === 'whirl' && t > PEEK && input.held.item && !X.lock;
       const was = peek; peek = clamp(peek + (inHand ? dt * 5 : state === 'thrown' && peek > 0 ? 0 : -dt * 4)); if (was && !peek) C.pitch = pitch;
       if (peek > 0 && !X.view) X.view = view; else if (!peek && X.view === view) X.view = null;

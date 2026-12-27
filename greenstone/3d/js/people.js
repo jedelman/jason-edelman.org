@@ -147,6 +147,7 @@ const WORDS = {
     recipe: ['new', 'Somebeast’s been giving you their recipes. Good. A recipe’s no use in a drawer.'],
     guest: ['new', 'That one at the end hasn’t said a word since it sat down. It’s had four bowls.'],
     dent: ['new', 'That lid had a dent in it before. I’m not saying anything. I’m only looking at it.'],
+    met: ['new', 'That’s not your fur on you. Did it eat?'], // the first time she comes in from the fields having had to do with somebeast she never struck
     end: ['v1', 'Everybeast came. I ran out of bowls. Best day of my life.'],
     // toward the next place, when another piece of her is home: said to the pot, and never as advice
     'to/book': ['new', 'There’s a whole wood in one of those books down the stacks, Rue says. Mist and all.'],
@@ -358,7 +359,7 @@ const TALK = {
     ],
   },
   tamsin: {
-    news: [['hearths', (F) => F.sat || F.knows('detail/tamsinpot')], ['guest', (F) => F.guests === 1 && !F.spoken], ['recipe', (F) => F.recipes > 0], ['dent', (F) => F.falls > 0 && F.has('tool/lid')]],
+    news: [['met', (F) => F.brushed], ['hearths', (F) => F.sat || F.knows('detail/tamsinpot')], ['guest', (F) => F.guests === 1 && !F.spoken], ['recipe', (F) => F.recipes > 0], ['dent', (F) => F.falls > 0 && F.has('tool/lid')]],
     idle: [['end', (F) => F.feast], ['dishes', always], ['rich', (F) => F.acorns >= F.price && !F.rung && !F.fed], ['thin', (F) => F.acorns < F.price && !F.unarmed && !F.fed], ['recipe', (F) => F.rung && F.recipes > 0], ['first', always]],
   },
   wend: {
@@ -646,7 +647,7 @@ export default function make(X) {
     f.lost = lost.length > (body.flag('said/rue/burnt') || 0) ? lost[lost.length - 1] : null;
     const went = body.flag('people/fires') || [0, 0]; if (went[0] !== lost.length) body.flag('people/fires', [lost.length, comings()]);
     const set = body.flag('people/pieces') || [0, -1]; if (set[0] !== f.home) body.flag('people/pieces', [f.home, ins()]);
-    if (f.rung && body.flag('people/rang') === undefined) body.flag('people/rang', body.s.weeks || 0); f.hers = f.home < 8 ? f.home + f.mine.length : 8; f.unarmed = !f.rung && G.holds('tool/blade', 'npc/wend'); f.said = said; f.knows = (thing) => known(thing); f.heard = (who, key) => !!turns(who)[key];
+    if (f.rung && body.flag('people/rang') === undefined) body.flag('people/rang', body.s.weeks || 0); f.hers = f.home < 8 ? f.home + f.mine.length : 8; f.unarmed = !f.rung && G.holds('tool/blade', 'npc/wend'); f.brushed = !!X.sys.gentle?.clean && !!body.flag('people/brushed'); f.said = said; f.knows = (thing) => known(thing); f.heard = (who, key) => !!turns(who)[key];
     f.lostName = f.lost ? X.placeName(f.lost) : ''; f.crew = f.crews.size === 1 ? G.one([...f.crews][0], 'name') : 'his lot';
     f.book = G.holds('book/ledger') ? 'shelf' : G.at('book/ledger') === LIBRARY ? 'ring' : 'left'; // what the fox's ledger wants doing with, before she's rung
     f.has = (id) => G.holds(id); f.is = (id, state) => G.one(id, 'state') === state;
@@ -1061,6 +1062,8 @@ export default function make(X) {
     else if (b.kind === 'dormouse' && b.folk && j.jaw) { j.head.rotation.x -= 0.32 * k; j.jaw.rotation.x = 0.5 * k; } // a yawn
     else if (j.head) j.head.rotation.x += (0.3 * Math.max(0, sin(left * 4.2)) - 0.06) * k;
   };
+  // Somebeast out in the fields has settled for what she put down, or has knocked her about, and she never struck it. The ones with fur on them: Tamsin sees that (tamsin/met).
+  for (const e of ['settled', 'hurt']) bus.on(e, ({ foe } = {}) => { if (foe?.def && !foe.boss && !foe.hers && !foe.def.fly && !foe.def.low && !body.flag('people/brushed')) { body.flag('people/brushed', 1); Fv = null; } });
   // Overheard, they don't leave off: a glance up as it's said, and back to it.
   bus.on('murmur', ({ who, text }) => { const b = cast.find((o) => o.id === who); if (!b) return; b.mur = 1.2 + text.length / 17; b.watch = Math.max(b.watch, 0.7); });
   const SPARK = { up: 1.6, speed: 1.8, size: 0.05, g: 6, life: 0.35 }, anv = new THREE.Vector3();
@@ -1149,7 +1152,9 @@ export default function make(X) {
   function nothing(b) { let e_ = empty.get(b.id); if (!e_ || e_.v !== G.version || Math.abs(X.time - e_.at) > 0.4) empty.set(b.id, (e_ = { v: G.version, at: X.time, is: !saying(b).length })); return e_.is; }
   /** A line of theirs that's over somebeast's head as she speaks to them, and has been long enough to be read, is said: the talk goes on from it. */
   const once = (fn) => { let done = false; return () => { if (done) return; done = true; fn?.(); }; };
-  const offered = new Map(); let aloft = null; bus.on('murmur', ({ id, who, text }) => { const h = offered.get(id); aloft = h ? { id, who, h, text, at: X.time } : null; empty.clear(); });
+  const offered = new Map(); let aloft = null; bus.on('murmur', ({ id, who, text }) => { passed(); const h = offered.get(id); aloft = h ? { id, who, h, text, at: X.time } : null; empty.clear(); });
+  /** And what they say first, as she goes by, isn't said to her again when she comes back and speaks to them, if it was up long enough to be read. */
+  function passed() { if (!aloft?.id.endsWith('/first')) return; if (X.sys.murmur?.now?.id === aloft.id) { aloft.for = X.time - aloft.at; return; } const { h, for: up = 0 } = aloft; aloft = null; if (up > 1.7) h(); }
   function heardOut(b) {
     const up = aloft, by = up && [...cast, tamsin].find((o) => o.id === up.who); if (!up || X.sys.murmur?.now?.id !== up.id || X.time - up.at < 1 || by?.talk !== b.talk) return null;
     aloft = null; body.flag(`murmur/${up.id}`, (body.flag(`murmur/${up.id}`) || 0) + 1); up.h(); return { text: up.text, by };
@@ -1528,7 +1533,7 @@ export default function make(X) {
   return {
     prompt, line, murmur, chronicle, still,
     sync() { stale = true; F = null; },
-    update(dt) { ticks++; yearT += dt; if (stale) settle(); everybeast(dt); sayAsides(dt); runner(dt); loiter(dt); if (out.t < 1) { out.t = Math.min(1, out.t + dt * 2.2); out.new = true; } },
+    update(dt) { ticks++; yearT += dt; passed(); if (stale) settle(); everybeast(dt); sayAsides(dt); runner(dt); loiter(dt); if (out.t < 1) { out.t = Math.min(1, out.t + dt * 2.2); out.new = true; } },
     draw() { year(); // and back from a talk to where the camera would be, over half a second
       if (out.t >= 1 || !out.new) return;
       out.new = false; if (out.pos.distanceToSquared(camera.position) > 300) { out.t = 1; return; } // she's been taken somewhere else

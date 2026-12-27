@@ -32,6 +32,7 @@ const POLE = { w: 0.4, a: 0.15, r: 0.48, dmg: 26, poise: 24, reach: 3.7, arc: 0.
 const SHOVE = { w: 0.1, a: 0.12, r: 0.3, dmg: 4, poise: 12, reach: 1.35, arc: 1.7, step: 0.5, br: 12, sw: 'X', knock: 5.5 };
 const CHARGE = 0.55;                       // how long past the wind-up a heavy blow can be held; full, it hits half as hard again
 const ROLL = { dur: 0.56, speed: 9.2, safe: 0.4, br: 22 }, HOP = { dur: 0.36, speed: 6.6, safe: 0.22, br: 14 };
+const TIRES = { roll: 1 / 60, miss: 1 / 60, guard: 1 / 120, parry: 1 / 20 }; // what a blow of a captain's that comes to nothing takes out of him, of his whole life, if his def.tires doesn't say (in life, not in parts of it)
 const PARRY = 0.17;                        // the guard went up this short a time before the blow landed (v1)
 const SHOVE_R = 1.9, SHOVE_BR = 12;        // raising the guard shoves beasts this near, for this much breath
 const SOFT = (v) => (v === 1 ? 0.65 : v ? 0.37 : 1); // how much of a blow she takes: as they are, softer, softest (what it costs her breath is eased by the same in both). `true` is a save from when there was one step, a half: softest's the nearer
@@ -64,7 +65,7 @@ export default function make(X) {
   const gear = { blade: false, lid: false, shard: false, bill: false, pole: false };
   const me = { st: 'free', t: 0, A: null, n: -1, swung: false, hit: new Set(), charge: 0, full: false, buf: null, bufT: 0,
     guard: false, wasGuard: false, guardT: 9, lastRaise: -99, jolt: 0, dir: 0, roll: ROLL, back: false, stun: 0, spent: false, wait: 0, grace: 0,
-    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false, sag: 0, asked: false, puffT: 0, letGo: 0 };
+    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false, sag: 0, asked: false, puffT: 0, letGo: 0, hilt: 0, put: null };
   const out = { x: 0, z: 0 }, hold = {}; // what control hands back, reused
   const now = () => X.time;
   const go = (st) => { me.st = st; me.t = 0; };
@@ -89,10 +90,11 @@ export default function make(X) {
     return gear.bill ? BILL : HEAVY;
   }
   const flat = (p) => Math.hypot(p.x - P.pos.x, p.z - P.pos.z);
+  const strolling = () => Math.hypot(P.vel.x, P.vel.z) < 4; // on her feet, and not running (a walk's 3.4, a run's 6.2)
   const toward = (p) => Math.atan2(p.x - P.pos.x, p.z - P.pos.z);
   function nearestAhead(far, half, face = P.face) {
     let best = null, bd = far;
-    for (const f of foes) { if (!f.alive || f.asleep || Math.abs(f.pos.y - P.pos.y) > SIGHT_UP + (f.alt || 0)) continue; const d = flat(f.pos) - f.r; if (d < bd && Math.abs(diff(face, toward(f.pos))) < half) { bd = d; best = f; } }
+    for (const f of foes) { if (!f.alive || f.asleep || f.mind || Math.abs(f.pos.y - P.pos.y) > SIGHT_UP + (f.alt || 0)) continue; const d = flat(f.pos) - f.r; if (d < bd && Math.abs(diff(face, toward(f.pos))) < half) { bd = d; best = f; } }
     return best;
   }
 
@@ -149,7 +151,7 @@ export default function make(X) {
     if (h.lock) lockOn(); if (me.letGo > 0) { if (!input.held.lock) me.letGo = 0; else if ((me.letGo -= dt) <= 0) X.lock = null; }
     if (X.lock) { // let go of what's down, gone or far; look for a flick
       if ((me.lookT -= dt) <= 0) { me.lookT = 0.5; me.blind = sees(X.lock) ? 0 : me.blind + 1; } // gone behind something, and stayed there
-      if (!X.lock.alive || flat(X.lock.pos) > 17 || P.mode !== 'walk' || me.blind > 5) { X.lock = null; me.blind = 0; }
+      if (!X.lock.alive || X.lock.mind && !X.lock.mv || flat(X.lock.pos) > 17 || P.mode !== 'walk' || me.blind > 5) { X.lock = null; me.blind = 0; }
       else { me.flick = (me.flick + input.look[0]) * Math.exp(-dt * 6); me.flickT -= dt; if (Math.abs(me.flick) > 0.22 && me.flickT <= 0) { flickTo(Math.sign(me.flick)); me.flick = 0; me.flickT = 0.4; } }
     }
     if (input.held.guard && !me.pressed) { if (me.st === 'stagger') me.late = 0.3; if ((me.buf === 'strike' || me.buf === 'heavy') && !h[me.buf]) me.buf = null; } me.pressed = !!input.held.guard; // up as soon as she can, though it was only a tap; and it's the last thing asked that counts
@@ -157,7 +159,7 @@ export default function make(X) {
     if (me.st !== 'stagger') me.late -= dt; me.t += dt; me.guardT += dt; me.wait -= dt; me.grace -= dt; me.jolt = Math.max(0, me.jolt - dt * 5);
     if (me.wait <= 0 && me.st !== 'roll' && me.st !== 'attack' && me.st !== 'down') s.breath = Math.min(body.maxBreath, s.breath + dt * (me.guard ? 16 : 48));
     if (s.breath <= 0) me.spent = true; else if (me.spent && s.breath > 25) me.spent = false;
-    if (me.sag > 0) me.sag -= dt; if (me.spent && fighting && (me.puffT -= dt) <= 0) puff();
+    if (me.hilt > 0) me.hilt -= dt; if (me.sag > 0) me.sag -= dt; if (me.spent && fighting && (me.puffT -= dt) <= 0) puff();
     const t = me.t;
 
     if (me.st === 'free') {
@@ -168,6 +170,7 @@ export default function make(X) {
       if (g) { hold.slow = 0.7; me.drawn = now(); }
       else if (fighting && want.run && want.m > 0.2) { if (me.spent) hold.slow = 0.95; else { s.breath -= dt * RUN_BR; me.wait = 0.4; } } // running tells on her only in a fight
       if (X.lock && !(want.run && !g && want.m > 0.2)) hold.face = toward(X.lock.pos);
+      if (X.sys.gentle?.tied && (me.buf === 'strike' || me.buf === 'heavy')) { me.buf = null; if (me.hilt <= 0.1) { me.hilt = 0.55; X.sys.sound?.cue?.('knot', { slip: true }); } } // it's tied down: her paw goes to it, and that's all
       const b = me.buf;
       if (b === 'roll') { if (s.breath > 0) { me.buf = null; startRoll(want); } else winded(b); }
       else if (b === 'strike') { if (s.breath > 0 && !me.spent) { me.buf = null; startBlow(gear.blade ? LIGHT[0] : SHOVE, gear.blade ? 0 : -1); } else winded(b); }
@@ -211,6 +214,9 @@ export default function make(X) {
       out.x = want.x * 1.1; out.z = want.z * 1.1; if (X.lock) hold.face = toward(X.lock.pos);
       if (t > 0.4 && me.sipped < 60) { const n = Math.min(60 - me.sipped, (60 * dt) / 0.6); me.sipped += n; body.heal(n); }
       if (t >= 1.15) go('free');
+    } else if (me.st === 'put') { // down on one knee, and something out of her satchel onto the ground; a blow has her out of it, and if they aren't down yet they're not put down
+      const q = me.put; out.x = v.x * Math.exp(-12 * dt); out.z = v.z * Math.exp(-12 * dt); hold.face = q.at ? toward(q.at) : null;
+      if (!q.done && t >= 0.2) { q.done = true; q.fn(); } if (t >= 0.44 || q.done && me.buf === 'roll') go('free');
     } else if (me.st === 'stagger') {
       me.kx *= Math.exp(-6 * dt); me.kz *= Math.exp(-6 * dt); out.x = me.kx; out.z = me.kz; hold.face = null;
       if (t >= me.stun) go('free');
@@ -253,7 +259,7 @@ export default function make(X) {
     if (s.breath < SHOVE_BR || me.shoved > now()) return;
     let any = false;
     for (const f of foes) {
-      if (!f.alive || f.boss || (f.alt || 0) > 1 || flat(f.pos) > SHOVE_R + f.r || Math.abs(diff(P.face, toward(f.pos))) > 1.5) continue;
+      if (!f.alive || f.boss || f.mind || (f.alt || 0) > 1 || flat(f.pos) > SHOVE_R + f.r || Math.abs(diff(P.face, toward(f.pos))) > 1.5) continue;
       if (f.landing() < 0.3) continue; // too late to push off a blow that's already falling: that's the parry's work
       const a = toward(f.pos); f.push(a, 5.2); any = true;
     }
@@ -268,7 +274,7 @@ export default function make(X) {
    */
   function hurt(dmg, from, o = {}) {
     if (me.st === 'down' || s.life <= 0 || P.mode !== 'walk' || X.ui.modal) return 'none';
-    if (me.st === 'roll' && me.t > 0.03 && me.t < me.roll.safe) { if (!me.dodged) { me.dodged = true; s.breath = Math.min(body.maxBreath, s.breath + 6); } return 'dodged'; }
+    if (me.st === 'roll' && me.t > 0.03 && me.t < me.roll.safe) { if (!me.dodged) { me.dodged = true; s.breath = Math.min(body.maxBreath, s.breath + 6); } if (!o.dot) o.foe?.wears?.('roll', o.blow); return 'dodged'; }
     if (me.grace > 0 && !o.dot) return 'none';
     // Her lid's before her if she's facing the blow, or the beast whose blow it is; and what comes from above, a lid held up
     // stops from any side. So the law holds: whatever isn't red, a raised lid will stop.
@@ -281,7 +287,7 @@ export default function make(X) {
       if (s.breath >= cost) {
         s.breath -= cost; me.wait = 0.6; me.jolt = 1; lose(dmg * keep * soft); knock(from, 1.4 + (o.knock || 0) * 0.2);
         fx.burst(at(P.pos, P.face, 0.5, 0.8), 6, can ? 0xd8d8d8 : DULL, { speed: 3, size: 0.05, life: 0.28 }); X.shake = Math.max(X.shake, 0.12);
-        bus.emit('guard', { foe }); fell(foe, o); me.stopped = { foe, t: X.time }; return 'blocked';
+        bus.emit('guard', { foe }); fell(foe, o); me.stopped = { foe, t: X.time }; foe?.wears?.('guard', o.blow); return 'blocked';
       }
       s.breath = 0; me.spent = true; dmg *= 0.55 * soft; lose(dmg); stagger(0.9); me.sag = 1.4; puff(); knock(from, 3); X.shake = Math.max(X.shake, 0.35); X.stop = Math.max(X.stop, 0.08);
       fx.burst(at(P.pos, P.face, 0.5, 0.8), 12, 0xd8d8d8, { speed: 4.5, size: 0.07, life: 0.4 });
@@ -300,9 +306,10 @@ export default function make(X) {
     me.guardT = 9; me.jolt = 1; me.grace = 0.35; s.breath = Math.min(body.maxBreath, s.breath + 14);
     fx.flash(p, GOLD, { size: 2.1, t: 0.24 }); fx.burst(p, 16, 0xfff0b0, { speed: 5, size: 0.07, life: 0.42 }); fx.halo(p, GOLD, 1.5, 0.28);
     X.stop = Math.max(X.stop, 0.12); X.shake = Math.max(X.shake, 0.22);
+    foe?.wears?.('parry', o.blow);
     if (o.shot) o.shot(); // an arrow goes back the way it came
     if (foe?.alive && foe.parried && !o.shot) foe.parried(gear.shard ? 1.35 : 1);
-    if (gear.shard) for (const f of foes) if (f.alive && f !== foe && !f.boss && flat(f.pos) < 3.2) f.push(toward(f.pos), 6); // Mercy's piece rings wide
+    if (gear.shard) for (const f of foes) if (f.alive && f !== foe && !f.boss && !f.mind && flat(f.pos) < 3.2) f.push(toward(f.pos), 6); // Mercy's piece rings wide
     bus.emit('parry', { foe, with: w }); me.stopped = { foe, t: X.time }; return 'parried';
   }
   const lose = (n) => { s.life = Math.max(0, s.life - n); };
@@ -333,20 +340,24 @@ export default function make(X) {
     if (me.downT > 2.6) { body.rest(); X.stand(X.anchorOf(G.at())); X.fade = 0; go('free'); for (const f of foes) f.forget(); bus.emit('wake', { place: G.at() }); }
   }
 
+  /** She gets down and puts something on the ground, towards `at`: less than half a second, and `fn` as it leaves her paws. */
+  function putDown(fn, at_) { if (me.st !== 'free') return false; me.guard = false; me.late = 0; me.act = null; me.put = { fn, at: at_ || null, done: false }; go('put'); return true; }
   function act(name, secs = 0) { me.act = name; me.actT = 0; me.actK = secs; }
   const posed = { a: null, st: undefined, k: 0, armed: false, hand: undefined, jolt: 0, back: false };
   /** What page.js needs to draw her. */
   function pose() {
     const p = posed; p.a = null; p.st = undefined; p.k = 0; p.jolt = me.jolt; p.back = false; p.hand = undefined;
-    p.armed = (fighting || now() - me.drawn < 4) && P.mode === 'walk' && (gear.blade || gear.lid || gear.shard) && !me.act;
+    const tied = X.sys.gentle?.tied; p.armed = (fighting || now() - me.drawn < 4) && P.mode === 'walk' && (gear.blade || gear.lid || gear.shard) && !me.act; if (tied) p.hand = null; // (and it stays where it hangs)
     if (P.mode === 'fly') { p.a = 'carried'; p.armed = false; return p; }
     if (me.st === 'attack') { const A = me.A, t = me.t; p.a = A.sw; p.hand = A.hand; if (A === SHOVE) p.hand = null; if (t < A.w) { p.st = 'w'; p.k = t / A.w; } else if (t < A.w + A.a) { p.st = 'a'; p.k = (t - A.w) / A.a; } else { p.st = 'r'; p.k = clamp((t - A.w - A.a) / A.r); } }
     else if (me.st === 'roll') { p.a = 'roll'; p.k = clamp(me.t / me.roll.dur); p.back = me.back; }
     else if (me.st === 'drink') { p.a = 'drink'; p.k = me.t / 1.15; p.hand = 'flask'; }
+    else if (me.st === 'put') { p.a = 'reach'; p.k = clamp(me.t / 0.44); p.hand = null; }
     else if (me.st === 'stagger') { p.a = 'stagger'; p.k = clamp(me.t / Math.max(0.3, me.stun)); }
     else if (me.st === 'down') { p.a = 'down'; p.k = clamp(me.t / 1.1); }
     else if (me.sag > 0 || me.spent && fighting) { p.a = 'spent'; p.k = me.guard ? 1 : 0; }
     else if (me.guard) p.a = gear.lid || gear.shard ? 'guard' : 'brace';
+    else if (me.hilt > 0) { p.a = 'hilt'; p.k = clamp(1 - me.hilt / 0.55); }
     else if (me.act) { p.a = me.act; p.k = me.actK ? clamp(me.actT / me.actK) : 0; if (me.act === 'drink') p.hand = 'flask'; }
     return p;
   }
@@ -364,7 +375,7 @@ export default function make(X) {
       this.rig = def.rig(X, def); if (def.size && this.rig.size === 1) this.rig.resize?.(def.size); this.sz = this.rig.size || def.size || 1; this.tall = this.rig.height; this.skins = (this.rig.rats?.map((q) => q.r) || [this.rig]).map((r) => [r.mesh.material.color, r.mesh.material.color.clone()]); this.dark = 0;
       scene.add(this.rig.root);
       this.mcd = def.moves.map(() => 0); this.act = { a: null, st: undefined, k: 0, side: 0, back: false }; this.view = { speed: 0, run: 0, act: null, alt: 0, armed: true, look: undefined, jolt: 0 };
-      this.phase = 1; this.seed = Math.random() * 9; this.side = Math.random() < 0.5 ? 1 : -1; this.whole();
+      this.mind = null; this.resident = false; this.doing = { a: null, st: undefined, k: 0, look: undefined, y: 0 }; this.phase = 1; this.seed = Math.random() * 9; this.side = Math.random() < 0.5 ? 1 : -1; this.whole();
     }
     /** As it was: at home, on its feet, its helm on. */
     whole() {
@@ -372,13 +383,14 @@ export default function make(X) {
       this.pos.copy(this.home); this.ground = this.home.y; this.vel.set(0, 0, 0); this.face = this.homeFace; this.stole = 0;
       this.state = 'idle'; this.t = 0; this.on = false; this.target = null; this.mv = null; this.cd = 0.8; this.stun = 0; this.dazed = false; this.flash = 0; this.glow = 0; this.glowC = STRAW; this.last = 9; this.turnT = 0; this.wx = this.home.x; this.wz = this.home.z;
       this.alt = this.altT = this.altV = 0; this.lift = null; this.out = -9; this.ok = true; this.okT = 0; this.stuck = 0; this.seesT = Math.random() * 0.25; this.sees = false; this.sinceHit = this.sinceLast = 9; this.lately = 0; this.jolt = 0; this.pressing = false;
+      this.hers = this.tired = false; this.worn = 0; this.stood = -9; this.paid = { blow: null, seen: -9, at: -9 };
       if (this.def.armor === 'helm') this.rig.show('helm', true);
     }
-    get calm() { return this.def.calm || peace; }
+    get calm() { return this.def.calm || peace || !!this.mind; } // (mind: it has had acorns of her, and what it does now is gentle.js's to say)
     get asleep() { return asleep && !this.boss; }
     say(what, data) { bus.emit(what, { foe: this, ...data }); }
     go(state) { this.state = state; this.t = 0; }
-    forget() { if (!this.alive) return; this.drop(); this.on = false; this.target = null; if (this.state !== 'idle') this.go('home'); }
+    forget() { if (!this.alive || this.mind) return; this.drop(); this.on = false; this.target = null; if (this.state !== 'idle') this.go('home'); }
     /** How long till its blow lands, if one is coming (99 if not). */
     landing() { const v = this.mv, m = v?.m; if (!m || v.st === 'r') return 99; if (m.t === 'dive') return v.stage === 2 ? m.dive - v.t : v.stage === 1 ? m.hover + m.dive - v.t : 99; if (v.st === 'a') return 0; return (m.hits ? m.hits[v.i].w : m.w || 0) - v.t; }
     drop() { if (this.mv) { this.mv.ring?.end(); for (const q of this.mv.spots || []) q.ring?.end(); this.mv = null; } this.glow = 0; this.lift = null; this.pressing = false; }
@@ -396,12 +408,12 @@ export default function make(X) {
     }
     /** What a blow does to it. Gives back 'hit' 'armor' 'down' or 'none'. */
     struck(dmg, o) {
-      if (!this.alive || this.asleep) return 'none';
+      if (!this.alive || this.asleep || this.resident) return 'none';
       const a = Math.atan2(this.pos.x - o.from.x, this.pos.z - o.from.z), front = Math.abs(diff(this.face, a + Math.PI)) < 1.15;
       this.sinceHit = 0;
       if (this.armor && front && !this.dazed && !(this.armor === 'shield' && (this.mv?.st === 'a' || this.mv?.st === 'r' || this.stun > 0))) {
         const full = typeof this.armor === 'function' ? this.armor(this, dmg, o) : !o.heavy;
-        if (full) { this.rouse(); this.life = Math.max(1, this.life - dmg * 0.1); this.jolt = 1; this.vel.x += Math.sin(a) * 0.8; this.vel.z += Math.cos(a) * 0.8; this.say('armor'); return 'armor'; }
+        if (full) { this.rouse(); this.life = Math.max(1, this.life - dmg * 0.1); this.mark(o); this.jolt = 1; this.vel.x += Math.sin(a) * 0.8; this.vel.z += Math.cos(a) * 0.8; this.say('armor'); return 'armor'; }
         if (this.armor === 'helm') { this.armor = null; this.rig.show('helm', false); fx.toss(this.pos, this.tall, a, this.sz); }
         dmg *= this.armor === 'shield' ? 0.5 : 0.75; o.poise = 999; // the blow that gets through the guard opens it
       }
@@ -409,31 +421,52 @@ export default function make(X) {
       // friend's blow from the side), and answers. The time to
       // strike is when it's winding up, spent, or reeling: that's what every kind has to teach, one way or another.
       const ready = front && !this.mv && this.stun <= 0 && this.on;
-      if (ready && o.light && !o.heavy && Math.random() < (this.def.turns || 0) * (this.green ? 0.4 : 1)) { this.jolt = 1; this.turned = 0.22; this.life = Math.max(1, this.life - dmg * 0.1); this.vel.x += Math.sin(a) * 1.4; this.vel.z += Math.cos(a) * 1.4; this.cd = 0; this.say('armor', { turned: true }); return 'turned'; }
+      if (ready && o.light && !o.heavy && Math.random() < (this.def.turns || 0) * (this.green ? 0.4 : 1)) { this.jolt = 1; this.turned = 0.22; this.life = Math.max(1, this.life - dmg * 0.1); this.mark(o); this.vel.x += Math.sin(a) * 1.4; this.vel.z += Math.cos(a) * 1.4; this.cd = 0; this.say('armor', { turned: true }); return 'turned'; }
       if (ready) { this.cd = Math.min(this.cd, 0.08); if (this.def.hops && Math.random() < 0.45) { const q = this.def.ranged ? 9 : 5.5; this.vel.x += Math.sin(a) * q; this.vel.z += Math.cos(a) * q; this.shoved = 0.32; } } // struck, it doesn't stand and take the next
       this.lately = this.sinceLast < 1.1 ? this.lately + 1 : 1; this.sinceLast = 0;
       if (this.lately >= 3 && !this.mv && this.stun <= 0 && !this.boss && !this.def.fly) { this.lately = 0; this.vel.x += Math.sin(a) * 7; this.vel.z += Math.cos(a) * 7; this.shoved = 0.32; } // three running and it gets itself out of there
       if (this.dazed) dmg *= 1.25; // wide open after a parry
-      this.life -= dmg; this.flash = 1; this.rouse();
+      this.life -= dmg; this.flash = 1; this.rouse(); if (dmg > 0) this.mark(o);
       const kn = (o.knock || 2.4) * (this.boss ? 0.25 : 1); this.vel.x += Math.sin(a) * kn; this.vel.z += Math.cos(a) * kn; this.shoved = Math.max(this.shoved || 0, 0.18);
       if (this.life <= 0) { this.fall(o); return 'down'; }
-      if (this.boss && this.phase === 1 && this.life < this.maxLife * 0.5 && (this.def.phases || this.def.moves.some((m) => m.phase === 2))) { this.phase = 2; X.shake = Math.max(X.shake, 0.4); this.def.phases?.(this); this.say('phase'); }
+      this.half();
       if (this.stun > 0) return 'hit'; // already reeling: it isn't kept there by more of the same
       if (this.firm > 0 && !o.heavy) return 'hit'; // it has just been rocked, and it's set its feet
       this.poise -= o.poise || 8;
       if (this.poise <= 0) { this.poise = this.maxPoise; this.stun = o.stun || (this.boss ? 1.1 : o.poise >= 40 ? 0.85 : 0.5); this.drop(); this.altT = 0; this.dazed = false; this.go('stagger'); this.say('stagger'); }
       return 'hit';
     }
+    half() { if (this.boss && this.phase === 1 && this.life < this.maxLife * 0.5 && (this.def.phases || this.def.moves.some((m) => m.phase === 2))) { this.phase = 2; X.shake = Math.max(X.shake, 0.4); this.def.phases?.(this); this.say('phase'); } }
+    // ---- a page who won't strike him (Jason, 12-26: the gentle way). His bar is how much fight is left in him, and nobeast in Greenstone dies: so
+    // while she hasn't struck him since he was last whole, every blow of his that comes to nothing close by her takes something out of him.
+    /** A blow of hers has taken something off it, and from here on it's an ordinary fight. (Not a friend's blow, nor its own arrow come back to it.) */
+    mark(o) { if (this.hers || /^(friend|parry)/.test(o.by || '')) return; this.hers = true; this.say('struck'); }
+    /** One blow of his has come to nothing: 'roll' under it, 'guard' on her lid, 'parry', or 'miss', stepped out of. Once a blow, however many frames it's out
+     *  (`blow` is what tells one from the next; a move of his own making with several in it has them told apart by the quiet between). */
+    wears(how, blow) {
+      if (!this.boss || !this.alive || this.hers) return; const p = this.paid, t = now(), own = !blow && (!this.mv || this.mv.m.t === 'custom'), b = blow || this.mv && (this.mv.blow ||= {}) || this;
+      const same = p.blow === b && (!own || t - p.seen < 0.3); p.blow = b; p.seen = t; if (same || t - p.at < 0.22) return; p.at = t; this.tire(this.def.tires?.[how] ?? this.maxLife * TIRES[how], how);
+    }
+    /** So much of the fight gone out of him. What follows (his second half; and at nothing, he sits down) comes at his next step, or when the blow he's in the middle of is over. */
+    tire(n, how) { if (!this.boss || !this.alive || this.hers || !(n > 0)) return; this.life = Math.max(0, this.life - n); this.worn = 0.8; this.say('tire', { n, how }); }
+    wore(dt) { this.worn -= dt; if (this.life > 0) { this.worn = 0; this.half(); } else if (this.mv?.st !== 'a' || this.worn <= 0) { this.worn = 0; this.fall({ tired: true, from: P.pos }); } }
+    /** Is she standing to it: near enough for it, and two paces over, and not running? (Running rings round him costs him nothing.) */
+    stoodTo(dist) { const m = this.mv.m, H = m.hits ? m.hits[this.mv.i] : m; if (dist - 0.28 <= (H.reach || H.radius || 2.5) + 2 && (me.guard || me.st === 'roll' || strolling())) this.stood = now(); }
+    /** Something of his came down close by her. */
+    lobbed(blow) { if (strolling()) this.wears('miss', blow); }
+    /** His blow has been, and found nobeast: that's her doing if she stood to it, and is only just out of it, within its reach and two paces. */
+    went(reach) { const mv = this.mv; if (this.boss && now() - this.stood < 0.9 && !mv.hit && (mv.near ?? this.dist) - 0.28 <= reach + 2 && Math.abs(P.pos.y - this.ground) <= 1.5 && P.mode === 'walk' && me.st !== 'down') this.wears('miss'); }
     fall(o) {
       this.life = 0; this.alive = false; this.down = true; this.drop(); this.stun = 0; this.dazed = false; this.go('down'); this.altT = 0; this.on = false; this.act.side = Math.random() < 0.5 ? 0 : Math.random() < 0.5 ? 0.9 : -0.9;
+      this.tired = !!o?.tired; // (he sits down: no tumble, and no dust)
       if (X.lock === this) { X.lock = null; let n = null, bd = 9; for (const f of foes) if (f.alive && f.on && flat(f.pos) < bd && sees(f)) { bd = flat(f.pos); n = f; } if (n) X.lock = n; }
-      fx.burst(at(this.pos, 0, 0, this.tall * 0.4), 12, 0xe8dcc0, { speed: 3.2, size: 0.09, life: 0.6, g: 5 });
+      if (!this.tired) fx.burst(at(this.pos, 0, 0, this.tall * 0.4), 12, 0xe8dcc0, { speed: 3.2, size: 0.09, life: 0.6, g: 5 });
       if (this.stole) { const n = this.stole; this.stole = 0; body.acorns(n, 'back'); if (this.boss) this.owned = WORDS.back(n); else X.ui.toast(WORDS.back(n)); } // (a captain's is said when he's done speaking: captains.js)
       if (this.def.acorns && !this.summoned) body.acorns(this.def.acorns, 'fight');
       if (!body.flag('fights/won')) body.flag('fights/won', 1); // and from here on the roads have the rest of who's on them (strays)
       if (this.boss) fx.clear(this); // nothing of his is still on its way to her, or burning
       if (this.group?.startsWith('siege/')) body.flag('siege/down', { ...body.flag('siege/down'), [this.id]: this.pos.toArray().map((n) => +n.toFixed(2)) });
-      this.say('down'); this.onDown?.(this, o);
+      this.say('down', this.tired ? { tired: true } : undefined); this.onDown?.(this, o);
     }
 
     // ------------------------------------------------ its mind
@@ -441,11 +474,13 @@ export default function make(X) {
       this.t += dt; this.flash = Math.max(0, this.flash - dt * 6); this.jolt = Math.max(0, this.jolt - dt * 5); this.last += dt; this.sinceHit += dt; this.sinceLast += dt; if (this.shoved > 0) this.shoved -= dt; if (this.turned > 0) this.turned -= dt; if (this.firm > 0) this.firm -= dt;
       if (this.sinceHit > 2.6 && this.poise < this.maxPoise) this.poise = Math.min(this.maxPoise, this.poise + dt * this.maxPoise);
       for (let i = 0; i < this.mcd.length; i++) this.mcd[i] -= dt;
+      if (this.worn > 0 && this.alive) this.wore(dt);
       const dx = P.pos.x - this.pos.x, dz = P.pos.z - this.pos.z, dist = Math.hypot(dx, dz), to = Math.atan2(dx, dz); let dy = Math.abs(P.pos.y - this.ground); if (dy > SIGHT_UP && this.boss && this.alt > 0.6 && !X.solidBetween(probe.set(this.pos.x, this.pos.y + 0.6, this.pos.z), to_.set(P.pos.x, P.pos.y + 1, P.pos.z))) dy = 0; // a great bird stoops at whatever height she's got to
-      this.dist = dist; this.to = to;
+      this.dist = dist; this.to = to; if (this.boss && this.mv && this.mv.st !== 'r') this.stoodTo(dist);
       if (!this.alive || this.asleep) { this.vel.x *= Math.exp(-7 * dt); this.vel.z *= Math.exp(-7 * dt); if (this.t < 1.2) this.move(dt); return; }
       const v = this.vel, d = this.def; let sx = 0, sz = 0, sp = d.speed * (this.phase === 2 ? 1.18 : 1), quick = 7;
       if (this.stun > 0) { this.stun -= dt; if (this.stun <= 0) { this.dazed = false; this.firm = 2.4; this.go('circle'); this.cd = 0.1; } quick = 5; }
+      else if (this.mind && !this.mv) { const r = this.mind(dt); if (r) { sx = r.x; sz = r.z; sp = r.sp; } }
       else switch (this.state) {
         case 'idle': { // about its place, and looking
           this.turnT -= dt; if (this.turnT <= 0) { this.turnT = 2.5 + Math.random() * 4; const a = Math.random() * TAU, r = d.lurks ? 0 : Math.random() * 2.2; this.wx = this.home.x + Math.sin(a) * r; this.wz = this.home.z + Math.cos(a) * r; }
@@ -531,6 +566,7 @@ export default function make(X) {
     // (One at a time; two, when there are three about her or they hunt together; and a bow's one of the two. A page who hasn't
     //  had a captain down yet never has two on their way to her at once, whatever they are: two in the Holloway did for her, 12-26.)
     choose(dist) {
+      if (this.waits > now()) return null; // (another of its kind has something in its paws, and it's looking at that)
       const d = this.def, ranged = (m) => m.t === 'volley' || m.t === 'rain';
       const many = press.near >= 3, most = this.boss ? 9 : many || d.pack ? 2 : 1, gap = this.boss ? 0 : d.pack ? 0.28 : many ? 0.42 : 0.55;
       let n = 0; const e = dist - this.r;
@@ -544,7 +580,7 @@ export default function make(X) {
       this.glowC = m.red || H.red ? RED : STRAW; if (this.glowC === RED) fx.flash(at(this.pos, this.face, 0.1, this.tall * 0.9), RED, { size: 1.5, t: 0.34 }); this.say('windup', { red: !!(m.red || H.red), move: m });
       if (m.t === 'volley' && m.sw === 'B') { fx.glint(at(this.pos, this.to, this.r + 0.5, this.tall * 0.74), this.glowC === RED ? RED : 0xfff2d0, 0.95, 0.42, true); this.say('draw', { t: m.w }); } // a bow bent: the light on the arrow's head, and the wood creaking (sound.js), from where he's stood; and if she hasn't him in the picture, it catches the rim of it on his side
     }
-    end() { const m = this.mv?.m; this.drop(); if (m) this.mcd[this.def.moves.indexOf(m)] = (m.cd || 0.5) * (this.phase === 2 ? 0.7 : 1); this.cd = this.boss ? 0.25 + Math.random() * 0.5 : 0.35 + Math.random() * 0.55; if (this.def.fly) this.altT = this.def.fly; this.go('circle'); }
+    end() { if (!this.alive) return; const m = this.mv?.m; this.drop(); if (m) this.mcd[this.def.moves.indexOf(m)] = (m.cd || 0.5) * (this.phase === 2 ? 0.7 : 1); this.cd = this.boss ? 0.25 + Math.random() * 0.5 : 0.35 + Math.random() * 0.55; if (this.def.fly) this.altT = this.def.fly; this.go('circle'); }
     /** Does this blow reach her? If so it lands. */
     reaches(H) {
       if (this.dist - 0.28 > H.reach + (H.reach < 2 ? this.r * 0.3 : 0) || Math.abs(P.pos.y - this.ground) > 1.5) return false;
@@ -562,13 +598,13 @@ export default function make(X) {
         case 'melee': case 'combo': {
           const H = m.hits ? m.hits[mv.i] : m; mv.sw = H.sw || 'R';
           if (mv.t < H.w) { mv.st = 'w'; mv.k = Math.max(0, mv.t / H.w); track(this.boss ? (H.wide && H.w - mv.t < 0.24 ? 0 : 4.5) : H.w - mv.t > 0.12 ? 6.5 : 1.5); glow(H.w - mv.t); }
-          else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; this.glow = 0; on(this.dist < this.r + 0.55 || this.edge(dt) ? 0 : (H.step || 0) / H.a); this.swung(H); if (!mv.hit && this.reaches(H)) mv.hit = true; }
-          else { mv.st = 'r'; mv.k = clamp((mv.t - H.w - H.a) / H.r); if (mv.t >= H.w + H.a + H.r) { if (m.hits && mv.i < m.hits.length - 1) { mv.i++; mv.t = 0; mv.hit = mv.done = mv.glint = false; } else this.end(); } }
+          else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; this.glow = 0; on(this.dist < this.r + 0.55 || this.edge(dt) ? 0 : (H.step || 0) / H.a); this.swung(H); mv.near = Math.min(mv.near ?? 99, this.dist); if (!mv.hit && this.reaches(H)) mv.hit = true; }
+          else { if (mv.st === 'a') this.went(H.reach); mv.st = 'r'; mv.k = clamp((mv.t - H.w - H.a) / H.r); if (mv.t >= H.w + H.a + H.r) { if (m.hits && mv.i < m.hits.length - 1 && !this.mind) { mv.i++; mv.t = 0; mv.hit = mv.done = mv.glint = false; mv.blow = null; mv.near = 99; } else this.end(); } }
           break; }
         case 'lunge': case 'charge': { mv.sw = m.sw || (m.t === 'charge' ? 'H' : 'T');
           if (mv.t < m.w) { mv.st = 'w'; mv.k = mv.t / m.w; track(m.w - mv.t > 0.1 ? 6 : 1); glow(m.w - mv.t); }
-          else if (mv.t < m.w + m.a) { mv.st = 'a'; mv.k = (mv.t - m.w) / m.a; this.glow = 0; const sp = m.speed || m.dash / m.a; on(this.edge(dt) || this.dist < this.r + 0.4 ? 0 : sp); this.swung(m); if (!mv.hit && (m.t === 'charge' ? this.dist < this.r + 0.9 : true) && this.reaches(m.reach ? m : charged(m, this))) mv.hit = true; }
-          else { mv.st = 'r'; mv.k = clamp((mv.t - m.w - m.a) / m.r); if (mv.t >= m.w + m.a + m.r) this.end(); }
+          else if (mv.t < m.w + m.a) { mv.st = 'a'; mv.k = (mv.t - m.w) / m.a; this.glow = 0; const sp = m.speed || m.dash / m.a; on(this.edge(dt) || this.dist < this.r + 0.4 ? 0 : sp); this.swung(m); mv.near = Math.min(mv.near ?? 99, this.dist); if (!mv.hit && (m.t === 'charge' ? this.dist < this.r + 0.9 : true) && this.reaches(m.reach ? m : charged(m, this))) mv.hit = true; }
+          else { if (mv.st === 'a') this.went(m.reach || this.r + 0.6); mv.st = 'r'; mv.k = clamp((mv.t - m.w - m.a) / m.r); if (mv.t >= m.w + m.a + m.r) this.end(); }
           break; }
         case 'volley': { mv.sw = m.sw || 'C';
           if (!mv.fired) { mv.st = 'w'; mv.k = clamp(mv.t / m.w); track(6); glow(m.w - mv.t); if (mv.t >= m.w) { mv.fired = true; this.glow = 0; this.loose(m); } }
@@ -581,14 +617,14 @@ export default function make(X) {
             const k = clamp(mv.t / m.w); mv.st = 'w'; mv.k = k; glow(m.w - mv.t);
             if (m.leap) { this.pos.x = lerp(mv.sx, mv.tx, k); this.pos.z = lerp(mv.sz, mv.tz, k); this.ground = lerp(this.ground, mv.ty, k); this.lift = Math.sin(k * Math.PI) * (m.high || 3.6); v.x = v.z = 0; } else { track(3); mv.ring.at(this.pos.x, this.ground, this.pos.z); }
             if (mv.t >= m.w) { mv.stage = 1; mv.t = 0; mv.swung = true; this.lift = null; this.alt = m.leap ? 0 : this.alt; const c = m.leap ? probe.set(mv.tx, mv.ty, mv.tz) : probe.set(this.pos.x, this.ground, this.pos.z); mv.ring.end(); mv.ring = null; this.glow = 0;
-              if (Math.hypot(P.pos.x - c.x, P.pos.z - c.z) < R + 0.28 && Math.abs(P.pos.y - c.y) < 1.4) hurt(m.dmg, c, { over: !!m.leap, knock: m.knock || 6, red: m.red, demand: m.demand || DEMAND.roll, foe: this });
+              mv.near = Math.hypot(P.pos.x - c.x, P.pos.z - c.z); if (mv.near < R + 0.28 && Math.abs(P.pos.y - c.y) < 1.4) hurt(m.dmg, c, { over: !!m.leap, knock: m.knock || 6, red: m.red, demand: m.demand || DEMAND.roll, foe: this }); else this.went(R);
               X.shake = Math.max(X.shake, 0.45); fx.burst(at(c, 0, 0, 0.15), 22, DUST, { speed: 6, size: 0.12, life: 0.6 }); fx.halo(at(c, 0, 0, 0.12), DUST, R, 0.3, true); bus.emit('slam', { foe: this }); }
           } else { mv.st = mv.t < 0.14 ? 'a' : 'r'; mv.k = clamp(mv.st === 'a' ? mv.t / 0.14 : (mv.t - 0.14) / m.r); if (mv.t >= m.r) this.end(); }
           break; }
         case 'rain': { mv.sw = m.sw || 'C'; const all = m.w + (m.delay || 0);
           if (!mv.spots) { mv.spots = []; for (let k = 0; k < m.n; k++) { const a = Math.random() * TAU, r = k ? 1.6 + Math.random() * 4 : 0, x = P.pos.x + Math.sin(a) * r, z = P.pos.z + Math.cos(a) * r, h = X.floorBelow(x, P.pos.y + 2, z, 5); if (h) mv.spots.push({ x, y: h.point.y, z, ring: fx.ring(probe.set(x, h.point.y, z), m.radius, all, { red: m.red, hold: true }) }); } }
           mv.st = mv.t < all ? 'w' : 'r'; mv.k = clamp(mv.t < all ? mv.t / all : (mv.t - all) / m.r); this.glow = mv.t < all ? 0.6 : 0;
-          if (!mv.fell && mv.t >= all) { mv.fell = true; for (const q of mv.spots) { q.ring.end(); q.ring = null; fx.burst(probe.set(q.x, q.y + 0.3, q.z), 9, 0xe8dcc0, { speed: 4, size: 0.1 }); fx.shot({ kind: m.proj || 'stick', pos: V(q.x, q.y + 2.4, q.z), vel: V(0, -30, 0), dmg: 0, life: 0.1 }); if (Math.hypot(P.pos.x - q.x, P.pos.z - q.z) < m.radius + 0.28) hurt(m.dmg, q, { over: true, knock: 3, red: m.red, demand: m.demand || DEMAND.roll, foe: this }); } X.shake = Math.max(X.shake, 0.4); bus.emit('slam', { foe: this }); }
+          if (!mv.fell && mv.t >= all) { mv.fell = true; for (const q of mv.spots) { q.ring.end(); q.ring = null; fx.burst(probe.set(q.x, q.y + 0.3, q.z), 9, 0xe8dcc0, { speed: 4, size: 0.1 }); fx.shot({ kind: m.proj || 'stick', pos: V(q.x, q.y + 2.4, q.z), vel: V(0, -30, 0), dmg: 0, life: 0.1 }); if (Math.hypot(P.pos.x - q.x, P.pos.z - q.z) < m.radius + 0.28) hurt(m.dmg, q, { over: true, knock: 3, red: m.red, demand: m.demand || DEMAND.roll, foe: this }); else { mv.near = Math.hypot(P.pos.x - q.x, P.pos.z - q.z); this.went(m.radius); } } X.shake = Math.max(X.shake, 0.4); bus.emit('slam', { foe: this }); }
           if (mv.t >= all + m.r) this.end(); break; }
         case 'summon': { mv.sw = 'C'; mv.st = mv.t < m.w ? 'w' : 'r'; mv.k = clamp(mv.t < m.w ? mv.t / m.w : (mv.t - m.w) / m.r); this.glow = mv.t < m.w ? 0.4 : 0;
           if (!mv.done && mv.t >= m.w) { mv.done = true; let n = 0; for (const f of foes) if (f.summoner === this && f.alive) n++; for (let k = 0; k < m.n && n < (m.max ?? 9); k++, n++) { const a = this.face + (k ? -1 : 1) * 1.6, x = this.pos.x + Math.sin(a) * 2.2, z = this.pos.z + Math.cos(a) * 2.2, h = X.floorBelow(x, this.ground + 1.4, z, 3.5), f = spawn(m.kind, h ? h.point : this.pos, { group: this.group, place: this.place }); f.summoner = this; f.summoned = true; f.rouse(false); fx.burst(at(f.pos, 0, 0, 0.5), 12, 0x8a8a8a, { speed: 2, size: 0.16, g: -1, life: 0.7 }); } }
@@ -607,17 +643,17 @@ export default function make(X) {
         if (mv.t >= m.hover) { mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.24; mv.tz = P.pos.z + P.vel.z * 0.24; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : this.ground; mv.sx = this.pos.x; mv.sz = this.pos.z; mv.sy = this.pos.y; mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); this.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); this.swungAt = 0; bus.emit('swoop', { foe: this }); } }
       else if (mv.stage === 2) { const k = clamp(mv.t / m.dive); this.pos.x = lerp(mv.sx, mv.tx, k); this.pos.z = lerp(mv.sz, mv.tz, k); this.ground = this.gy = mv.ty; this.lift = lerp(mv.sy, mv.ty, k * k) - mv.ty; this.vel.x = this.vel.z = 0; this.glow = 1;
         if (k >= 1) { mv.stage = 3; mv.t = 0; mv.ring.end(); mv.ring = null; this.lift = null; this.alt = this.altT = 0; this.glow = 0; probe.set(mv.tx, mv.ty, mv.tz); fx.burst(at(probe, 0, 0, 0.15), 12, DUST, { speed: 4, size: 0.1 });
-          if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < m.radius + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) { const r = hurt(m.dmg, probe.set(mv.tx - Math.sin(this.face) * 0.6, mv.ty, mv.tz - Math.cos(this.face) * 0.6), { over: true, knock: 4, red: m.red, demand: m.demand, foe: this }); if (r === 'hit' && this.def.steals) this.steal(); }
+          if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < m.radius + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) { const r = hurt(m.dmg, probe.set(mv.tx - Math.sin(this.face) * 0.6, mv.ty, mv.tz - Math.cos(this.face) * 0.6), { over: true, knock: 4, red: m.red, demand: m.demand, foe: this }); if (r === 'hit' && this.def.steals) this.steal(); } else { mv.near = Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz); this.went(m.radius); }
           if (this.mv && this.boss) X.shake = Math.max(X.shake, 0.4); } }
       else { this.altT = 0; mv.st = undefined; mv.sw = 'spent'; if (mv.t >= m.r) this.end(); }
     }
     swung(H) { if (this.mv.done) return; this.mv.done = true; fx.swoosh(H.sw || 'R', this.pos, this.face, Math.max(1, H.reach || 1.4), { color: this.glowC === RED ? 0xff8060 : 0xffd8b0, y: this.tall * 0.52, t: H.a + 0.08, turn: H.arc >= TAU - 0.01 }); this.say('foeswing', { red: this.glowC === RED }); }
     loose(m) {
-      const y = this.pos.y + this.tall * 0.62, base = Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z);
+      const blow = {}, y = this.pos.y + this.tall * 0.62, base = Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z);
       for (let k = 0; k < m.n; k++) {
         const off = m.n > 1 ? (k / (m.n - 1) - 0.5) * m.spread : 0, a = base + off, p = V(this.pos.x + Math.sin(a) * (this.r + 0.15), y, this.pos.z + Math.cos(a) * (this.r + 0.15));
-        if (m.lob) { const w = m.n > 1 && k > 0 ? 1.8 * (k % 2 ? 1 : -1) : 0, tx = P.pos.x + P.vel.x * 0.4 + Math.cos(base) * w, tz = P.pos.z + P.vel.z * 0.4 - Math.sin(base) * w; fx.shot({ kind: m.proj, pos: p, to: V(tx, P.pos.y, tz), lob: true, dmg: m.dmg, aoe: m.aoe, burn: m.burn, red: m.red, demand: m.demand, foe: this }); }
-        else { const T = Math.max(0.12, this.dist / m.speed); fx.shot({ kind: m.proj, pos: p, vel: V(Math.sin(a) * m.speed, clamp((P.pos.y + 0.75 - y) / T, -9, 9), Math.cos(a) * m.speed), dmg: m.dmg, red: m.red, demand: m.demand, foe: this }); }
+        if (m.lob) { const w = m.n > 1 && k > 0 ? 1.8 * (k % 2 ? 1 : -1) : 0, tx = P.pos.x + P.vel.x * 0.4 + Math.cos(base) * w, tz = P.pos.z + P.vel.z * 0.4 - Math.sin(base) * w; fx.shot({ kind: m.proj, pos: p, to: V(tx, P.pos.y, tz), lob: true, dmg: m.dmg, aoe: m.aoe, burn: m.burn, red: m.red, demand: m.demand, foe: this, blow }); }
+        else { const T = Math.max(0.12, this.dist / m.speed); fx.shot({ kind: m.proj, pos: p, vel: V(Math.sin(a) * m.speed, clamp((P.pos.y + 0.75 - y) / T, -9, 9), Math.cos(a) * m.speed), dmg: m.dmg, red: m.red, demand: m.demand, foe: this, blow }); }
       }
       this.say('loose', { kind: m.proj });
     }
@@ -629,14 +665,15 @@ export default function make(X) {
       if (this.def.fly && this.alt < 0.3) w.alt = 0;
       a.k = 0; a.st = undefined; a.a = null;
       if (this.asleep) { a.a = 'sleep'; w.act = a; w.speed = 0; }
-      else if (!this.alive) { a.a = 'down'; a.k = clamp(this.t / 1.1); w.act = a; }
+      else if (!this.alive) { a.a = this.tired ? 'sit' : 'down'; a.k = clamp(this.t / 1.1); w.act = a; }
       else if (this.stun > 0) { a.a = this.dazed ? 'dazed' : 'stagger'; a.k = clamp(this.t / 0.5); w.act = a; }
       else if (mv && (mv.st || mv.sw)) { a.a = mv.sw; a.st = mv.sw === 'dive' ? undefined : mv.st; a.k = mv.k; if (mv.sw === 'dive' && mv.stage !== 2) a.a = null; w.act = a; if (mv.m.t === 'lunge' || mv.m.t === 'charge') w.speed = mv.st === 'a' ? 3 : 0; else if (mv.sw !== 'dive') w.speed = 0; }
       else if (this.turned > 0) { a.a = this.armor === 'shield' ? 'guard' : 'brace'; w.act = a; }
+      else if (this.mind) { const q = this.doing; a.a = q.a; a.st = q.st; a.k = q.k; w.act = q.a ? a : null; w.look = q.look; r.root.position.y += q.y; }
       else if (this.state === 'notice') { a.a = 'threat'; w.act = a; }
       else if (this.armor === 'shield' && this.on && this.dist < 5) { a.a = 'guard'; w.act = a; } // up between blows
       if (this.shoved > 0 && !w.act) w.speed = 0;
-      r.pose(dt, w);
+      if (this.tired && this.def.sits) this.def.sits(r, dt, this); else r.pose(dt, w); // (one that hasn't the ordinary way of sitting has his own)
       if (this.def.lurks && !this.on && this.alive) r.root.position.y -= 0.14; // only its back and eyes above the reeds
       // Pale and flickering for a wind-up she can guard; red, steady and with a flare as it starts, for what can only be
       // rolled. A blow of hers landing is the other way about: it goes dark, and squashes, so that nobeast can take a hurt for a
@@ -652,7 +689,7 @@ export default function make(X) {
 
   /** A blow at a beast, from her or from anything on her side. Gives back what came of it. */
   function strike(f, dmg, o = {}) {
-    if (!f.alive || f.asleep) return 'none';
+    if (!f.alive || f.asleep || f.resident || f.mind && /^friend/.test(o.by || '')) return 'none';
     const q = { poise: o.poise ?? 8, heavy: !!o.heavy, from: o.from || P.pos, knock: o.knock, stun: o.stun, by: o.by, light: !!o.light }, a = Math.atan2(q.from.x - f.pos.x, q.from.z - f.pos.z);
     const p = V(f.pos.x + Math.sin(a) * f.r * 0.8, f.pos.y + f.tall * 0.5, f.pos.z + Math.cos(a) * f.r * 0.8), was = f.armor, r = f.struck(dmg, q);
     if (r === 'turned') { fx.burst(p, 5, 0xe8e4d8, { speed: 3.4, size: 0.065, life: 0.26 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
@@ -682,7 +719,7 @@ export default function make(X) {
     const was = peace, before = phase, slept = asleep; peace = G.one('mercy/bell', 'state') === 'rung'; asleep = G.one('mercy/bell', 'calledToSleep') === 'status/yes'; phase = G.one('fire/burning', 'state') || 'haze';
     if (peace && !was) for (const f of foes) if (!f.boss) f.forget(); // she's called supper, and it's done with, whoever was in the middle of what
     if (asleep && !slept) for (const f of foes) if (!f.boss) { f.drop(); f.altT = f.alt = 0; f.stun = 0; f.dazed = f.on = false; f.t = 0; } // and then sleep: where they are
-    if (!asleep && (peace && !was || phase !== before)) for (const l of wildAt.values()) for (const w of l) if (w.foe && !w.foe.on) { w.foe.remove(); w.foe = null; }
+    if (!asleep && (peace && !was || phase !== before)) for (const l of wildAt.values()) for (const w of l) if (w.foe && !w.foe.on && !w.foe.mind) { w.foe.remove(); w.foe = null; }
   }
   const kept = (x, z, y) => { // too near something that's somebeast's
     const near = (p, r) => p && Math.hypot(p.x - x, p.z - z) < r && Math.abs((p.y ?? y) - y) < 5;
@@ -720,6 +757,7 @@ export default function make(X) {
     for (const place in WILD) { const a = lib.anchors[place]; if (armed && a && !wildAt.has(place) && Math.hypot(a.x - P.pos.x, a.z - P.pos.z) < 80) { settle(place); break; } } // one place at a time
     const alone = !asleep && green();
     for (const l of wildAt.values()) for (const w of l) {
+      if (!w.foe && X.sys.gentle?.keeps?.(`wild/${w.place.slice(6)}${w.i}`)) continue; // she has fed it, and it lives there (gentle.js)
       const d = Math.hypot(w.pos.x - P.pos.x, w.pos.z - P.pos.z);
       if (w.foe) { if (w.foe.down) w.down = true; if (posted(w.place) && !w.foe.on || d > 64 && !w.foe.on && Math.hypot(w.foe.pos.x - P.pos.x, w.foe.pos.z - P.pos.z) > 40) { w.foe.remove(); w.foe = null; } }
       else if (armed && !posted(w.place) && (!w.down || asleep) && d < 46 && d > 24 && !(alone && w !== l[0])) { const up = w.i % 2 === 0 && LINEAGE[phase]?.[w.kind], place = w.place; w.foe = spawn(up || w.kind, w.pos, { id: `stray/${place.split('/')[1]}${w.i}`, place, face: w.face, group: place }); if (alone) { w.foe.green = true; w.foe.life = w.foe.maxLife *= 0.75; } }
@@ -761,7 +799,7 @@ export default function make(X) {
   function rise(all) { // all: she has rested, and the dead get up again. But not a post on the hill that she has beaten; and after Mercy's second ring, nobeast
     fx.clear(); if (asleep) return;
     for (const l of wildAt.values()) for (const w of l) w.down = false;
-    for (const f of [...foes]) { if (f.summoned) f.remove(); else if (f.alive || all && !f.boss && !f.group?.startsWith('siege/')) { f.whole(); if (!f.boss) apart(f); } }
+    for (const f of [...foes]) { if (f.resident) continue; if (f.summoned) f.remove(); else if (f.alive || all && !f.boss && !f.group?.startsWith('siege/')) { f.whole(); if (!f.boss) apart(f); } }
   }
   bus.on('rest', () => { rise(true); act('sit'); });
   bus.on('wake', () => { rise(false); X.lock = null; });
@@ -781,7 +819,7 @@ export default function make(X) {
   }
 
   return {
-    control, pose, update, sync, spawn, foes, hurt, strike, clear, act, fx, KINDS, makeBeast, DEMAND, HELD, me, gear, press, strays: wildAt,
+    control, pose, update, sync, spawn, foes, hurt, strike, clear, act, putDown, fx, KINDS, makeBeast, DEMAND, HELD, me, gear, press, strays: wildAt,
     remove: (f) => f.remove(),
     still(dt) { X.page.pose(dt, { speed: 0, run: 0, act: pose(), air: false, rope: null }); }, // she breathes while a talk holds the world
     draw() { fx.draw(); },
@@ -921,14 +959,18 @@ function makeFx(X, { hurt, strike, foes }) {
     if (!o.g) { const sp = o.v.length() || 1; v2.copy(o.p).addScaledVector(o.v, Math.min(o.life, 26 / sp)); o.life = Math.min(o.life, (X.clearTo(o.p, v2) / sp) + 0.02); o.stop = o.life < (d.life || 3) - 0.05; }
     return o;
   }
+  function lying(o, dt) {
+    o.t += dt; o.v.y -= 14 * dt; const y = (X.floorBelow(o.p.x, o.p.y + 0.5, o.p.z, 3)?.point.y ?? P.pos.y) + 0.05, down = o.p.y + o.v.y * dt <= y; if (down) { o.p.y = y; o.v.set(0, 0, 0); } else o.p.addScaledVector(o.v, dt);
+    o.m.position.copy(o.p); if (down) o.m.rotation.set(0, o.d.turn, 0); else { o.m.rotation.set(o.t * 11, o.d.turn, 0); } if (o.t > o.life) { o.on = false; o.m.visible = false; }
+  }
   function shotStep(dt) {
     for (const o of shots) {
-      if (!o.on) continue; const d = o.d; o.t += dt; o.v.y -= o.g * dt; o.p.addScaledVector(o.v, dt); o.m.position.copy(o.p); ray.copy(o.p).add(o.v); o.m.lookAt(ray);
+      if (!o.on) continue; const d = o.d; if (d.lies) { lying(o, dt); continue; } o.t += dt; o.v.y -= o.g * dt; o.p.addScaledVector(o.v, dt); o.m.position.copy(o.p); ray.copy(o.p).add(o.v); o.m.lookAt(ray);
       if ((d.kind === 'firearrow' || d.kind === 'pot') && Math.random() < dt * 40) burst(o.p, 1, Math.random() < 0.5 ? 0xff8a2a : 0x8a8a8a, { speed: 0.6, size: 0.1, g: -2, life: 0.4 });
       let gone = o.t > o.life;
       if (d.side === 'page') { for (const f of foes) { if (!f.alive || Math.hypot(o.p.x - f.pos.x, o.p.z - f.pos.z) > f.r + 0.28 || o.p.y < f.pos.y - 0.2 || o.p.y > f.pos.y + f.tall + 0.25) continue; v1.copy(o.p).addScaledVector(o.v, -0.1); const r = d.dmg ? strike(f, d.dmg, { poise: d.poise, heavy: d.heavy, knock: d.knock, from: v1.clone(), by: d.by, stun: d.stun, far: true }) : 'none'; stick(f, d.kind, o.p, o.v); d.onHit?.(f, r); gone = true; break; } }
       else if (d.dmg && !d.lob && P.mode === 'walk' && Math.abs(o.p.x - P.pos.x) < 0.5 && Math.abs(o.p.z - P.pos.z) < 0.5 && o.p.y > P.pos.y - 0.1 && o.p.y < P.pos.y + 1.4) {
-        v1.copy(o.p).addScaledVector(o.v, -0.1); const r = hurt(d.dmg, v1, { red: d.red, demand: d.demand, foe: d.foe, knock: d.knock || 2.2, shot: () => back(o) });
+        v1.copy(o.p).addScaledVector(o.v, -0.1); const r = hurt(d.dmg, v1, { red: d.red, demand: d.demand, foe: d.foe, blow: d.blow || d, knock: d.knock || 2.2, shot: () => back(o) });
         if (r === 'parried') continue; if (r !== 'dodged' && r !== 'none') gone = true;
       }
       if (o.g && o.v.y < 0 && o.p.y < P.pos.y + 6) { if (o.p.y <= (o.floor > -90 ? o.floor + 0.05 : X.lib.height(o.p.x, o.p.z))) { gone = true; o.p.y = Math.max(o.p.y, o.floor > -90 ? o.floor : o.p.y); fall(o); } }
@@ -950,14 +992,17 @@ function makeFx(X, { hurt, strike, foes }) {
     for (const q of pins) { const k = Math.min(1, q.t * 3), W = pn.multiplyMatrices(q.J.matrixWorld, q.at); for (const [x, y, z, a, b, c, hex] of q.parts) { pinned.setMatrixAt(n, pm.compose(v1.set(x, y, z), pq.identity(), v2.set(a * k, b * k, c * k)).premultiply(W)); pinned.setColorAt(n++, pc.setHex(hex)); } }
     pinned.count = n; pinned.visible = n > 0; if (n) pinned.instanceMatrix.needsUpdate = pinned.instanceColor.needsUpdate = true;
   }
-  function back(o) { // parried: back to whoever sent it
-    const f = o.d.foe; if (!f?.alive) { o.v.multiplyScalar(-1); o.life = o.t + 1; o.d = { ...o.d, side: 'page', dmg: 10 }; return; }
-    const sp = o.v.length() * 1.15; o.v.set(f.pos.x - o.p.x, f.pos.y + f.tall * 0.55 - o.p.y, f.pos.z - o.p.z).setLength(sp); o.t = 0; o.life = 2; o.g = 0; o.stop = false; o.d = { ...o.d, side: 'page', dmg: 20, poise: 99, stun: 1.2, lob: false };
+  /** Turned by somebeast who has never struck anybeast: it doesn't go home, it drops at her feet, and lies there a little. */
+  function drops(o) { const a = P.face; o.v.set(Math.sin(a) * 1.3, 2.2, Math.cos(a) * 1.3); o.t = 0; o.life = 7; o.d = { kind: o.d.kind, side: 'none', lies: true, turn: a + 1 + Math.random() }; }
+  function back(o) {
+    if (X.sys.gentle?.clean) return drops(o); // parried: back to whoever sent it
+    const f = o.d.foe; if (!f?.alive) { o.v.multiplyScalar(-1); o.life = o.t + 1; o.d = { ...o.d, side: 'page', by: 'parry', dmg: 10 }; return; }
+    const sp = o.v.length() * 1.15; o.v.set(f.pos.x - o.p.x, f.pos.y + f.tall * 0.55 - o.p.y, f.pos.z - o.p.z).setLength(sp); o.t = 0; o.life = 2; o.g = 0; o.stop = false; o.d = { ...o.d, side: 'page', by: 'parry', dmg: 20, poise: 99, stun: 1.2, lob: false };
   }
   function fall(o) {
     const d = o.d, R = d.aoe || 0; d.onLand?.(o.p);
-    if (R) { burst(o.p, 14, 0xff8a2a, { speed: 4, size: 0.11, life: 0.5 }); halo(v1.copy(o.p).setY(o.p.y + 0.1), 0xffa040, R, 0.25, true); if (d.side !== 'page' && Math.hypot(P.pos.x - o.p.x, P.pos.z - o.p.z) < R + 0.28 && Math.abs(P.pos.y - o.p.y) < 1.3) hurt(d.dmg, o.p, { over: true, knock: 4, red: d.red, demand: d.demand, foe: d.foe }); }
-    else { burst(o.p, 6, d.kind === 'mud' ? 0x6a5238 : DUST, { speed: 2.4, size: 0.08, life: 0.35 }); if (d.side !== 'page' && d.dmg && Math.hypot(P.pos.x - o.p.x, P.pos.z - o.p.z) < 0.95) hurt(d.dmg, o.p, { over: true, red: d.red, demand: d.demand, foe: d.foe }); }
+    if (R) { burst(o.p, 14, 0xff8a2a, { speed: 4, size: 0.11, life: 0.5 }); halo(v1.copy(o.p).setY(o.p.y + 0.1), 0xffa040, R, 0.25, true); if (d.side !== 'page' && Math.hypot(P.pos.x - o.p.x, P.pos.z - o.p.z) < R + 0.28 && Math.abs(P.pos.y - o.p.y) < 1.3) hurt(d.dmg, o.p, { over: true, knock: 4, red: d.red, demand: d.demand, foe: d.foe, blow: d.blow || d }); else if (d.side !== 'page' && Math.hypot(P.pos.x - o.p.x, P.pos.z - o.p.z) < R + 2) d.foe?.lobbed?.(d.blow || d); }
+    else { burst(o.p, 6, d.kind === 'mud' ? 0x6a5238 : DUST, { speed: 2.4, size: 0.08, life: 0.35 }); if (d.side !== 'page' && d.dmg && Math.hypot(P.pos.x - o.p.x, P.pos.z - o.p.z) < 0.95) hurt(d.dmg, o.p, { over: true, red: d.red, demand: d.demand, foe: d.foe, blow: d.blow || d }); }
     if (d.burn) fire(o.p, R * 0.95 || 1, d.burn, d.foe);
   }
 

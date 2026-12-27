@@ -104,6 +104,7 @@ const DESK = {
   star: 1.2, charged: 0.7, caught: 1.4, snap: 0.75, pouch: 0.5, dark: 0.85, rumble: 0.3, lull: 1,
   slam: 0.66, swoop: 0.8, loose: 0.9, helm: 0.8, phase: 0.58, foeswing: 1, hammer: 0.8, offer: 0.9, sling: 0.9, thunder: 0.9, way: 0.8, roost: 0.4,
   winded: 0.88, clod: 0.6, badsong: 0.33, barrow: 0.72, post: 0.6, wellfire: 1.7, aghast: 1.3, heap: 0.7, bee: 0.72, cuckoo: 0.75, blackbird: 0.5, robin: 0.72,
+  putdown: 1, gnawing: 1.4, puffed: 0.8, worn: 1.3, knot: 1,
   wolfed: 0.46, trundle: 1.1, wants: 0.48, letdown: 0.8, passed: 0.8, sough: 1.4, grasses: 0.42,
 };
 const LULL = 31; // how long the country takes to go to bed (makeCues, lull)
@@ -699,6 +700,22 @@ export function makeCues(A) {
     boom(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.35 }); for (let k = 0; k < 3; k++) g.tone(t + k * 1.9, 88, 1.1, 0.24, { to: 80, at: 0.2, rel: 0.6 }).noise(t + k * 1.9 - 0.0, 0.25, 0.03, { f: 420, q: 1.2, at: 0.1 }); },
     cough(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.15 }); for (let k = 0; k < 3; k++) g.noise(t + k * 0.34 * wob(0.15), 0.13, 0.15 * (1 - k * 0.2), { f: 760, to: 480, q: 1.1, at: 0.008 }).tone(t + k * 0.34, 176, 0.1, 0.07, { type: 'sawtooth', to: 130, at: 0.008, rel: 0.05, lp: [900] }); },
     munch(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.1 }); for (let k = 0; k < 5; k++) g.noise(t + k * 0.3 * wob(0.1), 0.09, 0.11, { f: 820 * wob(0.25), q: 1.2, at: 0.02 }).noise(t + k * 0.3 + 0.08, 0.05, 0.06, { f: 1700 * wob(0.25), q: 1.4 }); },
+    // ---- the gentle way (gentle.js, captains.js). None of it's loud: she's close to it, or it's under something that is
+    /** Acorns out of the satchel and down on the ground, one after another, for somebeast. */
+    putdown(t, { n = 5 } = {}, h) { const g = G(h, { prio: 1 }); g.noise(t, 0.12, 0.05, { f: 1100, to: 1700, q: 0.8, at: 0.05, rel: 0.05 }); for (let k = 0, s = 0.13; k < n; k++, s += 0.075 + rand() * 0.06) { const f = 470 * wob(0.16); g.tone(t + s, f, 0.04, 0.085 * wob(0.2), { type: 'triangle', to: f * 0.78, at: 0.002 }).noise(t + s, 0.018, 0.06, { f: 1500 * wob(0.2), q: 1.6 }).noise(t + s, 0.04, 0.05, { f: 260, q: 0.6, type: 'lowpass' }); } },
+    /** Two seconds of somebeast eating: the shell, and then what's in it. dish: it's out of a bowl, with nothing to crack, and it's scraped at the end. */
+    gnawing(t, { size = 1, dish } = {}, h) {
+      const g = G(h, { to: 'air', prio: 1, wet: 0.08 }), low = 1 / Math.sqrt(size);
+      if (!dish) g.noise(t, 0.016, 0.16, { f: 2900 * wob(0.15), q: 1.1 }).tone(t, 720 * low, 0.03, 0.045, { type: 'triangle', to: 460, at: 0.001 });
+      for (let k = 0; k < 7; k++) { const s = 0.2 + k * 0.27 * wob(0.12), v = 1 - k * 0.07; g.noise(t + s, 0.08, 0.1 * v, { f: (dish ? 520 : 860) * low * wob(0.2), q: 1.1, at: 0.02 }); if (!dish && k % 3 < 2) g.noise(t + s + 0.05, 0.02, 0.06 * v, { f: 2300 * wob(0.25), q: 1.5 }); }
+      if (dish) g.tone(t + 2.0, 540, 0.12, 0.03, { type: 'triangle', to: 500, at: 0.01 }).noise(t + 1.98, 0.16, 0.04, { f: 1900, to: 1300, q: 1.2, at: 0.04 });
+    },
+    /** A captain's breath, in and out, as he tires: k how far gone he is, size how big a chest it's in. */
+    puffed(t, { k = 0.5, size = 1.8 } = {}, h) { const g = G(h, { prio: 1 }), low = 1.25 / Math.sqrt(size), a = 0.3 + 0.12 * k, b = 0.42 + 0.3 * k; g.noise(t, a, 0.075, { f: 620 * low, to: 980 * low, q: 1.7, at: a * 0.6, rel: a * 0.3 }).noise(t + a + 0.05, b, 0.13, { f: 560 * low, to: 300 * low, q: 1.2, at: 0.07, rel: b * 0.6 }); if (k > 0.55) g.tone(t + a + 0.07, 104 * low, b * 0.7, 0.045, { type: 'sawtooth', to: 78 * low, at: 0.08, rel: b * 0.4, lp: [420] }); },
+    /** And the lid's small knock, as some of the fight goes out of him: wood on tin, once, and next to nothing. */
+    worn(t, d, h) { G(h, { prio: 1 }).tone(t, 392, 0.05, 0.09, { type: 'triangle', to: 330, at: 0.002 }).tone(t, 1040, 0.09, 0.022, { at: 0.002 }).noise(t, 0.03, 0.07, { f: 700, q: 1 }); },
+    /** A bit of rag round the hilt, twice, and pulled tight. off: let go again. slip: her paw's gone to it, and it has held. */
+    knot(t, { off, slip } = {}) { const g = group(); if (slip) { g.noise(t, 0.06, 0.18, { f: 900, q: 0.9 }).tone(t + 0.01, 230, 0.06, 0.09, { type: 'triangle', to: 170 }); return; } if (off) { g.noise(t, 0.34, 0.06, { f: 1500, to: 800, q: 0.8, at: 0.05, rel: 0.2 }); return; } for (const s of [0, 0.21]) g.noise(t + s, 0.17, 0.065, { f: 800, to: 1500, q: 0.9, at: 0.09, rel: 0.05 }); g.noise(t + 0.46, 0.13, 0.12, { f: 620, to: 1250, q: 1.6, at: 0.1, rel: 0.02 }).tone(t + 0.57, 210, 0.06, 0.07, { type: 'triangle', to: 150, at: 0.003 }); },
     // an adder, up off the ground and telling her so: long and dry, and closer than she'd like
     hiss(t, d, h) { G(h).noise(t, 0.95, 0.2, { f: 5600, to: 4100, q: 0.9, at: 0.07, rel: 0.4 }).noise(t + 0.02, 0.75, 0.07, { f: 8600, q: 0.7, at: 0.12, rel: 0.3 }); },
     scales(t, d, h) { G(h, { to: 'air', prio: 1, wet: 0.45 }).noise(t, 2.8, 0.1, { f: 900, to: 1700, q: 0.8, at: 1, rel: 1.4 }).noise(t + 0.3, 2.4, 0.13, { f: 210, to: 130, q: 1.1, at: 0.9, rel: 1.2 }); },
@@ -1014,7 +1031,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     spared() { play('offer'); cutVerse(); quiet(45); },
     turned() { play('offer'); cutVerse(); quiet(45); },
     died(d) { play('died', d); stopVerse(); endFight(); quiet(25); },
-    down(d) { play('down', d, foeAt(d)); if (d.foe?.def?.boss) endFight(true); },
+    down(d) { if (d.tired) { endFight(true); quiet(75); return; } /* he's sat down of his own accord: no thud, no bell, and nothing after it but the place */ play('down', d, foeAt(d)); if (d.foe?.def?.boss) endFight(true); },
     fight(d) { if (d.on && (fight || !once('fight', 4))) return; play('fight', d); },
     place(d) { arrived = ctx.currentTime; sync(); if (d.from && PLACES[short(d.from)]?.people !== PLACES[here]?.people && verse && verse.people !== 'supper') cutVerse(); },
     fired({ f }) {
@@ -1236,7 +1253,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   }
 
   // ---------------------------------------------------------------- a captain
-  const boss = () => { const c = X.sys.combat; if (!c?.inFight) return null; for (const f of c.foes || []) if (f?.def?.boss && f.alive !== false && !f.down) return f; return null; };
+  const boss = () => { const c = X.sys.combat; if (!c?.inFight) return null; for (const f of c.foes || []) if (f?.def?.boss && f.alive !== false && !f.down && !f.hush) return f; return null; };
   let bossT = 0;
   function captain(t) {
     if (t < bossT) return; bossT = t + 0.25;

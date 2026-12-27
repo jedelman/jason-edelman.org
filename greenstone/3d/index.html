@@ -282,6 +282,8 @@ ul { list-style: none; }
 /* ---- the title: the name, the land behind it, and where to begin ---- */
 #title { position: fixed; inset: 0; display: grid; align-content: end; justify-items: start; gap: 1.1rem; padding: calc(var(--t) + 24px) max(var(--r), 6vw) calc(var(--b) + 4.6rem) max(var(--l), 6vw); overflow: auto; background: linear-gradient(100deg, rgba(18,14,9,.62), rgba(18,14,9,.12) 46%, transparent 62%); }
 #title h1 { font: clamp(4rem, 1.2rem + 15vmin, 9.5rem)/.86 var(--names); letter-spacing: -.01em; color: var(--chalk); text-shadow: 3px 0 0 #17120d, -3px 0 0 #17120d, 0 3px 0 #17120d, 0 -3px 0 #17120d, 2px 2px 0 #17120d, -2px 2px 0 #17120d, 2px -2px 0 #17120d, -2px -2px 0 #17120d, 0 8px 0 rgba(12,9,6,.45); margin-left: -.03em; }
+#mark { width: clamp(9rem, 30vmin, 15rem); margin: 1.1rem 0 -.2rem; } /* the blade with the rag round it, for somebeast who struck nobeast (ui.js) */
+#mark svg { display: block; width: 100%; filter: drop-shadow(0 4px 0 rgba(12,9,6,.4)); }
 #title .rows { display: grid; gap: 2px; width: min(21rem, 100%); }
 #title .row { font: 1.75rem/1.1 var(--names); min-height: 54px; color: var(--chalk); text-shadow: var(--edge); }
 #title .row.sel { background: var(--slate); color: var(--weld); box-shadow: inset 0 2px 0 var(--slate-lit), 0 3px 0 rgba(12,14,16,.5); text-shadow: none; }
@@ -361,7 +363,8 @@ ul { list-style: none; }
   #book header h2 { font-size: 1.4rem; }
   .tab { font-size: 1.15rem; min-height: 44px; }
   #title { padding-bottom: calc(var(--b) + 2.6rem); gap: .5rem; }
-  #title h1 { font-size: clamp(3rem, 21vh, 6rem); }
+  #title h1 { display: flex; align-items: center; gap: 1.3rem; font-size: clamp(3rem, 21vh, 6rem); }
+  #mark { width: 8.5rem; margin: 0; } /* beside the name: there's no room under it */
   #menu .row small { display: inline; margin-left: .7em; font-size: 1rem; }
   #menu .row { min-height: 44px; padding-top: .25em; padding-bottom: .25em; }
   #menu.fire { width: min(30.5rem, calc(100vw - var(--l) - var(--r))); padding: .85rem 1.4rem .95rem; }
@@ -394,6 +397,7 @@ ul { list-style: none; }
 <link rel="modulepreload" href="js/acorns.js">
 <link rel="modulepreload" href="js/combat.js">
 <link rel="modulepreload" href="js/captains.js">
+<link rel="modulepreload" href="js/gentle.js">
 <link rel="modulepreload" href="js/companions.js">
 <link rel="modulepreload" href="js/sling.js">
 <link rel="modulepreload" href="js/story.js">

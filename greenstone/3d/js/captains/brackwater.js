@@ -8,6 +8,10 @@
 // him, and he goes under it: all there is to see is the points of the trident, cutting round the wall to where she is.
 // Then up, over, and down; and the trident's in the boards a while. Below half his life he means it, and so do they: they
 // throw mud. Fewer of them left, less mud. She can't strike them, and there's nothing here that would let her try.
+//
+// Against a page who hasn't struck him there's no mud: they've been watching her. He tells them to stay behind him, and as he
+// tires they come out from the wall, a step at a time, till they're at his back. He's stood in front of them all this while and
+// she's done nothing to stand in front of them for. He looks round and counts them, and sits.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
 import { dress, wading, afloat, SPH, CONE, BOX, CYL } from './stillwater.js';
@@ -24,9 +28,10 @@ const WORDS = {
   rushes: 'Carr rushes. Anybeast can carry rushes.',             // new: if she has them on her
   half: 'Stay behind me.',                                       // new: to them, and they don't
 };
+let kept = false; // she never struck him: he wore himself out (kept with the save: captains/tired/brackwater)
 const lines = {
   meet: WORDS.meet,
-  spare: ['You’re putting that away?', 'Then there’s fish. Sit down. You’re dripping on the children.'],      // new
+  get spare() { const all = ['You’re putting that away?', 'Then there’s fish. Sit down. You’re dripping on the children.']; return kept ? all.slice(1) : all; }, // new (she'd never had it out, if he wore himself out)
   turn: ['I used to sing, carrying these. Did they tell you that?'],                                         // new
   turned: 'They’ve put a stool out for me at the Carr, somebeast says. I’ve not said anything.',             // new
 };
@@ -52,7 +57,7 @@ export default (X) => {
 
   // Under: back into the moat, round it to her with only the points showing, up, and down where she was.
   const DEEP = 1.05, DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55, THEIRS = 0.85; // (he doesn't come up behind them, or behind the fire: there's no way out from there but through)
-  const under = may({ t: 'custom', w: HOLD, r: 1.15, cd: 6, radius: R, dmg: 34, demand: D.water, run(f, mv, dt, { hurt, fx, way }) {
+  const under = may({ t: 'custom', w: HOLD, r: 1.15, cd: 6, radius: R, reach: 4, dmg: 34, demand: D.water, run(f, mv, dt, { hurt, fx, way }) {
     way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => { const r = lerp(INNER, MOAT, clamp((Math.abs(a) - 0.6) / 0.4)); return [C.x + Math.cos(a) * r, C.z + Math.sin(a) * r]; }, // (between them and her, when he's before them: they've the wall)
       clear = (a) => clamp(diff(0, a), -SILL, SILL); // he doesn't come up between her and the door, nor down there
     if (mv.go === undefined) { // the nearest water that isn't on her side of him
@@ -75,14 +80,14 @@ export default (X) => {
     }
     const after = -left;
     if (!mv.down) { mv.down = true; mv.ring?.end(); mv.ring = null; f.lift = null; f.alt = 0; f.glow = 0; f.ground = mv.ty; a_.set(mv.tx, mv.ty, mv.tz); fx.halo(a_, 0xe8dcc0, R, 0.3, true); fx.burst(a_, 16, wetAt(mv.tx, mv.tz) ? SPRAY : 0xb08a50, { speed: 4.6, size: 0.1, life: 0.5 }); X.shake = Math.max(X.shake, 0.4); X.bus.emit('slam', { foe: f });
-      if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < R + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) hurt(under.dmg, a_.set(f.pos.x, mv.ty, f.pos.z), { knock: 5, demand: D.water, foe: f }); }
+      if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < R + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) hurt(under.dmg, a_.set(f.pos.x, mv.ty, f.pos.z), { knock: 5, demand: D.water, foe: f }); else { mv.near = Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz); f.went?.(R); } }
     mv.st = after < 0.12 ? 'a' : 'r'; mv.k = after < 0.12 ? after / 0.12 : clamp((after - 0.12) / under.r) * 0.55; // and there it stays, a while
     return after > 0.12 + under.r;
   } }, (f) => f.told > 1 && f.dist > 1.4);
 
   const def = {
     life: 600, speed: 4, r: 0.72, size: SIZE, poise: 91, keep: 2.7, acorns: 75, sight: 14, water: true, // 760: v1's
-    rig: () => mink(),
+    rig: () => mink(), tires: { roll: 48, miss: 48, guard: 21, parry: 115 }, sits,
     moves: [
       may({ t: 'melee', w: 0.72, a: 0.14, r: 0.72, reach: 3, arc: 0.8, dmg: 28, step: 1.7, maxD: 3, cd: 0.7, sw: 'T', demand: D.reach }),
       may({ t: 'melee', w: 0.85, a: 0.22, r: 0.85, reach: 2.8, arc: 3, dmg: 27, step: 0.4, maxD: 2.7, cd: 1.6, sw: 'R', demand: D.guard }),
@@ -159,7 +164,14 @@ export default (X) => {
       out = V(C.x + Math.cos(a) * q, 0, C.z + Math.sin(a) * q); const h = X.floorBelow(out.x, floor + 1, out.z, 3); out.y = h ? h.point.y : floor; const at = [out.x, out.y, out.z].map((n) => +n.toFixed(2)); // where he'll sit, and where what he held is lying
       X.body.flag('captains/fell/brackwater', [...at, +f.face.toFixed(2)]); X.body.flag('finds/fell/captain/brackwater', at);
     }
-    const x = out.x - f.pos.x, z = out.z - f.pos.z, L = Math.hypot(x, z), k = Math.min(1, (4.2 * dt) / (L || 1)); f.vel.x = f.vel.z = 0; f.pos.x += x * k; f.pos.z += z * k; f.gy = f.ground = lerp(f.ground, out.y, Math.max(k, Math.min(1, dt * 7))); f.pos.y = f.ground;
+    const x = out.x - f.pos.x, z = out.z - f.pos.z, L = Math.hypot(x, z), k = Math.min(1, ((f.tired ? 2.4 : 4.2) * dt) / (L || 1)); f.vel.x = f.vel.z = 0; f.pos.x += x * k; f.pos.z += z * k; f.gy = f.ground = lerp(f.ground, out.y, Math.max(k, Math.min(1, dt * 7))); f.pos.y = f.ground;
+  }
+  /** Tired out: he gets himself up on the boards, looks round at them, all there, and lets himself down with it across his knees. */
+  const last = { speed: 0, run: 0, act: null, look: 0, up: 0, armed: true }; let at_ = 0;
+  function sits(rig, dt, f) {
+    if (f.t < 0.05) at_ = 0; if (out && Math.hypot(out.x - f.pos.x, out.z - f.pos.z) > 0.12) { last.act = null; last.speed = 1.2; last.look = 0; rig.pose(dt, last); return false; }
+    last.speed = 0; at_ += dt; const fam = kin(), one = at_ > 0.3 && at_ < 1.5 && fam.length ? fam[Math.floor((at_ - 0.3) / 0.4) % fam.length] : null, look = one ? clamp(diff(f.face, Math.atan2(one.pos.x - f.pos.x, one.pos.z - f.pos.z)), -1.1, 1.1) : 0;
+    last.look = look; last.act = at_ > 1.5 ? SIT : null; last.armed = at_ < 1.5; rig.pose(at_ > 1.5 ? dt * 0.45 : dt, last); return at_ > 3.4;
   }
   // The floor he said wanted sweeping: rushes, where he's sitting at the Library.
   let strewn = null;
@@ -195,7 +207,7 @@ export default (X) => {
     step(dt, f) {
       water(); if (!f.alive) { haul(dt, f); solid(X, f.rig, 0.85); return; } afloat(X, f.mv?.ring);
       if (f.must && (f.owed -= dt) < 0) f.must = null;
-      if (f.mv && f.mv !== f.was) f.told++; f.was = f.mv; // a cut and a thrust first; then he shows her the water
+      if (f.mv && f.mv !== f.was) f.told++; if (f.was && !f.mv && f.hers === false && f.life < f.maxLife * 0.9) f.cd += 0.7 + 1 * (1 - f.life / f.maxLife); f.was = f.mv; // a cut and a thrust first; then he shows her the water
       if (f.told === 2 && !f.mv && !f.must) { f.must = under; f.owed = 6; f.told = 3; }
       if (f.phase === 2 && !f.must && !f.mv && f.stun <= 0 && f.mcd[6] <= 0) { f.must = def.moves[6]; f.owed = 3; f.back = 0.5; } // room for the long one first
       if (f.back > 0 && !f.mv && f.stun <= 0) { f.back -= dt; if (f.dist < 4.6) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, L = Math.hypot(x, z) || 1, ex = f.pos.x + (x / L) * 0.9 - C.x, ez = f.pos.z + (z / L) * 0.9 - C.z, side = Math.hypot(ex, ez) > 5.4 || among(C.x + ex, C.z + ez) ? 1 : 0; f.vel.x = side ? (z / L) * 8 * f.side : (x / L) * 8; f.vel.z = side ? (-x / L) * 8 * f.side : (z / L) * 8; } else f.back = 0; }
@@ -203,16 +215,17 @@ export default (X) => {
       f.pent = clear_(f) || f.mv ? 0 : (f.pent || 0) + dt; if (f.pent > 1.2 && !f.must) { f.must = under; f.owed = 6; f.pent = 0; }
       if (!clear_(f) && !f.mv && f.stun <= 0) { const x = C.x + 1.6 - f.pos.x, z = C.z - f.pos.z, L = Math.hypot(x, z) || 1; f.vel.x = (x / L) * 5; f.vel.z = (z / L) * 5; f.cd = Math.max(f.cd, 0.2); } // she'd got in there and he came down after her: out from among them before he does another thing
       const near = Math.hypot(P.pos.x - BACK.x, P.pos.z - BACK.z); if (near < 3 && !f.mv && f.stun <= 0 && clear_(f)) f.cd = Math.min(f.cd, 0.1); // too near them
-      if (f.phase === 2) mud(dt, f);
+      if (f.phase === 2 && f.hers !== false) mud(dt, f); // (they don't throw it at somebeast who hasn't touched him)
+      if (f.phase === 2 && f.hers === false) { const k = clamp(1.2 - (2.4 * f.life) / f.maxLife); let i = 0; for (const b of kin()) { const u = WALL[i % 3], v = FAMILY[i++ % 3]; if (b.spot) { b.spot.x = C.x + lerp(u[0], v[0], k); b.spot.z = C.z + lerp(u[1], v[1], k); } } }
     },
     seat(rig, dt, c) { // he fell with it across his knees. At a table he leaves it by the door
-      seen_ = rig; sat_ += dt; if (going) { water(); for (const b of kin()) b.easy = true; home(rig, dt, c); return; }
+      kept = !!X.body.flag('captains/tired/brackwater'); seen_ = rig; sat_ += dt; if (going) { water(); for (const b of kin()) b.easy = true; home(rig, dt, c); return; }
       const here = c.restAt === c.place, at = c.restPos; if (here) { stay.pos.copy(at); stay.face = rig.root.rotation.y; stay.on = true; solid(X, rig, 0.85); } else if (!lingers()) stay.on = false; mutter(c, dt);
       rig.show('trident', here); water(!here); if (!here) strew(c.restPos); else for (const b of kin()) b.easy = true; // it's done: they've come to sit with him, not to start it again
       const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
       sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; sat.up = 0; if (here && !one && mends()) { sat.up = 0.5; sat.look = Math.sin(sat_ * 0.35) * 0.5; } rig.pose(dt, sat);
     },
-    falls(f) { X.sys.combat.fx.clear(); haul(0, f); return out; }, // the world has it before he's out of the water; and the mud the others had in the air doesn't land on her after it's won
+    falls(f) { kept = !!f.tired; X.sys.combat.fx.clear(); haul(0, f); return out; }, // the world has it before he's out of the water; and the mud the others had in the air doesn't land on her after it's won
     end(f) { water(true); cocked = null; if (f?.alive) { f.life = f.maxLife; f.must = null; } for (const b of kin()) { b.homeFace = -Math.PI / 2; b.spot = null; } },
   };
 };

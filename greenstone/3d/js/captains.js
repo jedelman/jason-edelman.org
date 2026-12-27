@@ -12,6 +12,8 @@
 //   def                   combat's (foes.js, KINDS), with boss: true and rig(X); his moves may be { t: 'custom', run }
 //   lines: { meet, spare, spared, turn, turned, idle }   what's said: strings, or lists of them (X.ui.say, who = his name)
 //   seat(rig, dt, k)      how he sits once he's beaten (default: rig.pose with { a: 'sit' })
+//   sinks(rig, dt, foe, real)   how he goes down to it when he's only tired, on the rig he fought with, and slowly (dt's a part of the real one): into the pose `seat` will have him in (default: the same)
+//   wearing(rig, dt, foe, s)   how it shows that he's tiring, after his pose, if the common look (slump) won't do for him. s: { k, b, hang, knee, huff }
 //   waits(dt, foe)        before the fight, every step he's near: what he's doing when she sees him first
 //   begin(foe) step(dt, foe) end(foe, won)   round the fight; step runs every step of it
 //   falls(foe)            his last blow: where he'll have got to by the time he sits, if that isn't where he is
@@ -19,7 +21,9 @@
 //   asks(foe)             beaten or not, and no fight on: what she could press where he is before it begins (as a system's prompt)
 //   sync()  arena         (arena: { center, r, entry, foe } if the land's isn't right)
 // })
-// api: arena(id), foe(id), beaten(id), chorus: say(id, lines)
+// And in his def, for a page who won't strike him: tires: { roll, miss, guard, parry }, what a blow of his that comes to nothing takes out of him, in life (combat.js, wears);
+// sits(rig, dt, foe), if the whole of his sitting down is his own (it gives back true when he's down); and `even: true` in a move that can't be longer coming.
+// api: arena(id), foe(id), beaten(id), tired(id): he went down without a blow of hers; slump(rig, s); chorus: say(id, lines)
 const IDS = ['gnaw', 'buzzard', 'ratking', 'hollowhorn', 'ninefold', 'stillwater', 'brackwater', 'oldsmoke', 'chatterjack', 'tally'];
 const PAGE = 'player/page', LIBRARY = 'place/library', YES = 'status/yes';
 const WORDS = {
@@ -29,13 +33,14 @@ const WORDS = {
   spared: 'the page spares {name}',                  // new
   turned: '{name} leaves for the Library\'s table',  // new
   beaten: 'the page beats {name}',                   // new
+  tired: '{name} sits down, worn out',               // new: and she hadn't struck him
 };
 
 export default async function make(X) {
   const { THREE, scene, G, P, lib, bus, body, ui, Q } = X;
   const all = new Map(), node = (id) => `captain/${id}`, V = (v) => new THREE.Vector3(v.x, v.y, v.z);
   const words = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-  const api = { arena: (id) => all.get(id)?.arena, foe: (id) => all.get(id)?.foe || null, beaten: (id) => G.one(node(id), 'beaten') === YES, all };
+  const api = { arena: (id) => all.get(id)?.arena, foe: (id) => all.get(id)?.foe || null, beaten: (id) => G.one(node(id), 'beaten') === YES, tired: (id) => !!body.flag(`captains/tired/${id}`), all };
   let fight = null, wonT = 0, struck = -9, owed = null; bus.on('hurt', () => { struck = X.time; });
   // Letting her go: in a place with one door, she stands at it and doesn't lift her paw, and after three seconds he's done with her (`lets` in his file). A blow, a
   // roll or a flask, and she isn't leaving yet. He doesn't start on her again till she's come back in from it, or struck him.
@@ -62,9 +67,63 @@ export default async function make(X) {
 
   function put(c) { // standing on his ground, not yet minding her
     c.m.def.calm = true;
-    c.foe = X.sys.combat.spawn(c.m.def, V(c.arena.foe), { id: node(c.id), node: node(c.id), place: c.place, group: node(c.id), face: facing(c), onDown: () => down(c) });
+    if (!c.sits) { const his = c.m.def.sits; c.sits = his || ((r, dt, f) => sits(c, r, dt, f)); c.m.def.sits = (r, dt, f) => { if (c.sits(r, dt, f)) wonT = Math.min(wonT, 0.02); }; } // (down, and the seat has him)
+    c.foe = X.sys.combat.spawn(c.m.def, V(c.arena.foe), { id: node(c.id), node: node(c.id), place: c.place, group: node(c.id), face: facing(c), onDown: (f, o) => down(c, o) }); wears(c);
   }
   function take(c) { if (c.foe) { c.foe.remove(); c.foe = null; } }
+
+  // ------------------------------------------------ a page who won't strike him (Jason, 12-26: the gentle way)
+  // His bar goes down as his blows go by her (combat.js, wears). This is the rest of it, the same for all of them, laid over whatever he's doing: his breath's in his shoulders, and smokes;
+  // he's longer lifting it; between blows it hangs; a great swing gone by has him with a paw on his knee. She strikes him, and there's none of it: it's the fight it always was.
+  const STAND = { speed: 0, run: 0, act: null }, SAT = { speed: 0, run: 0, act: { a: 'sit' } }, GETS = 1.3, SITS = 4, PUFF = 0xdde2e2, lips = V(P.pos), mix = (a, b, k) => a + (b - a) * k;
+  function wears(c) {
+    const r = c.foe.rig, pose = r.pose, j = r.j; c.wear = { k: 0, b: 0, hang: 0, knee: 0, huff: 0, t: 0, kneeT: 0, puffT: 0, own: c.m.wearing ? null : j.armR && j.chest && !r.rats ? 'beast' : j.wingL && j.body && r.kind !== 'ninefold' ? 'bird' : 'none' };
+    r.pose = (dt, s) => { rested(r); pose.call(r, dt, c.won && c.foe?.tired ? eyes(c, r, s, c.foe.pos) : s); if (c.foe?.rig === r) wear(c, r, dt); };
+  }
+  function wear(c, r, dt) {
+    const f = c.foe, s = c.wear, on = !f.hers && (c === fight || c.won), v = f.mv, k = on ? 1 - f.life / f.maxLife : 0; s.k += (k - s.k) * Math.min(1, dt * 3); s.huff = Math.max(0, s.huff - dt * 1.7); s.kneeT = on ? Math.max(0, s.kneeT - dt) : 0;
+    if (s.k < 0.01 && s.huff <= 0) return;
+    const was = Math.sin(s.t), free = f.alive && (!v || v.st === 'r'); s.t += dt * (2.3 + 3 * s.k); s.b = Math.sin(s.t); // 0.4 of a breath a second, to nearly one
+    if (f.alive) { s.hang += ((free ? s.k : 0) - s.hang) * Math.min(1, dt * (free ? 3 : 16)); s.knee += ((free && s.kneeT > 0 ? 1 : 0) - s.knee) * Math.min(1, dt * (free && s.kneeT > 0 ? 6 : 9)); }
+    s.puffT -= dt; if (was > 0 && s.b <= 0 && on && s.puffT <= 0 && (s.k > 0.4 || (X.sky?.rime || 0) > 0.5)) { s.puffT = 1.9 - s.k; breath(f, 5); if (s.k > 0.5 && free && f.alive) X.sys.sound?.cue?.('puffed', { k: s.k, size: r.size || 1 }, f.pos); }
+    if (c.m.wearing) c.m.wearing(r, dt, f, s); else if (s.own !== 'none') slump(r, s, f.alt > 0.5);
+  }
+  /** The look of it, on anything with makeBeast's joints or makeBird's. */
+  function slump(r, s, up) {
+    const j = r.j, { k, b, hang: h, knee: n, huff } = s, q = b * (0.25 + 0.75 * k) * (1 - 0.4 * h); r.worn = true;
+    if (j.chest) {
+      const L = j.armL, R = j.armR; j.rest ||= { l: L.position.y, r: R.position.y, h: j.hips.position.y };
+      j.chest.scale.set(1 + 0.03 * q, 1 + 0.02 * q, 1 + 0.08 * q); L.position.y = j.rest.l + 0.035 * q; R.position.y = j.rest.r + 0.035 * q;
+      j.chest.rotation.x += 0.06 * q + 0.24 * h + 0.42 * n + 0.16 * huff; j.head.rotation.x -= 0.14 * h + 0.3 * n - 0.1 * huff; // he goes on looking at her
+      const e = 0.75 * h; R.rotation.x = mix(R.rotation.x, 0.1, e); j.foreR.rotation.x *= 1 - 0.55 * e; L.rotation.x = mix(L.rotation.x, 0.06, e); j.foreL.rotation.x *= 1 - 0.55 * e; // whatever he has up comes down with them
+      if (n > 0.01) { j.hips.position.y -= 0.035 * n; j.legL.rotation.x = mix(j.legL.rotation.x, -0.62, n); j.shinL.rotation.x = mix(j.shinL.rotation.x, 0.75, n); j.legR.rotation.x = mix(j.legR.rotation.x, 0.1, n); j.shinR.rotation.x = mix(j.shinR.rotation.x, 0.45, n); L.rotation.set(mix(L.rotation.x, -0.95, n), 0, mix(L.rotation.z, 0.02, n)); j.foreL.rotation.x = mix(j.foreL.rotation.x, -0.12, n); }
+    } else if (!up) {
+      j.body.scale.set(1 + 0.03 * q, 1 + 0.04 * q, 1 + 0.03 * q); j.body.rotation.x += 0.05 * q + 0.1 * h + 0.18 * n + 0.12 * huff; j.neck.rotation.x += 0.3 * h + 0.35 * n; j.head.rotation.x -= 0.2 * h + 0.3 * n; if (j.jaw) j.jaw.rotation.x = Math.max(j.jaw.rotation.x, (0.3 * k * (0.6 - 0.4 * b)) + 0.4 * huff);
+      j.wingL.rotation.z -= 0.28 * h + 0.3 * n; j.wingR.rotation.z += 0.28 * h + 0.3 * n;
+    }
+  }
+  /** And sitting there, he gets his breath back, a little at a time. */
+  function rests(c, r, dt) { const s = c.wear; if (!s || s.own === 'none' || !s.own) return; s.k = Math.max(0.15, s.k - dt * 0.04); s.t += dt * (2.3 + 3 * s.k); s.b = Math.sin(s.t); s.hang = s.knee = s.huff = 0; slump(r, s, false); }
+  /** Worn out, and till she has said what's to become of him, it's her he's looking at. */
+  const eyes = (c, r, s, p) => { const o = (c.eyes ||= {}); for (const k in o) if (!(k in s)) o[k] = undefined; Object.assign(o, s); if (p.distanceTo(P.pos) < 9) o.look = clamp(turn(r.root.rotation.y, Math.atan2(P.pos.x - p.x, P.pos.z - p.z)), 1); return o; };
+  function rested(r) { if (!r.worn) return; r.worn = false; const j = r.j; if (j.chest) { j.chest.scale.setScalar(1); j.armL.position.y = j.rest.l; j.armR.position.y = j.rest.r; } else j.body.scale.setScalar(1); }
+  const breath = (f, n) => { const h = f.rig.j?.head; if (!h || f.alt > 1) return; h.getWorldPosition(lips); const z = f.rig.size || 1; X.sys.combat.fx.burst(lips.set(lips.x + Math.sin(f.face) * 0.26 * z, lips.y - 0.02 * z, lips.z + Math.cos(f.face) * 0.26 * z), n, PUFF, { speed: 1.1, size: 0.062 * Math.sqrt(z), g: -0.8, up: 0.4, drag: 3.2, life: 0.55 }); };
+  bus.on('tire', ({ foe, how }) => { // it's gone by her: down goes the bar, and out of him goes the breath he had for it
+    const c = fight; if (!c || c.foe !== foe || !c.wear) return; const s = c.wear, v = foe.mv, m = v?.m, H = m?.hits ? m.hits[v.i] : m; s.huff = 1; breath(foe, 7); X.sys.sound?.cue?.('worn', { size: foe.rig.size || 1 }, foe.pos);
+    const more = m?.hits && v.i < m.hits.length - 1; if (more && Math.random() < s.k - 0.2) { v.enough = true; s.kneeT = 0.5 + 0.5 * s.k; } // three, he meant it to be: he hasn't the breath for the third
+    else if (how !== 'guard' && s.k > 0.3 && (H?.red || (H?.r || 0) >= 0.9)) { s.kneeT = 0.7 + 0.8 * s.k; foe.cd = Math.max(foe.cd, 0.3); }
+  });
+  /** He's slower to lift it, and longer between. (To lift it: from when it flashes it comes down as it always has, or she'd be rolling too soon for a tired one.) */
+  function heavy(c, dt) { const f = c.foe, v = f.mv, k = f.hers ? 0 : c.wear?.k || 0; if (k < 0.02) return; if (v) { const H = v.m.hits?.[v.i] || v.m; if (v.st === 'w' && !v.m.even && H.w - v.t > 0.6) v.t -= dt * 0.45 * k; else if (v.enough && v.st === 'r' && v.t + dt * 1.3 >= H.w + H.a + H.r) f.end(); } else if (f.cd > 0 && !(f.stun > 0)) f.cd += dt * (c.wear.kneeT > 0 ? 0.75 : 0.5) * k; }
+  /** He's had enough. She hasn't touched him. He gets his breath, with a paw on his knee, and turns to her; and then he lets himself down. */
+  function sits(c, r, dt, f) {
+    const s = c.wear, to = f.fallen?.to, far = to ? Math.hypot(to.x - f.pos.x, to.z - f.pos.z) : 0; if (to && (far > 0.3 || f.alt > 0.2) && f.t < GETS && (s.goes = (s.goes || 0) + dt) < 6) { f.t = 0; wonT = SITS + 1; f.face += clamp(turn(f.face, Math.atan2(to.x - f.pos.x, to.z - f.pos.z)), dt * 5); r.root.rotation.y = f.face; HOPS.alt = f.alt; r.pose(dt, f.alt > 0.4 ? HOPS : STEPS); return false; } // over nothing, or on the bridge: he goes to where there's ground for him first (buzzard.js, falling)
+    const t = f.t, k = Math.max(0, Math.min(1, (t - GETS) / 1.5)); if (k < 0.5) f.face += clamp(turn(f.face, Math.atan2(P.pos.x - f.pos.x, P.pos.z - f.pos.z)), dt * 2.4); r.root.rotation.y = f.face;
+    const e = Math.min(1, dt * 4); s.hang += ((k ? 0 : 1) - s.hang) * e; s.knee += ((k ? 0 : 1) - s.knee) * e; if (t < GETS) { r.pose(dt, c.back && t < 1 ? STEPS : STAND); return false; }
+    if (!s.down) { s.down = true; s.settled = false; } const slow = dt * (0.06 + 0.36 * k * k); if (c.m.sinks) c.m.sinks(r, slow, f, dt); else r.pose(slow, SAT);
+    if (!s.settled && t > GETS + 1.4) { s.settled = true; X.sys.sound?.cue?.('settle', {}, f.pos); } return t > SITS;
+  }
+  const STEPS = { speed: 1.2, run: 0, act: null }, HOPS = { speed: 1, run: 0, act: null, alt: 1, climb: 1 };
 
   function begin(c) {
     fight = c; c.away = 0; stands = 0; freed = null; c.m.def.calm = false; c.m.begin?.(c.foe);
@@ -117,16 +176,19 @@ export default async function make(X) {
       if (!good(x, z, up) || mine.length > 1 && !good(m - LAID, z, up, -0.6)) continue; body.flag(`finds/fell/${node(c.id)}`, [m, at.y, z, 0.1].map((n) => +n.toFixed(2))); return;
     }
   }
-  function down(c) { // the world has it from the blow itself (a page shut in the next second and a half had her fight him again); the scene comes after
-    const f = beat(c), was = c.m.falls?.(c.foe) || c.foe.pos, at = c.m.def.seg ? ground(c, was) : clear(c, ground(c, was)); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
-    X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f; lay(c, at); G.fire(f);
+  function down(c, o) { // the world has it from the blow itself (a page shut in the next second and a half had her fight him again); the scene comes after
+    const f = beat(c), tired = !!o?.tired, was = c.m.falls?.(c.foe) || c.foe.pos, at = c.m.def.seg ? ground(c, was) : clear(c, ground(c, was)); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, tired ? Math.atan2(P.pos.x - at.x, P.pos.z - at.z) : c.foe.face].map((n) => +n.toFixed(2)));
+    if (tired) { body.flag(`captains/tired/${c.id}`, 1); wonT = SITS + 1; if (c.back && c.foe.fallen?.to) { c.foe.fallen.to.copy(at); c.back = null; } // (one place to go to: pulled two ways, the Buzzard got to neither, and stood)
+      if (c.wear) { c.wear.down = false; breath(c.foe, 9); X.sys.sound?.cue?.('puffed', { k: 1, size: c.foe.rig.size || 1 }, c.foe.pos); } } // nothing stops, and nothing shakes: he's only tired
+    else { X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; } c.won = f; lay(c, at); G.fire(f);
   }
 
   // ------------------------------------------------ after: he sits where he fell, or where the world has put him
   function seat(c) {
     const at = G.at(node(c.id)), fell = body.flag(`captains/fell/${c.id}`), here = at === c.place && fell;
     const s = here ? { pos: new THREE.Vector3(...fell), face: fell[3] } : at === c.place ? { pos: V(c.arena.foe), face: facing(c) } : X.spot(node(c.id), at);
-    if (!c.rest) { c.rest = c.m.def.rig(X, c.m.def); if (c.m.def.size && c.rest.size === 1) c.rest.resize?.(c.m.def.size); scene.add(c.rest.root); }
+    if (!c.rest) { const r = (c.rest = c.m.def.rig(X, c.m.def)), pose = r.pose; if (c.m.def.size && r.size === 1) r.resize?.(c.m.def.size); scene.add(r.root); r.pose = (dt, s) => { if (!c.waits) { rested(r); return pose.call(r, dt, s); } rested(r); pose.call(r, dt, eyes(c, r, s, c.restPos)); rests(c, r, dt); }; }
+    c.waits = at === c.place && api.tired(c.id) && G.one(node(c.id), 'sparedBy') !== PAGE;
     c.rest.root.position.copy(s.pos); c.rest.root.rotation.y = c.toward?.at === at ? c.toward.a : s.face ?? 0; c.restAt = at; c.restPos = s.pos;
   }
   const lines = (c, k) => { const l = c.m.lines?.[k]; return !l ? null : Array.isArray(l) ? l : [l]; };
@@ -191,6 +253,9 @@ export default async function make(X) {
     /** Beaten, and not yet done with: from the last blow till she has spared him and he's had his say. He's what she's looking at, so he's
      *  drawn whole and the lens goes round him. The nearest such: { id, pos, tall, r, rig }, or null. */
     get fallen() { return lying.id ? lying : null; },
+    slump: (r, s) => slump(r, s),
+    /** Worn out, and still on his feet: whatever he'll let fall is his till he sits (finds.js). */
+    holds(id) { const c = id && all.get(id.split('/')[1]); return !!(c?.won && c.foe?.tired && c.foe.t < GETS); },
     /** Where he is: on his feet, or sitting. */
     where(id) { const c = all.get(id.split('/')[1]); return id.startsWith('captain/') && c ? c.foe?.pos || (c.rest ? c.restPos : null) : null; },
     /** Tests: into a captain's ground, by the way she'd come in. The world has to have her in his place already. */
@@ -211,7 +276,7 @@ export default async function make(X) {
       return asks;
     },
     chronicle(f) {
-      if (f.machine.startsWith('captain/') && f.transition === 'beaten') return words(WORDS.beaten, { name: X.named(f.machine) });
+      if (f.machine.startsWith('captain/') && f.transition === 'beaten') return words(api.tired(f.machine.split('/')[1]) ? WORDS.tired : WORDS.beaten, { name: X.named(f.machine) });
       if (f.machine === 'custom/sparing') return f.transition === 'spare' ? words(WORDS.spared, { name: X.named(f.params.captain) }) : f.transition === 'turn' || f.transition === 'untie' ? words(WORDS.turned, { name: X.named(f.params.captain) }) : '';
     },
     /** While a talk holds the world he goes on breathing. */
@@ -221,7 +286,7 @@ export default async function make(X) {
       if (owed) { owed.t += dt; owed.none = step || owed.c.talk || X.sys.murmur?.now?.who === node(owed.c.id) ? 0 : owed.none + dt; if (owed.t > 3.6 && owed.none > 1.4) { ui.toast(owed.text); owed = null; } } // what he'd had of hers is told her when he's done speaking, and not over him
       if (wonT > 0 && (wonT -= dt) <= 0) {
         const c = fight || [...all.values()].find((q) => q.won); wonT = 0;
-        if (c?.won) { c.won = null; if (c.foe?.owned) owed = { c, text: c.foe.owned, t: 0, none: 0 }; leave(true); take(c); sync(); }
+        if (c?.won) { const t = c.foe?.tired; c.won = null; if (t) { const q = body.flag(`captains/fell/${c.id}`); body.flag(`captains/fell/${c.id}`, [q[0], q[1], q[2], +c.foe.face.toFixed(2)]); } if (c.foe?.owned) owed = { c, text: c.foe.owned, t: 0, none: 0 }; leave(true); take(c); sync(); if (t && c.rest) { if (c.m.seat) c.m.seat(c.rest, 0.3, c); else c.rest.pose(0.3, SAT); } }
       }
       lying.id = null; let least = 14; for (const c of all.values()) {
         const w = c.won && c.foe, r = !w && c.rest && c.restAt === c.place && c.rest.root.visible && (c.talk || G.one(node(c.id), 'sparedBy') !== PAGE) ? c.rest : null; if (!w && !r) continue;
@@ -230,12 +295,12 @@ export default async function make(X) {
       for (const c of all.values()) {
         const d = near(c), beaten = api.beaten(c.id);
         if (c.rest) { c.rest.root.visible = (d < 60 || c.restAt !== c.place) && !out(c); if (c.rest.root.visible) { const h = c.rest.j?.head; if (h && c.nod) h.rotation.y -= c.nod; c.nod = 0; if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if (h) looks(c, h, dt); } }
-        if (c.won) { c.m.step?.(dt, c.foe); if (c.back) c.foe.pos.lerp(c.back, Math.min(1, dt / Math.max(dt, wonT))); continue; } // he's going down
+        if (c.won) { c.m.step?.(dt, c.foe); if (c.back) c.foe.pos.lerp(c.back, Math.min(1, dt / Math.max(dt, c.foe.tired ? GETS - c.foe.t : wonT))); continue; } // he's going down
         if (beaten) continue;
         if (!c.foe) { if (d < 45 && X.sys.combat) put(c); continue; }
         if (d > 60 && c !== fight) { take(c); continue; }
         if (c === fight) {
-          c.m.step?.(dt, c.foe);
+          c.m.step?.(dt, c.foe); heavy(c, dt);
           const out = c.m.out?.(P.pos) || d > c.arena.r + 7 || Math.abs(P.pos.y - c.arena.center.y) > 7 || G.at() !== c.place; c.away = out ? c.away + dt : 0;
           if (c.m.lets && !out && P.mode === 'walk' && doors(c)) { stands += dt; if (stands > 1.4 && !c.foe.mv) c.foe.cd = Math.max(c.foe.cd, 0.5); if (stands > LETS) { freed = { at: door.clone(), life: c.foe.maxLife }; leave(false); continue; } } else stands = 0; // (he has stopped coming at her before that: he's watching her go)
           if (c.away > (X.time - struck < 5 ? 7 : 3) || !body.alive || P.mode !== 'walk' && G.at() !== c.place) leave(false); // knocked out of a doorway isn't leaving; gone down a well is

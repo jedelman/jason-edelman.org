@@ -126,6 +126,19 @@ const SHIELDS = {
   shard: (P) => { for (let k = -2; k <= 2; k++) { const a = k * 0.34; P(BOX, k ? 0xc8923a : 0xf0c860, 0.17, 0.46 - Math.abs(k) * 0.05, 0.075, Math.sin(a) * 0.36, 0.02 * Math.abs(k), Math.cos(a) * 0.3 - 0.3, 0, a, k * 0.03, 0.4); P(BOX, 0xe8b850, 0.175, 0.09, 0.11, Math.sin(a) * 0.37, -0.2 + 0.035 * Math.abs(k), Math.cos(a) * 0.31 - 0.3, 0, a, 0, 0.2); } },
 };
 
+// What was on a head, off it: the pot, and the stoats' iron cap. Open side down.
+const HATS = {
+  pot: (P) => { P(DISC, POT, 0.27, 0.26, 0.27, 0, 0.13, 0, 0, 0, 0, 0.25); P(DISC, 0x24242c, 0.278, 0.03, 0.278, 0, 0.01, 0); P(BOX, 0xc89858, 0.062, 0.062, 0.46, 0, 0.16, -0.48); for (let k = 0; k < 4; k++) P(BOX, 0xf6f2e6, 0.026, 0.15, 0.02, (k - 1.5) * 0.056, 0.13, 0.262, 0, 0, 0, 0); P(BOX, 0xd83a2a, 0.028, 0.24, 0.022, 0, 0.13, 0.272, 0, 0, 1.1, 0); },
+  cone: (P) => { P(CONE, IRON, 0.2, 0.32, 0.2, 0, 0.17, 0); P(CYL, 0x8a8a90, 0.205, 0.05, 0.205, 0, 0.03, 0); },
+};
+/** Something that isn't a beast, in the beasts' own make and one mesh: make(P, lay). P(shape, colour, half sizes, place, turn, shade) is a part of it, as HELD's
+ *  are, with the shape by name; lay(name, x, y, z, rx, ry, rz, size) is something a beast can hold, carry or wear, put down there. */
+export function makeThing(key, make, reach = 1.6) {
+  const M = new Maker(`thing|${key}`), shape = { SPH, BALL, BOX, CYL, TAPER, CONE, DISC, DOME }; M.bone('all', null);
+  make((s, ...a) => M.part('all', shape[s], ...a), (name, x, y, z, rx = 0, ry = 0, rz = 0, size = 1) => { const n = `${name}${M.bones.length}`, b = M.bone(n, null, x, y, z); b.rotation.set(rx, ry, rz); b.scale.setScalar(size); (HELD[name] || SHIELDS[name] || HATS[name])((...a) => M.part(n, ...a)); });
+  const mesh = M.mesh({}, reach, 0.4); return { root: M.root, mesh, free() { M.root.parent?.remove(M.root); mesh.material.dispose(); mesh.skeleton.dispose(); } };
+}
+
 // ---------------------------------------------------------------- the peoples' and the crews' beasts, by kind
 // leg: hip height · hip chest neck head: half sizes [x y z] · snout [length radius drop] · ears [shape size] · tail
 // [shape length] · stand: how it holds itself { hunch, crouch, head, arms, elbow } · gait: { bob, sway, hop, quick }
@@ -392,6 +405,12 @@ function walkerPose(rig, M, sp, o) {
           set(LX, -0.5 * f, 0, 1.15 * f, -0.4); set(RX, -0.3 * f, 0, -1.25 * f, -0.3); tgt[GL] = -0.45 * f; tgt[KL] = 0.7 * f; tgt[GRR] = -0.1; tgt[KR] = 0.25; tgt[WR] = 0; break; }
         case 'rise': { ease = 12; const q = 1 - out(k); tgt[HY] = -L * 0.55 * q; tgt[CR] = 0.7 * q + hunch * 0.6; tgt[GL] = -1.4 * q; tgt[KL] = 1.7 * q; tgt[GRR] = -0.6 * q; tgt[KR] = 1.6 * q; tgt[RX] = -0.7 * q; break; }
         case 'sit': ease = 9; tgt[HY] = -L + sp.hip[1] * 0.92; tgt[HR] = -0.1; tgt[CR] = 0.2 + breathe * 0.03; tgt[NR] = -0.05; tgt[GL] = -1.35; tgt[GRR] = -1.35; tgt[GLS] = 0.24; tgt[GRS] = -0.24; tgt[KL] = tgt[KR] = 0.55; set(LX, -0.75, 0, 0, -0.55); set(RX, -0.75, 0, 0, -0.55); tgt[WR] = rig.held && !long ? 1.35 : -0.2; break; // a blade's laid down across its knees, with its point in the grass
+        case 'sweep': { const c = Math.sin(time * 3.1); set(RX, -0.75, 0, -0.1 + c * 0.32, -0.75); set(LX, -0.95, 0, -0.55 + c * 0.2, -0.6); tgt[HT] = c * 0.16; tgt[CR] = 0.2; tgt[NR] = 0.22; aim = 1; ax = c * 0.4; ay = -1; az = 0.62; ease = 10; break; } // a broom, the right way up for once
+        case 'angle': ease = 9; tgt[HY] = -L + sp.hip[1] * 0.92; tgt[HR] = -0.1; tgt[CR] = 0.12 + breathe * 0.03; tgt[GL] = tgt[GRR] = -1.35; tgt[GLS] = 0.24; tgt[GRS] = -0.24; tgt[KL] = tgt[KR] = 0.55; set(LX, -0.8, 0, -0.35, -0.95); set(RX, -0.85, 0, 0.12, -0.75); aim = 1; ax = 0; ay = 0.42 + Math.sin(time * 0.6) * 0.03; az = 1; break; // sat, with a pole out over the water
+        case 'nibble': case 'mend': { // sat down to it: both paws at its mouth (k: one of them out to the ground before it, and back); or both of them busy in its lap
+          const q = a === 'mend' ? 0 : Math.sin(k * Math.PI); ease = 11; tgt[HY] = -L + sp.hip[1] * 0.92; tgt[HR] = -0.1; tgt[CR] = 0.24 + 0.5 * q + breathe * 0.03; tgt[GL] = tgt[GRR] = -1.35; tgt[GLS] = 0.3; tgt[GRS] = -0.3; tgt[KL] = tgt[KR] = 0.6; tgt[WR] = -0.2;
+          if (a === 'mend') { const c = Math.sin(time * 5.2); set(LX, -0.95, 0, -0.32, -1.05); set(RX, -1.0 + c * 0.16, 0, 0.3 + Math.cos(time * 2.6) * 0.16, -1.15 - c * 0.2); tgt[NR] = 0.3; }
+          else { set(LX, -1.35, 0, -0.34, -1.75); set(RX, lerp(-1.35, -1.05, q), 0, lerp(0.34, 0, q), lerp(-1.75, -0.12, q)); tgt[NR] = 0.12 + 0.2 * q + (q < 0.1 ? Math.sin(time * 15) * 0.05 : 0); } break; }
         case 'sleep': ease = 6; tgt[HY] = -L + sp.hip[0] * 0.85; tgt[HS] = 1.35; tgt[CR] = 0.75 + Math.sin(time * 1.1) * 0.03; tgt[NR] = 0.5; tgt[NT] = 0; tgt[GL] = tgt[GRR] = -1.35; tgt[KL] = tgt[KR] = 1.6; set(LX, -1, 0, 0, -1.6); set(RX, -1, 0, 0, -1.6); if (rig.held) { aim = 1; ax = 0.25; ay = -0.12; az = 1; if (!long) tgt[WR] = 1.35; } break; // and what it holds lies along the ground by it
         case 'drink': ease = 13; set(RX, -1.45, 0, 0.35, -1.95); tgt[WR] = -1.1; tgt[CR] = -0.14; tgt[NR] = -0.42 + Math.sin(time * 14) * 0.03; tgt[NT] = 0; break;
         case 'reach': { ease = 14; const q = Math.sin(clamp(k) * Math.PI); tgt[CR] = 0.3 + 0.5 * q; tgt[HR] = 0.16 * q; tgt[HY] = -0.18 * q; tgt[NR] = 0.1; set(RX, -1.4 * q - 0.1, 0, 0.05, -0.35 + 0.25 * q); tgt[GL] = -0.75 * q; tgt[KL] = 1.0 * q; tgt[GRR] = 0.15 * q; tgt[KR] = 0.55 * q; tgt[WR] = 0; break; }
@@ -400,6 +419,7 @@ function walkerPose(rig, M, sp, o) {
         case 'climb': { const c = Math.sin(time * 9); ease = 22; set(LX, -2.75 + c * 0.35, 0, -0.1, -0.35 - c * 0.3); set(RX, -2.75 - c * 0.35, 0, 0.1, -0.35 + c * 0.3); tgt[GL] = -0.75 - c * 0.45; tgt[GRR] = -0.75 + c * 0.45; tgt[KL] = tgt[KR] = 1.15; tgt[CR] = 0; tgt[NR] = -0.35; tgt[HY] = c * 0.03; break; }
         case 'slide': ease = 18; set(LX, -2.8, 0, -0.1, -0.2); set(RX, -2.6, 0, 0.1, -0.35); tgt[GL] = -0.55; tgt[GRR] = -0.4; tgt[KL] = tgt[KR] = 0.75; tgt[CR] = 0; tgt[NR] = 0.15; break;
         case 'fall': ease = 12; set(LX, -1.6, 0, 1.0, -0.5); set(RX, -1.6, 0, -1.0, -0.5); tgt[GL] = -0.7; tgt[GRR] = -0.25; tgt[KL] = 1.0; tgt[KR] = 0.7; tgt[CR] = 0.1; tgt[NR] = 0.1; break;
+        case 'hilt': ease = 16; set(RX, -0.62, 0, 0.62, -1.2); tgt[WR] = -0.3; tgt[CT] = 0.16; tgt[NR] = (st.head ?? 0) + 0.3 * Math.sin(clamp(k) * Math.PI); tgt[NT] = 0.3; break; // to where the blade hangs, and a look at it
         case 'talk': tgt[RX] = -0.75 + Math.sin(time * 3.1) * 0.28; tgt[RE] = -1.1 + Math.sin(time * 4.3) * 0.25; tgt[RZ] = -0.25; tgt[NR] += Math.sin(time * 4.7) * 0.06; tgt[NS] = Math.sin(time * 1.9) * 0.08; ease = 9; break;
         case 'wave': set(RX, -2.6, 0, -0.35 + Math.sin(time * 9) * 0.35, -0.35); ease = 12; break;
         case 'point': set(RX, -1.5, 0, -0.1, -0.02); tgt[CT] = 0.15; ease = 9; break;
@@ -526,7 +546,7 @@ function makeSnake(name, o) {
     else P(`seg${i}`, BOX, B, 0.03, r * 0.9, R * 1.5, 0, r * 0.85, 0);
   }
   const mesh = M.mesh(o, 2.4, 0.75), j = M.j, span = R * 1.22, trail = [];
-  const rig = { kind: 'snake', root: M.root, mesh, j, height: 0.75, wide: 0.3, trail };
+  const rig = { kind: 'snake', root: M.root, mesh, j, height: 0.75, wide: 0.3, trail, r: R, step: span * 0.25 };
   const v = new THREE.Vector3(), inv = new THREE.Vector3(); let time = Math.random() * 9, lift = 0, reach = 0, limp = 0;
   /** Set root's place and turn first: the body follows where the head has been (world places, kept here). */
   rig.pose = (dt, s) => {
@@ -562,7 +582,7 @@ function makeSnake(name, o) {
 // mink; stoat, shield stoat; ferret archer, fire archer; crow, magpie; adder, adder in the reeds.
 export const DEMAND = { windup: 'demand/windup', guard: 'demand/guard', reach: 'demand/reach', shots: 'demand/projectiles', window: 'demand/window', sidestep: 'demand/sidestep', armor: 'demand/armor', water: 'demand/water', crowd: 'demand/crowd', fire: 'demand/fire', breath: 'demand/breath', roll: 'demand/roll', dark: 'demand/dark', parry: 'demand/parry' };
 const D = DEMAND;
-const beast = (sp, o) => () => makeBeast(sp, { shadow: false, ...o });
+const beast = (sp, o) => Object.assign(() => makeBeast(sp, { shadow: false, ...o }), { sp, o }); // (what it is and how it's dressed, for whoever has it out of that: gentle.js)
 const ratCut = { t: 'melee', w: 0.58, a: 0.13, r: 0.62, reach: 1.65, arc: 1.7, dmg: 14, step: 1.1, maxD: 2.4, cd: 1.0, sw: 'R', demand: D.windup },
   ratChop = { t: 'melee', w: 0.8, a: 0.13, r: 0.8, reach: 1.7, arc: 0.95, dmg: 19, step: 1.2, maxD: 2.2, cd: 3.2, sw: 'O', demand: D.windup };
 export const KINDS = {

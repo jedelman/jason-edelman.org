@@ -31,6 +31,7 @@ const WORDS = {
   hang: ['Hang the lid on the rail', 'new'], unhang: ['Take the lid down', 'new'], lay: ['Lay the porter’s blade on the bench', 'new'], unlay: ['Take the porter’s blade', 'new'],
   nail: ['Hand him a nail', 'new'], // Tally, up his ladder in the snow. He looks at it
   end: [["Even the rats came. Nobeast counted the plates.", 'v1']], // the rest of v1's page is what she has just watched
+  struck: ['Nobeast was struck.', 'new'], // and in the same hand, under it, when it's so
   sits: { ninefold: ['They don’t look at the floor here. I was passed the cheese.', 'new'], oldsmoke: ['They had me light the candles.', 'new'] },
   pass: ['Once more to skip it.', 'new'],
   last: ['Greenstone', 'v1'], walk: ['The fields are everybeast’s. Walk them as long as you like.', 'v1'],
@@ -231,7 +232,7 @@ export default function make(X) {
   const seated = [];
   function table() {
     const on = state() === 'rung', out = on || (state() === 'cast' && !casting); if (out) lay(); if (feast) { feast.visible = out; dress.visible = linen.visible = food.visible = on; } if (!on) { if (feast) for (const m of [book, own, sacks, kit, ...sticks]) m.visible = false; return; }
-    if (over()) { days(); return; } if (day) { day = ''; for (const b of mine.values()) { b.job = ''; b.path = b.then = null; } } if (play?.id !== 'lull') for (const w of wicks) burn(w, 1);
+    company_(!over()); if (over()) { days(); return; } if (day) { day = ''; for (const b of mine.values()) { b.job = ''; b.path = b.then = null; } } if (play?.id !== 'lull') for (const w of wicks) burn(w, 1);
     if (play?.id !== 'supper') set();
     sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; book.visible = play?.id === 'ending' || (play?.id === 'supper' && laid); for (const s of sticks) s.visible = play?.id === 'ending' || !!body.flag('story/ended'); own.visible = !!body.flag('story/ended') || play?.id === 'ending' || play?.id === 'supper'; if (play?.id !== 'lull' && !lent.has(RUE)) bring_(own.visible); // Tally's is back on its shelf by then (finds.js)
     const all = subjects((s, p) => s.startsWith('member/') && p === 'leans'); seated.length = 0;
@@ -420,7 +421,7 @@ export default function make(X) {
     const mine = X.view = (c, dt) => { yaw ??= cam.yaw; t += dt; off = off || t > 4.2 || !sitting() || Math.hypot(...X.input.move) > 0.3 || Math.abs(cam.yaw - yaw) > 0.03; if (off) k = calm?.matches ? 0 : Math.max(0, k - dt / 1.6); if (k <= 0) { if (X.view === mine) X.view = null; return; } const u = sm(k); c.position.lerp(E, u); c.quaternion.slerp(Q, u); };
   }
   function getUp() { P.face = Math.PI; X.ride({ kind: 'fall', look: V(STOOL.x, 0, T.z), pts: [[V(HERS + 0.25, SEAT + 0.12, T.z + 1.75), 3.4], [V(HERS + 0.8, 0.01, T.z + 3.1), 3.4]] }); cam.yaw = 0.95; cam.pitch = 0.3; cam.lookT = 0; }
-  function armsOff() { const g = gear(), on = sitting(); if (!on) { stool = false; if (!play && feast?.visible && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.6) getUp(); } if (g) { g.blade = !on && !!X.sys.combat?.gear?.blade; g.lid = !on && !!X.sys.combat?.gear?.lid; g.shard = !on && !!X.sys.combat?.gear?.shard; } if (kit) { kit.visible = on && feast.visible; for (const m of kit.children) m.visible = G.holds(m.userData.of); } }
+  function armsOff() { const g = gear(), on = sitting(); if (!on) { stool = false; if (!play && feast?.visible && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.6) getUp(); } if (g) { g.blade = !on && !edge && !!X.sys.combat?.gear?.blade; g.lid = !on && !!X.sys.combat?.gear?.lid; g.shard = !on && !!X.sys.combat?.gear?.shard; } if (kit) { kit.visible = on && feast.visible; for (const m of kit.children) m.visible = G.holds(m.userData.of) && !(edge && m.userData.of === 'tool/blade'); } }
   const RUE = 'npc/rue'; let rue = null, shut = null, porter = null, laid = false; // people.js's own Rue, moved up to the table: her words and all she knows come with her
   function bring_(on) {
     const b = (X.sys.people?.cast || []).find((o) => o.id === RUE); if (!b) return;
@@ -437,7 +438,7 @@ export default function make(X) {
     const c = capOf(id), r = c?.rest?.root; if (!r?.visible || c.restAt !== LIBRARY || c.m.lines?.turned || out(id)) return null; const d = Math.hypot(P.pos.x - r.position.x, P.pos.z - r.position.z), k = `story/said/${id}`, had = !!body.flag(k); if (d > 2.6 + (c.m.def.r || 0.5) || P.pos.y > 1) return null;
     return { text: say(WORDS.speak, { who: c.name }), rank: had ? 1 : 1.3, news: !had, d, at: V(r.position.x, r.position.y + 0.8, r.position.z), go: () => { body.flag(k, 1); P.face = Math.atan2(r.position.x - P.pos.x, r.position.z - P.pos.z); ui.say(c.name, [WORDS.sits[id][0]]); } };
   });
-  const read = () => { body.flag('story/pages', 1); return ui.say('', [WORDS.end.map((w) => w[0]).join(' ')]); };
+  const read = () => { body.flag('story/pages', 1); return ui.say('', [WORDS.end.map((w) => w[0]).join(' '), ...(struckNone() ? [WORDS.struck[0]] : [])]); };
 
   // ---- hers to put by. The world has it as a giving, there and back (custom/giving), so they can always be had again
   const RAIL = lib.spots?.['detail/tamsinlid'], HOOK = V((RAIL?.pos.x ?? -8.1) - 0.16, 1.0, (RAIL?.pos.z ?? 16.4) + 0.58), LEAN = V(-30.86, 0.575, 10.75); // Old Wend's bench
@@ -448,10 +449,103 @@ export default function make(X) {
   }
   function byPrompt() {
     if (state() !== 'rung' || !body.flag('story/ended')) return null; let best = null;
-    for (const b of BY) { const d = Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z), mine_ = G.holds(b.thing); if (d > 1.6 || (best && d > best.d)) continue; if (!mine_ && !G.holds(b.thing, b.who)) continue;
+    for (const b of BY) { const d = Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z), mine_ = G.holds(b.thing); if (d > 1.6 || (best && d > best.d) || (edge && b.thing === 'tool/blade')) continue; if (!mine_ && !G.holds(b.thing, b.who)) continue;
       const f = { machine: 'custom/giving', transition: 'give', params: { from: mine_ ? PAGE : b.who, to: mine_ ? b.who : PAGE, place: LIBRARY, thing: b.thing } }; if (!G.may(f).fired) continue;
       best = { text: WORDS[mine_ ? b.on : b.off][0], rank: mine_ ? 1.05 : 1, d, at: V(b.pos.x, 1, b.pos.z), go: () => { X.sys.combat?.act?.('reach', 0.7); if (G.fire(f).fired) { X.sys.sound?.cue?.('armor'); putBy(); } } }; }
     return best;
+  }
+
+  // ================================================================ the gentle way
+  // gentle.js says whether she has never struck a blow (clean), whether the blade's tied down, and whom she's fed. What comes of
+  // it in this yard is here, and it's asked for every time: nothing of it's kept but that a thing has been said once.
+  const gentle = () => X.sys.gentle, struckNone = () => G.one(PAGE, 'struckNobeast') === YES;
+  /** The world's word for it, once she has rung and beaten him and come to the end of the supper: only for a page somebeast was counting for. */
+  function unstruck() { const f = { machine: 'custom/striking', transition: 'unstruck', params: { who: PAGE, bell: BELL } }; if (gentle()?.clean && G.may(f).fired) G.fire(f); }
+
+  // A bit of red rag round the hilt while it's tied: in her paw, on her hip, by her knee at the table, on Wend's bench, and across his knees.
+  // As foes.js has the blade: the grip at 0, and the edge down from it. Two turns over the guard, a knot, and the two ends.
+  const RED = [C(0xb8281a), C(0x8e1c12), C(0xcc3a24)], rag_ = () => small((B, m) => {
+    B.stem(m, 0, -0.1, 0, 0.05, 0.043, 0.085, RED[0], { n: 6, solid: false, cap: RED[1] }); B.limb(m, V(-0.07, -0.125, 0.014), V(0.06, -0.03, 0.03), 0.019, 0.019, RED[2], { n: 4 }); B.limb(m, V(0.07, -0.125, 0.014), V(-0.06, -0.03, 0.03), 0.019, 0.019, RED[0], { n: 4 });
+    B.lump(m, 0, -0.078, 0.042, 0.03, 0.027, 0.024, RED[2], { n: 5, rings: 1, jitter: 0 });
+    for (const [x, y, c] of [[-0.05, -0.31, 0], [0.03, -0.235, 1]]) { const a = V(0, -0.085, 0.05), b = V(x * 0.4, (y - 0.085) / 2, 0.066), e = V(x, y, 0.05), o_ = (v, o) => V(v.x + o, v.y, v.z); for (const [p, q, w, u] of [[a, b, 0.014, 0.022], [b, e, 0.022, 0.027]]) for (const o of [1, -1]) B.quad(m, o_(p, -w * o), o_(p, w * o), o_(q, u * o), o_(q, -u * o), RED[c], false, 1); }
+  });
+  const rags = new Map(), tie = (on, to, y = 0, k = 1) => { let m = rags.get(to); if (!m) { if (!on) return; m = rag_(); m.position.y = y; m.scale.setScalar(k); to.add(m); rags.set(to, m); } m.visible = on; };
+  function ties() { const on = !!gentle()?.tied, j = X.page.rig.j; tie(on, j.blade); tie(on, j.hip); if (kit) tie(on, kit.children[0], 0.9, 1.1); const laid_ = BY[1].m; if (laid_) tie(on, laid_, 0.9, 1.1); if (edge) tie(on, edge.m, 0.9, 1.1); }
+
+  // The bowls that have come home from the fields, washed and set to dry on Tamsin's step, on the other side of it from the crews' pots.
+  const STEP = [-9.75, 13.55], ROWS = [5, 4, 3, 2, 1]; let step_ = null, stepV = -1;
+  function bowls() {
+    if (stepV === G.version) return; stepV = G.version; const n = Math.min(15, new Set([...(G.startLog || []), ...G.log].filter((f) => f.machine === 'custom/feeding' && f.transition === 'bringBack').map((f) => f.params.beast)).size); if (!n && !step_) return;
+    if (!step_) { const B = new Builder(), m = mats.cloth || mats.wood; B.stem(m, 0, 0, 0, 0.2, 0.115, 0.15, C(0xffffff), { n: 8, solid: false, cap: C(0xd8d0c4) }); B.stem(m, 0, 0.15, 0, 0.07, 0.075, 0.025, C(0xe0d8cc), { n: 7, solid: false, cap: C(0x9a9288) }); B.stem(m, 0, 0.012, 0, 0.208, 0.204, 0.03, C(0xf4ead0), { n: 8, solid: false });
+      step_ = new THREE.InstancedMesh(B.meshes()[0].geometry, m, 15); let i = 0; ROWS.forEach((w, y) => { for (let k = 0; k < w; k++, i++) { const x = STEP[0] + (k - (w - 1) / 2) * 0.44 + noise(i, 2) * 0.02, z = STEP[1] + noise(2, i) * 0.03; m1.makeRotationY(i * 1.3).setPosition(x, lib.height(x, z) + y * 0.155 + 0.01, z); step_.setMatrixAt(i, m1); step_.setColorAt(i, C([0xb8502e, 0xc89048, 0xe8d8b0, 0x8a4a2c, 0x5a7a86][(i * 3 + y) % 5])); } }); step_.computeBoundingSphere?.(); layer.add(step_); }
+    step_.count = n; step_.visible = n > 0;
+  }
+
+  // Up to five of the wild ones she has fed come in to the supper, last, out of the dark by the east gate, with nobeast sent for them. Each finds its
+  // own place, that nobeast else would want. One of a kind before a second of any.
+  const SORT = { collector: 'rat', packrat: 'rat', shieldstoat: 'stoat', archer: 'ferret', firearcher: 'ferret', reedadder: 'reed' }, sort = (f) => SORT[f.kind] || f.kind, SIZE = { rat: 1.35, weasel: 1.25, stoat: 1.3, ferret: 1.3, mink: 1.35, crow: 1.15, magpie: 1.15, adder: 1, reed: 1.1 };
+  const wild_ = (f, o) => { const k = sort(f); return makeBeast(k, { ...f.opts, held: undefined, off: undefined, helm: undefined, shield: undefined, shadow: undefined, size: f.opts?.size || SIZE[k], ...o }); };
+  function hers(n) { const all = [...new Map((gentle()?.fed?.() || []).filter((f) => f && f.kind).map((f) => [f.id, f])).values()], got = [], had = new Set(); for (const f of all) if (!had.has(sort(f))) { had.add(sort(f)); got.push(f); } for (const f of all) if (!got.includes(f)) got.push(f); return got.slice(0, n); }
+  const POLES = [[T.x1 + 0.09, 3.3], [-10.95, 3.3], [T.x0 - 0.09, 3.3]]; // the lantern poles
+  const COMES = { // [x, how high, z, which way it faces, what it does]
+    rat: [[3.9, 0, 7.4, -0.5, 'eats'], [-20.4, 0, 7.2, 0.9, 'eats']], // straight in, and as near the food as there's room
+    weasel: [[6.35, 1.02, 9.4, -Math.PI / 2, 'watch'], [6.0, 0, 11.4, -2.2, 'watch']], // on top of the grain, with its back to nobeast
+    stoat: [[1.4, 0, 6.3, -0.4, 'stands'], [-17.2, 0, 6.2, 0.3, 'stands']],
+    ferret: [[4.3, 0, 12.7, -2.3, 'bow'], [-22.6, 0, 6.9, 0.8, 'bow']], // the bow's in the grass beside it
+    mink: [[-19.0, 0, 13.6, 2.6, 'lies'], [7.6, 0, 12.2, -2.0, 'lies']],
+    crow: POLES.map(([x, y]) => [x, y, T.z + 0.02, Math.atan2(HERS - x, 0.01), 'perch']), adder: [[-10.3, 0, 19.4, 2.9, 'coil'], [6.6, 0, 7.6, -1.2, 'coil']], // indoors, on the flags before the fire, where they're warm
+    any: [[7.4, 0, 7.6, -0.9, 'eats'], [-22.4, 0, 6.2, 0.9, 'eats'], [8.4, 0, 9.6, -1.57, 'eats'], [-23.6, 0, 7.8, 1.2, 'eats'], [6.2, 0, 6.0, -0.6, 'eats']],
+  }; COMES.magpie = COMES.crow; COMES.reed = COMES.adder;
+  let guests = null, bow = null;
+  function guest() { // built when the supper is, and never again
+    if (guests) return guests; guests = []; const used = new Set();
+    for (const f of hers(5)) {
+      const k = sort(f), spot = [...(COMES[k] || []), ...COMES.any].find((p) => !used.has(p)); if (!spot) continue; used.add(spot); if (k === 'weasel' && spot[1] > 0 && !(G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY)) spot[1] = 0;
+      const does = spot[4], rig = wild_(f, { held: does === 'eats' || does === 'stands' ? 'bowl' : undefined }), b = { id: f.id, k, does, spot, rig, h: hash(String(f.id)), t: guests.length * 1.7, pos: rig.root.position, face: spot[3], act: { a: { eats: 'sit', bow: 'sit', watch: 'sit', lies: 'sleep', coil: 'sleep' }[does] || null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: does === 'eats', pace: 2.9 };
+      if (does === 'bow') { bow = small((B, m) => { let p = V(0, 0.03, -0.62); for (let i = 1; i <= 6; i++) { const u = i / 6, q = V(Math.sin(u * Math.PI) * 0.2, 0.03, -0.62 + u * 1.24); B.limb(m, p, q, 0.022, 0.022, C(0x8a5a30), { n: 4 }); p = q; } B.limb(m, V(0, 0.03, -0.62), V(0, 0.03, 0.62), 0.006, 0.006, C(0xe8e0cc), { n: 3 }); }); bow.position.set(spot[0] + Math.cos(spot[3]) * 0.75, lib.height(spot[0], spot[2]), spot[2] - Math.sin(spot[3]) * 0.75); bow.rotation.y = spot[3] + 0.3; bow.visible = false; layer.add(bow); }
+      rig.root.visible = false; layer.add(rig.root); guests.push(b);
+    }
+    return guests;
+  }
+  const arrive = (b) => { const [x, y, z, f] = b.spot; put(b, x, lib.height(x, z) * (y ? 0 : 1) + y, z, f); if (b.does === 'coil') coil(b); if (b.does === 'bow' && bow) bow.visible = true; b.s.look = undefined; };
+  /** Laid round itself, with its head on the top of it (gentle.js has them the same). */
+  function coil(b) {
+    b.rig.pose(1 / 60, b.s); const { trail: tr, r: R, step: st } = b.rig; if (!tr) return; const w = R * b.rig.size; let r = w * 1.1, a = b.face + Math.PI, up_ = w * 0.9;
+    for (let i = 1; i < tr.length; i++) { const da = st * b.rig.size / r; a += da; r += da * w * 0.34; up_ = Math.max(0, up_ - st * b.rig.size * 0.12); Object.assign(tr[i], { x: b.pos.x + Math.sin(a) * r, y: b.pos.y + up_, z: b.pos.z + Math.cos(a) * r }); }
+  }
+  /** They're there as long as the supper is. on: it's standing. */
+  function company_(on) { if (!on) { if (guests) for (const b of guests) b.rig.root.visible = false; if (bow) bow.visible = false; return; } if (play?.id === 'supper' || (play?.id === 'lull' && play.t > 5.2)) return; for (const b of guest()) if (!b.rig.root.visible || b.path) arrive(b); }
+  function guestly(dt) { for (const b of guests || []) if (b.rig.root.visible && Math.hypot(b.pos.x - camera.position.x, b.pos.z - camera.position.z) < 60) { live(b, dt); const j = b.rig.j; if (b.path || !j.head) continue; if (b.does === 'watch') { const d = Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z), w = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z) - b.face, to = d < 30 ? Math.atan2(Math.sin(w), Math.cos(w)) : 0; b.w = (b.w || 0) + (Math.max(-1.2, Math.min(1.2, to)) - (b.w || 0)) * Math.min(1, dt * 3); j.head.rotation.y = b.w; } else if (b.does === 'perch') b.s.look = Math.sin(b.t * 0.6 + b.h) * 0.8; } }
+
+  // Old Wend, at his place by the cloth, has the porter's blade across his knees. He can't see it: he goes down the edge of it with one
+  // paw, all the way, and there isn't a nick. When she comes up to him he gives it her back. Nobeast says anything. The once, and only when it's so.
+  let edge = null; const WEND = 'npc/wend';
+  function feels(dt) {
+    if (!edge) {
+      if (!struckNone() || body.flag('story/edge') || !body.flag('story/ended') || play || state() !== 'rung' || over() || !G.holds('tool/blade') || G.at() !== LIBRARY || (dark < 0.6 && Math.hypot(P.pos.x - 5.5, P.pos.z - 18.5) < 24)) return;
+      const b = borrow(WEND); if (!b) return; const m = blade_(); b.act.a = 'sit'; for (const h of ['crook', 'blade', 'off_lantern']) b.rig.show?.(h, false); b.rig.root.add(m); edge = { b, m, t: 0, k: 0, gave: 0 }; b.over = (j) => reads(j); armsOff(); return;
+    }
+    const e = edge, b = e.b, d = Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z); e.t += dt;
+    if (play || G.at() !== LIBRARY || !G.holds('tool/blade') || over()) { gives(false); return; }
+    if (e.gave > 0 || (d < 2.5 && P.pos.y < 2 && !sitting())) { if (!e.gave) { X.hush?.(4); X.sys.sound?.cue?.('offer', {}, b.pos); } e.gave += dt; if (e.gave > 1.0 && d < 3.6) gives(true); else if (d > 4.5) e.gave = 0; }
+    e.k += ((e.gave ? 1 : 0) - e.k) * Math.min(1, dt * 5); const f = e.gave ? Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z) : e.f ??= b.face; b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt * 3);
+  }
+  /** Its hilt by his right side and the point out past his left knee; his left paw down it, slowly, and back up through the air. k: held out to her, across both of them. */
+  function reads(j) {
+    const { t, k, m } = edge, u = (t * 0.17) % 1, s = u < 0.72 ? sm(u / 0.72) : 1 - sm((u - 0.72) / 0.28), off = u < 0.72 ? 0 : Math.sin((u - 0.72) / 0.28 * Math.PI), z = 1 / (edge.b.rig.size || 1);
+    m.scale.setScalar(z); m.position.set((-0.66 + 0.18 * k) * z, (0.5 + 0.32 * k) * z, (0.4 + 0.2 * k) * z); m.rotation.set(0, 0, -Math.PI / 2); m.rotation.x = -0.35 * (1 - k); // its point at -x
+    const L = (v, a, w) => v + (a - v) * w; j.armR.rotation.set(L(-0.75, -1.1, k), 0, L(0.22, 0.1, k)); j.foreR.rotation.x = L(-0.9, -0.5, k); j.armL.rotation.set(L(-1.0 - off * 0.35, -1.1, k), 0, L(-0.5 + s * 0.75, -0.1, k)); j.foreL.rotation.x = L(-0.55, -0.5, k);
+    if (j.head) { j.head.rotation.x += (0.18 + 0.1 * s) * (1 - k); j.head.rotation.y += (0.35 - s * 0.6) * (1 - k); j.head.rotation.z += 0.12 * (1 - k); } if (j.chest) j.chest.rotation.x += 0.12 * (1 - k);
+  }
+  function gives(her) { const b = edge.b; edge.m.removeFromParent(); rags.delete(edge.m); edge = null; b.over = null; for (const h of ['crook', 'off_lantern']) b.rig.show?.(h, true); giveBack(WEND); body.flag('story/edge', 1); if (her) X.sys.combat?.act?.('reach', 0.5); armsOff(); if (her) X.sys.sound?.cue?.('armor', {}, P.pos); }
+  bus.on('swing', () => { if (edge) gives(false); }); // she has hold of it, so he hasn't
+
+  // And after the last card, when that's gone and it's been quiet a while, one more, and Mercy's one note under it. The once: it's kept with the rest, so if she shuts the book first it's there when she opens it.
+  let breath = 0;
+  function pacifies(dt) {
+    if (!struckNone() || !body.flag('story/ended') || body.flag('story/walk') || body.flag('story/pacifier')) return;
+    const near = edge && Math.hypot(P.pos.x - edge.b.pos.x, P.pos.z - edge.b.pos.z) < 7; if (play || after || ui.modal || X.paused || sitting() || dark > 0 || X.sys.murmur?.now || document.getElementById('notice')?.style.opacity === '1' || near) { breath = Math.min(breath, 5); return; }
+    if ((breath += dt) < 11) return; body.flag('story/pacifier', 1); body.save(); X.hush?.(16); X.sys.sound?.quiet?.(14); X.sys.sound?.toll?.({ vol: 0.42, dur: 11 }); pull(0.5); ui.pacifier?.();
   }
 
   // ================================================================ the siege
@@ -581,7 +675,7 @@ export default function make(X) {
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); // each shot is held, then, and the cuts are all that's left
   const FOV = camera.fov, zoom = (f) => { if (camera.fov === f) return; camera.fov = f; camera.updateProjectionMatrix(); }; // (a long glass, for what's across the yard)
   function view() {
-    const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q; zoom(s.fov || FOV);
+    const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q; zoom((camera.aspect < 1.25 && s.high) || s.fov || FOV);
     const k = calm?.matches ? 0.5 : sm((sc.t - s.t0) / (s.t1 - s.t0)), e = s.to ? s.to : s.eye, l = s.on || s.at;
     if (s.fn) s.fn(calm?.matches ? (s.t1 - s.t0) * 0.6 : sc.t - s.t0, eye, at); else { eye.set(...s.eye).lerp(v1.set(...e), k); at.set(...s.at).lerp(v1.set(...l), k); }
     const thin = Math.max(0, 1.25 - camera.aspect), tall = thin * (s.back ?? 0.75); if (thin && s.pan) { const x = (s.pan[0] + (s.pan[1] - s.pan[0]) * k) * Math.min(1, thin * 1.3); eye.x += x; at.x += x * 1.4; } /* pan: or along them, if there's no room to stand back */ if (thin && s.up) at.lerp(v3.set(...s.up), Math.min(1, thin * 1.6)); // up: what to look at then, if it's only room for one thing
@@ -732,7 +826,7 @@ export default function make(X) {
     let turner = null;
     begin({
       id: 'home', cut: true, kind: 'watch', stand: [HER[0], F.y, HER[1], toF(...HER)], yaw: cam.yaw, len: then ? 0 : ACROSS + (far ? 1.35 : 0.5),
-      shots: [shot(0, HEADS, e, l, [e[0] + (l[0] - e[0]) * 0.1, e[1] - 0.04, e[2] + (l[2] - e[2]) * 0.1], l), then ? shot(LAST, LAST + 9, [17.9, 1.75, 9.4], [22.2, 0.15, 12.2], [18.2, 1.65, 9.6], [22.2, 0.15, 12.2]) /* (high in the picture: what he says stands under it) */ : shot(HEADS, HEADS + 1.8, [22.7, 0.86, 12], [5, 0.95, 13.6], [22.5, 0.86, 12], null, { fov: 24 }), ...(far ? [far.shot] : [])],
+      shots: [shot(0, HEADS, e, l, [e[0] + (l[0] - e[0]) * 0.1, e[1] - 0.04, e[2] + (l[2] - e[2]) * 0.1], l, { up: [at_.x * 0.45 + s[0] * 0.55, 0.72, at_.z * 0.45 + s[1] * 0.55], back: 0.9 }), then ? shot(LAST, LAST + 9, [17.9, 1.75, 9.4], [22.2, 0.15, 12.2], [18.2, 1.65, 9.6], [22.2, 0.15, 12.2]) /* (high in the picture: what he says stands under it) */ : shot(HEADS, HEADS + 1.8, [21.75, 0.86, 12.1], [5, 0.95, 13.6], [21.58, 0.86, 12.1], null, { fov: 32, high: 46, back: 0, up: [HER[0], 0.72, HER[1]] }) /* (this side of the ringer's rope, which swings) */, ...(far ? [far.shot] : [])],
       start() {
         X.crews.asleep = true; X.sys.sound?.quiet?.(26); if (far?.turns && (turner = borrow(far.turns.id))) put(turner, far.turns.at.x, far.turns.at.y, far.turns.at.z, far.turns.f); put(b, s[0], F.y, s[1], face); b.act.a = null; b.up = null; m.visible = true; m.position.copy(from); m.rotation.set(0, face, 0);
         b.over = (j) => { b.rig.show?.('hammer', q.t > 0.34 && !then); if (q.t < 0) { arms(j, -1.15, 0.12, -0.75, -1.15, -0.12, -0.75); if (j.head) j.head.rotation.x += 0.34; return; } // round it, and looking at it
@@ -859,7 +953,7 @@ export default function make(X) {
       id: 'supper', len: 0, kind: 'sit', stand: [HERS, SEAT, T.z + 1.2, Math.PI],
       shots: [
         shot(0, ALONE, [-6.9, 2.8, 4.1], [-7.6, 0.75, 10.4], [-6.2, 2.0, 5.2], [-7.5, 0.85, 10.5], { back: 0.3, up: [HERS, 0.9, 10.7] }),
-        shot(ALONE, ALONE + 9, [10.6, 2.0, 24.4], [-3, 1.0, 11.5], [7.4, 2.6, 25], [-6, 1.0, 10]),
+        shot(ALONE, ALONE + 9, [10.6, 2.0, 24.4], [-3, 1.0, 11.5], [7.4, 2.6, 25], [-6, 1.0, 10], { back: 0, up: [2.4, 1.0, 10] }), // (behind it there's the porter's awning)
         shot(ALONE + 9, ALONE + 17, [-22.6, 2.1, 11.5], [-9, 0.8, 8.8], [-18.4, 2.4, 11.4], [-3, 0.7, 9], { back: 0.1, up: [-13, 0.8, 8.4] }), // along it, with their faces to her
         shot(ALONE + 17, ALONE + 30, [-0.6, 3.6, 4.4], [-8.4, 0.9, 11], [-5.6, 3.3, 5.4], [-6.6, 0.95, 10.9]),
       ],
@@ -898,6 +992,7 @@ export default function make(X) {
           send(b, seat, 0, id === 'tally' ? 2.5 : 3.0 + (b.h % 4) * 0.1, id === 'tally' || SOUTH[id] < -4 ? 'west' : 'south', t0 + (id === 'tally' ? 1.6 : 0)); b.end = () => { layer.remove(rig.root); fireAll([[t, p]]); table(); capHome(id); }; t0 += 0.8;
         }
         fetch();
+        for (const [i, b] of guest().entries()) { const [x, , z] = b.spot, side = z < T.z ? 5.4 : 12.4; b.rig.root.visible = false; if (b.does === 'perch') { b.from = 0; b.wait = ALONE; continue; } /* it's been up there a good while, looking them over */ b.from = [31 + i * 1.3, 4.2 - (i % 2) * 0.9, -Math.PI / 2]; b.go = [V(11, 0, side), ...(x < 0 ? [V(x + 2, 0, side)] : []), V(x, 0, z)]; b.wait = (x > 0 ? 0.2 : ALONE + 1) + i * 0.9; } // (the near ones are in while the lens is on this end of it)
         play.walkers = walkers; play.quiet = 0;
       },
       steps: [],
@@ -905,6 +1000,7 @@ export default function make(X) {
         let busy = false;
         for (const b of walkers) { if (b.done) continue; busy = true; if (t < b.wait) continue;
           if (!b.go) { continue; } if (b.from) { put(b, b.from[0], b.from[3] || 0, b.from[1], b.from[2]); b.path = b.go; b.from = null; b.over = b.bears || null; b.then = () => { b.done = true; b.end(); }; } }
+        for (const b of guests || []) if (b.from !== null && t >= b.wait) { if (!b.from) { arrive(b); b.from = null; continue; } put(b, b.from[0], 0, b.from[1], b.from[2]); b.path = b.go; b.from = null; b.then = () => arrive(b); }
         if (!busy) { play.quiet += dt; if (play.quiet > 2.6) { finish(false); } }
       },
       end() { // whoever hadn't sat down has now, and the book's read
@@ -927,7 +1023,7 @@ export default function make(X) {
   // Where they come out: of the hedge folk's own bank, by its two doors and from under the bushes beside it. [x, z, how far]
   const HEDGE = { x: 20, z: 37.4 }, OUT = [[19.4, 38.7, 2.3], [21.3, 38.4, 1.7], [18.0, 38.2, 1.5], [20.3, 38.6, 1.2], [24.4, 38.7, 2.0], [16.2, 37.6, 1.0], [22.8, 38.4, 1.1]];
   function ending() {
-    const Hd = peepers(); let broke = 0;
+    unstruck(); const Hd = peepers(); let broke = 0;
     begin({
       id: 'ending', len: 23.4, kind: 'sit', stand: [HERS, SEAT, T.z + 1.2, Math.PI], stick: true,
       shots: [
@@ -981,7 +1077,8 @@ export default function make(X) {
     N.coats = new THREE.InstancedMesh(B.meshes()[0].geometry, cloth, LAWN.length); LAWN.forEach(([x, z, f], i) => { m1.makeRotationY(f).setPosition(x, lib.height(x, z), z); N.coats.setMatrixAt(i, m1); N.coats.setColorAt(i, C(COATS[i % COATS.length])); }); N.g.add(N.coats);
     const add = (rig, x, y, z, f, act) => { const b = { rig, h: N.who.length * 7, t: N.who.length * 1.3, pos: rig.root.position, face: f, act: { a: act }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false }; put(b, x, y, z, f); N.g.add(rig.root); N.who.push(b); return b; };
     N.heap = [[0, 0, 0.3], [0.62, 0.25, 2.0], [-0.55, 0.35, -1.2], [0.1, 0.72, 3.4], [0.12, 0.3, 1.1, 0.34]].map(([x, z, f, y = 0], i) => add(makeBeast('rat', { size: 1.45, fur: [0x9c948c, 0xa89880, 0x8a827c, 0xb0a498, 0x968874][i], cloth: 0xb8a878, sash: 0xf0c040 }), 10.6 + x, lib.height(10.6, 13.8) + y, 13.8 + z, f, 'sleep'));
-    N.wild = [['rat', { cloth: 0x6a5a40 }, 1.35, -74.6, -2.0, 0.4], ['weasel', {}, 1.25, -78.1, -2.4, 2.2], ['rat', { fur: 0x7a7068, band: 0x9a2a1a }, 1.35, -73.4, -5.4, -1.1], ['stoat', { cloth: 0x4a5a4a }, 1.3, -78.6, -6.4, 1.2], ['rat', { fur: 0x5e5660, thin: 0.84 }, 1.2, -72.0, -3.2, 2.9]].map(([k, o, size, x, z, f]) => add(makeBeast(k, { ...o, size }), x, lib.height(x, z), z, f, 'sleep'));
+    const known = hers(5).filter((f) => !['crow', 'magpie'].includes(sort(f))); // hers, if she has fed any; and strangers for what room's left
+    N.wild = [['rat', { cloth: 0x6a5a40 }, 1.35, -74.6, -2.0, 0.4], ['weasel', {}, 1.25, -78.1, -2.4, 2.2], ['rat', { fur: 0x7a7068, band: 0x9a2a1a }, 1.35, -73.4, -5.4, -1.1], ['stoat', { cloth: 0x4a5a4a }, 1.3, -78.6, -6.4, 1.2], ['rat', { fur: 0x5e5660, thin: 0.84 }, 1.2, -72.0, -3.2, 2.9]].map(([k, o, size, x, z, f], i) => { const b = add(known[i] ? wild_(known[i]) : makeBeast(k, { ...o, size }), x, lib.height(x, z), z, f, 'sleep'); if (b.rig.trail) coil(b); return b; });
     N.tamsin = add(makeBeast('hedgehog', { size: 1.18, apron: 0xe8dcc0 }), lib.table.x + 0.4, 0, lib.table.z + lib.table.len / 2 + 0.9, 1.2, 'sleep');
     const tub = small((K, m) => K.stem(m, 0, 0, 0, 0.27, 0.24, SEAT - 0.02, C(0x8a6a44), { n: 8, solid: false, cap: C(0xa8845a) })); tub.position.set(3.95, 0, T.z + 1.22); N.g.add(tub); // what Old Wend's sat on
     N.g.visible = false; layer.add(N.g); return N;
@@ -1022,7 +1119,7 @@ export default function make(X) {
         // up, in ones and twos: a bowl put down, and off along the back of the bench
         [8.6, () => { const row = [...mine.values()].filter((b) => b.eats && b.rig.root.visible && b.pos.z < T.z).sort((a, b) => b.pos.x - a.pos.x); row.forEach((b, i) => { b.down = 8.9 + (i >> 1) * (5.4 / Math.max(1, row.length / 2)) + (i % 2) * 0.35 * (b.h % 3); }); crowd.push(...row); }],
         [15.4, () => { // down, all of them, wherever there's room
-          cord.visible = false; still('sleep', [H.x + 0.9, 0.02, H.z - 1.35, -0.6]);
+          company_(false); cord.visible = false; still('sleep', [H.x + 0.9, 0.02, H.z - 1.35, -0.6]);
           const crews = [...mine.values()].filter((b) => G.at(b.id) === LIBRARY && G.one(b.id, 'leans') === 'pole/common'); crews.forEach((b, i) => { const q = LAWN[i]; b.eats = false; b.up = null; if (!q) { b.rig.root.visible = false; return; } put(b, q[0], lib.height(q[0], q[1]), q[1], q[2]); hold(b, null); load(b, false); b.act.a = 'sleep'; b.s.act = b.act; });
           N.coats.visible = true; N.coats.count = Math.min(crews.length, LAWN.length);
           for (const g of [X.crews.layer, X.scene]) for (const o of g.children) if (o.visible && o !== X.page.root && o.children.some((m) => m.isSkinnedMesh) && Math.abs(o.position.x - H.x) < 4 && Math.abs(o.position.z - H.z) < 3) { o.visible = false; up_.push(o); } N.tamsin.rig.root.visible = true; // Tamsin's crews.js's, and whoever's come to sit by the fire is hearths.js's: hers lies down here, and the other's gone home
@@ -1214,6 +1311,7 @@ export default function make(X) {
     chronicle(f) {
       const p = f.params;
       if (f.machine === BELL && f.transition === 'ring') return say(WORDS.chron.ring);
+      if (f.machine === 'custom/striking') return ''; // nor of a blow, nor of there having been none
       if (f.machine === 'custom/lulling' || (f.machine === 'custom/supper' && f.transition === 'goHome')) return ''; // nobeast says anything
       if (f.machine !== 'custom/supper') return undefined;
       const W = WORDS.chron, cap = (id) => X.named(id);
@@ -1226,7 +1324,7 @@ export default function make(X) {
       }
       return '';
     },
-    sync() { hang(); putBy(); leavings(); if (!first) besiege(); if (!play || play.id === 'ending') table(); },
+    sync() { hang(); putBy(); bowls(); leavings(); if (!first) besiege(); if (!play || play.id === 'ending') table(); },
     update(dt) {
       if (first) { // the first step: whatever the world is halfway through, go on with
         first = false; if (state() === 'rung' && !body.flag('story/ended')) { if (left().length) supper(); else ending(); } else { eighth ||= !!body.flag('story/eighth') && mayCast() && G.at() === LIBRARY; besiege(); table(); } // (shut with all eight in his hands and none of them in the fire: he's been waiting. Up at the Granary without her, the fox can't be fought)
@@ -1236,7 +1334,7 @@ export default function make(X) {
       if (pale > 0 && --pale === 2) X.sky.hour = 22.8; else if (pale === 1) X.sky.hour = (X.sky.morning || 7) + 0.4;
       if (!play && !X.paused) loose += dt; if (stool) armsOff(); rope(dt); if (rue && !X.paused) writes(dt); if (!play || play.morning) { if (over()) capDay(dt); } jackdaw(dt);
       if (knell && !play && !casting && !ui.modal && !X.paused && !(knell.n === 8 && mayCast())) lays(null);
-      if (telling) tells(dt); lets();
+      if (telling) tells(dt); lets(); feels(dt); pacifies(dt); ties(); if (guests) guestly(dt);
       if (pending && !ui.modal && !play) { pending = false; foundry(true); } else if (eighth && !ui.modal && !play) { eighth = false; cast(); } // the last piece is in his hands: he doesn't wait
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
       if (food) setting(dt); porter_(dt); if (play || late_.length) strays(!!play);

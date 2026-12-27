@@ -79,11 +79,13 @@ function body() {
 
 // ---------------------------------------------------------------- the two blows of his that the common ones don't cover
 const EAT = 3.1, BITES = [1.15, 1.8, 2.45];
-/** The hook goes in the ground, a loaf comes off the string, and three bites go down. Any blow ends it. */
+/** The hook goes in the ground, a loaf comes off the string, and three bites go down. Any blow ends it. And a page who won't
+ *  strike him has only to come and stand by him: he has it all in at once, before she can ask, and it goes down the wrong way. */
 function eat(f, mv, dt, { fx, way, track, X }) {
   const r = f.rig, t = mv.t; mv.st = undefined; mv.sw = t > 0.5 ? 'drink' : 'brace'; f.glow = 0;
   if (!mv.set) { mv.set = true; mv.life = f.life; mv.n = 0; mv.back = f.stands(-Math.sin(f.face), -Math.cos(f.face)); r.left = 1; }
   if (f.life < mv.life - 0.5) { spill(f, X, fx); return false; }
+  if (mv.out && !f.hers) { mv.by = f.dist < f.r + 1.7 ? (mv.by || 0) + dt : 0; if (mv.by > 0.3) { choke(f, X, fx); return false; } }
   if (t < 0.5) { if (mv.back) { way.x = -Math.sin(f.face) * 3; way.z = -Math.cos(f.face) * 3; way.quick = 12; } track(2); return false; }
   if (!mv.out) { mv.out = true; r.meals = Math.max(0, r.meals - 1); fx.burst(mouth(f, -0.4), 5, 0x9a8050, { speed: 2, size: 0.09, life: 0.4 }); fx.flash(mouth(f, 0.1), GOLD, { size: 0.8, t: 0.2 }); } // gold: this one's a gift
   if (mv.n < 3 && t > BITES[mv.n]) { mv.n++; r.left = 1 - mv.n * 0.24; f.life = Math.min(f.maxLife, f.life + BITE); mv.life = f.life; fx.burst(mouth(f), 6, CRUMB, { speed: 1.8, size: 0.06, life: 0.5, up: 0.4 }); }
@@ -95,16 +97,19 @@ function spill(f, X, fx) { // the loaf goes one way and he goes the other
   f.captain?.drop(f); fx.burst(mouth(f), 16, CRUMB, { speed: 4.2, size: 0.09, life: 0.6 });
   if (f.stun > 0) return; f.drop(); f.stun = 1.0; f.dazed = false; f.poise = f.maxPoise; f.go('stagger'); f.say('stagger'); X.shake = Math.max(X.shake, 0.2);
 }
+function choke(f, X, fx) { // it's gone, and it has done him no good at all
+  fx.burst(mouth(f), 12, CRUMB, { speed: 3.2, size: 0.07, life: 0.6 }); X.sys.sound?.cue?.('cough', {}, f.pos); f.rig.left = 0; f.drop(); f.stun = 1.3; f.dazed = false; f.go('stagger');
+}
 /** Back a step with the hook over his head, then down along the line he's facing. In the ground a while after. */
 function heave(f, mv, dt, { way, track, on, glow }) {
   const m = mv.m, t = mv.t, w = mv.lap ? 0.62 : m.w; mv.sw = 'O';
   if (!mv.set) { mv.set = true; mv.back = f.stands(-Math.sin(f.face), -Math.cos(f.face)); }
   if (t < w) { mv.st = 'w'; mv.k = t / w; track(w - t > 0.3 ? 5 : 0); glow(w - t); const q = 1 - t / 0.42; if (q > 0 && mv.back) on(-4.2 * q); }
-  else if (t < w + m.a) { mv.st = 'a'; mv.k = (t - w) / m.a; f.glow = 0; on(f.dist < f.r + 0.4 || f.edge(dt) ? 0 : m.dash / m.a); f.swung(m); if (!mv.hit && f.reaches(m)) mv.hit = true; }
+  else if (t < w + m.a) { mv.st = 'a'; mv.k = (t - w) / m.a; f.glow = 0; on(f.dist < f.r + 0.4 || f.edge(dt) ? 0 : m.dash / m.a); f.swung(m); mv.near = Math.min(mv.near ?? 99, f.dist); if (!mv.hit && f.reaches(m)) mv.hit = true; }
   else {
     mv.st = 'r'; mv.k = Math.max(0, (t - w - m.a - 0.35) / (m.r - 0.35)); // it's stuck: he tugs at it
-    if (!mv.stuck) { mv.stuck = true; f.captain?.thud(f); }
-    if (f.phase === 2 && !mv.lap && !mv.hit && t > w + m.a + 0.34) { mv.lap = 1; mv.t = 0; mv.set = mv.done = mv.glint = mv.stuck = false; return false; }
+    if (!mv.stuck) { mv.stuck = true; f.captain?.thud(f); f.went(m.reach); }
+    if (f.phase === 2 && !mv.lap && !mv.hit && t > w + m.a + 0.34) { mv.lap = 1; mv.t = 0; mv.set = mv.done = mv.glint = mv.stuck = false; mv.blow = null; mv.near = 99; return false; }
     return t > w + m.a + m.r;
   }
   return false;
@@ -184,6 +189,7 @@ export default (X) => {
   for (const e of ['wake', 'rest']) X.bus.on(e, () => { upright(); if (walk) { walk = null; X.sys.captains.sync(); } });
   const three = next('three');
   const def = {
+    tires: { roll: 17, miss: 17, guard: 7, parry: 50 },
     life: 565 /* 680: a sixth less, and a player who'd got him down to a fifth has got him */, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 40, sight: 14, rig: body,
     moves: [
       { id: 'cut', t: 'melee', w: 0.62, a: 0.14, r: 0.75, reach: 2.6, arc: 1.9, dmg: 22, step: 1.6, maxD: 2.9, cd: 0.7, sw: 'R', demand: D.windup, when: next('cut') },
@@ -208,7 +214,7 @@ export default (X) => {
       f.rig.mood = home ? 'eat' : null; if (home) { f.rig.left = 1; f.rig.meals = 3; }
     },
     begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; me.quiet = 0; me.grief = false; upright(); if (!met) greet(); },
-    end(f) { me.order = []; cv = 9; crust.visible = false; if (f) f.rig.mood = null; },
+    end(f) { me.order = []; if (!f?.tired) cv = 9; if (!f?.tired) crust.visible = false; if (f) f.rig.mood = null; },
     step(dt, f) {
       tumble(dt); strewn(dt); if (me.grief && f.alive && !(f.stun > 0)) { me.grief = false; f.drop(); f.begin(GRIEF); }
       if (!f.alive) solid(X, f.rig, 0.95); // or her last blow carries her through him and out of sight
@@ -217,8 +223,9 @@ export default (X) => {
       const x = f.pos.x - at.center.x, z = f.pos.z - at.center.z, d = Math.hypot(x, z), out = d - (at.r + 0.8); // he won't go far from it
       if (out > 0) { const q = (f.vel.x * x + f.vel.z * z) / d; if (q > -1) { f.vel.x -= (x / d) * (q + 1); f.vel.z -= (z / d) * (q + 1); } }
     },
+    sinks(rig, dt, f) { if (rig.meals) { rig.meals = 0; me.drop(f); } rig.armed = false; rig.mood = 'sit'; rig.pose(dt, SAT); }, // worn out: the same, and slowly. The hook's in the grass, and what he hadn't eaten goes after it
     seat(rig, dt, c) { // beaten, he sits and holds his belly; at the Library's table he has something to hold it with
-      seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1; strewn(dt);
+      seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1; strewn(dt); tumble(dt);
       if (walk) stroll(rig, dt, c); solid(X, rig, 0.95); if (walk) return;
       rig.mood = c.restAt === LIBRARY ? 'eat' : 'sit'; rig.pose(dt, SAT); if (c.restAt === 'place/mill') mutter(c, dt);
     },

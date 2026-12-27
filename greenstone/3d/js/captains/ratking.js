@@ -58,14 +58,14 @@ const RING = [0, 0.62, 0.72, 0.86, 0.98, 1.08]; // how wide the ring is, by how 
 
 /**
  * Him. The same shape as makeBeast's, and: rig.foe (whose moves it's showing), rig.mood ('march' before the fight, 'sat'
- * after it, 'table' at the Library, 'going' on the way there), rig.loose(world point) lets one go, rig.bind() has them
+ * after it, 'sinks' as they sit down of their own accord, 'table' at the Library, 'going' on the way there), rig.loose(world point) lets one go, rig.bind() has them
  * all back, rig.lay(list) and rig.where() for how they were left.
  */
 function body() {
   const root = new THREE.Group(), rats = Array.from({ length: N }, (_, i) => {
     const r = inStep(i === 3 ? 0.8 : 0.5, () => makeBeast('rat', { held: 'pan', helm: 'pot', helmC: 0xc4ccd8, cloth: 0xb8a878, sash: 0xf0c040, fur: [0x9c948c, 0xa89880, 0x8a827c, 0xb0a498, 0x968874][i], size: SIZE, shadow: false }));
     seen(r.mesh.material); r.root.rotation.order = 'YXZ'; root.add(r.root); const tails = [0, 1, 2, 3, 4].map((k) => r.j[`tail${k}`]);
-    return { r, i, tails, bound: true, x: 0, z: 0, face: 0, wx: 0, wz: 0, tx: 0, tz: 0, sat: 0, helm: true, s: { speed: 0, run: 0, act: null, armed: true, look: undefined, jolt: 0 }, act: { a: null, st: undefined, k: 0, side: 0 } };
+    return { r, i, tails, bound: true, slot: 0, x: 0, z: 0, face: 0, wx: 0, wz: 0, tx: 0, tz: 0, sat: 0, helm: true, s: { speed: 0, run: 0, act: null, armed: true, look: undefined, jolt: 0 }, act: { a: null, st: undefined, k: 0, side: 0 } };
   });
   const knot = new THREE.Mesh(KNOT, skin), crown = new THREE.Mesh(CROWN, tin); root.add(knot, crown);
   const all = (f) => { for (const q of rats) f(q); }, rig = {
@@ -89,13 +89,14 @@ function body() {
   rig.glow = (hex, k) => { const m = rig.foe?.mv?.m, solo = m?.id === 'round' || m?.id === 'late'; all((q) => { q.r.glow(hex, !q.bound ? 0 : solo && q !== rig.front ? k * 0.12 : k); if (!k && q === rig.puller) q.r.glow(0xc9a13b, 0.13 + 0.05 * Math.sin(time * 9)); }); }; // only the one whose turn it is; and the one that's straining to be off is flushed with it
 
   rig.pose = (dt, s) => {
-    time += dt; DIM.value = rig.mood === 'table' ? 0 : 0.34; const act = s.act, a = act?.a, st = act?.st, k = act?.k || 0, f = rig.foe, mv = f?.mv, m = mv?.m, mood = rig.mood, n = bound(), still = mood === 'sat' || a === 'down';
+    time += dt; DIM.value = rig.mood === 'table' ? 0 : 0.34; const act = s.act, a = act?.a, st = act?.st, k = act?.k || 0, f = rig.foe, mv = f?.mv, m = mv?.m, mood = rig.mood, n = bound(), own = mood === 'sinks', still = mood === 'sat' || own || a === 'down';
     let odd = -1; rig.puller = null; if (n > 2 && !still && mood !== 'table' && mood !== 'going' && !(a && a !== 'threat')) { const who = ODD.find((i) => rats[i].bound); rig.puller = rats[who]; odd = 0; for (let i = 0; i < who; i++) if (rats[i].bound) odd++; }
     // how the ring stands: how wide, which way it's turning, and whether they're all facing one way
     const running = a === 'H' && st !== 'r', pulling = a === 'dazed'; one += ((running ? 1 : 0) - one) * (1 - Math.exp(-(running ? 9 : 5) * dt)); tug += ((pulling ? 1 : 0) - tug) * (1 - Math.exp(-10 * dt));
-    fallen = still ? Math.min(1.6, fallen + dt) : 0; if (mood === 'sat') fallen = 1.6;
+    fallen = still ? Math.min(own ? 9 : 1.6, fallen + dt) : 0; if (mood === 'sat') fallen = 1.6;
     const want = (mood === 'table' ? 1.05 : RING[n]) * (pulling ? 1.42 : a === 'S' ? 1.22 : running ? 0.94 : still ? 1.05 : 1); wide += (want - wide) * (1 - Math.exp(-9 * dt)); if (first) wide = want;
-    if (a === 'S') rig.spin = st === 'w' ? 1.5 + 6 * k * k : st === 'a' ? 17 : 8 * (1 - k); else if (odd >= 0 && rig.pull !== null) { const d = wrap(rig.pull - root.rotation.y - (odd * TAU) / n - rig.turn); rig.spin = clamp(d * 5, mood === 'march' ? -0.9 : -5, mood === 'march' ? 0.9 : 5); } /* the one that's pulling has the ring round after it, and it goes on pulling the way it's going whoever they're all turned to */ else if (mood === 'march') rig.spin = 0.38; else if (a) rig.spin = 0; else rig.spin += (Math.sin(time * 0.5) * 0.5 - rig.spin) * Math.min(1, dt * 3);
+    if (a === 'S') rig.spin = st === 'w' ? 1.5 + 6 * k * k : st === 'a' ? 17 : 8 * (1 - k); else if (odd >= 0 && rig.pull !== null) { const d = wrap(rig.pull - root.rotation.y - (odd * TAU) / n - rig.turn); rig.spin = clamp(d * 5, mood === 'march' ? -0.9 : -5, mood === 'march' ? 0.9 : 5); } /* the one that's pulling has the ring round after it, and it goes on pulling the way it's going whoever they're all turned to */ else if (mood === 'march') rig.spin = 0.38; else if (a || still || mood === 'table') rig.spin = 0; // sat down, they went on round and round each other
+    else rig.spin += (Math.sin(time * 0.5) * 0.5 - rig.spin) * Math.min(1, dt * 3);
     rig.turn = wrap(rig.turn + rig.spin * dt);
     if (pulling && f?.on) { const gap = TAU / Math.max(1, n), d = f.to - f.face + gap / 2 - rig.turn; rig.turn += (d - Math.round(d / gap) * gap) * (1 - Math.exp(-10 * dt)); } // reeling, they stand twice as wide, out to where she is: she's let in between two of them, and isn't lost inside one
     if (m?.hits) { // whoever's turn it is, comes to the front
@@ -105,7 +106,7 @@ function body() {
     // the knot goes to whoever's pulling hardest, and lies on the floor when nobeast is
     const pq = rig.puller, py = pq ? 0.3 + 0.05 * Math.sin(time * 8) : 0, jx = tug * Math.sin(time * 6.1) * 0.22 + (pq ? Math.sin(pq.slot) * py : 0), jz = tug * Math.cos(time * 7.7) * 0.22 + (pq ? Math.cos(pq.slot) * py : 0); kx += (jx - kx) * Math.min(1, dt * 14); kz += (jz - kz) * Math.min(1, dt * 14); ky += ((still ? 0.12 : 0.62 + tug * 0.16) - ky) * (1 - Math.exp(-7 * dt)); const loosened = 1 + (N - n) * 0.13 + (still ? 0.35 : 0); big += (loosened - big) * Math.min(1, dt * 6); if (first) { ky = still ? 0.12 : 0.62; big = loosened; }
     knot.visible = mood !== 'table' && mood !== 'going'; knot.position.set(kx, ky, kz); knot.scale.set(big, still ? 0.7 : 1, big); knot.rotation.y = rig.turn; crown.visible = mood !== 'going';
-    if (mood === 'table') { crown.position.set(0.1, 0.02, 0); crown.rotation.set(0, 0.4, 0); } else if (still) { const q = clamp(fallen * 2.4); crown.position.set(kx + q * 0.5, Math.max(0.1, ky + 0.3 + Math.sin(q * Math.PI) * 0.4 - q * 0.42), kz + q * 0.34); crown.rotation.set(q * 1.25, rig.turn, q * 0.3); }
+    if (mood === 'table') { crown.position.set(0.1, 0.02, 0); crown.rotation.set(0, 0.4, 0); } else if (still) { const q = clamp(own ? (fallen - 0.9) * 1.2 : fallen * 2.4); crown.position.set(kx + q * 0.5, Math.max(0.1, ky + 0.3 + Math.sin(q * Math.PI) * 0.4 - q * 0.42), kz + q * 0.34); crown.rotation.set(q * 1.25, rig.turn, q * 0.3); }
     else { crown.position.set(kx, ky + 0.16 + tug * 0.1, kz); crown.rotation.set(tug * Math.sin(time * 11) * 0.3, rig.turn, tug * Math.cos(time * 9) * 0.3); }
     const back = f?.on && f.to !== undefined ? wrap(f.to - f.face) : null; let i = -1, fd = 9; rig.front = null;
     for (const q of rats) if (q.bound) { i++; q.slot = wrap(rig.turn + (i * TAU) / Math.max(1, n)); const d = Math.abs(q.slot); if (d < fd) { fd = d; rig.front = q; } }
@@ -115,6 +116,7 @@ function body() {
       pot(q, !still && mood !== 'table' && mood !== 'going');
       let R = wide, face = q.slot * (1 - one), lean = 0;
       if (mood === 'table') { c.a = 'sit'; w.act = c; face = q.slot + Math.PI; }
+      else if (own) { if (fallen > (q === rig.first ? 0 : 0.75 + 0.14 * q.i)) { c.a = 'sit'; w.act = c; } else w.look = clamp(wrap((rig.first?.slot ?? 0) - q.slot), -1.05, 1.05); } // nobeast wants to be first. One is, and they all look at it, and then it's all of them
       else if (still) { if (fallen > 0.12 + (q.i % 3) * 0.3) { c.a = 'sit'; } else { c.a = 'stagger'; c.k = 0.3; } w.act = c; }
       else if (pulling) { R += 0.1 * Math.sin(time * (7 + q.i) + q.i * 2.1); lean = 0.44; w.speed = 3.4; w.run = 0.4; }
       else if (a === 'stagger') { c.a = a; c.k = k; w.act = c; }
@@ -130,7 +132,7 @@ function body() {
       const x = Math.sin(q.slot) * R, z = Math.cos(q.slot) * R, far = Math.hypot(x - q.x, z - q.z), e = first ? 1 : 1 - Math.exp(-(far > 1.2 ? 3 : 16) * dt); if (far > 1.2 && !first) w.speed = 4;
       q.x += (x - q.x) * e; q.z += (z - q.z) * e; q.face += wrap(face - q.face) * (first ? 1 : 1 - Math.exp(-16 * dt)); q.lean = (q.lean || 0) + (lean - (q.lean || 0)) * (1 - Math.exp(-9 * dt));
       const hop = m?.id === 'rush' && st === 'w' ? Math.max(0, Math.sin((mv.t / BEAT) * TAU)) * 0.16 : 0;
-      q.r.root.position.set(q.x, hop, q.z); q.r.root.rotation.set(q.lean, q.face, 0); q.r.pose(dt, w);
+      q.r.root.position.set(q.x, hop, q.z); q.r.root.rotation.set(q.lean, q.face, 0); if (still && s.look !== undefined && c.a === 'sit') w.look = clamp(wrap(s.look - q.slot), -1.05, 1.05); q.r.pose(own && c.a ? dt * 0.4 : dt, w);
       if (mood === 'table') continue;
       // its tail, drawn out to the knot whichever way it's facing
       const dx = kx - q.x, dz = kz - q.z, sn = Math.sin(q.face), cs = Math.cos(q.face), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, L = Math.max(0.2, Math.hypot(lx, lz) - 0.24), t0 = q.tails[0];
@@ -159,9 +161,9 @@ function rush(f, mv, dt, { way, track, on, glow, fx, X }) {
   if (t < m.w + m.a && !mv.wall) {
     mv.st = 'a'; mv.k = (t - m.w) / m.a; f.glow = 0; f.swung(m); const v = m.dash / m.a, gone = mv.lx === undefined ? 9 : Math.hypot(f.pos.x - mv.lx, f.pos.z - mv.lz) / dt; mv.lx = f.pos.x; mv.lz = f.pos.z;
     if (t > m.w + 0.16 && gone < v * 0.35 || f.edge(dt)) { mv.wall = true; X.shake = Math.max(X.shake, 0.4); fx.burst(p_.set(f.pos.x + Math.sin(f.face), f.pos.y + 0.6, f.pos.z + Math.cos(f.face)), 14, DUST, { speed: 4, size: 0.12, life: 0.6 }); }
-    on(v); if (!mv.hit && f.dist < f.r + 0.62 && f.reaches(m)) mv.hit = true; return false;
+    on(v); mv.near = Math.min(mv.near ?? 99, f.dist); if (!mv.hit && f.dist < f.r + 0.62 && f.reaches(m)) mv.hit = true; return false;
   }
-  tangle(f, m, fx); return false;
+  f.went(m.reach); tangle(f, m, fx); return false;
 }
 /** They've stopped, and each of them has a different idea. Wide open. */
 function tangle(f, m, fx) { f.drop(); f.mcd[f.def.moves.indexOf(m)] = m.cd; f.cd = 0.3; f.stun = 1.8; f.dazed = true; f.go('stagger'); f.say('stagger'); fx.flash(p_.set(f.pos.x, f.pos.y + 1.3, f.pos.z), GOLD, { size: 1.1, t: 0.22 }); }
@@ -171,9 +173,10 @@ export default (X) => {
   const { G, lib, body: her } = X, at = lib.arenas['place/culvert'], me = { order: [] };
   const WALL = [[5.0, -4.7], [5.2, 4.6], [-5.4, 5.3]].map(([x, z]) => new THREE.Vector3(at.center.x + x, 0, at.center.z + z)), SLIP = [0.74, 0.5, 0.25]; // where they go and sit, and when
   const next = (id) => () => !me.order.length || me.order[0] === id, cut = (o) => ({ w: 0.48, a: 0.13, r: 0.12, reach: 2.75, arc: 1.5, dmg: 22, step: 0.9, sw: 'R', demand: D.crowd, ...o });
-  let going = 0, from = null, saw = G.at('captain/ratking'), fill = null, met = false, after = 0; const SEAT = new THREE.Vector3(at.center.x, at.foe.y, at.center.z - 3.2);
+  let going = 0, from = null, saw = G.at('captain/ratking'), fill = null, spun = null, met = false, after = 0; const SEAT = new THREE.Vector3(at.center.x, at.foe.y, at.center.z - 3.2);
   const greet = () => { met = true; if (!her.flag('captains/met/ratking')) { her.flag('captains/met/ratking', 1); X.sys.captains.voice('ratking', LINES.meet, { key: 'meet' }); } }; // heard down the drain, before there's much to see
   const def = {
+    tires: { roll: 28, miss: 28, guard: 7, parry: 56 },
     life: 790, speed: 2.7, r: 1.48, size: SIZE, poise: 110, keep: 2.7, acorns: 55, sight: 13, seg: 0.8, rig: body,
     moves: [
       { id: 'round', t: 'combo', maxD: 2.1, cd: 1.1, when: (f) => f.phase === 1 && (!me.order.length || me.order[0] === 'round'), hits: [cut({ w: 0.68 }), cut(), cut({ r: 0.95 })] },
@@ -230,7 +233,11 @@ export default (X) => {
       } else if (going > 0) stay(fill);
       saw = now;
     },
+    /** Worn out: it's in every one of them, and none of them in time with the next. */
+    wearing(rig, dt, f, s) { rig.rats.forEach((q, i) => { if (q.bound) X.sys.captains.slump(q.r, { k: s.k, b: Math.sin(s.t + i * 1.9), hang: s.hang * (0.75 + 0.1 * i), knee: q === rig.front || i === 2 ? s.knee : 0, huff: s.huff }); }); },
+    sinks(rig, dt, f, real) { if (rig.mood !== 'sinks') { rig.mood = 'sinks'; rig.first = rig.rats.find((q) => q.bound); } spun = rig.turn; rig.pose(real, SAT); },
     seat(rig, dt, c) {
+      if (spun !== null && fill !== rig) rig.turn = spun; spun = null; // (as they sat, so they're sitting)
       if (fill !== rig) { fill = rig; rig.cx = at.center.x; rig.cz = at.center.z; rig.lay(c.restAt === 'place/culvert' ? her.flag('captains/sat/ratking') : null); }
       if (going > 0) {
         if (going > 8.6 && going - dt <= 8.6) aloud('turn', rig.rats[3]); going -= dt; stay(rig); rig.mood = 'going';

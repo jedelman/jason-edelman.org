@@ -45,10 +45,11 @@ export function dress(rig, key, parts) {
 export function strikes(f, mv, h, m) {
   const H = m.hits[mv.i]; f.altT = 0; mv.sw = H.as;
   if (mv.t < H.w) { mv.st = 'w'; mv.k = mv.t / H.w; h.track(H.w - mv.t > 0.14 ? 5 : 1.2); h.glow(H.w - mv.t); if (f.dist > H.reach * 0.8 && !mv.i) h.on(2.2); }
-  else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; f.glow = 0; h.on(f.dist < f.r + 0.55 || f.edge(0.02) ? 0 : (H.step || 0) / H.a); f.swung(H); if (!mv.hit && f.reaches(H)) mv.hit = true; }
+  else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; f.glow = 0; h.on(f.dist < f.r + 0.55 || f.edge(0.02) ? 0 : (H.step || 0) / H.a); f.swung(H); mv.near = Math.min(mv.near ?? 99, f.dist); if (!mv.hit && f.reaches(H)) mv.hit = true; }
   else {
+    if (mv.st === 'a') f.went(H.reach); // (for a page who won't strike him: combat.js)
     mv.st = 'r'; mv.k = clamp((mv.t - H.w - H.a) / H.r);
-    if (mv.t >= H.w + H.a + H.r) { if (mv.i < m.hits.length - 1) { mv.i++; mv.t = 0; mv.st = 'w'; mv.hit = mv.done = mv.glint = false; } else return true; }
+    if (mv.t >= H.w + H.a + H.r) { if (mv.i < m.hits.length - 1) { mv.i++; mv.t = 0; mv.st = 'w'; mv.hit = mv.done = mv.glint = false; mv.blow = null; mv.near = 99; } else return true; }
   }
 }
 
@@ -79,7 +80,7 @@ export function manners(rig, ways) {
     const { alt, act } = s, a = act?.a, st = act?.st, way = a ? ways[a] && a : rig.way; t += dt;
     if (rig.perched) s.alt = 0; if (way === 'down') s.act = null; base(dt, s); s.alt = alt; s.act = act;
     for (const c of cur.values()) c.to = false;
-    if (way) ways[way](j, st, act?.k ?? 0, t, set);
+    if (way) ways[way](j, st, act?.k ?? 0, t, set); if (way === 'slump' && s.look !== undefined) goal.get('head').y = s.look; // (sat down, and it's her he's looking at: captains.js, eyes)
     const q = 1 - Math.exp(-(st === 'a' || ways[way]?.fast ? 42 : 13) * dt);
     for (const [n, c] of cur) { // toward what's set, or back to what makeBeast does with it
       if (!c.to && c.w < 0.01) continue; const b = j[n], g = goal.get(n);
@@ -102,7 +103,8 @@ export function falls(f, ground) {
   f.onDown = (g, o) => { down?.(g, o); if (was) f.pos.copy(was); };
 }
 export function falling(f, dt) { // from there to there, while the count of the blow is still ringing
-  const to = f.fallen?.to; if (f.alive || !to) return; const k = 1 - Math.exp(-4.5 * dt); f.pos.x += (to.x - f.pos.x) * k; f.pos.z += (to.z - f.pos.z) * k; f.ground = f.gy = to.y; f.okT = 1; f.vel.set(0, 0, 0);
+  const to = f.fallen?.to; if (f.alive || !to) return; let k = 1 - Math.exp(-4.5 * dt); if (f.tired) { const d = Math.hypot(to.x - f.pos.x, to.z - f.pos.z), w = f.fallen; k = Math.min(k, ((f.alt > 0.6 ? 3.4 : 2.6) * dt) / Math.max(0.01, d)); if (d < (w.far ?? 99) - 0.02) { w.far = d; w.t = 0; } else if ((w.t += dt) > 0.3) w.hop = true; f.altT = w.hop && d > 0.3 ? 1 : 0; } // (on his feet, if he's only tired; and over the rail, or over her, if they're in his way)
+  f.pos.x += (to.x - f.pos.x) * k; f.pos.z += (to.z - f.pos.z) * k; f.ground = f.gy = to.y; f.okT = 1; f.vel.set(0, 0, 0);
 }
 
 /** Beaten, and sat there: what he says to nobeast, one at a time, when it's quiet and she's by. `aloud`: idle, before he's
@@ -201,7 +203,7 @@ export default (X, api) => {
   // bridge's level, or he'd dip over the edge.
   const level = (f) => { if (f.alt > 0.5 || f.lift !== null) { f.ground = f.gy = 0; f.okT = Math.max(f.okT, 0.3); } };
   const weak = () => { const m = C().me; return body.s.life > 0 && (m.st === 'drink' || m.spent); };
-  const mind = (f) => (f.mind ||= { plan: 'stoop', n: 0, perches: 0 });
+  const mind = (f) => (f.wits ||= { plan: 'stoop', n: 0, perches: 0 });
   const next = (f, what) => { mind(f).plan = what; };
   const planned = (what) => (f) => mind(f).plan === what;
   const under = (f) => floor(f.pos.x, f.pos.z) !== null; // something to stand on
@@ -248,7 +250,7 @@ export default (X, api) => {
           const k = clamp((t - (W - dive)) / dive); mv.st = 'w'; mv.k = k; mv.sw = 'stoop'; f.glow = 1; f.pos.x = lerp(mv.sx, mv.x, k); f.pos.z = lerp(mv.sz, mv.z, k); f.lift = lerp(mv.sh, 0, k * k) + mv.y; f.vel.set(0, 0, 0);
           if (k >= 1) {
             mv.stage = 2; mv.t = 0; mv.ring.end(); mv.ring = null; f.lift = null; f.alt = f.altT = 0; f.ground = f.gy = mv.y; f.okT = 0; f.glow = 0; P1.set(mv.x, mv.y + 0.15, mv.z); h.fx.burst(P1, 14, 0xb8a888, { speed: 4.5, size: 0.1 }); h.fx.burst(P1.setY(mv.y + 1), 8, 0x8a5a30, { speed: 2.4, size: 0.11, g: 2, life: 1.1 }); X.shake = Math.max(X.shake, 0.32); f.say('slam');
-            if (Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z) < this.radius + 0.28 && Math.abs(P.pos.y - mv.y) < 1.4) hit(f, this.dmg, from.set(mv.x - Math.sin(f.face) * 0.9, mv.y, mv.z - Math.cos(f.face) * 0.9), { knock: 4, demand: mv.quick ? D.breath : this.demand });
+            if (Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z) < this.radius + 0.28 && Math.abs(P.pos.y - mv.y) < 1.4) hit(f, this.dmg, from.set(mv.x - Math.sin(f.face) * 0.9, mv.y, mv.z - Math.cos(f.face) * 0.9), { knock: 4, demand: mv.quick ? D.breath : this.demand }); else { mv.near = Math.hypot(P.pos.x - mv.x, P.pos.z - mv.z); f.went(this.radius); }
           }
         } else { mv.sw = 'sprawl'; mv.st = 'r'; mv.k = clamp(t / this.r); f.altT = 0; f.face = turn(f.face, f.to, dt * 0.7); if (t >= this.r) { decide(f, 'stoop'); return true; } }
       },
@@ -282,8 +284,8 @@ export default (X, api) => {
             if (mv.stage === 0) { mv.stage = 1; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.ex = mv.x - Math.sin(mv.a) * over; mv.ez = mv.z - Math.cos(mv.a) * over; mv.L = Math.hypot(mv.ex - mv.sx, mv.ez - mv.sz); mv.v = Math.hypot(mv.x - mv.sx, mv.z - mv.sz) / RUN; mv.off = t; f.face = Math.atan2(mv.ex - mv.sx, mv.ez - mv.sz); f.say('swoop', { red: true }); }
             mv.sw = 'rake'; was.copy(f.pos); mv.go = Math.min(mv.L, (t - mv.off) * mv.v); const k = mv.go / mv.L; f.pos.x = lerp(mv.sx, mv.ex, k); f.pos.z = lerp(mv.sz, mv.ez, k); f.vel.set(0, 0, 0); f.lift = k < 0.6 ? 0.45 : lerp(0.45, 0, (k - 0.6) / 0.4); red.show(f.pos, P1.set(mv.ex, 0, mv.ez), 0, 0.95, 1);
             if (Math.random() < dt * 50) h.fx.burst(from.set(f.pos.x, 0.2, f.pos.z), 1, 0xb8a888, { speed: 2, size: 0.1, life: 0.5 });
-            if (!mv.hit && near(P.pos, was, f.pos) < 1.2 && Math.abs(P.pos.y) < 1.4) { const r = hit(f, this.dmg, from.set(P.pos.x + Math.sin(mv.a), 0, P.pos.z + Math.cos(mv.a)), { knock: 6, red: true, demand: this.demand }); if (r !== 'none') mv.hit = true; if (f.mv !== mv) return; }
-            if (k >= 1) { mv.stage = 2; mv.t = 0; red.hide(); f.lift = null; f.alt = f.altT = 0; f.okT = 0; f.glow = 0; f.vel.set(Math.sin(f.face) * 5, 0, Math.cos(f.face) * 5).multiplyScalar(floor(mv.ex + Math.sin(f.face), mv.ez + Math.cos(f.face)) === null ? 0 : 0.5); h.fx.burst(from.set(f.pos.x, 0.2, f.pos.z), 12, 0xb8a888, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.25); }
+            const by = near(P.pos, was, f.pos); mv.near = Math.min(mv.near ?? 99, by); if (!mv.hit && by < 1.2 && Math.abs(P.pos.y) < 1.4) { const r = hit(f, this.dmg, from.set(P.pos.x + Math.sin(mv.a), 0, P.pos.z + Math.cos(mv.a)), { knock: 6, red: true, demand: this.demand }); if (r !== 'none') mv.hit = true; if (f.mv !== mv) return; }
+            if (k >= 1) { f.went(1.2); mv.stage = 2; mv.t = 0; red.hide(); f.lift = null; f.alt = f.altT = 0; f.okT = 0; f.glow = 0; f.vel.set(Math.sin(f.face) * 5, 0, Math.cos(f.face) * 5).multiplyScalar(floor(mv.ex + Math.sin(f.face), mv.ez + Math.cos(f.face)) === null ? 0 : 0.5); h.fx.burst(from.set(f.pos.x, 0.2, f.pos.z), 12, 0xb8a888, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.25); }
           }
         } else { mv.sw = 'sprawl'; mv.st = 'r'; mv.k = clamp(t / this.r); f.altT = 0; h.way.quick = 4; f.face = turn(f.face, f.to, dt * 1.6); if (t >= this.r) { decide(f, 'rake'); return true; } }
       },
@@ -335,7 +337,7 @@ export default (X, api) => {
   return {
     arena,
     title: 'Who Waits on the Ash Bridge', // new
-    def: { name: 'the Buzzard', life: 580, speed: 4.6, r: 0.7, size: 2, poise: 74, keep: 3, acorns: 50, sight: 14, fly: FLY, ghost: true, hits: 1, turns: 0.35, rig: beast, moves: MOVES },
+    def: { name: 'the Buzzard', tires: { roll: 26, miss: 26, guard: 11, parry: 60 }, life: 580, speed: 4.6, r: 0.7, size: 2, poise: 74, keep: 3, acorns: 50, sight: 14, fly: FLY, ghost: true, hits: 1, turns: 0.35, rig: beast, moves: MOVES },
     lines: {
       meet: 'No hurry. Everybeast who crosses gets tired about halfway.', // new
       spare: ['You’re not going to finish it? I’d have waited till you were asleep.'], // new
@@ -343,6 +345,7 @@ export default (X, api) => {
       turn: ['For me? What have I got to do for it?', 'Nothing? Then there’s more where that came from, and I know which way that is.'], // new
       turned: 'I can see every door from here. Nobeast looks poorly. I’ve stopped minding.', // new
     },
+    sinks(rig, dt) { rig.way = 'slump'; rig.pose(dt, SITTING); },
     /** Down on his tail; once he's at the Library, he's only sitting. */
     seat(rig, dt, c) {
       seen = rig; if (going) { away(rig, dt, c); return; } solid(X, rig, 0.7); mutter(c, dt); if (c.restAt === 'place/ashbridge' && c.restPos.y > 2) rig.root.position.copy(c.restPos.copy(land.foe)); rig.way = c.restAt === 'place/library' ? 'settled' : 'slump'; rig.pose(dt, SITTING);
@@ -359,7 +362,7 @@ export default (X, api) => {
       if (d > 0.15 || Math.abs(up) > 0.15) { const s = Math.min(1, (dt * 9) / Math.max(d, Math.abs(up))); r.perched = false; f.pos.x += dx * s; f.pos.z += dz * s; f.lift = f.alt + up * Math.min(1, s * 1.6); f.face = turn(f.face, d > 1 ? Math.atan2(dx, dz) : f.homeFace, dt * 6); r.way = null; }
       else { r.perched = true; f.lift = PERCH.y; const e = Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z); f.face = turn(f.face, e < 24 && e > 1 ? Math.atan2(P.pos.x - f.pos.x, P.pos.z - f.pos.z) : f.homeFace, dt * 1.5); watched += dt; r.way = e < 13 ? 'lean' : 'watch'; }
     },
-    begin(f) { hatch(f); f.rig.way = null; f.mind = null; const m = mind(f); m.n = 0; },
+    begin(f) { hatch(f); f.rig.way = null; f.wits = null; const m = mind(f); m.n = 0; },
     step(dt, f) {
       if (!f.alive) { red.hide(); f.rig.perched = false; falling(f, dt); solid(X, f.rig, 0.7); return; }
       level(f); apart(f); const m = mind(f), r = f.rig;
@@ -372,7 +375,7 @@ export default (X, api) => {
         if (onTrunk(P.pos)) f.pos.z += (T.z - f.pos.z) * (1 - Math.exp(-3 * dt)); // he keeps to the line of the trunk, so there's wood under him when he lands
       } else { r.way = null; m.idle = 0; }
     },
-    end(f, won) { red.hide(); if (won || !f?.alive) return; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; f.pos.copy(at); f.alt = f.lift = alt; f.rig.perched = false; }, // whole again, and off back to his perch
+    end(f, won) { red.hide(); if (won || !f?.alive) return; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.wits = null; f.pos.copy(at); f.alt = f.lift = alt; f.rig.perched = false; }, // whole again, and off back to his perch
   };
 };
 const SITTING = { speed: 0, run: 0, act: null, alt: 0 }, ALOFT = { speed: 1, run: 0, act: null, alt: 3, climb: 1 }, NOWHERE = V(0, -99, 0);

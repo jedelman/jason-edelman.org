@@ -70,6 +70,7 @@ const errors = [];
 const broke = (who, e) => { errors.push(`${who}: ${e.message}`); console.error(`${who}:`, e); };
 const sky = makeSky({ scene, camera, G });
 const body = makeBody(FROM, bus);
+const unread = !G.log.length && !Object.keys(body.s.flags).length && !body.s.weeks; // a page that has only just been opened: nothing in her log, and nothing kept of her (gentle.js)
 // Every firing the page makes is told to whoever listens: 'fired' { f }, and 'place' { from, to } when it moved her.
 const fire = G.fire.bind(G);
 G.fire = (f) => {
@@ -77,7 +78,7 @@ G.fire = (f) => {
   if (r.fired) { bus.emit('fired', { f }); if (G.at() !== from) bus.emit('place', { from, to: G.at() }); }
   return r;
 };
-const X = { THREE, scene, camera, G, world, input, body, bus, sky, Q, FROM, CLEAR, sys: {}, lock: null, stop: 0, shake: 0, ground: [] };
+const X = { THREE, scene, camera, G, world, input, body, bus, sky, Q, FROM, CLEAR, unread, sys: {}, lock: null, stop: 0, shake: 0, ground: [] };
 const ui = X.ui = makeUI(X);
 
 // ---------------------------------------------------------------- the Library
@@ -394,7 +395,7 @@ X.spot = (id, place) => {
   return { pos: new THREE.Vector3(x, f ? f.point.y : a.y, z), face: Math.atan2(a.x - x, a.z - z), guess: true };
 };
 await breath();
-const SYSTEMS = ['finds', 'hearths', 'people', 'crossings', 'combat', 'captains', 'companions', 'sling', 'story', 'moments', 'murmur', 'sound'];
+const SYSTEMS = ['finds', 'hearths', 'people', 'crossings', 'combat', 'captains', 'gentle', 'companions', 'sling', 'story', 'moments', 'murmur', 'sound'];
 Object.assign(X, { lib, mats, tex, P, C, crews, page, collide, floorBelow, colliders, regionOf, regions, placeName, thing, solidBetween, clearTo, seeThrough, n64ify,
   named: (id) => named(id), anchorOf: (id) => anchorOf(id), stand: (v) => stand(v), say: (t) => say(t), speed: 0, running: false, time: 0, dt: 0, WALK, RUN, GRAVITY });
 X.gate = () => gateLine(); X.whyNot = (here, there, r) => whyNot(here, there, r); X.broke = broke;
@@ -738,6 +739,7 @@ function gateLine() {
 // news: she hasn't heard it }. The best rank wins, then the nearest; what she can't do yet only shows when nothing else does.
 // The ranks are everybody's:
 //   2 and over  only inside a scene; 1.95 a piece of Mercy   1.0  something to look at or read; a beast with nothing new
+//   1.7  acorns put down before a beast that's coming at her (gentle.js)
 //   1.6  for the story, at arm's length: take it, give it 0.8  food or a flask held out
 //   1.5  a way on, at her feet                           0.6  somebeast who's walking with her already
 //   1.3  a beast with something she hasn't heard         0.4  the way home, by jackdaw
@@ -762,16 +764,17 @@ const leaves = (p) => (p.f?.machine === 'custom/walking' || p.go === 'hook' || p
 function prompt() {
   if (P.mode !== 'walk' || ui.modal || X.hushed || body.s.life <= 0) return (asked = null);
   if (messageT > 0) return { text: message };
-  if (X.sys.combat?.busy) return (asked = null);
+  const mid = X.sys.combat?.busy; if (mid && X.sys.combat.me?.st !== 'free') return (asked = null); // (behind her lid she's still a paw for what can't wait: p.quick)
   const all = landPrompts().map((p) => ({ p, src: 'land' }));
   each('prompt', (s) => { const p = s.prompt?.(asked?.p); if (!p?.text) return; if (!p.at && s === X.sys.hearths) p.by = s.where?.(G.at()); all.push({ p, src: s }); }); // (by: where a fire in the open is, for whether she's facing it. Its own stones aren't a wall)
   if (X.sys.captains?.fighting) for (let i = all.length; i--;) if (leaves(all[i].p)) all.splice(i, 1);
+  if (mid) for (let i = all.length; i--;) if (!all[i].p.quick) all.splice(i, 1);
   for (const q of all) q.v = standing(q); all.sort((a, b) => !!b.p.go - !!a.p.go || b.v - a.v || farTo(a.p) - farTo(b.p));
-  const best = all.find(({ p }) => !p.go || !p.at || !walled(p.at)); if (!best?.p.go) { asked = null; return best?.p || null; }
+  const best = all.find(({ p }) => !p.go || !p.at || p.over || !walled(p.at)); if (!best?.p.go) { asked = null; return best?.p || null; }
   const clearly = (a, b, far) => a.v > standing(b) + 0.07 || far(a.p) < far(b.p) - 0.5;
   if (asked && best.p.text !== asked.p.text) {
     const same = all.find((q) => q.src === asked.src && q.p.go && q.p.text === asked.p.text);
-    if (same) { if (!clearly(best, same, farTo) && !(same.p.at && walled(same.p.at))) { asked = { ...same, t: 0 }; return same.p; } }
+    if (same) { if (!clearly(best, same, farTo) && !(same.p.at && !same.p.over && walled(same.p.at))) { asked = { ...same, t: 0 }; return same.p; } }
     // it offers another of its own now, and they're as near as each other: the first has it a moment longer
     else if (best.src === asked.src && best.p.at && asked.p.at && !clearly(best, asked, goneTo)) { asked.t = asked.t || time; if (time - asked.t < 1.2) return asked.p; }
   }
@@ -787,7 +790,7 @@ const shown = { text: '', t: 0, was: '', wasT: 0, left: 0, kept: false }; let su
 function ripe(p, dt, hit) {
   const s = shown, on = p?.go ? p.text : '';
   if (on !== s.text) { const t = on && on === s.was && time - s.left < 0.4 ? s.wasT : 0; Object.assign(s, { was: s.text, wasT: s.t, left: time, text: on, t, kept: false }); }
-  const ok = s.t >= 0.33 || sure; if (hit && !ok && on && (!s.was || s.t > 0.2)) s.kept = true;
+  const ok = s.t >= 0.33 || sure || p?.quick; /* (with a weasel on its way there's no third of a second: gentle.js) */ if (hit && !ok && on && (!s.was || s.t > 0.2)) s.kept = true;
   s.t += dt; sure = false; if (!ok) return false; const kept = s.kept; s.kept = false; return hit || kept;
 }
 /** What the land offers: ways on and flights, the book in the Stacks, and what the crews and the larder have (crews.js). */
@@ -955,7 +958,7 @@ function hearthBurns(dt) {
 // stayed where it was, and it was the backs of their heads at the table, a head off the top of the frame up a ladder, a door post, and her
 // own face over the best line he had, 12-26.) A captain where he fell is looking at her, and it's the two of them first: captains.js has
 // stood her there. The Library's own have a picture of theirs (people.js, aim), and keep it whenever it does show a face.
-let faced = null; const fa = new THREE.Vector3(), fb = new THREE.Vector3(), fe = new THREE.Vector3(), fl = new THREE.Vector3(), fw = new THREE.Vector3(), fq = new THREE.Quaternion(), fd = new THREE.Vector3();
+let faced = null; const fa = new THREE.Vector3(), fb = new THREE.Vector3(), fe = new THREE.Vector3(), fl = new THREE.Vector3(), fw = new THREE.Vector3(), fq = new THREE.Quaternion(), fd = new THREE.Vector3(), fc = new THREE.Vector3();
 /** Where a beast's head is, to be looked at (fd: and the way its face is turned); of the Rat King's five, the nearest her. */
 function headOf(rig, to, pos, up) {
   let near = 99, head = null; to.set(pos.x, pos.y + up, pos.z);
@@ -981,6 +984,7 @@ function bodies(not) {
 }
 const crosses = (O, to, wide = 0.42) => O.some(([o, tall]) => { const x = to.x - fe.x, z = to.z - fe.z, k = Math.min(1, Math.max(0, ((o.x - fe.x) * x + (o.z - fe.z) * z) / (x * x + z * z || 1))); return k < 0.86 && fe.y + (to.y - fe.y) * k < o.y + tall + 0.12 && Math.hypot(fe.x + x * k - o.x, fe.z + z * k - o.z) < wide; });
 const opens = (to) => { const L = to.distanceTo(fe); return run(to, fe, L) >= L - 0.05; }; // (the hall's roof and a hut's wall too, that she never walks into: Tally's up his ladder over the one, and it was all there was in the picture)
+const besides = (to, wide) => { const x = to.x - fe.x, z = to.z - fe.z, l = Math.hypot(x, z) || 1; let n = 0; for (const o of [-1, 1]) if (!opens(fc.set(to.x - z / l * wide * o, to.y, to.z + x / l * wide * o))) n++; return n; }; // (a burnt stake a cheek's breadth from Old Smoke's nose, 12-26: how many sides of a face there's something before)
 const LOOKS = []; for (const near of [1, 0.8, 0.62]) for (const o of [0.35, -0.35, 0.65, -0.65, 1, -1, 0]) for (const up of [0.05, 0.28, 0.5, -0.12]) LOOKS.push([near, o, up, 0.9 * (1 - near) + 0.45 * Math.abs(Math.abs(o) - 0.35) + 0.7 * Math.abs(up - 0.05)]);
 LOOKS.sort((a, b) => a[3] - b[3]);
 /** The lens before that face: { eye, look, bad: what's still wrong with it }. */
@@ -990,7 +994,7 @@ function faceOf(s) {
   for (const [near, o, up, c] of LOOKS) {
     if (best && c >= best.v) break; const d = D * near, a = yaw + o; fe.set(fb.x + Math.sin(a) * Math.cos(up) * d, fb.y + Math.sin(up) * d, fb.z + Math.cos(a) * Math.cos(up) * d);
     const f = floorBelow(fe.x, fe.y + 0.6, fe.z, 6); if (f && fe.y < f.point.y + 0.35) fe.y = f.point.y + 0.35;
-    const bad = (room && !room.has(fe)) * 2 + !opens(fb) * 3 + crosses(O, fb) * 1, v = c + bad + 0.12 * (Math.abs(angleTo(was, a)) > 1.6) + 0.2 * (1 - Math.cos(angleTo(sun, a))) / 2; // (the side the lens is on, and the side the light's on, if there's nothing in it)
+    const bad = (room && !room.has(fe)) * 2 + !opens(fb) * 3 + crosses(O, fb) * 1, v = c + bad + besides(fb, 0.24 * s.size) * 0.5 + 0.12 * (Math.abs(angleTo(was, a)) > 1.6) + 0.2 * (1 - Math.cos(angleTo(sun, a))) / 2; // (the side the lens is on, and the side the light's on, if there's nothing in it)
     if (!best || v < best.v) best = { v, bad, eye: fe.clone(), look: fl.set(fb.x, fb.y - ty * fe.distanceTo(fb) * 0.3, fb.z).clone() };
   }
   return best;
@@ -1006,7 +1010,7 @@ function shotOf(kind, c, side) {
     const q = faceToFace(kind, v(fa), v(fb), side, { size, fov: camera.fov, aspect: camera.aspect, round, near }); fe.set(...q.eye); fl.set(...q.look);
     const f = floorBelow(fe.x, fe.y + 0.6, fe.z, 6); if (f && fe.y < f.point.y + 0.35) fe.y = f.point.y + 0.35;
     q.eye = fe.clone(); q.look = fl.clone();
-    const bad = (room && !room.has(fe)) * 2 + !opens(fb) * 2 + (kind !== 'him' && !opens(fa)) * 2 + inWay(fb) + (kind !== 'him' && inWay(fa)); if (!last || bad < last.bad) last = { ...q, bad }; if (!bad) break;
+    const bad = (room && !room.has(fe)) * 2 + !opens(fb) * 2 + besides(fb, 0.24 * size) * 0.5 + (kind !== 'him' && !opens(fa)) * 2 + inWay(fb) + (kind !== 'him' && inWay(fa)); if (!last || bad < last.bad) last = { ...q, bad }; if (!bad) break;
   }
   return last;
 }
@@ -1042,7 +1046,7 @@ function faceShot(dt) {
 // where its face is, and hers, while it has the food in its paws. Nothing waits for it, and anything she does has the lens back.
 let given = null;
 function giving(dt) {
-  if (!given && P.mode === 'walk') for (const b of crews.beasts.values()) if (b.fed && !b.fed.done && !b.fed.eased && b.mode === 'leave' && b.pos.distanceTo(P.pos) < 5) { b.fed.eased = true; given = { b, fed: b.fed, t: 0, k: 0, shot: null, over: false }; break; }
+  const eats = !given && P.mode === 'walk' && crews.giving; if (eats && !eats.fed.eased) { eats.fed.eased = true; given = { b: eats, fed: eats.fed, t: 0, k: 0, shot: null, over: false }; }
   const S = given; if (!S) return; S.t += dt; const { b } = S, rig = b.f.rig;
   if (b.fed !== S.fed || b.fed.done || b.mode !== 'leave' || S.t > 9 || P.mode !== 'walk' || X.view || (S.t > 0.35 && (Math.hypot(...input.move) > 0.3 || override || input.look[0] || input.look[1] || Object.keys(input.hit).length)) || X.sys.combat?.busy) S.over = true;
   headOf(rig, fb, b.pos, (rig?.height || 1.2) * 0.85); headOf(page.rig, fa, P.pos, 1.1);

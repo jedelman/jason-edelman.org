@@ -806,11 +806,12 @@ export default function make(X) {
   const trunk = (x, z) => { const y = lib.height(x, z) + 1; return X.solidBetween(new THREE.Vector3(x + 2.2, y, z), new THREE.Vector3(x, y, z)); };
   const cacheAt = sights.find((s) => s.id === 'detail/squirrelcache'), oaks = sights.find((s) => s.id === 'detail/hedgeoaks');
   const DROPS = [
+    { id: 'gate', place: LIBRARY, at: [2.4, 25.2], off: [0, 0] }, // by the south gate, before the first wild beast on the road: whoever won't strike it needs something to put down
     { id: 'yard', place: LIBRARY, tree: [cellX(6.5), cellZ(2.6)], off: [1.5, 1.6] }, { id: 'yardeast', place: LIBRARY, tree: [cellX(9.3), cellZ(4.6)], off: [-1.6, -1.5] },
     { id: 'hedgeoak', place: 'place/hedge', by: oaks, off: [1.9, 1.6] }, { id: 'cache', place: 'place/hedge', by: cacheAt, off: [-1.7, -1.4] },
     { id: 'titheoak', place: 'place/hill', tree: oak && [oak.foot.x, oak.foot.z + 2.6], off: [-2.7, 0.6] },
-  ].filter((d) => (d.by ? d.by.place === d.place : d.tree && trunk(...d.tree))).map((d) => {
-    const x = (d.by ? d.by.pos.x : d.tree[0]) + d.off[0], z = (d.by ? d.by.pos.z : d.tree[1]) + d.off[1], y = lib.height(x, z);
+  ].filter((d) => (d.at ? true : d.by ? d.by.place === d.place : d.tree && trunk(...d.tree))).map((d) => {
+    const x = (d.at ? d.at[0] : d.by ? d.by.pos.x : d.tree[0]) + d.off[0], z = (d.at ? d.at[1] : d.by ? d.by.pos.z : d.tree[1]) + d.off[1], y = lib.height(x, z);
     const m = new THREE.Mesh(made.get('scatter') || made.set('scatter', heap(8, 0.8, 1)).get('scatter'), dull); m.position.set(x, floorAt(x, z, y) ?? y, z); m.rotation.y = x; layer.add(m);
     return { ...d, pos: m.position, m, left: true };
   });
@@ -1034,7 +1035,7 @@ export default function make(X) {
     if (waiting.length && !held && !quiet && !ui.modal && !fight && P.mode === 'walk') moment(waiting.shift());
     // what's lying about has a little life of its own
     for (const k of lying.values()) {
-      const far = dist(k.pos) > 60; k.g.visible = !far; if (far) continue;
+      const far = dist(k.pos) > 60 || !!X.sys.captains?.holds?.(dropper(k.id)); k.g.visible = !far; if (far) continue;
       if (k.kind === 'piece') { k.g.position.y = k.y + 0.22 + Math.sin(t * 1.6) * 0.06; k.g.rotation.y = t * 0.7; }
       if (k.h) k.h.scale.setScalar(k.sh.halo[1] * (1 + 0.1 * Math.sin(t * 2.3 + k.pos.x)));
     }

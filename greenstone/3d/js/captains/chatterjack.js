@@ -13,6 +13,10 @@
 // He can't leave a shiny thing. An acorn on the boards, and he comes down for it, hops to it and has it, and that's a second
 // and a half of hers: once a round, however many she throws. She may find it out with the sling (Hollowhorn's come down for
 // less); and if she hasn't one, or hasn't thought of it, he drops one himself every time he robs her, and there he is after it.
+//
+// A page who won't strike him needn't. It's a great weight of buttons to get off the ground, and every pass that comes down on
+// nothing is a pass he has to climb out of again; and so is every acorn. He comes over lower, and lower. Her pot lid's the
+// heaviest thing he ever stole: he puts it down to have both feet for the next acorn, or he just can't carry it any more.
 import { makeBeast, DEMAND as D } from '../foes.js';
 import { boxes, speak, mutter, grounded, WORDS as TALLY } from './tally.js';
 
@@ -61,41 +65,44 @@ export default (X, api) => {
   const T = () => api.all.get('tally')?.m, probe = new THREE.Vector3(), ASIDE = new THREE.Vector3(C0.x - 5.2, C0.y + 0.05, C0.z - 5.2);
   let aside = null, laying = 0, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null, lies = null; // next: the one he'll open with, so each new thing is met alone
   let gift = null; // what he's giving her back: { t, n: acorns, k: flasks, got, g }
-  let lure = null, due = true, wary = false; // an acorn on the boards; whether he's owed one yet; and he has just come down hard by a wall
+  let lure = null, due = true, wary = false, lidAt = 0; // an acorn on the boards; whether he's owed one yet; and he has just come down hard by a wall
   const hush = () => T()?.count().hide(), after = (n) => () => passes >= n;
 
   /** How shut in it is there: of eight ways off, how many meet something inside so many paces. A wall's three of them, and a corner five. */
   const eye = new THREE.Vector3(), off = new THREE.Vector3();
   function shut(p, near = ROOM) { let n = 0; eye.set(p.x, C0.y + 0.7, p.z); for (let k = 0; k < 8; k++) if (X.clearTo(eye, off.set(p.x + Math.sin(k * 0.785) * near, eye.y, p.z + Math.cos(k * 0.785) * near)) < near - 0.02) n++; return n; }
 
+  /** How high he gets: a page who only lets him go by has him lower every time (and never so low that he isn't over her head). */
+  const weary = (foe) => foe.hers === false && foe.life < foe.maxLife * 0.9; // she hasn't struck him, and it's begun to tell on him
+  const up = (foe, h) => (foe.hers ? h : lerp(h, 2.2, clamp(1.15 - (1.3 * foe.life) / foe.maxLife)));
   /** So many passes, on the count. The ring's where he'll come down; between them he's up and over her again. */
   function swoops(foe, mv, dt, { way, fx, hurt }) {
-    const m = mv.m, tally = T(), aim = mv.tight ? 1.5 : mv.q ? 0.42 : m.aim;
+    const m = mv.m, tally = T(), aim = mv.tight ? 1.5 : mv.q ? (weary(foe) ? 0.8 + 0.4 * (1 - foe.life / foe.maxLife) : 0.42) : m.aim, dive = m.dive * (weary(foe) ? 1.2 : 1);
     if (mv.q === undefined) { mv.q = 0; if (m.red) speak(X, WORDS.mine); else { tally?.call(TALLY.n[m.n]); tally?.count().set(m.n); } }
     mv.sw = 'dive';
-    if (mv.stage === 0) { foe.altT = OUT; foe.glow = 0.4; mv.land = m.rise + m.aim + m.dive - mv.t; if (mv.t >= m.rise) { mv.stage = 1; mv.t = 0; } }
+    if (mv.stage === 0) { foe.altT = up(foe, OUT); foe.glow = 0.4; mv.land = m.rise + m.aim + dive - mv.t; if (mv.t >= m.rise) { mv.stage = 1; mv.t = 0; } }
     else if (mv.stage === 1) {
-      const pen = shut(P.pos) > 3, mid = pen || mv.tight; foe.altT = OUT; foe.glow = 0.7; mv.land = Math.max(0, aim - mv.t) + m.dive; foe.face = foe.to;
+      const pen = shut(P.pos) > 3, mid = pen || mv.tight; foe.altT = up(foe, OUT); foe.glow = 0.7; mv.land = Math.max(0, aim - mv.t) + dive; foe.face = foe.to;
       const x = (mid ? clamp(P.pos.x, C0.x - 5, C0.x + 5) : P.pos.x) - foe.pos.x, z = (mid ? clamp(P.pos.z, C0.z - 3, C0.z + 3) : P.pos.z) - foe.pos.z, d = Math.hypot(x, z) || 1, st = Math.min(d / 0.3, 10); way.x = (x / d) * st; way.z = (z / d) * st; way.quick = 6; // over her; or, if she's in a corner, or the last one was hard by a wall, over the middle of the floor, and a moment longer about it (a second and a half, till 12-26, and sat in a corner with her lid up she'd beaten him)
       if (mv.t >= aim + (pen ? 0.2 : 0)) { // down: on where she's going
         mv.stage = 2; mv.t = 0; mv.tx = clamp(P.pos.x + P.vel.x * 0.2, C0.x - 8.6, C0.x + 8.6); mv.tz = clamp(P.pos.z + P.vel.z * 0.2, C0.z - 6.2, C0.z + 6.2);
         for (let k = 0; k < 2 && shut(probe.set(mv.tx, P.pos.y, mv.tz), 1.3); k++) { const u = C0.x - mv.tx, v = C0.z - mv.tz, L = Math.hypot(u, v) || 1; mv.tx += (u / L) * 0.4; mv.tz += (v / L) * 0.4; } // a pace out from whatever's at her back, so there's a way by him
-        mv.tight = shut(probe.set(mv.tx, P.pos.y, mv.tz)) > 0; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
-        mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
+        mv.tight = shut(probe.set(mv.tx, P.pos.y, mv.tz)) > 0; mv.hit = false; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
+        mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
       }
     } else if (mv.stage === 2) {
-      const k = clamp(mv.t / m.dive); foe.pos.x = lerp(mv.sx, mv.tx, k); foe.pos.z = lerp(mv.sz, mv.tz, k); foe.ground = foe.gy = mv.ty; foe.lift = lerp(mv.sy, mv.ty, k * k) - mv.ty; foe.vel.x = foe.vel.z = 0; foe.glow = 1; mv.land = m.dive - mv.t;
+      const k = clamp(mv.t / dive); foe.pos.x = lerp(mv.sx, mv.tx, k); foe.pos.z = lerp(mv.sz, mv.tz, k); foe.ground = foe.gy = mv.ty; foe.lift = lerp(mv.sy, mv.ty, k * k) - mv.ty; foe.vel.x = foe.vel.z = 0; foe.glow = 1; mv.land = dive - mv.t;
       if (k >= 1) {
         mv.ring.end(); mv.ring = null; foe.lift = null; foe.alt = 0; foe.glow = 0; mv.t = 0; mv.q++; probe.set(mv.tx, mv.ty + 0.15, mv.tz); fx.burst(probe, 12, 0xc8a868, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.3);
         if (!m.red) { tally?.count().hit(); tally?.tick(mv.q - 1, foe.pos); }
         if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < m.radius + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) {
           const r = hurt(m.dmg, probe.set(mv.tx - Math.sin(foe.face) * 0.6, mv.ty, mv.tz - Math.cos(foe.face) * 0.6), { knock: 4, red: m.red, demand: m.demand, foe });
           if (r === 'hit') { foe.steal(); if (m.red) take(); }
-        }
+        } else { mv.near = Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz); foe.went?.(m.radius); }
         if (foe.mv !== mv) return false; // turned aside by a parry: he's already reeling
         if (mv.q < m.n) mv.stage = 1; else { mv.stage = 3; foe.altT = 0; }
       }
-    } else { mv.land = 99; foe.altT = 0; mv.sw = 'stagger'; mv.st = undefined; if (mv.t >= m.r) { passes++; wary = mv.tight; return true; } }
+    } else { mv.land = 99; foe.altT = 0; mv.sw = 'stagger'; mv.st = undefined; if (lid && !foe.hers && passes >= lidAt + 2 && mv.t > 0.5) drop(foe); if (mv.t >= m.r) { passes++; wary = mv.tight; return true; } }
     return false;
   }
   const S = (id, n, o) => ({ id, t: 'custom', run: swoops, n, rise: 0.45, aim: 0.8, dive: 0.37, r: 1.65, radius: 1.35, dmg: 30, maxD: 14, cd: 0.5, demand: D.window, w: 99, ...o });
@@ -113,9 +120,12 @@ export default (X, api) => {
 
   // ------------------------------------------------ the shiny things
   const taken = (n) => { own.stole = n; body.flag(HAS, n); };
-  function take() { if (lid || !gear().lid) return; lid = true; own.rig.has(true); X.ui.toast(WORDS.lid); }
+  function take() { if (lid || !gear().lid) return; lid = true; lidAt = passes; own.rig.has(true); X.ui.toast(WORDS.lid); }
   /** Her lid is hers (combat.js reads the world for it): he only has it while he has it. */
   function back(tell) { if (!lid) return; lid = false; own?.rig.has(false); gear().lid = X.G.holds('tool/lid'); if (X.page.gear) X.page.gear.lid = gear().lid; if (tell) X.ui.toast(WORDS.again); }
+
+  /** Too much to carry: he lets go of it, and nobeast struck him. */
+  function drop(foe) { X.sys.combat.fx.toss(foe.pos, 1, foe.to || 0, 1); X.sys.sound?.cue?.('latch', { n: 1 }, foe.pos); back(true); }
 
   // An acorn on the boards: it falls, and hops, and lies there with the light on it. One at a time.
   const NUT = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 4), new THREE.MeshLambertMaterial({ color: 0xe09a3c, flatShading: true })); NUT.scale.set(1, 1.25, 1); NUT.visible = false; X.scene.add(NUT);
@@ -138,11 +148,11 @@ export default (X, api) => {
     foe.altT = 0; foe.glow = 0; mv.land = 99; const p = NUT.position; if (!lure && !mv.has) return true;
     if (mv.q === undefined) { mv.q = 0; const a = Math.atan2(p.x - foe.pos.x, p.z - foe.pos.z), d = Math.min(foe.r + 0.2, Math.hypot(p.x - foe.pos.x, p.z - foe.pos.z)); mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = Math.max(0, foe.alt); mv.tx = p.x - Math.sin(a) * d; mv.tz = p.z - Math.cos(a) * d; foe.face = a; mv.sw = 'hop'; bus.emit('loose', { foe, kind: 'feather' }); }
     if (mv.stage === 0) { const k = clamp(mv.t / m_(mv)); foe.pos.x = lerp(mv.sx, mv.tx, k); foe.pos.z = lerp(mv.sz, mv.tz, k); foe.vel.set(0, 0, 0); foe.lift = lerp(mv.sy, 0, k * k) + Math.sin(k * Math.PI) * 0.35; if (k >= 1) { mv.stage = 1; mv.t = 0; foe.lift = null; foe.alt = 0; X.sys.combat.fx.burst(probe.set(foe.pos.x, C0.y + 0.1, foe.pos.z), 6, 0xc8a868, { speed: 2.4, size: 0.08 }); } return false; }
-    mv.st = 'r'; mv.sw = 'peck'; foe.vel.x = foe.vel.z = 0; mv.k = mv.has ? clamp((mv.t - 1.05) / 0.3) : 0.1 + 0.22 * Math.abs(Math.sin(mv.t * 8)); // at it with his beak, and it rolls
-    if (!mv.has && mv.t >= 1.05) { mv.has = true; if (lure.hers) taken((foe.stole || 0) + 1); foe.rig.loot(foe.stole); put(); X.sys.sound?.cue?.('nut', { n: 1 }, foe.pos); X.sys.combat.fx.flash(probe.set(foe.pos.x + Math.sin(foe.face), foe.pos.y + 1.1, foe.pos.z + Math.cos(foe.face)), 0xffe2a0, { size: 0.5, t: 0.16 }); }
+    mv.st = 'r'; mv.sw = 'peck'; foe.vel.x = foe.vel.z = 0; if (lid && !foe.hers) drop(foe); mv.k = mv.has ? clamp((mv.t - 1.05) / 0.3) : 0.1 + 0.22 * Math.abs(Math.sin(mv.t * 8)); // at it with his beak, and it rolls
+    if (!mv.has && mv.t >= 1.05) { mv.has = true; if (foe.dist < 6 && Math.hypot(P.vel.x, P.vel.z) < 4) foe.tire?.(COST / 2, 'fetch'); if (lure.hers) taken((foe.stole || 0) + 1); foe.rig.loot(foe.stole); put(); X.sys.sound?.cue?.('nut', { n: 1 }, foe.pos); X.sys.combat.fx.flash(probe.set(foe.pos.x + Math.sin(foe.face), foe.pos.y + 1.1, foe.pos.z + Math.cos(foe.face)), 0xffe2a0, { size: 0.5, t: 0.16 }); }
     return mv.t >= FETCH.r;
   }, when: () => false };
-  const m_ = (mv) => mv.m.down * (0.7 + 0.3 * clamp(Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz) / 6)); // a bit longer from further off
+  const COST = 34, m_ = (mv) => mv.m.down * (0.7 + 0.3 * clamp(Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz) / 6)); // a bit longer from further off
   moves.push(FETCH);
 
   function mine(foe) {
@@ -186,9 +196,19 @@ export default (X, api) => {
     if (G_.got === on) { body.flag(GAVE, 1); gift = null; X.ui.toast(WORDS.gives(G_.n, G_.k)); }
   }
 
+  /** The last of it. He goes to get up, and gives it a flap, and gives it another; and he sits down among his buttons. */
+  function sits(rig, dt, foe) {
+    const t = foe.t, up_ = foe.lift ?? foe.alt, far = lies ? flat(lies, foe.pos) : 0; if (up_ > 0.25) { rig.pose(dt, { speed: 1, run: 0, alt: up_, act: null }); return false; }
+    const go = clamp((t - 0.7) / 0.15) * clamp((1.75 - t) / 0.2), down = clamp((t - 1.9) / 0.8), s = down * down * (3 - 2 * down);
+    const a = Math.atan2(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z) - foe.face, w = Math.atan2(Math.sin(a), Math.cos(a)); foe.face += Math.max(-1.8 * dt, Math.min(1.8 * dt, w)); rig.root.rotation.y = foe.face; // to her
+    rig.pose(dt, go > 0 ? FLAP : SIT); if (go > 0) { const f = Math.max(0, Math.sin((t - 0.7) * 11.5)); rig.root.position.y += f * 0.22 * go; }
+    if (far > 0.2) rig.root.position.y += Math.abs(Math.sin(X.time * 9)) * 0.3; // (and he does it by the scale, not under the fox's nose: falls())
+    rig.j.body.position.y -= 0.16 * s; rig.j.legL.rotation.x = lerp(rig.j.legL.rotation.x, 1.35, s); rig.j.legR.rotation.x = lerp(rig.j.legR.rotation.x, 1.35, s); rig.j.head.rotation.x += 0.35 * s * (1 - clamp((t - 2.7) / 0.6)); return t > 3.2;
+  }
+
   return {
     title: 'Who Takes the Shiny Things', // v1
-    def: { life: 570, speed: 5, r: 0.8, size: SIZE, poise: 70, keep: 3, acorns: 60, sight: 14, fly: 3.1, moves, rig: () => rigOf(X), phases() { next = 'snatch'; } },
+    def: { life: 570, speed: 5, r: 0.8, size: SIZE, poise: 70, keep: 3, acorns: 60, sight: 14, fly: 3.1, moves, tires: { roll: COST, miss: COST, guard: COST / 2, parry: COST * 3 }, sits, rig: () => rigOf(X), phases() { next = 'snatch'; } },
     arena: { ...land, foe: PERCH },
     /** From the well or the door she can stand and look at the two of them, and at the well's light, and choose. Well in, or struck, he comes down. */
     get near() { return stung || moved ? 99 : -1; },
@@ -211,15 +231,17 @@ export default (X, api) => {
     },
     /** Not at the foot of the fox's desk: she'll come to him there, and it isn't Tally she's coming to. */
     falls(foe) {
+      const w = foe.tired && WELL ? flat(foe.pos, WELL) : 9; if (w < 4) { const x = lerp(C0.x, foe.pos.x, 0.2) - WELL.x, z = lerp(C0.z, foe.pos.z, 0.2) - WELL.z, k = 4 / (Math.hypot(x, z) || 1); return (lies = new THREE.Vector3(WELL.x + x * k, C0.y, WELL.z + z * k)); } // worn out by the well: a hop or two off from it, or it's the well she'd be asked about
       const x = C0.x + 6.6, z = C0.z - 5.28, d = Math.hypot(foe.pos.x - x, foe.pos.z - z) || 1; lies = null; if (d >= 6) return null;
       const a = Math.atan2(foe.pos.x - x, foe.pos.z - z), in_ = Math.atan2(C0.x - x, C0.z + 1 - z); lies = foe.pos.clone(); for (let k = 0; k <= 8; k++) { const b = a + Math.atan2(Math.sin(in_ - a), Math.cos(in_ - a)) * (k / 8); lies.set(x + Math.sin(b) * 6, C0.y, z + Math.cos(b) * 6); if (Math.abs(lies.x - C0.x) < 7.6 && Math.abs(lies.z - C0.z) < 5.4) break; }
       return lies;
     },
     step(dt, foe) {
       if (!foe.alive && lies) { const k = Math.min(1, (6 * dt) / (Math.hypot(lies.x - foe.pos.x, lies.z - foe.pos.z) || 1)); foe.vel.x = foe.vel.z = 0; foe.pos.x += (lies.x - foe.pos.x) * k; foe.pos.z += (lies.z - foe.pos.z) * k; }
-      const mv = foe.mv, m = mv?.m; if (m && m.id === next) next = null; if (mv !== was) { if (was?.m.run === swoops && was.q) { due = true; if (wary && !mv) { wary = false; foe.cd = Math.max(foe.cd, 1.3); } } was = mv; if (!mv) { const c = T()?.count(); if (c && c.k < c.n) c.hide(); } }
+      const mv = foe.mv, m = mv?.m; if (m && m.id === next) next = null; if (mv !== was) { if (was?.m.run === swoops && was.q) { due = true; if (wary && !mv) { wary = false; foe.cd = Math.max(foe.cd, 1.3); } } was = mv; if (!mv) { if (weary(foe)) foe.cd += 0.8 + 1.1 * (1 - foe.life / foe.maxLife); const c = T()?.count(); if (c && c.k < c.n) c.hide(); } }
       roll(dt); foe.rig.eye = lure && !mv ? clamp(diff(foe.face, Math.atan2(NUT.position.x - foe.pos.x, NUT.position.z - foe.pos.z)), -1.2, 1.2) : null;
       if (lure?.lies && due && foe.alive && foe.on && foe.stun <= 0 && (!mv || m.run === swoops && !m.red && !mv.q && mv.stage < 2)) { due = false; hush(); foe.drop(); foe.go('move'); was = foe.mv = { m: FETCH, t: 0, i: 0, k: 0, st: undefined, stage: 0 }; foe.pressing = true; return; } // (not when it's her pot lid he's after: that's shinier)
+      if (!foe.hers && !mv && foe.altT > 1) foe.altT = up(foe, foe.def.fly);
       if (m?.low) foe.altT = foe.lift === null ? 0 : foe.altT;
       if (foe.alt > 0.6) { foe.pos.x = clamp(foe.pos.x, C0.x - 8.6, C0.x + 8.6); foe.pos.z = clamp(foe.pos.z, C0.z - 6.2, C0.z + 6.2); } // the walls are his too
       if (foe.ground < C0.y) foe.ground = foe.gy = C0.y; // and the boards: over the edge of them he found the hill for his ground, and came back in underneath
@@ -246,4 +268,4 @@ export default (X, api) => {
     },
   };
 };
-const SIT = { speed: 0, run: 0, act: null };
+const SIT = { speed: 0, run: 0, alt: 0, act: null, climb: 0 }, FLAP = { speed: 0, run: 0, alt: 0.5, act: null, climb: 1 };

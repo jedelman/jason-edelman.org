@@ -13,6 +13,10 @@
 //                                cut anywhere on the body tells. It adds the charge (red) and the weight of its head
 //                                from the vault (pale)
 // It waits heaped in its own coils and gets taller as she gets nearer. Beaten, it draws its coils in and sits.
+//
+// And nobeast cuts it? It was due to slough before she came, and a snake does that by rubbing. Every strike that goes into the
+// floor beside her helps it along; so at the half it puts its chin down and crawls out of itself, in no hurry, and turns round
+// new, and soft, and not a mark on it. After that its head's held lower every time. When it's done it lays it down, and looks at her.
 import * as THREE from 'three';
 import { DEMAND as D } from '../foes.js';
 import { mutters } from './buzzard.js';
@@ -24,9 +28,10 @@ const TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const girth = (i) => (i < 5 ? lerp(0.46, 0.58, i / 5) : i < 14 ? lerp(0.58, THICK, (i - 5) / 9) : i < 28 ? THICK : THICK * (1 - 0.9 * ((i - 28) / (N - 28)) ** 1.2));
 const SPARK = 0xd4e8ff, HUSK = 0xf0e8cc;
+let looked = false; // it wore itself out, and she never struck it (kept with the save: captains/tired/ninefold)
 const WORDS = {
   meet: 'Most of them look at the floor.',             // new
-  spare: ['You stopped.', 'I don’t stop.'],            // new
+  get spare() { return looked ? ['You never looked at the floor.'] : ['You stopped.', 'I don’t stop.']; }, // new, both: the first where she never struck it
   spared: 'Go on. Ask something else.',                // new
   idle: 'Well? You’re the one standing.',              // new
   turned: 'They don’t look at the floor here. I was passed the cheese.', // new
@@ -104,7 +109,7 @@ function makeRig(X) {
   mat.customProgramCacheKey = () => `${key}|ninefold`;
   const skel = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), mesh = new THREE.SkinnedMesh(shape.g[0], mat); mesh.bind(skel, new THREE.Matrix4()); mesh.frustumCulled = false; root.add(mesh);
   const eyes = new THREE.Mesh(shape.eyes, new THREE.MeshBasicMaterial({ color: OLD.eye })); j.head.add(eyes);
-  const rig = { kind: 'ninefold', species: 'adder', root, mesh, j, size: 1, height: 1.9, wide: 0.9, rise: 0, bright: false, heaped: true, at: new Float32Array((N + 1) * 3), gaze: 1 };
+  const rig = { kind: 'ninefold', species: 'adder', root, mesh, j, size: 1, height: 1.9, wide: 0.9, rise: 0, bright: false, heaped: true, low: 0, room: 9, at: new Float32Array((N + 1) * 3), gaze: 1 };
   rig.glow = (hex, k) => { mat.emissive.setHex(hex).multiplyScalar(k); }; rig.show = rig.shown = () => {};
   /** Which skin it's in: the old one, or what was under it. */
   rig.skin = (fresh) => { rig.bright = fresh; mesh.geometry = shape.g[fresh ? 1 : 0]; eyes.material.color.set(fresh ? NEW.eye : OLD.eye); };
@@ -131,7 +136,9 @@ function makeRig(X) {
     // how the forebody is held: how high the head is, how far out in front, how far to one side; and how fast it gets there
     let L = 1.95 + Math.sin(time * 1.3) * 0.12, F = -0.1, Z = Math.sin(time * 0.8) * 0.3, J = 0.03, q = 6;
     if (rig.heaped) { L = sit ? 0.02 : lerp(0.05, 2.0, rig.rise); Z = Math.sin(time * 0.6) * 0.25 * rig.rise; F = sit ? 0.9 : 0.5; q = 2.4; }
+    else if (!a && rig.low > 0.01) { L = lerp(L, 0.02, rig.low); F = lerp(F, clamp(rig.room - 3.2, -1.5, 0.5), rig.low); Z = lerp(Z, rig.room < 3.2 ? 0.8 : 0, rig.low); q = lerp(q, 1.5, rig.low); }
     if (a === 'threat') { L = 2.3; J = 0.5; q = 5; }
+    else if (a === 'N') { L = 0; F = 0.4; Z = k < 0.3 ? Math.sin(time * 7) * 0.55 : Math.sin(time * 2.2) * 0.3; q = k < 0.3 ? 9 : 5; } // chin down: rubbing, and then out
     else if (a === 'T') { if (st === 'w') { L = k < 0.5 ? lerp(1.95, 2.35, out(k * 2)) : lerp(2.35, 1.4, k * 2 - 1); F = -1.9 * out(k); J = k > 0.45 ? 0.75 : 0.1; q = 11; } /* up, and back, and its mouth open */ else if (st === 'a') { L = 0.12; F = 1.1; J = 0.9; q = 48; } else { L = k < 0.7 ? 0 : 0.7; F = lerp(0.9, 0, k); J = k < 0.5 ? 0.35 : 0; q = k < 0.3 ? 30 : 6; } Z = 0; }
     else if (a === 'R' || a === 'L') { const m = a === 'R' ? 1 : -1; if (st === 'w') { L = lerp(1.2, 0.35, k); F = -0.7; Z = 2.5 * m * out(k); J = 0.2; q = 9; } else if (st === 'a') { L = 0.12; Z = lerp(2.5, -2.7, k) * m; F = 1.4 * Math.sin(clamp(k * 1.1) * Math.PI) + 0.1; J = 0.3; q = 70; } else { L = k < 0.65 ? 0 : 0.7; Z = -2.2 * m * (1 - k); F = 0; q = 9; } }
     else if (a === 'C') { L = st === 'r' ? 1.4 : 2.5; F = st === 'w' ? -0.6 * k : st === 'a' ? 0.7 : 0; J = st === 'w' ? 0.5 * k : st === 'a' ? 1 : 0.2; q = st === 'a' ? 30 : 8; }
@@ -151,7 +158,7 @@ function makeRig(X) {
     if (rig.heaped && mix >= 1 && live.p[0] !== heap.p[0]) live.copy(heap);
 
     // the head, over the floor or over its own heap
-    const sf = Math.sin(f), cf = Math.cos(f), d0 = lerp(1.7, 3.0, clamp(lift / 3)), hx = lerp(p.x, heapAt.x, M), hz = lerp(p.z, heapAt.z, M), pile = Math.max(0, high[0] - 0.45) * Math.max(M, clamp(lift));
+    const sf = Math.sin(f), cf = Math.cos(f), d0 = lerp(1.7, 3.0, clamp(lift / 3)), hx = lerp(p.x, heapAt.x, M), hz = lerp(p.z, heapAt.z, M), pile = Math.max(0, high[0] - 0.45) * Math.max(M, clamp(lift), rig.low);
     H.set(hx + sf * reach + cf * side, gy + 0.42 + lift + pile + (s.alt || 0), hz + cf * reach - sf * side); if (rig.vault) H.y = Math.min(H.y, rig.vault(H.x, H.z) - 0.7);
     // the body behind it, laid along the line by its true length
     live.walk(p.x, p.z, d0, A, 0, N); if (M > 0) { heap.walk(heapAt.x, heapAt.z, Math.min(0.6, d0), B, 0, N); for (let i = 0; i < N * 3; i++) A[i] = lerp(A[i], B[i], M); }
@@ -234,14 +241,14 @@ export default (X) => {
     f.vel.set(0, 0, 0); mv.sw = 'W'; rig.reach.value = 1.4;
     if (t < m.w) {
       mv.st = 'w'; mv.k = t / m.w; f.glow = 0.55 + 0.45 * mv.k; const shut = clamp((t - (m.w - 0.38)) / 0.38);
-      if (t < m.w * 0.56) { const dx = P.pos.x - mv.c.x, dz = P.pos.z - mv.c.z, d = Math.hypot(dx, dz), k = Math.min(d, 4.6 * dt) / (d || 1); mv.c.x += dx * k; mv.c.z += dz * k; inHall(mv.c, 4.4); mv.ring.at(mv.c.x, f.ground, mv.c.z); }
+      if (t < m.w * 0.56) { const dx = P.pos.x - mv.c.x, dz = P.pos.z - mv.c.z, d = Math.hypot(dx, dz), k = Math.min(d, 4.6 * dt) / (d || 1); mv.c.x += dx * k; mv.c.z += dz * k; inHall(mv.c, 4.4); mv.ring.at(mv.c.x, f.ground, mv.c.z); } else if (Math.hypot(P.pos.x - mv.c.x, P.pos.z - mv.c.z) < R0 - 0.5) mv.in = true;
       mv.w += ((t > 0.3 ? (m.turns * TAU) / (m.w - 0.45) : 0.6) - mv.w) * (1 - Math.exp(-7 * dt)); mv.a += mv.s * mv.w * dt * (1 - shut * 0.6);
       if (shut) { const r = lerp(R0, R1, shut * shut), k = r / mv.r; rig.draw(mv.c.x, mv.c.z, 5.4, k); mv.r = r; } else mv.r += (R0 - mv.r) * (1 - Math.exp(-5 * dt));
       f.pos.x = mv.c.x + Math.sin(mv.a) * mv.r; f.pos.z = mv.c.z + Math.cos(mv.a) * mv.r; f.face = mv.a + (mv.s * Math.PI) / 2; f.act.up = 0;
       if (t > 0.35 && !mv.went) { mv.went = true; bus.emit('swoop', { foe: f }); }
       return false;
     }
-    if (!mv.hit) { mv.hit = true; mv.st = 'r'; mv.ring.end(); mv.ring = null; f.glow = 0; X.shake = Math.max(X.shake, 0.5); fx.burst(tmp.copy(mv.c).setY(f.ground + 0.3), 20, 0xb8a888, { speed: 5, size: 0.12, life: 0.6 }); bus.emit('slam', { foe: f }); if (Math.hypot(P.pos.x - mv.c.x, P.pos.z - mv.c.z) < 2.2 && Math.abs(P.pos.y - f.ground) < 1.5) hurt(m.dmg, mv.c, { red: true, knock: 5, demand: D.roll, foe: f }); }
+    if (!mv.hit) { mv.hit = true; mv.st = 'r'; mv.ring.end(); mv.ring = null; f.glow = 0; X.shake = Math.max(X.shake, 0.5); fx.burst(tmp.copy(mv.c).setY(f.ground + 0.3), 20, 0xb8a888, { speed: 5, size: 0.12, life: 0.6 }); bus.emit('slam', { foe: f }); if (Math.hypot(P.pos.x - mv.c.x, P.pos.z - mv.c.z) < 2.2 && Math.abs(P.pos.y - f.ground) < 1.5) hurt(m.dmg, mv.c, { red: true, knock: 5, demand: D.roll, foe: f }); else if (mv.in) f.wears?.('miss'); }
     mv.k = clamp((t - m.w) / m.r); f.act.up = 0.1; // wound round nothing, its head hanging
     return t > m.w + m.r;
   }
@@ -254,7 +261,7 @@ export default (X) => {
       if (t > m.w - 0.2) { const k = (t - m.w + 0.2) / 0.2, e = k * k; f.pos.x = lerp(mv.x, mv.to.x, e); f.pos.z = lerp(mv.z, mv.to.z, e); f.vel.set(0, 0, 0); if (k > 0.45) mv.st = 'a'; }
       return false;
     }
-    if (!mv.hit) { mv.hit = true; mv.ring?.end(); mv.ring = null; f.glow = 0; const from = tmp.set(f.pos.x - Math.sin(f.face) * 1.2, f.ground, f.pos.z - Math.cos(f.face) * 1.2); if (Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z) < m.radius + 0.28) hurt(m.dmg, from, { knock: 6, demand: D.reach, foe: f }); if (f.mv !== mv) return false; X.shake = Math.max(X.shake, 0.6); fx.burst(near.set(f.pos.x, f.ground + 0.15, f.pos.z), 24, 0xb8a888, { speed: 6, size: 0.13, life: 0.7 }); fx.halo(near, 0xb8a888, m.radius, 0.3, true); bus.emit('slam', { foe: f }); }
+    if (!mv.hit) { mv.hit = true; mv.ring?.end(); mv.ring = null; f.glow = 0; const from = tmp.set(f.pos.x - Math.sin(f.face) * 1.2, f.ground, f.pos.z - Math.cos(f.face) * 1.2); if (Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z) < m.radius + 0.28) hurt(m.dmg, from, { knock: 6, demand: D.reach, foe: f }); else { mv.near = Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z); f.went?.(m.radius); } if (f.mv !== mv) return false; X.shake = Math.max(X.shake, 0.6); fx.burst(near.set(f.pos.x, f.ground + 0.15, f.pos.z), 24, 0xb8a888, { speed: 6, size: 0.13, life: 0.7 }); fx.halo(near, 0xb8a888, m.radius, 0.3, true); bus.emit('slam', { foe: f }); }
     mv.st = 'r'; mv.k = clamp((t - m.w) / m.r); return t > m.w + m.r;
   }
   /** Below half: out of its old skin, and up to show her. It leaves the skin lying. */
@@ -265,13 +272,32 @@ export default (X) => {
     if (t > 1.25 && !mv.hiss) { mv.hiss = true; fx.halo(tmp.set(f.pos.x, f.ground + 2.6, f.pos.z), HUSK, 5, 0.5); X.shake = Math.max(X.shake, 0.35); const a = Math.atan2(P.pos.x - f.pos.x, P.pos.z - f.pos.z); if (f.dist < 7) { P.vel.x += Math.sin(a) * 7; P.vel.z += Math.cos(a) * 7; } }
     return t > 2.6;
   }
+  /** The same, and nobeast helped. Chin down, rubbing; then forward, out of it, a coil at a time, and it lies there behind her the shape she was. */
+  function creep(f, mv, dt, { fx }) {
+    const t = mv.t, OUT = 1.1, UP_ = 3.5; mv.st = 'r'; f.vel.set(0, 0, 0); f.glow = 0; f.flash = 0; mv.sw = t < UP_ ? 'N' : 'M'; mv.k = t < UP_ ? t / UP_ : 0.3 + clamp((t - UP_) / 1.1) * 0.7;
+    if (mv.to === undefined) { let bd = -1; for (let i = -4; i <= 4; i++) { const a = f.face + i * 0.4, q = inHall(tmp.set(f.pos.x + Math.sin(a) * 7, 0, f.pos.z + Math.cos(a) * 7), 1.6), d = Math.hypot(q.x - f.pos.x, q.z - f.pos.z) + 0.5 * Math.min(6, Math.hypot(q.x - P.pos.x, q.z - P.pos.z)) - Math.abs(i) * 0.4; if (d > bd) { bd = d; mv.to = a; } } }
+    if (t < OUT) return false;
+    if (!mv.done) { mv.done = true; shed(f); f.def.turns = 0.3; const L = f.rig.at; for (let i = 2; i < N; i += 5) fx.burst(tmp.set(L[i * 3 + 3], L[i * 3 + 4] + 0.3, L[i * 3 + 5]), 1, HUSK, { speed: 0.7, size: 0.1, life: 1.4, g: 1 }); X.sys.sound?.cue?.('leaves', { n: 6 }, f.pos); }
+    const v = 3 * clamp((t - OUT) / 0.5) * clamp((UP_ + 0.3 - t) / 0.6); f.face += clamp(Math.atan2(Math.sin(mv.to - f.face), Math.cos(mv.to - f.face)), -dt * 1.4, dt * 1.4) + Math.sin(t * 5) * 0.5 * dt; f.pos.x += Math.sin(f.face) * v * dt; f.pos.z += Math.cos(f.face) * v * dt; inHall(f.pos, 1.2);
+    if (t > UP_) f.face += clamp(Math.atan2(Math.sin(f.to - f.face), Math.cos(f.to - f.face)), -dt * 2, dt * 2);
+    return t > UP_ + 1.5;
+  }
+  /** Where to heap itself, not to be between her and the lens: round what it held, well off the line, beyond her sooner than on this side, and not at the lens's back. */
+  function aside(p, q) {
+    const o = A.center, c = X.C.pos, dx = P.pos.x - c.x, dz = P.pos.z - c.z, l = Math.hypot(dx, dz) || 1; let best = -99;
+    for (let i = 0; i < 16; i++) {
+      const v = inHall(tmp.set(p.x + Math.sin(i * Math.PI / 8) * 4.6, 0, p.z + Math.cos(i * Math.PI / 8) * 4.6), 3.1); if (v.x > o.x + 6.5 || v.x < o.x - 7 && v.z > o.z - 1 || Math.hypot(v.x - p.x, v.z - p.z) < 3.8) continue;
+      const on = ((v.x - c.x) * dx + (v.z - c.z) * dz) / l, u = clamp(on / l), k = 2 * Math.min(4.2, Math.hypot(v.x - c.x - dx * u, v.z - c.z - dz * u)) + (on - l) * 0.3 - (on < 3 ? 4 : 0); if (k > best) { best = k; q.set(v.x, 0, v.z); }
+    }
+  }
+  let had = null;
   function shed(f) {
     if (!husk) { const b = f.rig.mesh.skeleton.bones.map(() => new THREE.Bone()), g = new THREE.Group(); b.forEach((q) => { q.matrixAutoUpdate = false; g.add(q); }); husk = { g, b, m: new THREE.SkinnedMesh(shape.g[0], new THREE.MeshLambertMaterial({ color: HUSK, emissive: 0x4a4c34, map: shape.map, flatShading: true })) }; n64ify(husk.m.material); husk.m.bind(new THREE.Skeleton(b, b.map(() => new THREE.Matrix4())), new THREE.Matrix4()); husk.m.frustumCulled = false; g.add(husk.m); X.scene.add(g); }
     f.rig.root.updateWorldMatrix(true, true); const flat = new THREE.Matrix4().makeScale(1, 0.34, 1).setPosition(0, (1 - 0.34) * f.ground + 0.02, 0);
     f.rig.mesh.skeleton.bones.forEach((q, i) => { husk.b[i].matrix.multiplyMatrices(flat, q.matrixWorld); }); husk.g.visible = true; husk.g.scale.y = 1; husk.g.position.y = 0; husk.g.updateMatrixWorld(true); f.rig.skin(true);
   }
-  const WIND = { t: 'custom', run: winding, red: true, w: 2.5, r: 1.6, turns: 1.45, dmg: 50, maxD: 8, cd: 11, demand: D.roll, when: (f) => wound || f.phase === 2 },
-    SHED = { t: 'custom', run: slough, w: 2.6, r: 0 };
+  const LAID = { speed: 0, run: 0, act: null }, WIND = { t: 'custom', run: winding, red: true, w: 2.5, r: 1.6, turns: 1.45, dmg: 50, maxD: 8, cd: 11, demand: D.roll, when: (f) => wound || f.phase === 2 },
+    SHED = { t: 'custom', run: slough, w: 2.6, r: 0 }, CREEP = { t: 'custom', run: creep, w: 9, r: 0, even: true };
 
   return {
     title: 'Oldest in the Barrows', // v1
@@ -280,7 +306,10 @@ export default (X) => {
     def: {
       life: 680, speed: 3.4, r: 0.8, seg: 0.6, size: 2.6, poise: 104, keep: 3.4, acorns: 100, sight: 16, turns: 1, demand: D.sidestep,
       rig: () => { const r = makeRig(X); r.vault = vault; r.wormlit(true); return r; },
-      phases(f) { f.drop(); f.stun = 0; f.poise = f.maxPoise; f.begin(SHED); },
+      phases(f) { f.drop(); f.stun = 0; f.poise = f.maxPoise; f.begin(f.hers === false ? CREEP : SHED); },
+      tires: { roll: 30, miss: 30, guard: 15, parry: 90 },
+      /** Its head goes down on the floor, clear of her, and it goes on looking at her. That's all. */
+      sits(rig, dt, f) { const dx = P.pos.x - f.pos.x, dz = P.pos.z - f.pos.z, a = Math.atan2(dx, dz) - f.face; rig.room = Math.hypot(dx, dz); f.face += clamp(Math.atan2(Math.sin(a), Math.cos(a)), -dt, dt); rig.root.rotation.y = f.face; rig.low += (1 - rig.low) * Math.min(1, dt * 2); rig.pose(dt, LAID); return f.t > 3.4; },
       moves: [
         { t: 'lunge', w: 0.92, a: 0.22, r: 1.05, dash: 4.6, reach: 1.75, arc: 1.15, dmg: 38, minD: 0, maxD: 6.4, cd: 0.9, sw: 'T', demand: D.sidestep },
         { t: 'combo', maxD: 5.6, cd: 3.4, hits: [
@@ -288,7 +317,7 @@ export default (X) => {
         { t: 'melee', w: 0.8, a: 0.24, r: 0.95, reach: 3.7, arc: 3.2, dmg: 32, step: 0, maxD: 3.4, cd: 3.4, sw: 'R', knock: 6, demand: D.guard },
         { t: 'volley', w: 0.75, r: 0.8, n: 3, spread: 0.5, speed: 10.5, dmg: 20, proj: 'spit', minD: 3.4, maxD: 14, cd: 5, sw: 'C', demand: D.shots },
         WIND,
-        { t: 'custom', run: falling, w: 1.25, r: 1.2, radius: 1.9, dmg: 42, maxD: 7, cd: 6, phase: 2, demand: D.reach },
+        { t: 'custom', run: falling, w: 1.25, r: 1.2, radius: 1.9, reach: 4, dmg: 42, maxD: 7, cd: 6, phase: 2, demand: D.reach },
         { t: 'charge', w: 0.85, a: 0.95, r: 1.0, speed: 13, dmg: 42, minD: 4, maxD: 14, cd: 9, phase: 2, red: true, demand: D.roll },
       ],
     },
@@ -301,22 +330,26 @@ export default (X) => {
       const up = clamp((17.5 - d) / 6.5); r.rise += (up - r.rise) * Math.min(1, dt * 1.6); if (f.phase === 1 && r.bright) r.skin(false); wall(r, dt); hold();
     },
     begin(f) {
-      wound = false; unlocked = false; f.def.turns = 1; f.rig.loose(); f.rig.skin(false); if (husk) husk.g.visible = false; left = null;
+      had = null; wound = false; unlocked = false; f.def.turns = 1; f.rig.loose(); f.rig.skin(false); f.rig.low = 0; if (husk) husk.g.visible = false; left = null;
     },
     step(dt, f) {
-      const m = f.mv?.m; if (unlocked && m !== WIND) { unlocked = false; if (f.alive && !X.lock) X.lock = f; }
-      if (m !== WIND && m !== SHED && !(m?.t === 'charge')) f.rig.reach.value = 0.16; else if (m?.t === 'charge') f.rig.reach.value = 1.4;
+      const m = f.mv?.m; if (had && !m && f.hers === false && f.life < f.maxLife * 0.9) f.cd += 0.7 + 0.5 * (1 - f.life / f.maxLife); had = m; if (unlocked && m !== WIND) { unlocked = false; if (f.alive && !X.lock) X.lock = f; }
+      if (m !== WIND && m !== SHED && m !== CREEP && !(m?.t === 'charge')) f.rig.reach.value = 0.16; else if (m?.t === 'charge') f.rig.reach.value = 1.4;
       if (!f.alive) { if (f.t > 0.2) left = f.rig.lying(); return; }
-      cut(f); wall(f.rig, dt); hold();
+      inHall(f.pos, 0.5); cut(f); wall(f.rig, dt); hold(); // (it could go down the stair after her, and under the floor, and there was nobeast left to fight)
       if (!wound && f.life < f.maxLife * 0.8 && f.phase === 1 && !f.mv && f.stun <= 0 && f.dist < 9 && f.state !== 'notice') { wound = true; f.begin(WIND); } // the first time it comes alone
     },
+    /** As it tires. (captains.js) */
+    wearing(rig, dt, f, s) { if (f.alive) { rig.low = 0.7 * s.k; rig.room = f.dist; } },
     end(f, won) { if (won) left = f.rig.lying(); else { left = null; if (husk) husk.g.visible = false; } },
     /** Beaten: its coils drawn in on the far side of where its head came down, as she's looking, so what it held is in the open and
      *  it isn't heaped between her and the lens; and clear of the stair and of the door. */
     seat(r, dt, c) {
+      looked = !!X.body.flag('captains/tired/ninefold');
       if (!r.sat || r.satAt !== c.restAt) {
         r.sat = true; r.satAt = c.restAt; r.skin(true); r.wormlit(c.restAt === c.place); r.vault = c.restAt === c.place ? vault : null; const p = c.restPos, q = V(p.x, 0, p.z), o = A.center;
         if (c.restAt === c.place) { let s = p.x < X.C.pos.x ? -4.6 : 4.6; if (p.x + s > o.x + 6.5 || p.x + s < o.x - HX + 3.1) s = -s; q.x += s; inHall(q, 3.1); if (q.x < o.x - 7) q.z = Math.min(q.z, o.z - 1); }
+        if (looked && c.restAt === c.place) aside(p, q); // (nobeast has knocked it down: it's lying where she's standing, and the lens is anywhere)
         r.turn = c.restAt === c.place ? Math.atan2(p.x - q.x, p.z - q.z) : r.root.rotation.y; r.settle(q.x, q.z, r.turn, !!left); left = null;
       }
       if (husk?.g.visible && husk.g.scale.y > 0.36) { const k = husk.g.scale.y = Math.max(0.36, husk.g.scale.y - dt * 0.3); husk.g.position.y = A.floor * (1 - k); } // the old skin, with nothing in it, goes flat, and what it was lying over shows

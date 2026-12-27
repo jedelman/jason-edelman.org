@@ -73,7 +73,8 @@ export function makeCount(X) {
 /**
  * Blows laid along the floor: each a strip that fills as it comes, as the rings do, chalk or red, and a
  * stick that falls on it.
- * lay({ x, y, z, a, len, wide, wait, dmg, red, stick, land, foe }): from its middle, lying along a.
+ * lay({ x, y, z, a, len, wide, wait, dmg, red, stick, land, foe, set, last }): from its middle, lying along a. set { x, z }: what it's one
+ * of, and round where; last: and there are no more to come.
  */
 export function makeStrips(X, MAX = 6) {
   const { THREE, scene, P } = X, pos = new Float32Array(MAX * 8 * 3), col = new Float32Array(MAX * 8 * 4), ix = [], c = new THREE.Color();
@@ -101,7 +102,7 @@ export function makeStrips(X, MAX = 6) {
         if (was < s.wait && s.t >= s.wait) {
           if (s.stick) { X.shake = Math.max(X.shake, s.red ? 0.4 : 0.22); for (const u of [-0.35, 0, 0.35]) fx.burst(from.set(s.x + Math.sin(s.a) * s.len * u, s.y + 0.15, s.z + Math.cos(s.a) * s.len * u), 5, 0xd8c090, { speed: 3, size: 0.09, life: 0.4 }); X.bus.emit('slam', { foe: s.foe }); }
           s.land?.(s);
-          if (s.dmg && this.on(s)) hurt(s.dmg, s.foe?.pos || from.set(s.x, s.y, s.z), { red: s.red, knock: 3.5, demand: s.demand || (s.red ? D.roll : D.windup), foe: s.foe, shot: NONE }); // a stick turned aside doesn't stagger him
+          const r = s.dmg && this.on(s) ? hurt(s.dmg, s.foe?.pos || from.set(s.x, s.y, s.z), { red: s.red, knock: 3.5, demand: s.demand || (s.red ? D.roll : D.windup), foe: s.foe, shot: NONE, blow: s.set }) : null; if (s.set) { if (r === 'hit' || r === 'broken') s.set.hit = true; if (s.last && !s.set.hit && Math.hypot(P.pos.x - s.set.x, P.pos.z - s.set.z) < 3.4) s.foe?.wears?.('miss', s.set); } // a stick turned aside doesn't stagger him; and the five of them are one blow, and cost him as one
         }
         if (s.t > s.wait + (s.stick ? 0.7 : 0.12)) all.splice(i, 1);
       }
@@ -202,9 +203,9 @@ export default (X, api) => {
   function five(foe, mv, dt, { track, glow }) {
     const hard = foe.phase === 2, beat = 0.44, lead = 0.9, m = mv.m;
     if (!mv.laid) {
-      mv.laid = true; const a = foe.to, sx = Math.cos(a), sz = -Math.sin(a), len = 5.4, x = P.pos.x, y = P.pos.y, z = P.pos.z, side = hard && Math.random() < 0.5 ? -1 : 1;
-      for (let k = 0; k < 4; k++) { const v = (k - 1.5) * 1.34 * side, late = hard ? [0, 0, 0.28, 0.12][k] : 0; strips.lay({ x: x + sx * v, y, z: z + sz * v, a, len, wide: 0.9, wait: lead + k * beat + late, dmg: 27, stick: true, foe, land: () => { count.hit(); tick(X, k, P.pos); } }); }
-      strips.lay({ x, y, z, a: a + 0.86 * side, len: 7.2, wide: 1.15, wait: lead + 3 * beat + (hard ? 1.1 : 0.85), dmg: 34, red: true, stick: true, foe, land: () => { count.hit(); tick(X, 4, P.pos); } });
+      mv.laid = true; const a = foe.to, sx = Math.cos(a), sz = -Math.sin(a), len = 5.4, x = P.pos.x, y = P.pos.y, z = P.pos.z, side = hard && Math.random() < 0.5 ? -1 : 1, set = { x, z };
+      for (let k = 0; k < 4; k++) { const v = (k - 1.5) * 1.34 * side, late = hard ? [0, 0, 0.28, 0.12][k] : 0; strips.lay({ x: x + sx * v, y, z: z + sz * v, a, len, wide: 0.9, wait: lead + k * beat + late, dmg: 27, stick: true, foe, set, land: () => { count.hit(); tick(X, k, P.pos); } }); }
+      strips.lay({ x, y, z, a: a + 0.86 * side, len: 7.2, wide: 1.15, wait: lead + 3 * beat + (hard ? 1.1 : 0.85), dmg: 34, red: true, stick: true, foe, set, last: true, land: () => { count.hit(); tick(X, 4, P.pos); } });
     }
     const hold = hard ? lead + 0.35 : lead + 3 * beat + 0.85; mv.st = mv.t < hold ? 'w' : 'r'; mv.k = clamp(mv.t < hold ? mv.t / lead : (mv.t - hold) / m.r); track(3); if (mv.t < lead) glow(1); else if (hard || mv.t < hold - 0.7 || mv.t > hold) foe.glow = 0; else { foe.glowC = RED; foe.glow = 1; } // four that a lid will stop, and he's red for the bar, as it is
     return mv.t > hold + m.r;
@@ -213,6 +214,7 @@ export default (X, api) => {
   const RECOUNT = { t: 'custom', w: 99, sw: 'read', cd: 0, run(foe, mv, dt, { track }) { mv.st = undefined; mv.sw = 'read'; track(2); foe.rig.raise = 1; return mv.t > 1.9; }, landing: () => 99 };
 
   const def = {
+    tires: { roll: 22, miss: 22, guard: 7, parry: 54 },
     life: 670, speed: 3.5, r: 0.7, size: SIZE, poise: 125, keep: 2.6, acorns: 300, sight: 14, moves, rig: () => tallyRig(X),
     phases() { recount = true; },
   };
@@ -229,7 +231,7 @@ export default (X, api) => {
   }
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
-  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') sumT = -2.5; if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
+  bus.on('down', ({ foe, tired }) => { if (foe.node === 'captain/chatterjack') sumT = -2.5; if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); if (!tired) foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
 
   return {
     title: 'Who Counts', // v1
@@ -280,7 +282,7 @@ export default (X, api) => {
       rig.raise = foe.dist > 7 && foe.state === 'idle' ? 1 : 0; // on his feet, going over the stick, till she's near
     },
     begin(foe) {
-      mine(foe); stage = 'fight'; pages(1); calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
+      mine(foe); stage = 'fight'; pages(1); calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.hers = foe.tired = false; foe.worn = 0; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
       const stands = foe.constructor.prototype.stands; foe.stands = (x, z) => stands.call(foe, x, z) && (z < 0 || foe.pos.z + z * (foe.r + 0.55) < DOOR); // he won't go out of his own door: a long cut used to carry him through it and down the hill, and there he stood
     },
     step(dt, foe) {
@@ -305,6 +307,7 @@ export default (X, api) => {
       return lies;
     },
     end(foe, won) { calm(foe); if (won) stage = 'down'; else { stage = 'back'; t = 0; off.copy(foe.pos); foe.home.copy(CHAIR); foe.homeFace = 0; } }, // and next time it's as it was: at his desk, and hers to begin
+    sinks(rig, dt) { rig.arm(false); rig.stick(true); rig.sit = 1; rig.raise = rig.notch = 0; rig.pose(dt, SIT); },
     /** Where he went down, on the boards. Till she spares him he goes on counting: the stick up, a finger along it notch by
      *  notch, and somewhere past the middle it stops. Spared, he leaves it lie. At the Library he has his hands free. */
     seat(rig, dt, c) {
