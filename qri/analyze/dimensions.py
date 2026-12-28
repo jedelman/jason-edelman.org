@@ -30,7 +30,9 @@ class OpticalParams:
     """Optical wavelength and resonator geometry."""
     
     wavelength_nm: float = 850  # nm
-    cavity_length_mm: float = 20  # mm
+    cavity_length_mm: float = 5.0  # mm physical (1mm air + 4mm DX, n=3.5 -> 30mm RT OPL)
+    slab_thickness_mm: float = 4.0
+    slab_index: float = 3.5
     mirror_reflectivity: float = 0.9990
     finesse: float = 3140
     
@@ -43,19 +45,25 @@ class OpticalParams:
         return self.cavity_length_mm * 1e-3
     
     @property
+    def roundtrip_opl_m(self) -> float:
+        """Round-trip optical path length accounting for intracavity slab index."""
+        air_m = max(0.0, self.cavity_length_mm - self.slab_thickness_mm) * 1e-3
+        return 2.0 * (air_m + self.slab_index * self.slab_thickness_mm * 1e-3)
+
+    @property
     def roundtrip_time_ps(self) -> float:
         """Round-trip time in picoseconds."""
-        return (2 * self.cavity_length_m / C) * 1e12
+        return (self.roundtrip_opl_m / C) * 1e12
     
     @property
     def roundtrip_time_s(self) -> float:
         """Round-trip time in seconds."""
-        return 2 * self.cavity_length_m / C
+        return self.roundtrip_opl_m / C
     
     @property
     def free_spectral_range_ghz(self) -> float:
         """FSR in GHz."""
-        return C / (2 * self.cavity_length_m) / 1e9
+        return C / self.roundtrip_opl_m / 1e9
     
     @property
     def linewidth_mhz(self) -> float:
@@ -117,8 +125,8 @@ class SpatialParams:
     """Transverse mode structure and VCSEL array."""
     
     wavelength_nm: float = 850
-    cavity_length_mm: float = 20
-    cavity_radius_mm: float = 20  # Confocal: R_c = L
+    cavity_length_mm: float = 5.0
+    cavity_radius_mm: float = 50.0  # Plano-concave R_c=50mm with L_eff=2.143mm
     aperture_mm: float = 2.5
     vcsel_pitch_um: float = 50
     modes_addressed: int = 512
@@ -146,14 +154,10 @@ class SpatialParams:
     
     @property
     def fundamental_waist_um(self) -> float:
-        """w_0 = 5.2 µm (from ARCH-3 locked specification).
-        
-        This is consistent with confocal cavity geometry and supports
-        the measured ~7400 modes in 2.5mm aperture.
-        Note: computed value from √(λ z_R/π) ≈ 52µm has 10× difference;
-        the 5.2µm value is empirically locked.
-        """
-        return 5.2
+        """Fundamental waist w_0 via plano-concave ABCD stability (m -> um)."""
+        l_eff_m = (1.0 + 4.0 / 3.5) * 1e-3
+        w0_m = math.sqrt((self.wavelength_m / math.pi) * math.sqrt(l_eff_m * (self.cavity_radius_m - l_eff_m)))
+        return w0_m * 1e6
     
     @property
     def fresnel_number(self) -> float:
@@ -243,8 +247,8 @@ class SpatialParams:
 class TemporalParams:
     """Temporal scales and token throughput."""
     
-    cavity_length_mm: float = 20
-    roundtrip_time_ps: float = 133.3
+    cavity_length_mm: float = 5.0
+    roundtrip_time_ps: float = 100.0
     num_roundtrips_operational: int = 100
     vcsel_coherence_length_m: float = 30
     
@@ -432,7 +436,7 @@ def consistency_check(opt: OpticalParams, spat: SpatialParams,
     }
     
     # Roundtrip time derived vs. observed
-    calculated_roundtrip_ps = (2 * opt.cavity_length_m / C) * 1e12
+    calculated_roundtrip_ps = (opt.roundtrip_opl_m / C) * 1e12
     checks["roundtrip_time"] = {
         "specified_ps": opt.roundtrip_time_ps,
         "calculated_ps": round(calculated_roundtrip_ps, 1),

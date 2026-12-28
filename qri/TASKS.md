@@ -57,8 +57,12 @@ These decisions are LOCKED in architecture.md. These tasks are formal derivation
 - [ ] EXP-4 (HIGH): Thermal lensing dn/dT — cavity stability under 2-3W CW intra-cavity load. Acceptable drift: <5 mrad/hour. Blocks SNR margin confidence.
 - [ ] EXP-5 (MED): Homodyne phase-lock stability — VCSEL PID lock over 1-hour inference run. Blocks ARCH-12 phase budget.
 - [x] EXP-6 (CLOSED 2026-04-26): LiNbO₃ MZM insertion loss — CLOSED. MZM removed from design.
-- [ ] EXP-7 (HIGH): In-situ training convergence. Phase A: rank-10, single layer, ≤5 write-develop cycles to 2% of digital baseline. Phase B: clone-and-fine-tune (unit 01 → unit 02, ≤2 cycles). Blocks ARCH-17 validation.
-- [ ] EXP-8 (HIGH): Kinematic mount reinstallation precision. Requirement: repeatability << λ/4 = 212nm. Standard kinematic mounts achieve ~1µm — 5× worse than needed. Must characterize actual positional error and determine whether (a) training protocol can absorb this error by treating reinstalled cavity as new forward model, or (b) active cavity locking is required to recover phase reference between write-develop cycles. Blocks ARCH-11 iterative training protocol. Flagged in docs/theory_derivations.md §6 as open assumption A5.
+- [ ] EXP-7 (HIGH): In-situ training convergence. Phase A (T=1): ≤5 cycles to 2%. Phase B (T=100 M^T): ~20-30 optical adjoint steps (Adam) + Optics-as-Code / B-ONN calibration check. Phase C: clone-and-fine-tune.
+- [ ] EXP-8 (HIGH): Kinematic mount reinstallation precision (~212nm target vs ~1µm standard).
+- [ ] EXP-13 (HIGH): Δn_DX in Al₀.₃₈Ga₀.₆₂As at 850nm.
+- [ ] EXP-14B (HIGH): DX thermal lifetime τ_DX(T) from 130K to 300K (confirms 150K cryo-TEC vs CdF₂:Ga).
+- [ ] EXP-16 (HIGH): α_FCA in Al₀.₃₈Ga₀.₆₂As at 850nm (150K and 300K; locks SNR margin).
+- [ ] EXP-17 (HIGH): 2µm p-i-n GaAs/AlGaAs MQW XPM etalon (F≈25): Δφ_max, I_sat,eff, and sweep-out time ≤3ns.
 
 ---
 

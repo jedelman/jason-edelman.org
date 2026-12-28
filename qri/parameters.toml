@@ -18,17 +18,19 @@ geometry = "Fabry-Perot"
 # Retroreflection naturally implements the u_{t-1} term in the wave equation RNN (eq. 1.2).
 # Hughes 2019 exact mapping applies directly. ARCH-1 locked.
 
-medium = "PTR_glass"
-# Rationale: Non-volatile holographic weight storage. Delta_n(x,y) = trained weight grating.
-# Thermally fixed after 532nm development. Transparent at 850nm. sigma_r(850nm) ~= 0 gives
-# read/write wavelength isolation without rate/overlap tradeoffs.
-# Psaltis 1990 + Glebov 2010. ARCH-1 locked.
+medium = "Al0.38Ga0.62As_DX_150K"
+# Rationale: All-optical DX-center grating (810nm write, 850nm transparent read).
+# Operated at 150K (4W cryo-TEC) so thermal emission lifetime tau_DX >= 10s
+# (vs ~1-5 us at 300K). Eliminates furnace cycle. ARCH-22 / ARCH-23.
 
-cavity_length_L_mm = 20
-# Rationale: Sets round-trip time tau = 2L/c = 133 ps.
-# T_coh = c / (2L * delta_nu) = 750 round trips at SM-VCSEL linewidth delta_nu = 10 MHz.
-# T_op = 100 << T_coh = 750: coherent regime confirmed.
-# Token throughput = 1/(T * tau) = 75M tok/s. ARCH-4 locked.
+cavity_length_L_mm = 5.0
+# Rationale: 1mm air + 4mm DX slab (n=3.5) -> 15mm one-way OPL, 30mm round-trip OPL.
+# Sets tau_rt = 100.0 ps (100M tok/s raw, 95.25M tok/s net after 4.75% write overhead).
+# Fixes 20mm cavity OPL inversion (which gave 200ps / 50M tok/s). ARCH-2 / ARCH-23.
+
+curved_mirror_Rc_mm = 50.0
+# Rationale: Plano-concave ABCD stability with L_eff = 1 + 4/3.5 = 2.143mm gives
+# fundamental waist w0 = 52.34 um (consistent with 50um VCSEL pitch).
 
 mirror_reflectivity_R = 0.9990
 # Rationale: Practical dielectric HR at 850nm. Finesse = pi*sqrt(R)/(1-R) ~= 3140.
@@ -112,11 +114,11 @@ params_per_expert = 1254000
 # Derivation: theory_derivations.md §4. ARCH locked.
 
 [throughput]
-tokens_per_second = 75000000
-# Rationale: 1/(T * tau) = 1/(100 * 133ps) = 75M tok/s. ARCH-4 locked.
+tokens_per_second = 95250000
+# Rationale: 100M tok/s raw (1/(100 * 100ps)) less 4.75% write overhead (95ms / 2s).
 
-round_trip_time_ps = 133
-# Rationale: tau = 2L/c = 2*0.020/3e8 = 133 ps at L=20mm. ARCH-4 locked.
+round_trip_time_ps = 100
+# Rationale: 30mm RT OPL (1mm air + 4mm DX at n=3.5) / c0 = 100 ps.
 
 [training_cycle]
 furnace_development_min = 30
@@ -209,3 +211,29 @@ t1_sequence_modeling = "none"
 # Implication: T=1 cavities cannot replace T=100 RNN for autoregressive
 # inference. Role is FFN layers within a hybrid architecture, or
 # single-pass associative retrieval tasks.
+
+[mqw_attention]
+medium = "pin_GaAs_AlGaAs_MQW_etalon"
+thickness_um = 2.0
+etalon_finesse = 25.0
+effective_Isat_W_per_m2 = 7.3e5
+cycle_time_ns = 3.0
+power_per_block_W = 0.20
+# Rationale: Replaces 4x5x5mm transparency-pumped bulk SOA (which required ~35MW).
+# 2D T_ijkl contraction needs only a thin 2D phase screen; reverse-bias sweep-out gives ~3ns cycle.
+
+[looped_ori]
+recipe = "SMELT-RLT-LT2"
+prelude_blocks = 2
+shared_core_blocks = 10
+core_loops_K = 2
+round_trips_per_loop = 50
+coda_blocks = 2
+effective_layers = 24
+rlt_interpolation_eta = 0.5
+deeploop_alpha = 6.93
+deeploop_beta = 0.072
+system_power_W = 37.15
+energy_per_token_nJ = 390.0
+# Rationale: ARCH-23 (Dec 2026). 14 physical blocks looped K=2 in middle core (T_loop=50/visit)
+# matches 24 effective layers & 95.25M tok/s at 42% lower BOM, +1.50dB SNR margin, and 390 nJ/tok.
