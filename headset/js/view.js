@@ -6,7 +6,12 @@ import { RIDGES, SIGN, heights, twig, name } from './land.js';
 // edge. Community numbers, not Google's own page, which is why there's a dial for the bend.
 export const LENS = { gap: .0639, away: .0393, k: [.4331, -.0856, 1.4535] };
 export const PPI = 428; // Pixel 8
-const IPD = .064, RN = 4096;
+export const IPD = .064; const RN = 4096;
+/** Size the canvas to the glass. P: pixels to a tangent unit in the middle of the lens; gap between the lenses and mid (how far the glass's middle is off), in pixels. */
+export function glass(c, { scale, mono, mid }) {
+  const dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr * scale), H = Math.round(innerHeight * dpr * scale), ppm = PPI / .0254 * scale; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  return { W, H, P: mono ? Math.max(W / 2, H / 1.7) : ppm * LENS.away, gap: ppm * LENS.gap, mid: mono ? 0 : mid * scale };
+}
 
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -153,13 +158,11 @@ export class View {
 
   /** s: { yaw, pitch, mono, t, hold, chart, bow, sign: [angle, height, how solid], scale, mid } */
   draw(s) {
-    const g = this.g, u = this.u, dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr * s.scale), H = Math.round(innerHeight * dpr * s.scale);
-    if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; }
-    g.viewport(0, 0, W, H); const ppm = PPI / .0254 * s.scale;
-    g.uniform2f(u.uRes, W, H); g.uniform1f(u.uP, s.mono ? Math.max(W / 2.0, H / 1.7) : ppm * LENS.away); g.uniform1f(u.uGap, ppm * LENS.gap); g.uniform1f(u.uMid, s.mono ? 0 : s.mid * s.scale);
+    const g = this.g, u = this.u, { W, H, P, gap, mid } = glass(this.c, s); g.viewport(0, 0, W, H);
+    g.uniform2f(u.uRes, W, H); g.uniform1f(u.uP, P); g.uniform1f(u.uGap, gap); g.uniform1f(u.uMid, mid);
     g.uniform1f(u.uMono, s.mono ? 1 : 0); g.uniform1f(u.uT, s.t % 1000); g.uniform1f(u.uHold, s.hold); g.uniform1f(u.uChart, s.chart ? 1 : 0); g.uniform1f(u.uBow, s.bow);
-    const y = Math.sin(s.yaw), Y = Math.cos(s.yaw), p = Math.sin(s.pitch), P = Math.cos(s.pitch); // columns: where right, up and back point
-    g.uniformMatrix3fv(u.uR, false, [Y, 0, y, -y * p, P, Y * p, -y * P, -p, Y * P]);
+    const y = Math.sin(s.yaw), Y = Math.cos(s.yaw), p = Math.sin(s.pitch), q = Math.cos(s.pitch); // columns: where right, up and back point
+    g.uniformMatrix3fv(u.uR, false, [Y, 0, y, -y * p, q, Y * p, -y * q, -p, Y * q]);
     g.uniform3fv(u.uS, this.houses.flatMap(h => [h.lit, h.smoke, h.faced])); g.uniform3fv(u.uSignAt, s.sign);
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
