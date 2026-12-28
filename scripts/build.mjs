@@ -110,7 +110,8 @@ const PROJECTS = [
     required: true,
     // Kept in the repo, not on the site: the strategy notes (Jason, 12-15) and the data pipeline, whose parcel
     // tables carry owners' names (Jason, 12-28: "I'd rather not serve it"). explorer/data/ is separate and is served.
-    exclude: ['strategy', 'data'],
+    // The working notes stay in the repo too (Jason, 12-28).
+    exclude: ['strategy', 'data', 'memory', 'TASKS.md', 'CLAUDE.md', 'README.md'],
   },
   {
     name: 'mithlond',                 // in-repo since 2026-11-17 (was jedelman/mithlond)
