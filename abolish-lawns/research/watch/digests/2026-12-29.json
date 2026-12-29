@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-29",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr9H8vGZVcSy2sxjK3c",
+  "summary": "Patch, citing the Arcadia Chamber of Commerce and the Upper San Gabriel Valley Municipal Water District, reports that California public agencies must stop irrigating nonfunctional turf with drinking water from Jan. 1, 2027. The City of Burbank says on its own page that its gas leaf blower ban carries a grace period with no enforcement until Jan. 1, 2027. Nothing else new and verifiable in scope turned up in the news-search feeds checked.",
+  "checked": [
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "Patch, citing Arcadia Chamber of Commerce: public agencies must stop watering nonfunctional turf with drinking water from Jan. 1, 2027",
+      "url": "https://patch.com/california/arcadia/arcadia-water-update-public-agency-turf-rules-take-effect-jan-1",
+      "publisher": "Patch (Arcadia, CA)",
+      "origin": "Upper San Gabriel Valley Municipal Water District (requirements), as relayed by the Arcadia Chamber of Commerce and reported by Patch",
+      "kind": "news",
+      "published": "2026-12-28",
+      "quote": "Local governments and public agencies must stop using drinking water to irrigate nonfunctional turf beginning Friday, Jan. 1, 2027, under requirements outlined by the Upper San Gabriel Valley Municipal Water District, according to the Arcadia Chamber of Commerce.",
+      "note": "Patch staff relay a chamber of commerce's summary of a water district's requirements, not the law's text. This is the public-agency phase of the same AB 1572 rule other claims in the ledger describe more broadly.",
+      "claims": [
+        "public-agencies-stop-drinking-water-nonfunctional-turf-2027"
+      ],
+      "verified": "2026-12-29T10:28:38.229Z"
+    },
+    {
+      "title": "City of Burbank: no citations for gas-powered leaf blowers until Jan. 1, 2027, after a one-year grace period",
+      "url": "https://www.burbankca.gov/web/community-development/leaf-blowers",
+      "publisher": "City of Burbank",
+      "origin": "City of Burbank (its ordinance and Community Development page)",
+      "kind": "government",
+      "published": null,
+      "quote": "the Ordinance includes a one-year grace period for residents and business owners to shift to zero-emission leaf blowers. During this grace period, enforcement will focus on outreach and education. No administrative citations or other enforcement actions will be issued until January 1, 2027.",
+      "note": "A standing city page with no date of its own; Google News listed a Burbank item on enforcement dated 2026-12-29, which could not be opened itself. The quote covers the grace period only, not the scope of the ban.",
+      "claims": [
+        "burbank-gas-leaf-blower-enforcement-from-2027"
+      ],
+      "verified": "2026-12-29T10:28:38.229Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.bonn.de/pressemitteilungen/november-2026/einsatz-von-maehrobotern-in-der-nacht-verboten.php",
+      "why": "security check refuses automated access"
+    }
+  ]
+}
