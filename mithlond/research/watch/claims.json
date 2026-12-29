@@ -730,6 +730,24 @@
           "verified": "2026-12-25T10:25:17.400Z"
         }
       ]
+    },
+    {
+      "id": "botetourt-board-approves-new-google-agreement-community-10m",
+      "statement": "Cardinal News reports that the Botetourt County Board of Supervisors voted 4-1 on Dec. 28, 2026 to approve a new performance agreement with Google (through Helio Capital), raising the community-investment figure to up to $10 million from $4 million.",
+      "topic": "Botetourt / Google",
+      "first_seen": "2026-12-29",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/29/botetourt-county-board-approves-new-performance-agreement-with-google/",
+          "publisher": "Cardinal News",
+          "origin": "Cardinal News (reporter Samantha Verrelli, attending the Dec. 28 meeting)",
+          "date": "2026-12-29",
+          "seen": "2026-12-29",
+          "stance": "asserts",
+          "quote": "One notable difference in the new performance agreement is the dollar figure that Google agreed to invest into community projects — up to $10 million, from the previous $4 million.",
+          "verified": "2026-12-29T10:28:38.229Z"
+        }
+      ]
     }
   ]
 }
