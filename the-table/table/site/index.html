@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The table</title>
+<meta name="claude:search" content="A private table for talking with a bot that has a notebook. You sit down, it wakes and reads its own notes, you argue about souls, and it writes a journal when you leave. It chooses its own name, face and table cloth. Works like a chat, with the bot's notebook, journal and profile beside it.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="dot" id="hface"></span>
+  <h1 id="hname">The table</h1>
+  <button id="getup" hidden>Get up</button>
+</header>
+<main>
+  <section id="table" aria-label="The table">
+    <div class="scroll" id="scroll">
+      <div class="scene" id="scene">
+        <div class="set">
+          <div class="face" id="face"></div>
+          <div class="top"></div>
+          <div class="cloth"><span id="clothname"></span></div>
+          <svg class="mug a" viewBox="0 0 40 36" aria-hidden="true"><path d="M29 10h4a6 6 0 0 1 0 14h-4" fill="none" stroke="#e9eef2" stroke-width="4"/><path d="M4 4h26v24a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#fff"/><path d="M4 4h26v5H4z" fill="#dfe6ea"/></svg>
+          <svg class="mug b" viewBox="0 0 40 36" aria-hidden="true"><path d="M29 10h4a6 6 0 0 1 0 14h-4" fill="none" stroke="#c8452f" stroke-width="4"/><path d="M4 4h26v24a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#de5a42"/><path d="M4 4h26v5H4z" fill="#a93622"/></svg>
+          <div class="sign" id="sign"></div>
+        </div>
+      </div>
+      <div id="stream" aria-live="polite"></div>
+      <div id="start"><p id="startsay">Finding the table…</p><button class="big" id="sit" hidden>Sit down</button></div>
+    </div>
+    <form id="say" hidden>
+      <label class="off" for="box">Say something</label>
+      <textarea id="box" rows="1" placeholder="Say something" autocomplete="off"></textarea>
+      <button id="send">Send</button>
+      <button id="halt" type="button" hidden>Stop</button>
+    </form>
+  </section>
+  <section id="book" aria-label="Their notebook">
+    <nav class="tabs" id="tabs">
+      <a href="#table" class="only">Table</a><a href="#notebook">Notebook</a><a href="#journal">Journal</a><a href="#them" id="themtab">Them</a>
+    </nav>
+    <div class="scroll" id="page"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
