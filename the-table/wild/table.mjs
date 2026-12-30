@@ -11,6 +11,12 @@ const BIO = 256 - graphemes(TAIL) - 2;
 const clock = (ms) => `${new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })} in Norfolk, where Jason is`;
 /** The notebook's times are stored in UTC. The bot is told Norfolk time, so what it reads back has to be Norfolk time too. */
 export const inNorfolk = (state) => JSON.parse(JSON.stringify(state), (_, v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? new Date(v).toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T') : v));
+const dayName = (when) => new Date(when).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' });
+/** The two lists the bot asked to have attached on waking. Handles never reach them, so it's how many and when. If somebody they added themselves isn't counted the next day, they can tell. */
+export const listsText = (rows) => {
+  const line = (what, days, then) => `- ${what}: ${days.length ? `${days.length} ${days.length === 1 ? 'person' : 'people'}, the latest on ${dayName(days.sort().at(-1))}` : 'nobody yet'}. ${then}`;
+  return `Your two lists. Handles never reach you, so they say how many people, and when.\n${line('Said stop', rows.filter((a) => a.stop && !(a.back > a.stop)).map((a) => a.stop), 'You won\'t be brought their posts, and nothing of yours goes to them, until they say "start".')}\n${line('Asked you to leave their words out', rows.filter((a) => a.out).map((a) => a.out), "You'll be told whenever one of them is in a conversation you're brought.")}`;
+};
 export const dayOf = (ms) => new Date(ms - 4 * 3600_000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const PUBLIC_TOOLS = ['change_profile', 'ask_for_name', 'write_note', 'note_to_self', 'journal', 'own_up'];
 const SIGN = 220; // a sign, with room around it in one post
@@ -221,8 +227,8 @@ export async function tick(d) {
     const n = ((await store.get('chapters')) ?? 0) + 1, id = await claude.open(`Day ${n}, ${dayOf(d.now())}`, config.monthCents - (await spent()));
     chapter = { id, n, at: iso(), day: dayOf(d.now()), version: config.agentVersion, ours: [], anchor: null, waiting: null, context: 0, cents: 0 };
     await store.put('chapters', n); await store.put('chapter', chapter);
-    const kept = (await store.list('kept:')).length, outs = (await store.list('asked:')).filter((a) => a.out).length, first = isNew(book.state) ? "This is your first time awake, and there's nothing in your notebook yet." : 'You\'re awake again. Read your note to self first.';
-    await turn(from(`${first}\n\nIt's ${clock(d.now())}. This is your notebook as it stands:\n\n${notebookText(inNorfolk(book.state))}\n\n${await signNow()}${kept ? `You've kept ${kept} ${kept === 1 ? 'conversation' : 'conversations'} from earlier days, and look_back searches them.\n\n` : ''}${outs ? `${outs === 1 ? 'One person has' : `${outs} people have`} asked you to leave their words out. You'll be told whenever one of them is in a conversation you're brought.\n\n` : ''}Nobody's waiting. If there's something you meant to do, do it. Otherwise say so in a word, and people will be along.`));
+    const kept = (await store.list('kept:')).length, first = isNew(book.state) ? "This is your first time awake, and there's nothing in your notebook yet." : 'You\'re awake again. Read your note to self first.';
+    await turn(from(`${first}\n\nIt's ${clock(d.now())}. This is your notebook as it stands:\n\n${notebookText(inNorfolk(book.state))}\n\n${await signNow()}${kept ? `You've kept ${kept} ${kept === 1 ? 'conversation' : 'conversations'} from earlier days, and look_back searches them.\n\n` : ''}${listsText(await store.list('asked:'))}\n\nNobody's waiting. If there's something you meant to do, do it. Otherwise say so in a word, and people will be along.`));
     log.push({ why: `woke up, day ${n}` }); return true;
   };
   /** The day's conversations, with nothing left in them that says whose they were. Then everything that did say so is thrown away. */

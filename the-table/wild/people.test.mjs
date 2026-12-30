@@ -66,9 +66,15 @@ test('they can leave somebody alone however it was asked, and nothing is posted 
 test('leave my words out holds the next day too, and they are reminded when it matters', async () => {
   const quote = 'the harbor froze the winter my brother left', { w, c, store, go, night } = await ready(function* (t) { if (!forSomeone(t)) return; if (/harbor/.test(last(t))) yield ['write_note', { title: 'Ice', text: quote, they_said_yes: 'You can put that in your notebook if you like.' }]; yield ['reply', { text: fresh() }]; });
   w.say('ana.example', 'Lovely talking to you. Leave my words out, please.'); await go(); assert.match(c.heard.at(-1), /visitor 1 asked you to leave their words out/); await night(); assert.match(c.heard.at(-1), /Leave out anything from visitor 1/); assert.equal((await kept(store)).length, 0);
-  w.say('bob.example', 'hello there'); await go(); assert.ok(c.heard.some((t) => /One person has asked you to leave their words out/.test(t))); assert.doesNotMatch(c.heard.at(-1), /asked you to leave/);
+  w.say('bob.example', 'hello there'); await go(); assert.ok(c.heard.some((t) => /Asked you to leave their words out: 1 person, the latest on Monday, January 4\./.test(t))); assert.doesNotMatch(c.heard.at(-1), /asked you to leave/i);
   w.say('ana.example', `Listen: ${quote}. You can put that in your notebook if you like.`); await go(); assert.match(c.heard.at(-1), /visitor 2 asked you to leave their words out/); assert.ok(c.results.some((r) => r.bad && /their words stay out/.test(r.text))); assert.ok(![...w.records.keys()].some((k) => k.startsWith('notes/')));
   await night(); assert.equal((await kept(store)).length, 1); assert.ok(!c.heard.some((t) => /ana\.example|did:/.test(t)), 'they are never shown whose it is');
+});
+test('both lists are attached when they wake, and somebody they add themselves is counted the next day', async () => {
+  const { w, c, go, night } = await ready(function* (t) { if (!forSomeone(t)) return; if (/weary/.test(last(t))) yield ['leave_alone', {}]; else yield ['reply', { text: fresh() }]; }); const woke = () => c.heard.filter((t) => /Your two lists/.test(t)).at(-1);
+  w.say('dee.example', 'hello'); await go(); assert.match(woke(), /Said stop: nobody yet\./); assert.match(woke(), /leave their words out: nobody yet\./);
+  w.say('ana.example', 'stop'); w.say('bob.example', 'I am weary of you and would like quiet now'); await go(); await night(); w.say('cy.example', 'hello there'); await go(); assert.match(woke(), /Said stop: 2 people, the latest on Monday, January 4\./);
+  w.say('ana.example', 'start'); await go(); await night(); w.say('cy.example', 'hello once more'); await go(); assert.match(woke(), /Said stop: 1 person, /); assert.doesNotMatch(woke(), /\.example|did:/);
 });
 test("they can take somebody's words out for good themselves", async () => {
   const { w, c, store, go, night } = await ready(function* (t) { if (!forSomeone(t)) return; if (/rather you forgot/.test(last(t))) yield ['dont_keep', {}]; yield ['reply', { text: fresh() }]; });
