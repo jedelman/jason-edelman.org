@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-30",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr892jW6fMtkVbZtVqg",
+  "summary": "Patch reports that the City of Monrovia, California, says AB 1572 prohibits using drinking water to irrigate nonfunctional turf, phased in from Jan. 1, 2027, starting with government properties. Nothing else new and verifiable in scope turned up in the news-search feeds checked.",
+  "checked": [
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "unreachable": [
+    {
+      "url": "https://news.google.com/rss/search?q=gnews-es",
+      "why": "feed returned 503"
+    }
+  ],
+  "items": [
+    {
+      "title": "City of Monrovia, via Patch: AB 1572 bars drinking water on nonfunctional turf, phased in from Jan. 1, 2027 starting with government properties",
+      "url": "https://patch.com/california/monrovia/monrovia-residents-businesses-face-new-restrictions-watering-decorative-grass",
+      "publisher": "Patch (Monrovia, CA)",
+      "origin": "City of Monrovia (its announcement, as reported by Patch)",
+      "kind": "news",
+      "published": "2026-12-29",
+      "quote": "Assembly Bill 1572 prohibits the use of potable water, or drinking water, to irrigate nonfunctional turf, which generally refers to grass maintained primarily for decorative purposes rather than recreation, sports or community gatherings.",
+      "note": "Patch relays the city's announcement of the state rule's start; the quote is the city's description of AB 1572, not the bill text. The city also says it offers turf replacement rebates (not in the quote).",
+      "claims": [
+        "monrovia-ab1572-phase-in-from-2027"
+      ],
+      "verified": "2026-12-30T10:28:35.555Z"
+    }
+  ]
+}
