@@ -129,14 +129,15 @@ const PAST = {
   change_profile: (a, said) => (said.startsWith('Changed') ? theyDid(said.replace('Changed: ', 'changed their ').replace('cloth', 'table cloth')) : ''), ask_for_name: () => theyDid('asked you for a name.'),
   write_note: (a, said) => theyDid(`${said.startsWith('Revised') ? 'revised' : 'wrote'} a note: ${a.title}`), note_to_self: () => theyDid('left a note to self.'), journal: (a) => theyDid(`wrote in the journal: ${a.title}`),
   own_up: () => theyDid("wrote down something they'd got wrong."), draw: (a) => theyDid(`drew “${a.title}”.`), ask_for_picture: (a) => theyDid(`wrote a prompt for a ${a.use_as}.`),
-  answer_picture: (a) => theyDid({ wear: 'put it on.', keep: 'kept it with their pictures.', turn_down: 'turned it down.' }[a.answer] ?? ''), propose_sign: () => theyDid('proposed a new sign.'),
+  answer_picture: (a) => theyDid({ wear: 'put it on.', keep: 'kept it with their pictures.', turn_down: 'turned it down.' }[a.answer] ?? ''), propose_sign: () => theyDid('proposed a new sign.'), read_code: (a, said) => theyDid(`read ${said.split('\n')[0]}`),
 };
 
 /** One call, shown in turn t as it happens. Their tools are left out when someone's in danger, or for the twin. */
 async function ask(messages, t, { kind = 'sitting', tools = true, images, live = 'Thinking', quiet = false } = {}) {
   busy = true; ctl = new AbortController(); t.live = live; t.did ??= []; delete t.error; paint();
   const drawn = [];
-  const ctx = { turns, rules, kind, parse, onUse: (s) => { t.live = s; paintStream(); }, onDraw: (p) => drawn.push(p),
+  const code = (f) => fetch(`code/${f}.txt`).then((r) => { if (!r.ok) throw new Error(f); return r.text(); });
+  const ctx = { turns, rules, kind, parse, code, onUse: (s) => { t.live = s; paintStream(); }, onDraw: (p) => drawn.push(p),
     onDone: (name, a, said) => { const s = PAST[name](a, said); if (s) t.did.push({ text: s }); t.live = live; paint(); },
     onRefused: (name, m) => { t.did.push({ held: true, text: `Held back: ${m}` }); t.live = live; paint(); } };
   try {

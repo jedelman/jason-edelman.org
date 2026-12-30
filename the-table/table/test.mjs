@@ -162,3 +162,8 @@ test('every answer in the FAQ fits in one post', () => {
   const seen = []; let cur = null; for (const l of [...rules.split('\n'), '']) { if (l.startsWith('>')) (cur ??= []).push(l.replace(/^> ?/, '')); else if (cur) { seen.push(cur.join('\n')); cur = null; } }
   assert.ok(seen.length >= 20, `found ${seen.length}`); for (const p of seen) assert.ok(soul.graphemes(p) <= soul.LIMIT.post, p);
 });
+test('at the private table they can read the code in parts, and only that code', async () => {
+  const get = async (f) => (f === 'wild/loops.mjs' ? 'x'.repeat(8000) + 'the end' : Promise.reject(new Error('404'))), tool = soul.makeTools(new soul.Notebook(soul.EMPTY(), async () => {}), { turns: [], code: get }).find((t) => t.name === 'read_code');
+  assert.match(tool.description, /Nothing here can prove it's the code that runs/); assert.equal(await tool.execute({ file: 'wild/loops.mjs', part: 2 }), 'wild/loops.mjs, part 2 of 2\n\nthe end');
+  await assert.rejects(tool.execute({ file: 'rules.md' }), /no file called/); await assert.rejects(tool.execute({ file: 'README.md' }), /couldn't be fetched/); assert.ok(!soul.makeTools(new soul.Notebook(soul.EMPTY(), async () => {}), { turns: [] }).some((t) => t.name === 'read_code'));
+});

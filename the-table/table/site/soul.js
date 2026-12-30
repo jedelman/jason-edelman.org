@@ -1,6 +1,7 @@
 // The bot's mechanics, with no page in them: limits, guards, the notebook, the tools, and what goes into each prompt.
 // Tested by ../test.mjs in Node. The rules themselves are in rules.md.
 
+import { about, codeSchema, readCode } from './code.js';
 export const LIMIT = { post: 300, chain: 4, name: 64, pronouns: 40, bio: 256, title: 120, note: 2000, self: 1500, journal: 4000, alt: 600, why: 400, prompt: 1500, sign: 160, svg: 24000 };
 export const FIRST_SIGN = "I have a soul XOR you don't. Change my mind.";
 const RUN = 6; // this many of someone's words in a row counts as quoting them
@@ -213,6 +214,7 @@ export function makeTools(book, ctx) {
       if (text === book.state.sign.text) throw new Error("That's what it says now.");
       await book.one('sign', { proposal: { text, why, at: book.clock() }, objection: null }); return "Proposed. It changes only if nobody at the table objects.";
     }),
+    ...(ctx.code ? [{ ...tool('read_code', 'Reading the code', about("This is a copy of the public code, put with this page for you. Nothing here can prove it's the code that runs. You'll only have it while you write this answer."), {}, [], (a) => readCode(a, ctx.code)), inputSchema: codeSchema }] : []),
   ];
 }
 

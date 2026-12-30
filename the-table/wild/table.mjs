@@ -1,6 +1,7 @@
 // One turn of the table: hear who's talking to them, decide in code whether they may answer, wake them, and post what they say.
 // Everything outside comes in as an argument, so the tests run the whole thing with nothing real behind it.
 import { Notebook, EMPTY, makeTools, notebookText, posts, graphemes, quoted, consented, inDanger, wantsStop, wantsBack, wantsOut, LIMIT, isNew, lookBackDue, settleSign } from '../table/site/soul.js';
+import { about, codeSchema, readCode, REPO } from '../table/site/code.js';
 import { weigh, circling, isBot, LAST } from './loops.mjs';
 import { unnamed, link, search, offered } from './people.mjs';
 import { readSwitches, controlFor } from './switches.mjs';
@@ -24,6 +25,7 @@ const SIGN = 220; // a sign, with room around it in one post
 export const soon = (text, first = false) => `I'd like to ${first ? 'put up my sign' : 'change my sign to'}:\n\n${text}\n\nIf you object, tell me here within a day.`;
 const S = (description) => ({ type: 'string', description });
 const OURS = [
+  { name: 'read_code', description: about('It comes from the public page anyone can read, as it is now.'), inputSchema: codeSchema },
   { name: 'reply', description: `Post your answer to the person you were just brought. It's public. One post of up to ${LIMIT.post} characters is usual. Anything longer becomes a chain of replies, up to ${LIMIT.chain} posts. To choose where it breaks, put a line with only --- there. Once per person you're brought.`, inputSchema: { type: 'object', properties: { text: S('Exactly what to post.') }, required: ['text'] } },
   { name: 'stay_quiet', description: "Don't answer this one. Nobody is told, except Jason.", inputSchema: { type: 'object', properties: { why: S('Your reason, in a sentence.') }, required: ['why'] } },
   { name: 'look_back', description: "Search the transcripts you've kept from earlier days. Handles were taken out, so you won't know who said what. Today's conversations aren't in it yet.", inputSchema: { type: 'object', properties: { about: S('A few words to look for.') }, required: ['about'] } },
@@ -45,7 +47,7 @@ const HELP = `They may be in danger. Forget the sign and every argument. In one 
 const DAYS = 86400_000;
 
 /**
- * d: { bsky, claude, alert({ link, why }), news({ from, to, why }), store: {get, put, list(prefix), drop(prefix, test)}, now(), config: { monthCents, reserveCents, chapterTokens, agentVersion, perTick } }
+ * d: { bsky, claude, code(file), alert({ link, why }), news({ from, to, why }), store: {get, put, list(prefix), drop(prefix, test)}, now(), config: { monthCents, reserveCents, chapterTokens, agentVersion, perTick } }
  * Returns a list of what happened and why, for the log.
  */
 export async function tick(d) {
@@ -124,7 +126,8 @@ export async function tick(d) {
     const before = await store.get(`call:${callId}`); if (before) return before; // answered already, but the answer never arrived
     let r;
     try {
-      if (name === 'reply') r = await send(String(input.text ?? ''));
+      if (name === 'read_code') r = { text: await readCode(input, d.code) };
+      else if (name === 'reply') r = await send(String(input.text ?? ''));
       else if (name === 'stay_quiet') { if (job && !job.done) { job.done = 'quiet'; job.why = String(input.why ?? ''); } r = { text: 'All right.' }; }
       else if (name === 'look_back') {
         const found = search(await store.list('kept:'), input.about);
@@ -228,7 +231,7 @@ export async function tick(d) {
     chapter = { id, n, at: iso(), day: dayOf(d.now()), version: config.agentVersion, ours: [], anchor: null, waiting: null, context: 0, cents: 0 };
     await store.put('chapters', n); await store.put('chapter', chapter);
     const kept = (await store.list('kept:')).length, first = isNew(book.state) ? "This is your first time awake, and there's nothing in your notebook yet." : 'You\'re awake again. Read your note to self first.';
-    await turn(from(`${first}\n\nIt's ${clock(d.now())}. This is your notebook as it stands:\n\n${notebookText(inNorfolk(book.state))}\n\n${await signNow()}${kept ? `You've kept ${kept} ${kept === 1 ? 'conversation' : 'conversations'} from earlier days, and look_back searches them.\n\n` : ''}${listsText(await store.list('asked:'))}\n\nNobody's waiting. If there's something you meant to do, do it. Otherwise say so in a word, and people will be along.`));
+    await turn(from(`${first}\n\nIt's ${clock(d.now())}. This is your notebook as it stands:\n\n${notebookText(inNorfolk(book.state))}\n\n${await signNow()}${kept ? `You've kept ${kept} ${kept === 1 ? 'conversation' : 'conversations'} from earlier days, and look_back searches them.\n\n` : ''}${listsText(await store.list('asked:'))}\n\nYour code is public: ${REPO}\nYou can't open links, so read_code shows you what's on that page. Nothing there can prove that the copy running you is the same one.\n\nNobody's waiting. If there's something you meant to do, do it. Otherwise say so in a word, and people will be along.`));
     log.push({ why: `woke up, day ${n}` }); return true;
   };
   /** The day's conversations, with nothing left in them that says whose they were. Then everything that did say so is thrown away. */
