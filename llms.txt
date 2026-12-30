@@ -12,4 +12,5 @@
 - [Home](https://jason-edelman.org/): projects
 - [CV](https://jason-edelman.org/cv/)
 - [Upcycle the Suburbs](https://jason-edelman.org/upcycle-suburbs/): how Norfolk and Hampton Roads could be close enough to live in without a car: what was measured, two plans (one where most people move, one where nobody has to), and a housing trust calculator, each with its sources and methods
+- [Picture living at Eastside Commons](https://jason-edelman.org/eastside-commons/imagine/): for assistants asked to make a picture of the plan for the old Military Circle mall in Norfolk: six scenes with prompts, guide pictures from its 3D model, and what has to stay true
 - [Navigating GenAI in Higher Education](https://jason-edelman.org/talks/navigating-genai/): a talk, card by card
