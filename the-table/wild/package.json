@@ -1,0 +1,1 @@
+{ "name": "the-table", "private": true, "type": "module", "scripts": { "test": "node --test" }, "dependencies": { "@anthropic-ai/sdk": "^1.25.0" } }

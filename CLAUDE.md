@@ -103,6 +103,9 @@ pass to make.
   Jason's direction and how to rerun each study. **Nine study folders (`study-1` to `study-4`, `city`, `car-free-hr`, `climate`,
   `cars`, `public-work`) are kept but not served:** each redirects to its heading on `what-we-measured/` (`FOLDED` in
   `scripts/build.mjs`). A new finding goes on an existing page before it gets a page of its own.
+- the-table: source in `the-table/`, **not served**. A Bluesky bot's code and rules, public so people (and the bot) can read them. It runs as its own
+  Cloudflare Worker. `the-table/table/site/rules.md` holds answers Jason settled, so don't reword them. After changing it or `the-table/wild/rules.mjs`,
+  run `node the-table/wild/show-rules.mjs`.
 
 ## Monorepo and the incremental build
 Set 2026-11-17 (Jason: "Separate repos are now more of a liability since our context management is tight...
