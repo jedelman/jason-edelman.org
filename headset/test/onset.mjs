@@ -10,7 +10,7 @@ if (process.argv[3] !== 'link') {
   s = await S(); ok(`one breath, two orders: ${s.live.reeds} reeds, ${s.air.light}`, s.live.reeds === was.reeds + 420 && s.air.light === 'dawn' && s.script === 1); ok('and it says so', s.note?.title === 'More reeds. Dawn.'); await shot('3-done');
   await page.evaluate(() => { lines.splice(0, 9, 'put a ruined mill by the bend'); }); await key(4, 500); s = await S(); ok('what it can’t do goes to the crew', s.crew === 1 && s.note?.title === 'One for the crew' && s.script === 1);
   await key(2, 120); s = await S(); ok('the bottom button takes it back', s.live.reeds === was.reeds && s.air.light === 'dusk' && s.script === 0);
-  await page.evaluate(() => inside.look(.2, -.2)); await wait(150); await key(1, 200); ok('a quick press goes nowhere', (await S()).eye.x === x); await key(1, 900, 900); s = await S(); ok(`a held one takes you there (${Math.hypot(s.eye.x - x, s.eye.z - z).toFixed(1)} m)`, Math.hypot(s.eye.x - x, s.eye.z - z) > 2);
+  await page.evaluate(() => inside.look(.2, -.2)); await wait(150); await key(1, 200); ok('a quick press goes nowhere', (await S()).eye.x === x); await key(1, 1300, 900); s = await S(); ok(`a held one takes you there (${Math.hypot(s.eye.x - x, s.eye.z - z).toFixed(1)} m)`, Math.hypot(s.eye.x - x, s.eye.z - z) > 2);
   await page.evaluate(() => { lines.splice(0, 9, 'take me up a tree'); }); await key(4, 500, 900); ok('up a tree', (await S()).lift > 5);
   await page.evaluate(() => { inside.direct('put two herons there'); return document.exitFullscreen(); }); await wait(300); const r = await page.inputValue('#result'); console.log(r); ok('it’s all there to copy', /1\. put two herons there \(at/.test(r) && /For the crew\n- put a ruined mill/.test(r) && /The set\nhttp.*#/.test(r));
 } else {

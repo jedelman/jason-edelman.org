@@ -4,6 +4,7 @@ import { LENS, glass, IPD } from '../../js/view.js';
 import { SIGN } from '../../js/land.js';
 import { bend, half, edge, height } from './land.js';
 import { SHAPES } from './kit.js';
+import { mesh, light as lamp, rgb } from './thing.js';
 
 export const GROW = 1.7, WIDE = 1.32; // seconds to come up; how far the lens lets you see, in tangent units
 const n3 = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
@@ -82,6 +83,39 @@ in vec4 p; in vec4 a, b; uniform float uFlip; uniform vec3 uX, uY; out vec2 q; o
   c.y = max(c.y, air.x + .15); if (uFlip > .5) c.y = 2. * air.x - c.y; q = p.xy; on = up * warm.w * smoothstep(.1, .9, sin(t * (.9 + s) + s * 200.)); float z = .055 + .0022 * distance(c, eye.xyz); gl_Position = on < .004 ? vec4(2., 2., 2., 1.) : vp * vec4(c + (uX * p.x + uY * p.y) * z, 1.); }`, `${COMMON}
 in vec2 q; in float on; out vec4 o; void main(){ float r = dot(q, q); o = vec4((vec3(.95, .98, .45) * exp(-r * 22.) * 1.6 + vec3(.62, .85, .22) * .42 * max(0., exp(-r * 3.4) - .034)) * on, 0.); }`];
 
+// What agents bring: the same standing and growing, but in metres, up to eight colors, a piece that turns or swings, and glow.
+const PLACE = `uniform float uFlip, uGive, uTall, uFloat; const float GROWS = ${GROW};
+float grown(vec4 b){ float up = clamp((eye.w - b.z) / GROWS, 0., 1.), out_ = clamp((eye.w - b.w) / 1.1, 0., 1.); return up * up * (3. - 2. * up) * (1. - out_ * out_); }
+vec3 place(vec3 q, vec4 a, vec4 b, vec4 s){
+  float g = grown(b), was = clamp((eye.w - s.y) / GROWS, 0., 1.), t = eye.w, y = max(q.y, 0.) / uTall; q *= mix(s.x, a.w, was * was * (3. - 2. * was)); q.y *= g; vec3 at = a.xyz;
+  if (uFloat > .5) { at.y = air.x + sin(t * .9 + b.y * 30.) * .018 * (1. + air.z); float r = sin(t * .7 + b.y * 17.) * .02 * (1. + air.z); q.xy += vec2(-q.y, q.x) * r; }
+  float C = cos(b.x), S = sin(b.x); vec3 m = vec3(q.x * C + q.z * S, q.y, -q.x * S + q.z * C); float gust = .35 + .65 * noise(at.xz * .10 - vec2(t * .55, t * .2)), lean = uGive * air.z * y * y * uTall * .35;
+  m.x += lean * (gust * .6 + .3 * sin(t * 1.7 + b.y * 40.)); m.z += lean * .2 * sin(t * 1.3 + b.y * 17.); return at + m;
+}`;
+const PROP = [`${COMMON}
+${PLACE}
+in vec4 p; in vec3 n; in vec4 a, b, s; uniform vec4 uPivot; uniform vec3 uAxis; uniform float uSwing; out vec3 P, N, Q; flat out int part; out float Y, on;
+vec3 about(vec3 v, float r){ float c = cos(r), k = sin(r); return v * c + cross(uAxis, v) * k + uAxis * dot(uAxis, v) * (1. - c); }
+void main(){
+  vec3 q = p.xyz, m = n; part = int(p.w + .5); on = smoothstep(0., 1.1, eye.w - s.z); if (part > 7) { part -= 8; float T = eye.w - s.z, r = uPivot.w * T + uSwing * sin(T * 2.1 + b.y * 6.) * min(1., T); q = about(q - uPivot.xyz, r) + uPivot.xyz; m = about(n, r); }
+  Q = q; float C = cos(b.x), S = sin(b.x); N = vec3(m.x * C + m.z * S, m.y, -m.x * S + m.z * C); P = place(q, a, b, s); Y = P.y; if (uFlip > .5) { P.y = 2. * air.x - P.y; P.x += sin(P.y * 7. + P.z * 3. + eye.w * 2.1) * .018 * (1. + air.z + air.w) * min(1., Y - air.x + .2); }
+  gl_Position = grown(b) < .004 ? vec4(2., 2., 2., 1.) : vp * vec4(P, 1.);
+}`, `${COMMON}
+in vec3 P, N, Q; flat in int part; in float Y, on; uniform float uFlip; uniform vec3 uC[8]; uniform vec4 uG[8]; out vec4 o;
+void main(){
+  if (Y < air.x) discard; vec3 n = normalize(N), v = normalize(P - eye.xyz); if (dot(n, v) > 0.) n = -n; vec3 c = uC[part] * (.80 + .22 * noise(Q.xy * 5. + Q.z * 7.) + .16 * noise(vec2(Q.x + Q.z, Q.y * .6) * 23.)) * mix(.74, 1., smoothstep(0., .6, Q.y));
+  vec3 L = shade.rgb * (.68 + .32 * n.y) + warm.rgb * max(dot(n, sun.xyz), 0.) * .9; c = mix(c * L * 1.2, uG[part].rgb * (1.05 + .10 * sin(eye.w * 3.1 + P.x * 5.)), uG[part].a * on); o = vec4(far(c, P), 1.);
+}`];
+const HALO = [`${COMMON}
+${PLACE}
+in vec4 p; in vec4 a, b, s; uniform vec3 uX, uY, uAt; uniform float uSize; out vec2 q; out float on; void main(){
+  vec3 c = place(uAt, a, b, s); if (uFlip > .5) c.y = 2. * air.x - c.y; c += normalize(eye.xyz - c) * uSize; q = p.xy; on = grown(b) * smoothstep(0., 1.1, eye.w - s.z) * (.16 + .84 * warm.w); gl_Position = on < .004 ? vec4(2., 2., 2., 1.) : vp * vec4(c + (uX * p.x + uY * p.y) * (uSize * 5. + .25), 1.); }`, `${COMMON}
+in vec2 q; in float on; uniform vec3 uColor; out vec4 o; void main(){ float r = dot(q, q); o = vec4(uColor * (.34 * max(0., exp(-r * 4.2) - .015) + .30 * exp(-r * 22.)) * on, 0.); }`];
+const POOL = [GROUND[0], `${COMMON}
+in vec3 P, N, W; in float E; uniform vec4 uLamp[8]; uniform vec3 uHue[8]; out vec4 o; void main(){ // lamplight on the ground, over the ground that's already there
+  if (P.y < air.x) discard; vec3 sum = vec3(0.); for (int i = 0; i < 8; i++) { vec3 d = uLamp[i].xyz - P; float r = dot(d, d) / (uLamp[i].w * uLamp[i].w + 1e-4); if (r < 1.) sum += uHue[i] * (1. - r) * (1. - r) * (.35 + .65 * max(dot(normalize(d), N), 0.)); }
+  vec3 g = mix(vec3(.25, .30, .13), vec3(.42, .41, .19), noise(P.xz * .55)) * (.62 + .36 * noise(P.xz * 4.3) + .22 * noise(P.xz * 17.)); sum /= 1. + .75 * max(sum.r, max(sum.g, sum.b)); g = mix(g, vec3(dot(g, vec3(.34))), .35); o = vec4(sum * g * 1.25 * (.2 + .8 * warm.w), 0.); }`]; // each lamp more counts for less
+
 const RAIN = [`${COMMON}
 in vec4 a; in float p; out float f; void main(){ vec3 c = vec3(a.x, 0., a.z) * 14.; c.xz = eye.xz + mod(c.xz - eye.xz, 14.) - 7.; float y = mod(a.y * 9. - eye.w * (8. + a.w * 2.), 9.) - 3.; vec3 P = vec3(c.x + air.z * p * .10, eye.y + y + p * .34, c.z); f = a.w; gl_Position = vp * vec4(P, 1.); }`, `${COMMON}
 in float f; out vec4 o; void main(){ o = vec4((shade.rgb + .15) * .30 * min(air.w, 1.), 0.); }`];
@@ -106,6 +140,7 @@ const LOOK = { // how much each gives in the wind, whether light comes through i
   stones: { kind: 5, give: 0, leaf: 0, c: [[.46, .46, .45]] }, flowers: { kind: 4, give: .5, leaf: 1, c: [[.30, .44, .18], [1, 1, 1], [.90, .68, .22]] }, lilies: { kind: 1, give: 0, leaf: 0, c: [[.22, .40, .20], [.96, .84, .88]] },
   herons: { kind: 6, give: 0, leaf: 0, c: [[.46, .53, .62], [.42, .34, .20], [.84, .85, .86], [.12, .14, .18]] }, birds: { kind: 2, give: 0, leaf: 0, c: [[.16, .15, .17], [.20, .19, .21]] },
 };
+const pads = (l, n) => { const o = new Float32Array(n); o.set(l.flat()); return o; };
 const pad = c => { const o = c.flat(); while (o.length < 12) o.push(0); return o; }, Z = [-112, 62];
 
 export class Stage {
@@ -114,7 +149,7 @@ export class Stage {
     const make = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); return s; };
     const prog = ([v, f]) => { const p = g.createProgram(), vs = make(g.VERTEX_SHADER, v), fs = make(g.FRAGMENT_SHADER, f); g.attachShader(p, vs); g.attachShader(p, fs); ['p', 'n', 'a', 'b', 's'].forEach((k, i) => g.bindAttribLocation(p, i, k)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error([g.getShaderInfoLog(vs), g.getShaderInfoLog(fs), g.getProgramInfoLog(p)].filter(Boolean).join('\n'));
       const b = g.getUniformBlockIndex(p, 'U'); if (b !== g.INVALID_INDEX) g.uniformBlockBinding(p, b, 0); return { p, u: new Proxy({}, { get: (m, k) => k in m ? m[k] : m[k] = g.getUniformLocation(p, k) }) }; };
-    this.sky = prog(SKY); this.ground = prog(GROUND); this.water = prog(WATER); this.thing = prog(THING); this.fly = prog(FLY); this.rain = prog(RAIN); this.lens = prog(LENS_);
+    this.sky = prog(SKY); this.ground = prog(GROUND); this.water = prog(WATER); this.thing = prog(THING); this.fly = prog(FLY); this.rain = prog(RAIN); this.prop = prog(PROP); this.halo = prog(HALO); this.pool = prog(POOL); this.shelf = new Map(); this.lens = prog(LENS_);
     this.ubo = g.createBuffer(); g.bindBuffer(g.UNIFORM_BUFFER, this.ubo); g.bufferData(g.UNIFORM_BUFFER, 56 * 4, g.DYNAMIC_DRAW); g.bindBufferBase(g.UNIFORM_BUFFER, 0, this.ubo); this.block = new Float32Array(56);
     const vao = (...sets) => { const v = g.createVertexArray(); g.bindVertexArray(v); for (const [data, stride, ...at] of sets) { g.bindBuffer(g.ARRAY_BUFFER, data instanceof WebGLBuffer ? data : g.createBuffer()); if (!(data instanceof WebGLBuffer)) g.bufferData(g.ARRAY_BUFFER, data, g.STATIC_DRAW); for (const [loc, n, off, div] of at) { g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, n, g.FLOAT, false, stride * 4, off * 4); if (div) g.vertexAttribDivisor(loc, div); } } return v; };
     this.full = vao([new Float32Array([-1, -1, 3, -1, -1, 3]), 2, [0, 2, 0]]);
@@ -128,12 +163,19 @@ export class Stage {
     this.waterVao = vao([new Float32Array(w), 2, [0, 2, 0]]); this.waterN = w.length / 2;
 
     this.kinds = {}; for (const [k, shapes] of Object.entries(SHAPES)) this.kinds[k] = shapes.map(s => { const buf = g.createBuffer(); return { buf, n: 0, verts: s.length / 7, vao: vao([s, 7, [0, 4, 0], [1, 3, 4]], [buf, 10, [2, 4, 0, 1], [3, 4, 4, 1], [4, 2, 8, 1]]) }; });
+    this.vao = vao; this.quad = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.quad); g.bufferData(g.ARRAY_BUFFER, SHAPES.fireflies[0], g.STATIC_DRAW);
     const drops = []; for (let i = 0; i < 900; i++) { const d = [Math.random(), Math.random(), Math.random(), Math.random()]; drops.push(...d, 0, ...d, 1); } this.rainVao = vao([new Float32Array(drops), 5, [2, 4, 0], [0, 1, 16 / 4]]);
     g.bindVertexArray(null); this.signTex = g.createTexture(); this.set = g.createTexture(); this.most = Math.min(4, g.getParameter(g.MAX_SAMPLES));
   }
 
+  /** Learn a thing an agent brought: a shape, colors and glow for each of its states. */
+  shelve(t) {
+    const g = this.g; for (const l of Object.values(this.shelf.get(t.name)?.looks ?? {})) { g.deleteBuffer(l.buf); g.deleteVertexArray(l.vao); g.deleteVertexArray(l.spark); }
+    const hue = Object.keys(t.colors), looks = Object.fromEntries(Object.entries(t.states).map(([n, s]) => { const v = mesh(t, n), buf = g.createBuffer(), each = [[2, 4, 0, 1], [3, 4, 4, 1], [4, 4, 8, 1]], glow = new Float32Array(32), colors = new Float32Array(24); hue.forEach((c, i) => { colors.set(rgb(t.colors[c]), i * 3); if (s.glow?.[c]) glow.set([...rgb(s.glow[c]), 1], i * 4); });
+      return [n, { buf, n: 0, list: [], verts: v.length / 7, vao: this.vao([v, 7, [0, 4, 0], [1, 3, 4]], [buf, 12, ...each]), spark: this.vao([this.quad, 7, [0, 4, 0]], [buf, 12, ...each]), colors, glow, turns: (s.turns || 0) * Math.PI * 2, swings: (s.swings || 0) * Math.PI / 180, lamp: lamp(t, n) }]; })); g.bindVertexArray(null); this.shelf.set(t.name, { t, looks });
+  }
   /** Put this list of things on the set in place of the last one of its kind. */
-  load(kind, list) { const g = this.g, kits = this.kinds[kind]; kits.forEach((k, i) => { const mine = kits.length > 1 ? list.filter(t => Math.floor(t.seed * kits.length) === i) : list, d = new Float32Array(mine.length * 10); mine.forEach((t, j) => d.set([t.x, t.y, t.z, t.size, t.rot, t.seed, t.birth, t.death, t.was, t.since], j * 10)); g.bindBuffer(g.ARRAY_BUFFER, k.buf); g.bufferData(g.ARRAY_BUFFER, d, g.DYNAMIC_DRAW); k.n = mine.length; }); }
+  load(kind, list) { const own = this.shelf.get(kind); if (own) { const g = this.g; for (const [n, l] of Object.entries(own.looks)) { const mine = l.list = list.filter(t => (Object.hasOwn(own.looks, t.mode) ? t.mode : own.t.starts) === n), d = new Float32Array(mine.length * 12); mine.forEach((t, j) => d.set([t.x, t.y, t.z, t.size, t.rot, t.seed, t.birth, t.death, t.was, t.since, t.changed, 0], j * 12)); g.bindBuffer(g.ARRAY_BUFFER, l.buf); g.bufferData(g.ARRAY_BUFFER, d, g.DYNAMIC_DRAW); l.n = mine.length; } return; } if (!this.kinds[kind]) return; const g = this.g, kits = this.kinds[kind]; kits.forEach((k, i) => { const mine = kits.length > 1 ? list.filter(t => Math.floor(t.seed * kits.length) === i) : list, d = new Float32Array(mine.length * 10); mine.forEach((t, j) => d.set([t.x, t.y, t.z, t.size, t.rot, t.seed, t.birth, t.death, t.was, t.since], j * 10)); g.bindBuffer(g.ARRAY_BUFFER, k.buf); g.bufferData(g.ARRAY_BUFFER, d, g.DYNAMIC_DRAW); k.n = mine.length; }); }
   setSign(canvas) { const g = this.g; g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.signTex); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, canvas); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
 
   #room(w, h) { // the picture both eyes are drawn into
@@ -148,13 +190,28 @@ export class Stage {
     const g = this.g, { p, u } = this.thing; g.useProgram(p); g.uniform1f(u.uFlip, flip);
     for (const [k, l] of Object.entries(LOOK)) { if (flip && (k === 'grass' || k === 'flowers' || k === 'lilies')) continue; g.uniform1f(u.uKind, l.kind || 0); g.uniform1f(u.uGive, l.give); g.uniform1f(u.uLeaf, l.leaf); g.uniform3fv(u.uC, pad(l.c)); for (const m of this.kinds[k]) if (m.n) { g.bindVertexArray(m.vao); g.drawArraysInstanced(g.TRIANGLES, 0, m.verts, m.n); } }
   }
+  #props(flip) {
+    if (!this.shelf.size) return; const g = this.g, { p, u } = this.prop; g.useProgram(p); g.uniform1f(u.uFlip, flip);
+    for (const { t, looks } of this.shelf.values()) for (const l of Object.values(looks)) if (l.n) { this.#way(u, t); g.uniform3fv(u.uC, l.colors); g.uniform4fv(u.uG, l.glow); g.uniform4f(u.uPivot, ...(t.moves?.at ?? [0, 0, 0]), l.turns); g.uniform3f(u.uAxis, ...{ x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[t.moves?.axis ?? 'x']); g.uniform1f(u.uSwing, l.swings); g.bindVertexArray(l.vao); g.drawArraysInstanced(g.TRIANGLES, 0, l.verts, l.n); }
+  }
+  #way(u, t) { const g = this.g; g.uniform1f(u.uGive, t.gives); g.uniform1f(u.uTall, t.tall); g.uniform1f(u.uFloat, t.floats ? 1 : 0); }
+  /** The air around whatever glows. Where two overlap they don't burn out. */
+  #halos(flip, x, y) {
+    const lit = [...this.shelf.values()].flatMap(({ t, looks }) => Object.values(looks).filter(l => l.n && l.lamp).map(l => [t, l])); if (!lit.length) return; const g = this.g, { p, u } = this.halo; g.useProgram(p); g.uniform1f(u.uFlip, flip); g.uniform3fv(u.uX, x); g.uniform3fv(u.uY, y); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR); g.depthMask(false);
+    for (const [t, l] of lit) { this.#way(u, t); g.uniform3f(u.uAt, ...l.lamp.at); g.uniform1f(u.uSize, Math.min(3, l.lamp.size)); g.uniform3f(u.uColor, ...l.lamp.color); g.bindVertexArray(l.spark); g.drawArraysInstanced(g.TRIANGLES, 0, 6, l.n); } g.depthMask(true); g.disable(g.BLEND);
+  }
+  /** The eight lamps that matter most from here, and their light on the ground. */
+  #lamps(eye, now, water) {
+    const all = []; for (const { t, looks } of this.shelf.values()) for (const l of Object.values(looks)) if (l.n && l.lamp) for (const o of l.list) { const on = Math.min(1, Math.max(0, (now - Math.max(o.changed, o.birth)) / 1.1)) * Math.min(1, Math.max(0, 1 - (now - o.death) / 1.1)); if (on > 0) { const [x, y, z] = l.lamp.at.map(v => v * o.size), c = Math.cos(o.rot), k = Math.sin(o.rot); all.push({ at: [o.x + x * c + z * k, (t.floats ? water : o.y) + y, o.z - x * k + z * c], reach: Math.min(14, 2.2 + l.lamp.size * 9), hue: l.lamp.color.map(v => v * on * 1.5), d: Math.hypot(o.x - eye[0], o.z - eye[2]) }); } }
+    return all.sort((a, b) => a.d - b.d).slice(0, 8);
+  }
   #flies(flip, x, y) { const g = this.g, m = this.kinds.fireflies[0]; if (!m.n) return; g.useProgram(this.fly.p); g.uniform1f(this.fly.u.uFlip, flip); g.uniform3fv(this.fly.u.uX, x); g.uniform3fv(this.fly.u.uY, y); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.depthMask(false); g.bindVertexArray(m.vao); g.drawArraysInstanced(g.TRIANGLES, 0, m.verts, m.n); g.depthMask(true); g.disable(g.BLEND); }
 
   /** s: { eye, yaw, pitch, mono, t, light, air, mark: [x, y, z, strength], hold, fade, dot, card: [height, how solid], fine: the glass, coarse: the set, mid } */
   draw(s) {
     const g = this.g, { W, H, P, gap, mid } = glass(this.c, { scale: s.fine, mono: s.mono, mid: s.mid }), wide = s.mono ? [W / 2 / P, H / 2 / P] : [WIDE, WIDE], fit = v => Math.max(16, Math.round(v * P * 2 * s.coarse)), w = fit(wide[0]), h = fit(wide[1]); this.#room(s.mono ? w : w * 2, h);
     const y = Math.sin(s.yaw), Y = Math.cos(s.yaw), p = Math.sin(s.pitch), q = Math.cos(s.pitch), X = [Y, 0, y], U = [-y * p, q, Y * p], B = [-y * q, -p, Y * q], n = .12, f = 260, b = this.block, L = s.light;
-    b.set([...s.eye, s.t], 16); b.set([s.air.water, s.air.mist, s.air.wind, s.air.rain], 20); b.set([...L.sun, L.stars * (1 - .9 * Math.min(1, s.air.rain))], 24); b.set([...L.warm, L.glow], 28); b.set([...L.shade, 0], 32); b.set([...L.hz, 0], 36); b.set([...L.hzs, 0], 40); b.set([...L.mid, 0], 44); b.set([...L.top, 0], 48); b.set(s.mark, 52);
+    b.set([...s.eye, s.t], 16); b.set([s.air.water, s.air.mist, s.air.wind, s.air.rain], 20); b.set([...L.sun, L.stars * (1 - .9 * Math.min(1, s.air.rain))], 24); b.set([...L.warm, L.glow], 28); b.set([...L.shade, 0], 32); b.set([...L.hz, 0], 36); b.set([...L.hzs, 0], 40); b.set([...L.mid, 0], 44); b.set([...L.top, 0], 48); b.set(s.mark, 52); const lamps = this.shelf.size ? this.#lamps(s.eye, s.t, s.air.water) : [];
     g.bindFramebuffer(g.FRAMEBUFFER, this.rough); g.enable(g.DEPTH_TEST); g.enable(g.SCISSOR_TEST);
     for (const e of s.mono ? [0] : [-1, 1]) {
       const left = e > 0 ? w : 0; g.viewport(left, 0, w, h); g.scissor(left, 0, w, h);
@@ -162,9 +219,10 @@ export class Stage {
       for (let i = 0; i < 3; i++) b.set([X[i] / tx, U[i] / ty, B[i] * c, -B[i]], i * 4); b.set([T[0] / tx, T[1] / ty, T[2] * c + d, -T[2]], 12); b.set(o, 16); g.bufferSubData(g.UNIFORM_BUFFER, 0, b);
       g.clear(g.DEPTH_BUFFER_BIT); g.disable(g.DEPTH_TEST); g.useProgram(this.sky.p); g.uniformMatrix3fv(this.sky.u.uRay, false, [...X.map(v => v * tx), ...U.map(v => v * ty), ...B]); g.bindVertexArray(this.full); g.drawArrays(g.TRIANGLES, 0, 3); g.enable(g.DEPTH_TEST);
       const ground = flip => { g.useProgram(this.ground.p); g.uniform1f(this.ground.u.uFlip, flip); g.bindVertexArray(this.groundVao); g.drawElements(g.TRIANGLES, this.groundN, g.UNSIGNED_INT, 0); };
-      ground(1); this.#things(1); this.#flies(1, X, U); g.clear(g.DEPTH_BUFFER_BIT);
-      ground(0); this.#things(0); // then the creek over its own reflection, wherever nothing stands in front
-      g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(this.water.p); g.bindVertexArray(this.waterVao); g.drawArrays(g.TRIANGLES, 0, this.waterN); g.disable(g.BLEND); this.#flies(0, X, U);
+      ground(1); this.#things(1); this.#props(1); this.#flies(1, X, U); this.#halos(1, X, U); g.clear(g.DEPTH_BUFFER_BIT);
+      ground(0); if (lamps.length) { const { p: lp, u: lu } = this.pool; g.useProgram(lp); g.uniform1f(lu.uFlip, 0); g.uniform4fv(lu.uLamp, pads(lamps.map(l => [...l.at, l.reach]), 32)); g.uniform3fv(lu.uHue, pads(lamps.map(l => l.hue), 24)); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.depthFunc(g.LEQUAL); g.depthMask(false); g.bindVertexArray(this.groundVao); g.drawElements(g.TRIANGLES, this.groundN, g.UNSIGNED_INT, 0); g.depthMask(true); g.depthFunc(g.LESS); g.disable(g.BLEND); }
+      this.#things(0); this.#props(0); // then the creek over its own reflection, wherever nothing stands in front
+      g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(this.water.p); g.bindVertexArray(this.waterVao); g.drawArrays(g.TRIANGLES, 0, this.waterN); g.disable(g.BLEND); this.#flies(0, X, U); this.#halos(0, X, U);
       if (s.air.rain > .02) { g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.depthMask(false); g.useProgram(this.rain.p); g.bindVertexArray(this.rainVao); g.drawArrays(g.LINES, 0, 1800); g.depthMask(true); g.disable(g.BLEND); }
     }
     g.disable(g.SCISSOR_TEST); g.disable(g.DEPTH_TEST); g.bindFramebuffer(g.READ_FRAMEBUFFER, this.rough); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, this.clean); g.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, g.COLOR_BUFFER_BIT, g.NEAREST); g.invalidateFramebuffer(g.READ_FRAMEBUFFER, [g.COLOR_ATTACHMENT0, g.DEPTH_ATTACHMENT]);

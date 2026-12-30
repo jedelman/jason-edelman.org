@@ -2,7 +2,7 @@
 import { TAU, dice } from './land.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
 
-class Kit {
+export class Kit {
   v = [];
   tri(a, b, c, part, n) { const m = n ? [n, n, n] : Array(3).fill(unit(cross(sub(b, a), sub(c, a)))); [a, b, c].forEach((p, i) => this.v.push(...p, part, ...m[i])); }
   /** A leaf: up from p, leaning out at angle a and curling over by curl. */
@@ -18,6 +18,11 @@ class Kit {
   ball(c, r, part, rows = 5, cols = 8, rough = () => 1) {
     const at = (i, k) => { const a = i / rows * Math.PI, b = (k % cols) / cols * TAU, n = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)], s = rough(n); return [n.map((v, j) => c[j] + v * r[j] * s), unit(n.map((v, j) => v / r[j]))]; }, put = ([p, n]) => this.v.push(...p, part, ...n);
     for (let i = 0; i < rows; i++) for (let k = 0; k < cols; k++) { const [a, b, e, d] = [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)]; if (i) [a, b, e].forEach(put); if (i < rows - 1) [a, e, d].forEach(put); }
+  }
+  /** A block round c, half as big as half says; top narrows its upper face, so [1, 0] is a pitched roof and [0, 0] a pyramid. */
+  box(c, half, part, top = [1, 1]) {
+    const at = (x, y, z) => [c[0] + x * half[0] * (y > 0 ? top[0] : 1), c[1] + y * half[1], c[2] + z * half[2] * (y > 0 ? top[1] : 1)], quad = (a, b, d, e) => { const same = (p, q) => Math.hypot(...sub(p, q)) < 1e-5; if (!same(a, b) && !same(b, d) && !same(a, d)) this.tri(a, b, d, part); if (!same(a, d) && !same(d, e) && !same(a, e)) this.tri(a, d, e, part); };
+    for (const s of [-1, 1]) { quad(at(s, -1, -1), at(s, 1, -1), at(s, 1, 1), at(s, -1, 1)); quad(at(-1, -1, s), at(-1, 1, s), at(1, 1, s), at(1, -1, s)); quad(at(-1, s, -1), at(1, s, -1), at(1, s, 1), at(-1, s, 1)); }
   }
   get done() { return new Float32Array(this.v); }
 }
