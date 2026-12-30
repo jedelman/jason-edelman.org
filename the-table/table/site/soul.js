@@ -281,6 +281,12 @@ export function talkPrompt({ rules, state, turns, now, twin = false, note = '' }
 /** What happens when somebody gets up: nothing was said, or it was a hard night and none of it is the notebook's business, or it's time to reflect. */
 export const afterSitting = (turns) => (!turns.some((t) => t.who !== 'bot' && t.text) ? 'nothing' : turns.some((t) => t.danger) ? 'keep nothing' : 'reflect');
 
+/** Sending the same words again after nothing came back replaces the try that failed, so they only read it once. */
+export function settle(turns) {
+  const out = [...turns], failed = (t) => t?.who === 'bot' && t.error && !t.text && !t.did?.length;
+  while (out.length > 2 && failed(out.at(-2)) && out.at(-3).who === 'you' && out.at(-1).who === 'you' && out.at(-3).text === out.at(-1).text) out.splice(-3, 2);
+  return out;
+}
 export const transcript = (turns) => turns.filter((t) => t.text).map((t) => (t.who === 'bot' ? `You: ${t.text}` : visitor(t.text))).join('\n\n');
 export function reflectPrompt({ rules, state, turns, now }) {
   return [{ role: 'user', content: frame(rules, notebookText(state), now, `Jason has got up from the table, and nobody's listening. This is the sitting that just ended:\n\n${transcript(turns)}\n\nRead it back, then write in your journal. Some things worth asking, if they bite:
