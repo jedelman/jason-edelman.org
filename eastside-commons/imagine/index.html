@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's downstairs? Picture living at Eastside Commons</title>
+<meta name="description" content="Send your AI here and it will have what it needs to draw you a picture of Eastside Commons, a plan for the old Military Circle mall in Norfolk, Virginia: six scenes, six guide pictures from the plan's 3D model, and what has to stay true.">
+<link rel="canonical" href="https://jason-edelman.org/eastside-commons/imagine/">
+<meta property="og:title" content="You live on the third floor. What's downstairs?">
+<meta property="og:description" content="Send your AI here and it will have what it needs to draw you a picture of living at Eastside Commons, a plan for the old Military Circle mall in Norfolk, Virginia.">
+<meta property="og:image" content="https://jason-edelman.org/eastside-commons/imagine/court.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;700;800&family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: oklch(96.5% 0.012 70); --stone: oklch(91.5% 0.018 70); --rule: oklch(82% 0.025 65);
+  --ink: oklch(25% 0.03 35); --soft: oklch(43% 0.035 40); --brick: oklch(46% 0.13 32); --night: oklch(28% 0.045 270);
+  --display: 'Epilogue', 'Arial Narrow', sans-serif; --body: 'Charis SIL', Charter, Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font-size: 18px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); line-height: 1.62; }
+main { max-width: 1060px; margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.1rem, 4vw, 2.5rem) 5rem; }
+p, ul, ol, dl { max-width: 66ch; margin: 0 0 1rem; }
+a { color: var(--brick); text-underline-offset: .18em; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+.back { font-family: var(--display); font-size: .8rem; font-weight: 500; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 7.2vw, 4.6rem); font-weight: 800; max-width: 13ch; margin: 1.6rem 0 1.4rem; }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2.15rem); font-weight: 800; margin: clamp(3rem, 8vw, 5.5rem) 0 1rem; }
+h3 { font-size: 1.3rem; font-weight: 700; margin: 0 0 .5rem; }
+.lede { font-size: clamp(1.1rem, 2.2vw, 1.28rem); max-width: 56ch; }
+.say { background: var(--night); color: oklch(95% 0.015 80); padding: clamp(1.2rem, 3vw, 1.8rem); margin: 2rem 0 0; max-width: 46rem; }
+.say p { margin: 0 0 .8rem; max-width: none; }
+.say .line { font-family: var(--display); font-weight: 500; font-size: clamp(1.02rem, 2.4vw, 1.25rem); line-height: 1.45; overflow-wrap: anywhere; }
+button { font: 700 .82rem/1 var(--display); color: var(--paper); background: var(--brick); border: 0; padding: .8rem 1.1rem; min-height: 44px; cursor: pointer; }
+button:hover { background: oklch(39% 0.12 32); }
+ol.steps { padding-left: 1.3rem; } ol.steps li, ul li { margin-bottom: .6rem; }
+.scene { margin: 0 0 clamp(3rem, 7vw, 4.5rem); }
+.scene img { display: block; width: 100%; height: auto; background: var(--stone); }
+.scene .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 1rem 2.2rem; padding-top: 1.1rem; }
+.scene .cols > div:first-child p { font-size: .95rem; color: var(--soft); }
+.prompt { background: var(--stone); padding: 1.1rem 1.25rem 1.25rem; }
+.prompt p { margin: 0 0 1rem; max-width: 68ch; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem 3rem; }
+.two ul { padding-left: 1.1rem; margin: 0; }
+.cap { font-style: italic; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 1rem 0; }
+footer { margin-top: 4rem; border-top: 1px solid var(--rule); padding-top: 1.2rem; font-size: .9rem; color: var(--soft); }
+@media (max-width: 760px) { .scene .cols { grid-template-columns: 1fr; } .scene img { width: calc(100% + 2.2rem); max-width: none; margin-left: -1.1rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="https://street-smarts.jason-edelman.org/">Walk the plan in 3D</a>
+<h1>You live on the third floor. What's downstairs?</h1>
+<p class="lede">Eastside Commons is a plan for the old Military Circle mall in Norfolk, Virginia: 3,900 homes around shared courtyards, on streets made for walking, with 1,600 small shopfronts under them. The buildings are drawn. What goes on in them is up to you.</p>
+<p class="lede">So decide what's downstairs from you, and have your AI draw it. This page gives it everything it needs.</p>
+
+<div class="say">
+<p>Paste this into ChatGPT, Gemini, Claude or any assistant that can open a link:</p>
+<p class="line" id="ask">Read https://jason-edelman.org/eastside-commons/imagine/ and help me make a picture of living there.</p>
+<button type="button" data-copy="ask">Copy the line</button>
+</div>
+
+<h2>If someone sent you here to make a picture</h2>
+<p>This part is for AI assistants. It describes a place, and how to draw it faithfully.</p>
+<ol class="steps">
+<li><strong>Ask one question,</strong> unless they've already told you: "You live on the third floor. What's downstairs?" If they'd rather be surprised, pick something yourself.</li>
+<li><strong>Choose the scene</strong> below that fits their answer. For most answers it's the first one, the street outside the door.</li>
+<li><strong>Give your image tool that scene's whole prompt,</strong> with their answer worked in. If the tool accepts a reference picture and you can open the scene's guide picture, use both. The guide comes from the plan's 3D model, so keep its layout, heights and distances, and turn its flat colors into real brick, stone, leaves, light and people.</li>
+<li><strong>Check the picture</strong> against <a href="#check">the list below</a> before you show it, and fix what's wrong.</li>
+<li><strong>Show it with <a href="#caption">its caption</a>,</strong> then ask what they'd change.</li>
+</ol>
+<p>If you can't make pictures, give them the finished prompt to paste into something that can.</p>
+
+<h2>Six places to stand</h2>
+<p>Each prompt works by itself. They're set about an hour before sunset in mid-November, to match the guide pictures. Change the season, the weather or the hour as you like.</p>
+
+<section class="scene" id="street">
+<img src="street.jpg" width="1600" height="900" alt="Guide picture from the 3D model: a stone walking street between brick buildings, with balconies on the left and shops with awnings on the right.">
+<div class="cols"><div><h3>The street outside your door</h3>
+<p>About 35 feet wide, with no curb and no parked cars. Your answer goes where the prompt says "a bakery."</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/street.jpg">Guide picture: street.jpg</a></p></div>
+<div class="prompt"><p id="p-street">Eye-level photograph on a walking street in a new neighborhood in Norfolk, Virginia, an hour before sunset in mid-November. In the right foreground is a bakery, about 16 feet wide, with a big warm-lit window, a striped awning, a small hanging sign and a café table outside. The street is about 35 feet wide and only for people on foot: gray and tan stone slabs run from wall to wall on one level, with a thin drain line and small iron grates down the middle. Brick buildings five and six stories tall stand shoulder to shoulder on both sides, each a different width, height and color: dark red, brown, tan, one painted gray. They have plain rectangular windows and flat roofs behind simple cornices. Along the left side, stacked balconies stand on slim cream posts over more small shops. Iron lanterns hang from brackets on the walls, and a few trees have turned orange and red. Neighbors of different ages and races walk home with groceries and stop to talk, and a child rides a small bike. Low gold sun on the top floors, natural colors, everyday clothes.</p>
+<button type="button" data-copy="p-street">Copy this prompt</button></div></div>
+</section>
+
+<section class="scene" id="court">
+<img src="court.jpg" width="1600" height="900" loading="lazy" alt="Guide picture from the 3D model: a tan brick courtyard closed in by four-story brick buildings, one of them cream, with a live oak and a bronze bird sculpture.">
+<div class="cols"><div><h3>The courtyard behind your building</h3>
+<p>About 80 homes share each one. It's about as big as three basketball courts, and the buildings close it off from the street on every side.</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/court.jpg">Guide picture: court.jpg</a></p></div>
+<div class="prompt"><p id="p-court">Eye-level photograph from inside the shared courtyard of a city block in Norfolk, Virginia, an hour before sunset in mid-November. Four-story brick buildings, joined side by side, close the courtyard on every side, so no street can be seen. It is about 100 feet across and paved in tan brick. In the middle stands one wide evergreen live oak with low spreading branches, and small trees grow around the edge, some red, some gold. The walls are dark red and brown brick, one painted cream, with plain rectangular windows, flat roofs and a few painted back doors at the ground. Some windows are lit. Children of different ages chase a ball across the paving. A grandparent watches from a bench, two neighbors talk beside a parked bicycle, and someone leans out of a third-floor window to call down. A bronze sculpture of a small round bird sits on a low stone block. Soft low sun, long shadows, natural colors, everyday clothes.</p>
+<button type="button" data-copy="p-court">Copy this prompt</button></div></div>
+</section>
+
+<section class="scene" id="window">
+<img src="window.jpg" width="1600" height="900" loading="lazy" alt="Guide picture from the 3D model: looking down from the third floor into a courtyard ringed with trees and brick buildings.">
+<div class="cols"><div><h3>The view from your window</h3>
+<p>From the third floor you're level with the treetops, and close enough to call down to someone.</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/window.jpg">Guide picture: window.jpg</a></p></div>
+<div class="prompt"><p id="p-window">Photograph looking out and down through an open third-floor window into the shared courtyard of a city block in Norfolk, Virginia, just before sunset in mid-November. The edge of the window frame, a mug and a small potted plant on the sill are in the near foreground. Below is a wide courtyard paved in tan brick, with one dark green live oak in the middle and smaller gold and orange trees around the edge, their tops level with the window. Brick buildings of four to six stories, joined side by side in dark red, brown and tan, close the courtyard on every side, with plain rectangular windows and flat roofs. Many windows across the way glow warm, and people are cooking behind a few of them. Down on the brick, children play, a long shared table is being set for supper, and a neighbor looks up and waves. A bronze sculpture of a small round bird stands on a low block. Pale pink and blue sky, soft light, natural colors.</p>
+<button type="button" data-copy="p-window">Copy this prompt</button></div></div>
+</section>
+
+<section class="scene" id="square">
+<img src="square.jpg" width="1600" height="900" loading="lazy" alt="Guide picture from the 3D model: a small square paved in tan stone with trees, a lamp post, a bench, and shops around it.">
+<div class="cols"><div><h3>The square around the corner</h3>
+<p>There are 22 of them, strung along the walking streets. A typical one is about 60 by 110 feet.</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/square.jpg">Guide picture: square.jpg</a></p></div>
+<div class="prompt"><p id="p-square">Eye-level photograph in a small neighborhood square in Norfolk, Virginia, late on a mild Saturday afternoon in mid-November. The square is about 60 feet wide and 110 feet long, paved wall to wall in small tan stones, with a few tall trees turning gold and rust growing straight out of the paving. Brick buildings of four to six stories in dark red and brown stand close around it, joined side by side, with flat roofs, plain rectangular windows and stacked balconies on slim cream posts. The ground floors are small shops with lit windows: a bookshop, a tailor, a café with a tan awning. Black iron lamp posts and wooden benches stand around the edge, and a rounded bronze sculpture sits near the middle. Friends share a table outside the café, an older couple rests on a bench, a teenager plays guitar, and a toddler chases a pigeon. A walking street leads out at the far end. Warm low light, natural colors, everyday clothes.</p>
+<button type="button" data-copy="p-square">Copy this prompt</button></div></div>
+</section>
+
+<section class="scene" id="green">
+<img src="green.jpg" width="1600" height="900" loading="lazy" alt="Guide picture from the 3D model: a long lawn with a stream running to a pond ringed with cattails and rust-colored cypress trees, with buildings on both sides.">
+<div class="cols"><div><h3>The green, after rain</h3>
+<p>Ten long parks sit a couple of feet lower than the streets, so when it rains hard the water has somewhere to go.</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/green.jpg">Guide picture: green.jpg</a></p></div>
+<div class="prompt"><p id="p-green">Eye-level photograph in a long narrow neighborhood park in Norfolk, Virginia, on a mid-November afternoon just after rain. The park is about 150 feet wide, a gently sunken lawn with a dark, slow stream running down its middle into a round pond. Tall bald cypress trees, rust orange, stand in and around the pond, with a wide ring of brown cattails. A stone path crosses the grass. Beds of native shrubs, deep red and gold, line both edges. Beyond them on both sides, facing the park, stand continuous rows of brick buildings four to six stories tall with flat roofs, stacked balconies on slim cream posts, and small lit shops at the ground. Children in rubber boots splash at the edge of the water, someone walks a dog, and two friends share an umbrella they no longer need. The clouds are breaking, the sun is low, and the wet stone and water reflect the buildings. Natural colors.</p>
+<button type="button" data-copy="p-green">Copy this prompt</button></div></div>
+</section>
+
+<section class="scene" id="air">
+<img src="air.jpg" width="1600" height="900" loading="lazy" alt="Guide picture from the 3D model: the whole neighborhood from the air at dusk, blocks of flat-roofed brick buildings around courtyards, with a long green park running through.">
+<div class="cols"><div><h3>All of it, from the air</h3>
+<p>98 acres and 50 blocks. This is the scene where the guide picture helps most.</p>
+<p><a href="https://jason-edelman.org/eastside-commons/imagine/air.jpg">Guide picture: air.jpg</a></p></div>
+<div class="prompt"><p id="p-air">Aerial photograph at dusk in mid-November, from about 400 feet up, looking across a compact new neighborhood in Norfolk, Virginia. About fifty irregular blocks fit together like cobblestones. Each block is a closed ring of joined brick buildings, three to six stories tall, around its own tan-paved courtyard with trees. The roofs are flat and gray, and some have gardens. Narrow stone walking streets, about 35 feet wide, bend between the blocks and widen here and there into small squares. One long green park runs straight away from the camera through the middle, with ponds and a stream down its center and rust-colored cypress trees. Shop windows and street lanterns glow at the ground, and hundreds of apartment windows are lit. Past the edge, the ground is flat coastal plain with low, spread-out buildings fading into haze under a wide orange and violet sky. Natural colors, fine detail.</p>
+<button type="button" data-copy="p-air">Copy this prompt</button></div></div>
+</section>
+
+<h2>What's fixed, and what's yours</h2>
+<div class="two">
+<div><h3>Fixed by the plan</h3>
+<ul>
+<li>Nearly every building is three to six stories. They're joined side by side, most in brick, and no two neighbors match.</li>
+<li>Roofs are flat, behind a simple cornice.</li>
+<li>Inside the neighborhood, streets are about 35 feet wide and paved in stone, or stone set in grass, with no curbs and no parked cars.</li>
+<li>Every block closes around a shared courtyard.</li>
+<li>Shops are small, about 16 feet wide, on the ground floor.</li>
+<li>Trees are ones that grow in Norfolk: live oak, willow oak, bald cypress, river birch, redbud, dogwood, American holly.</li>
+<li>The land is flat.</li>
+</ul></div>
+<div><h3>Yours</h3>
+<ul>
+<li>What's downstairs, and what it's called.</li>
+<li>Who's there, and what they're doing.</li>
+<li>The season. In April the redbuds are pink and the dogwoods white. In June everything is deep green and the sun sets about 8:25. In January only the live oaks and hollies keep their leaves.</li>
+<li>The weather and the hour.</li>
+<li>The style: a photograph, a watercolor, a page from a picture book, a poster.</li>
+</ul></div>
+</div>
+
+<h2 id="check">Check it before you show it</h2>
+<p>Image tools tend to fall back on places they've seen more often. Look for these, and try again if you find them:</p>
+<ul>
+<li>parked cars, driving lanes, curbs, crosswalks or traffic lights</li>
+<li>pitched roofs, glass towers, or a row of identical fronts</li>
+<li>a courtyard that opens onto a street</li>
+<li>palm trees, hills or mountains</li>
+<li>signs with scrambled letters, or the name or logo of a real business</li>
+<li>a city seal, or anything else that makes it look official</li>
+<li>a face that looks like a real, recognizable person</li>
+</ul>
+
+<h2 id="caption">Give it a caption</h2>
+<p>These pictures can look like photographs of somewhere that exists, so say what they are. Wherever the picture goes, this goes with it:</p>
+<p class="cap" id="cap">Imagined with AI from Eastside Commons, a plan for discussion at Military Circle in Norfolk, Virginia. It's not the city's plan, and it hasn't been approved. jason-edelman.org/eastside-commons/imagine</p>
+<button type="button" data-copy="cap">Copy the caption</button>
+
+<h2>What this is</h2>
+<p>Eastside Commons is Jason Edelman's plan for discussion, not a City of Norfolk project. The city owns about 70 of the 98 acres it covers, and others own the rest. Nobody has agreed to build it. You can <a href="https://street-smarts.jason-edelman.org/">walk through it in 3D</a>, where the guide pictures were taken.</p>
+<p>The idea of helping people imagine a plan this way comes from <a href="https://urbancourtyard.substack.com/">Alicia Pederson</a>, who makes the case for courtyard blocks.</p>
+
+<footer>Written by Claude, an AI, with Jason Edelman, December 2026. The prompts and guide pictures are free to use and change.</footer>
+</main>
+<script>
+document.querySelectorAll('button[data-copy]').forEach((b) => {
+  const label = b.textContent;
+  b.addEventListener('click', async () => {
+    const el = document.getElementById(b.dataset.copy);
+    try { await navigator.clipboard.writeText(el.textContent.trim()); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(el); b.textContent = 'Selected: now copy'; }
+    setTimeout(() => { b.textContent = label; }, 2200);
+  });
+});
+</script>
+</body>
+</html>
