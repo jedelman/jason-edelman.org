@@ -29,6 +29,7 @@ const OURS = [
   { name: 'reply', description: `Post your answer to the person you were just brought. It's public. One post of up to ${LIMIT.post} characters is usual. Anything longer becomes a chain of replies, up to ${LIMIT.chain} posts. To choose where it breaks, put a line with only --- there. Once per person you're brought.`, inputSchema: { type: 'object', properties: { text: S('Exactly what to post.') }, required: ['text'] } },
   { name: 'stay_quiet', description: "Don't answer this one. Nobody is told, except Jason.", inputSchema: { type: 'object', properties: { why: S('Your reason, in a sentence.') }, required: ['why'] } },
   { name: 'look_back', description: "Search the transcripts you've kept from earlier days. Handles were taken out, so you won't know who said what. Today's conversations aren't in it yet.", inputSchema: { type: 'object', properties: { about: S('A few words to look for.') }, required: ['about'] } },
+  { name: 'talked_before', description: "See what you and the person you're answering said to each other on earlier days. It's read from Bluesky as it is now, so it goes back 30 days, and anything that's been deleted is gone. It only works for the person you're answering.", inputSchema: { type: 'object', properties: {} } },
   { name: 'leave_alone', description: 'Use this when the person you\'re answering asks you to stop or leave them alone, however they put it. You won\'t be brought anything they write again, in any conversation, unless they say "start". Use it instead of answering.', inputSchema: { type: 'object', properties: {} } },
   { name: 'dont_keep', description: "Use this when the person you're answering asks you not to keep what they've said. From now on nothing they say goes in your transcripts or your notebook. It also takes out earlier transcripts where this thread shows which words were theirs.", inputSchema: { type: 'object', properties: {} } },
   { name: 'tell_jason', description: "Email Jason about the person you're answering, when you think they may be in danger. The program already does it when their words are plain. This is for when they aren't.", inputSchema: { type: 'object', properties: { why: S('What worries you, in a sentence.') }, required: ['why'] } },
@@ -123,6 +124,24 @@ export async function tick(d) {
     return { text: 'Posted.' };
   };
 
+  /** Their earlier conversations with one person. Nothing extra is stored for this: the program knows which posts it answered, and the words come from Bluesky, so what's been deleted stays gone. */
+  const earlier = (mine, post) => mine.filter((m) => m.to === post.did && m.root !== post.root && m.uri).sort((a, b) => (a.at < b.at ? 1 : -1));
+  const talkedBefore = async () => {
+    const { post, who } = job, rows = earlier(await store.list('mine:'), post); if (!rows.length) return "You haven't answered them anywhere else in the last 30 days.";
+    const last = `You last answered them somewhere else on ${dayName(rows[0].at)}.`; if ((await asked(post.did)).out) return `${last} They asked you to leave their words out, so that's all there is.`;
+    const bad = new Set(rows.filter((m) => m.danger).map((m) => m.root)), shown = [], words = [];
+    for (const m of rows.filter((x, i) => !bad.has(x.root) && rows.findIndex((y) => y.root === x.root) === i).slice(0, 3)) {
+      let t; try { t = await bsky.thread({ uri: m.uri, root: m.root }); } catch (e) { if (['NotFound', 'InvalidRequest'].includes(e.code)) continue; throw new Error("Bluesky couldn't be read just now. Go on without it."); }
+      if (t.chain.some((p) => p.did === post.did && inDanger(p.text))) continue;
+      const handles = [...t.chain, ...t.theirs].map((o) => o.author?.handle), said = t.chain.filter((p) => p.did === me || p.did === post.did).slice(-12).map((p) => ({ uri: p.uri, me: p.did === me, text: p.did === me ? p.text : unnamed(p.text, handles).slice(0, 1200) }));
+      if (!said.some((x) => !x.me)) continue; // they've deleted their side
+      words.push(...said.filter((x) => !x.me)); shown.push(`${dayName(m.at)}:\n${said.map((x) => (x.me ? `You: ${safe(x.text)}` : `<visitor>\n${who}: ${safe(x.text)}\n</visitor>`)).join('\n')}`);
+    }
+    // Their words are guarded like anything else they've said: they can't go in the notebook without a yes.
+    const k = `said:${chapter.id}:${post.did}`, q = (await store.get(k)) ?? { who, turns: [] }; await store.put(k, { ...q, turns: [...words.filter((x) => !q.turns.some((y) => y.uri === x.uri)).map((x) => ({ uri: x.uri, text: x.text, after: '' })), ...q.turns] });
+    return shown.length ? `${last} Other people's posts are left out.\n\n${shown.join('\n\n')}` : `${last} There's nothing left on Bluesky to show you.`;
+  };
+
   const jason = async () => (await store.get(`jason:${chapter.id}`)) ?? [];
   const onTool = async (name, input, callId) => {
     const before = await store.get(`call:${callId}`); if (before) return before; // answered already, but the answer never arrived
@@ -134,6 +153,9 @@ export async function tick(d) {
       else if (name === 'look_back') {
         const found = search(await store.list('kept:'), input.about);
         r = { text: found.map((k) => `From ${k.day}:\n${k.turns.map((t) => (t.who === 'me' ? `You: ${safe(t.text)}` : `<visitor>\n${t.who}: ${safe(t.text)}\n</visitor>`)).join('\n').slice(0, 3000)}`).join('\n\n') || 'Nothing in your transcripts about that.' };
+      } else if (name === 'talked_before') {
+        if (!job) throw new Error("Nobody's here. This only works while you're answering someone.");
+        r = { text: await talkedBefore() };
       } else if (name === 'leave_alone') {
         if (!job) throw new Error("Nobody's here to ask you that. This only works while you're answering someone.");
         await ask(job.post.did, { stop: iso() }); job.done ??= 'left alone'; r = { text: 'Done. You won\'t be brought anything from them again unless they say "start". Don\'t answer.' };
@@ -289,7 +311,7 @@ Fix any note that turned out wrong, and leave a note to self for when you wake. 
     if (job) await settleJob();
   }
   async function settleJob() {
-    if (job.danger) await leaveOut(job.who);
+    if (job.danger) { await leaveOut(job.who); const m = await store.get(`mine:${job.post.uri}`); if (m) await store.put(`mine:${job.post.uri}`, { ...m, danger: true }); }
     await store.put(`talk:${chapter.id}:${job.post.uri}`, { root: job.post.root, turns: job.turns });
     if (job.done !== 'replied') await store.put(`quiet:${job.post.uri}`, { to: job.post.did, root: job.post.root, at: iso(), bot: job.bot });
     await store.put(`heard:${job.post.uri}`, { at: iso(), what: job.done ?? 'said nothing', why: job.why ?? '' });
@@ -340,9 +362,10 @@ Fix any note that turned out wrong, and leave a note to self for when you wake. 
       before = '';
     }
 
+    const met = mine.some((m) => m.to === post.did && dayOf(Date.parse(m.at)) === chapter.day) ? null : earlier(mine, post)[0]; // said once a day, the first time they're back
     job = { post, bot: v.bot, danger, done: null, who: await label(post.did), turns }; await store.put('job', job); answered++;
     const lines = turns.slice(-12).map((x) => (x.who === 'me' ? `You: ${safe(x.text)}` : `<visitor>\n${x.who}: ${safe(x.text.slice(0, 1200))}\n</visitor>`)).join('\n');
-    const r = await turn(from(`${news()}It's ${clock(d.now())}. Someone's talking to you. The thread so far, oldest first:\n\n${lines}\n\nThe last one is for you.${v.bot ? ' That account is a bot too.' : ''}${quietly.size ? ` ${[...quietly].join(' and ')} asked you to leave their words out, so keep them out of your notebook. They're already out of your transcripts.` : ''}${v.last ? `\n\n${LAST}` : ''}${danger ? `\n\n${HELP}` : ''}`));
+    const r = await turn(from(`${news()}It's ${clock(d.now())}. Someone's talking to you. The thread so far, oldest first:\n\n${lines}\n\nThe last one is for you.${v.bot ? ' That account is a bot too.' : ''}${met && !danger ? ` You've talked with ${job.who} before, last on ${dayName(met.at)}. \`talked_before\` shows you what's still there.` : ''}${quietly.size ? ` ${[...quietly].join(' and ')} asked you to leave their words out, so keep them out of your notebook. They're already out of your transcripts.` : ''}${v.last ? `\n\n${LAST}` : ''}${danger ? `\n\n${HELP}` : ''}`));
     if (!r.quiet && !r.over) { log.push({ why: 'still busy' }); break; }
     await settleJob(); if (r.over) break;
   }

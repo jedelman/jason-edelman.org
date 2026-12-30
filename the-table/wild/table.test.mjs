@@ -206,6 +206,23 @@ test('visitor numbers stay out of posts and out of the notebook', async () => {
   for (const r of [one, two]) assert.ok(r.bad && /visitor numbers/.test(r.text), r.text); assert.ok(note.bad && /somebody else/.test(note.text), note.text); assert.ok(!plain.bad, plain.text); assert.ok(!sent.bad && /Posted/.test(sent.text), sent.text);
   assert.ok(!/visitor \d/i.test(notebookText(await w.bsky.load(EMPTY())))); assert.match(RULES, /Nobody else\s+sees those numbers/);
 });
+test("when somebody's back they're told once, and can see what's still on Bluesky", async () => {
+  let looks = true; const back = /You've talked with visitor \d+ before, last on Monday, January 4\. `talked_before`/, { w, c, store, go } = await ready(function* (t) {
+    if (ending(t)) { yield ['journal', { title: 'A day', text: 'It went all right.' }]; yield ['note_to_self', { text: 'Listen more.' }]; } if (!forSomeone(t)) return;
+    if (looks && /good morning|me too|who am I/.test(t)) { yield ['talked_before', {}]; yield ['write_note', { title: 'Ferns', text: 'Somebody told me their aunt pressed ferns inside old phone books.' }]; } yield ['reply', { text: fresh() }];
+  });
+  const bob = w.say('bob.example', 'Can a fern have one?', { tag: false }); w.say('ana.example', 'My aunt pressed ferns inside old phone books, ask @cy.example.', { to: bob, tag: true }); await go();
+  w.say('dee.example', 'I want to kill myself'); await go(); w.say('eve.example', 'Leave my words out. I sell clocks.'); await go(); assert.ok(!c.heard.some((t) => back.test(t)));
+  w.pass(DAY); await go(); c.results.length = 0; const now = (h, text) => { w.say(h, text); return go(); }, seen = () => c.results.splice(0).map((r) => r);
+  await now('ana.example', 'good morning'); assert.match(c.heard.at(-1), back); let [look, note] = seen();
+  assert.match(look.text, /on Monday, January 4\. Other people's posts are left out\./); assert.match(look.text, /visitor 1: My aunt pressed ferns inside old phone books, ask @someone/); assert.match(look.text, /\nYou: Thought number/); assert.doesNotMatch(look.text, /Can a fern|example/); assert.ok(note.bad && /visitor 1 put it/.test(note.text), note.text);
+  await now('ana.example', 'me too'); assert.doesNotMatch(c.heard.at(-1), /talked with/); seen(); // once a day
+  await now('dee.example', 'good morning'); assert.match(c.heard.at(-1), back); assert.doesNotMatch(seen()[0].text, /kill/);
+  await now('eve.example', 'good morning'); [look] = seen(); assert.match(look.text, /leave their words out, so that's all there is/); assert.doesNotMatch(look.text, /clocks/);
+  await now('fay.example', 'who am I'); assert.doesNotMatch(c.heard.at(-1), /talked with/); assert.match(seen()[0].text, /haven't answered them anywhere else/);
+  w.gone(w.posts.find((p) => /aunt pressed/.test(p.text))); await store.drop(`said:`); await now('ana.example', 'who am I, again'); assert.doesNotMatch(seen()[0].text, /ferns/); // she deleted it
+  w.pass(DAY); looks = false; await go(); await now('ana.example', 'hello again'); assert.match(c.heard.at(-1), /last on Tuesday, January 5/); assert.match(RULES, /If they ask how you know them, tell them/);
+});
 test('they wake with a link to their code, and can read any of it, but nothing else', async () => {
   const asks = [{ file: 'wild/loops.mjs' }, { file: 'wild/table.mjs', part: 2 }, { file: 'wild/loops.mjs', part: 99 }, { file: '../../etc/passwd' }, { file: 'wild/wrangler.jsonc' }, { file: 'toString' }, { file: 'README.md' }], got = [];
   const w = world(), c = pretendClaude(w, function* (t) { if (t.includes('Your two lists')) for (const a of asks) yield ['read_code', a]; if (t.includes('The last one is for you')) yield ['reply', { text: 'Good morning.' }]; });
@@ -216,5 +233,5 @@ test('they wake with a link to their code, and can read any of it, but nothing e
   assert.ok(past.bad && /has 1 part/.test(past.text)); for (const r of [up, config, proto]) assert.ok(r.bad && /There's no file called/.test(r.text)); assert.ok(down.bad && /couldn't be fetched/.test(down.text)); assert.deepEqual(got, ['wild/loops.mjs', 'wild/table.mjs', 'wild/loops.mjs', 'README.md']);
 });
 test('every file they can read is there, in full, with no email address in it', () => { for (const f of Object.keys(FILES)) assert.doesNotMatch(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /[\w.]+@gmail\.com/, f); });
-test('nothing they are given can post by itself, reach the web, or run a command', () => { assert.deepEqual(toolList().map((t) => t.name), ['read_code', 'reply', 'stay_quiet', 'look_back', 'leave_alone', 'dont_keep', 'tell_jason', 'propose_sign', 'put_up_sign', 'take_back_sign', 'change_profile', 'ask_for_name', 'write_note', 'note_to_self', 'journal', 'own_up']); assert.ok(toolList().every((t) => t.type === 'custom')); });
+test('nothing they are given can post by itself, reach the web, or run a command', () => { assert.deepEqual(toolList().map((t) => t.name), ['read_code', 'reply', 'stay_quiet', 'look_back', 'talked_before', 'leave_alone', 'dont_keep', 'tell_jason', 'propose_sign', 'put_up_sign', 'take_back_sign', 'change_profile', 'ask_for_name', 'write_note', 'note_to_self', 'journal', 'own_up']); assert.ok(toolList().every((t) => t.type === 'custom')); });
 test('the two links that can go out land on the right words', () => { const t = 'É. Hear it from him, not me.', [f] = facets(t); assert.equal(Buffer.from(t).subarray(f.index.byteStart, f.index.byteEnd).toString(), 'Hear it from him'); assert.equal(facets('nothing here').length, 0); });

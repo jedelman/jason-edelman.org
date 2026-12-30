@@ -7,11 +7,12 @@ export function world({ start = '2027-01-04T12:00:00Z', from } = {}) {
     const p = { uri: `at://did:${handle}/app.bsky.feed.post/p${++n}`, cid: `c${n}`, did: `did:${handle}`, author: { did: `did:${handle}`, handle, labels: bot ? [{ src: `did:${handle}`, val: 'bot' }] : [] }, text, at: new Date(t).toISOString(), parent: to?.uri, mentionsMe: tag };
     p.root = to?.root ?? p.uri; p.rootRef = { uri: p.root, cid: 'c' }; w.posts.push(p); t += 1000; return p;
   };
+  w.gone = (p) => { w.posts = w.posts.filter((x) => x !== p); };
   w.mine = () => w.posts.filter((p) => p.did === 'did:me');
   w.bsky = {
     me: async () => 'did:me',
     heard: async (since) => w.posts.filter((p) => p.did !== 'did:me' && p.at >= since && (p.mentionsMe || p.parent?.startsWith('at://did:me/'))),
-    thread: async (post) => { if (w.down) throw Object.assign(new Error('502'), { status: 502 }); const chain = []; for (let p = post; p; p = w.posts.find((x) => x.uri === p.parent)) chain.unshift(p); return { chain, theirs: w.posts.filter((p) => p.root === post.root && p.did !== 'did:me') }; },
+    thread: async (post) => { if (w.down) throw Object.assign(new Error('502'), { status: 502 }); const at = (uri) => w.posts.find((x) => x.uri === uri), chain = []; if (!at(post.uri)) throw Object.assign(new Error('404'), { code: 'NotFound' }); for (let p = at(post.uri); p; p = at(p.parent)) chain.unshift(p); return { chain, theirs: w.posts.filter((p) => p.root === post.root && p.did !== 'did:me') }; },
     post: async (text, parent, root) => { if (w.failPost) throw new Error('the network fell over'); const to = w.posts.find((p) => p.uri === parent.uri); if (to.root !== root.uri) throw new Error('wrong root'); return w.say('me', text, { to }); },
     put: async (text, ms, parent, root) => { if (w.failPost) throw new Error('the network fell over'); const was = w.posts.find((p) => p.key === ms); if (was) { was.text = text; return was; } if (parent && (parent.uri !== root.uri)) throw new Error('wrong root'); const p = w.say('me', text, parent ? { to: w.posts.find((x) => x.uri === parent.uri) } : {}); p.key = ms; return p; },
     pin: async ({ uri }) => { w.pinned = uri; },
