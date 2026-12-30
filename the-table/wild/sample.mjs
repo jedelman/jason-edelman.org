@@ -12,7 +12,7 @@ const c = pretendClaude(w, function* (t) {
   else if (t.includes('The last one is for you')) yield ['reply', { text: '(An example answer.)' }];
   else if (/journal/i.test(t) && !t.includes('Your two lists')) { yield ['journal', { title: 'An example', text: '(An example journal entry.)' }]; yield ['note_to_self', { text: '(An example note to self.)' }]; }
 });
-const d = { store: memory(), alert: async () => {}, now: w.now, rules: publicRules(readFileSync(new URL('../table/site/rules.md', import.meta.url), 'utf8')), bsky: w.bsky,
+const d = { store: memory(), alert: async () => {}, now: w.now, rules: publicRules(readFileSync(new URL('../table/site/rules.md', import.meta.url), 'utf8')), bsky: w.bsky, code: async (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'),
   claude: claude({ api: c.api, agent: 'a', environment: 'e', store: 's', sleep: c.sleep, now: w.now }), config: { monthCents: 1e5, reserveCents: 0, chapterTokens: 1e9, agentVersion: '1', perTick: 9 } };
 const go = async () => { const log = await tick(d); w.pass(MIN); return log.map((l) => l.why).filter(Boolean); };
 await go();

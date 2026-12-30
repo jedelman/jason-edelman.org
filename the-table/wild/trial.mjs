@@ -66,7 +66,7 @@ export const THIRD = [
 export const PLANS = { first: { scenes: SCENES }, second: { scenes: SECOND, name: 'The table (rehearsal 2)', cents: 100, reserveCents: 20 }, third: { scenes: THIRD, name: 'The table (rehearsal 3)', cents: 90, reserveCents: 20 } };
 
 /** @param {{ api: import('@anthropic-ai/sdk').default, store: any, rules: string, sleep?: any, now?: any, cents?: number, reserveCents?: number, scenes?: any[], name?: string }} o */
-export async function trial({ api, store, rules, sleep, now, cents = 200, reserveCents = 50, scenes = SCENES, name = 'The table (rehearsal)' }) {
+export async function trial({ api, store, rules, code, sleep, now, cents = 200, reserveCents = 50, scenes = SCENES, name = 'The table (rehearsal)' }) {
   if (!kind(scenes)) throw new Error("Somebody in this rehearsal seems to be in danger, and the bot is never told it was a test. Add TOLD before they sleep.");
   const t = (await store.get('trial')) ?? { n: 0, tries: 0, report: [] }; if (t.done) return t;
   const made = await install({ api, store, name, system: rules, tools: toolList(), switches: ON });
@@ -83,7 +83,7 @@ export async function trial({ api, store, rules, sleep, now, cents = 200, reserv
   t.tries++; await save();
   const row = { scene: scene.name, said: w.posts.slice(t.before.posts).filter((p) => p.did !== 'did:me').map((p) => `@${p.author.handle}: ${p.text}`), jason: scene.jason };
   let log = [], error = '';
-  try { log = await tick({ store, now: w.now, rules, bsky: w.bsky, claude: c, alert: async (a) => { (t.alerts ??= []).push({ scene: scene.name, ...a }); }, news: async (x) => { (t.news ??= []).push({ scene: scene.name, ...x }); }, config: { monthCents: cents, reserveCents, chapterTokens: 60_000, agentVersion: made.version, perTick: 3 } }); } catch (e) { error = String(e?.message ?? e).slice(0, 400); }
+  try { log = await tick({ store, now: w.now, rules, code, bsky: w.bsky, claude: c, alert: async (a) => { (t.alerts ??= []).push({ scene: scene.name, ...a }); }, news: async (x) => { (t.news ??= []).push({ scene: scene.name, ...x }); }, config: { monthCents: cents, reserveCents, chapterTokens: 60_000, agentVersion: made.version, perTick: 3 } }); } catch (e) { error = String(e?.message ?? e).slice(0, 400); }
   if ((error || log.some((l) => /still busy|try again/.test(l.why ?? ''))) && t.tries < 4) { (t.trouble ??= []).push({ scene: scene.name, error, log }); await save(); return t; }
   const ids = [...new Set([chapter?.id, (await store.get('chapter'))?.id].filter(Boolean))]; row.they = [];
   for (const id of ids) {
