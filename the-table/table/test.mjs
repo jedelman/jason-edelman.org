@@ -167,3 +167,14 @@ test('at the private table they can read the code in parts, and only that code',
   assert.match(tool.description, /Nothing here can prove it's the code that runs/); assert.equal(await tool.execute({ file: 'wild/loops.mjs', part: 2 }), 'wild/loops.mjs, part 2 of 2\n\nthe end');
   await assert.rejects(tool.execute({ file: 'rules.md' }), /no file called/); await assert.rejects(tool.execute({ file: 'README.md' }), /couldn't be fetched/); assert.ok(!soul.makeTools(new soul.Notebook(soul.EMPTY(), async () => {}), { turns: [] }).some((t) => t.name === 'read_code'));
 });
+test("every tool fits the platform's limits, or Claude's app refuses the whole message", async () => {
+  const { toolList } = await import('../wild/table.mjs'), { FILES, PART } = await import('./site/code.js'), size = (x) => new TextEncoder().encode(typeof x === 'string' ? x : JSON.stringify(x)).length;
+  const here = soul.makeTools(new soul.Notebook(soul.EMPTY(), async () => {}), { turns: [], code: async () => '' }); assert.ok(here.some((t) => t.name === 'read_code') && here.length <= 20);
+  for (const t of [...here, ...toolList()]) { assert.ok(size(t.description) <= 1024, `${t.name}: ${size(t.description)} bytes of description`); assert.ok(size(t.inputSchema ?? t.input_schema) <= 4096, `${t.name}: schema`); }
+  assert.ok(PART * 4 <= 32768); for (const f of Object.keys(FILES)) assert.ok(JSON.stringify(here.find((t) => t.name === 'read_code').inputSchema).includes(`${f}: `));
+});
+test('sending it again replaces the tries that failed, and nothing else', () => {
+  const you = (text) => ({ who: 'you', text }), no = { who: 'bot', text: '', did: [], error: 'x' }, yes = { who: 'bot', text: 'Hello.', did: [] };
+  assert.deepEqual(soul.settle([yes, you('a'), no, you('a'), no, you('a'), no, you('a')]), [yes, you('a')]); assert.deepEqual(soul.settle([you('a'), no, you('b')]), [you('a'), no, you('b')]);
+  assert.deepEqual(soul.settle([you('a'), yes, you('a')]), [you('a'), yes, you('a')]); const did = { ...no, did: [{ text: 'They wrote a note.' }] }; assert.deepEqual(soul.settle([you('a'), did, you('a')]), [you('a'), did, you('a')]);
+});

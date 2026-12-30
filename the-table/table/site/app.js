@@ -122,7 +122,7 @@ function paint() {
 const WHY = {
   not_granted: "Claude isn't allowed on this page, so nobody can wake. Reload it to be asked again.", sampling_disabled: "Claude isn't available on this account.",
   rate_limited: "That's all the Claude there is for now. Give it a while and try again.", session_expired: 'Sign in to Claude again, then reload.',
-  refused: 'Claude declined to answer that.', prompt_too_large: 'This sitting has got too long to read back. Get up and sit down again.', empty_completion: 'Nothing came back.',
+  refused: 'Claude declined to answer that.', invalid_request: "Something's wrong with this page, not with what you said, and trying again won't help. They never saw your message.", prompt_too_large: 'This sitting has got too long to read back. Get up and sit down again.', empty_completion: 'Nothing came back.',
 };
 const why = (e) => WHY[e?.code] ?? (e?.code ? "The answer didn't get through. Try again." : `Something broke on the page: ${e?.message ?? e}`);
 const PAST = {
@@ -172,7 +172,7 @@ async function sit() {
 async function say(text, { images, note, live, picture } = {}) {
   if (busy || !sitting) return;
   const mine = { who: 'you', text, ...(picture ? { picture } : {}) }; if (soul.inDanger(text)) mine.danger = true; else if (soul.wantsStop(text)) mine.stop = true;
-  turns.push(mine); await keep(); if (mine.stop) return paint();
+  turns = soul.settle([...turns, mine]); await keep(); if (mine.stop) return paint();
   const t = { who: 'bot', text: '', did: [] }, danger = turns.some((x) => x.danger), messages = soul.talkPrompt({ rules, state: book.state, turns, now: now(), note }); turns.push(t);
   const r = await ask(messages, t, { tools: !danger, ...(images && caps?.images ? { images } : {}), ...(live ? { live } : {}) });
   await look(r.drawn, t); await keep(); paint();
