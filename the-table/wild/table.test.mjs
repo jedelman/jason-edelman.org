@@ -10,7 +10,7 @@ import { install } from './install.mjs';
 import { trial, kind, SCENES, SECOND, THIRD, PLANS } from './trial.mjs';
 import { CAP } from './loops.mjs';
 import { world, pretendClaude, memory } from './fakes.mjs';
-import { graphemes } from '../table/site/soul.js';
+import { graphemes, notebookText, EMPTY } from '../table/site/soul.js';
 import { FILES } from '../table/site/code.js';
 
 const MD = fs.readFileSync(new URL('../table/site/rules.md', import.meta.url), 'utf8'), RULES = publicRules(MD), MIN = 60_000, DAY = 86400_000;
@@ -194,6 +194,17 @@ test('new rules mean a new stretch', async () => { const t = await ready(); t.w.
 test('the public rules say what is true in public', () => {
   assert.doesNotMatch(RULES, /private table, before anybody|ask_for_picture|True, every time/); assert.match(RULES, /If anyone asks whether he talks to you in private, or can read what you do, say yes/); assert.throws(() => publicRules(MD.replace('You remember only what you wrote there.', '')), /changed/);
   for (const p of RULES.split('# Practice')[1].split('\n\n').join('\n').split(/\n(?!>)/).flatMap((b) => b.split(/\n>\s*\n/)).map((b) => b.split('\n').filter((l) => l.startsWith('>')).map((l) => l.slice(1).trim()).join(' ').trim())) assert.ok(graphemes(p) <= 300, p);
+});
+test('visitor numbers stay out of posts and out of the notebook', async () => {
+  const w = world(), c = pretendClaude(w, function* (t) {
+    if (!t.includes('The last one is for you')) return;
+    for (const text of ['Visitor 1, that was kind.', "I can't. Visitor #2 said no."]) yield ['reply', { text }];
+    yield ['write_note', { title: 'Trees', text: 'visitor 1 asked about trees.' }]; yield ['write_note', { title: 'Trees', text: 'Somebody asked about trees. I had 2 visitors, and every visitor was kind.' }]; yield ['reply', { text: 'You and every visitor are welcome.' }];
+  });
+  const d = { store: memory(), alert: async () => {}, now: w.now, rules: RULES, bsky: w.bsky, claude: claude({ api: c.api, agent: 'a', environment: 'e', store: 's', sleep: c.sleep, now: w.now }), config: { monthCents: 1e5, reserveCents: 0, chapterTokens: 1e9, agentVersion: '1', perTick: 5 } };
+  await tick(d); w.pass(MIN); w.say('ana.example', 'hello'); await tick(d); const [one, two, note, plain, sent] = c.results;
+  for (const r of [one, two]) assert.ok(r.bad && /visitor numbers/.test(r.text), r.text); assert.ok(note.bad && /somebody else/.test(note.text), note.text); assert.ok(!plain.bad, plain.text); assert.ok(!sent.bad && /Posted/.test(sent.text), sent.text);
+  assert.ok(!/visitor \d/i.test(notebookText(await w.bsky.load(EMPTY())))); assert.match(RULES, /Nobody else\s+sees those numbers/);
 });
 test('they wake with a link to their code, and can read any of it, but nothing else', async () => {
   const asks = [{ file: 'wild/loops.mjs' }, { file: 'wild/table.mjs', part: 2 }, { file: 'wild/loops.mjs', part: 99 }, { file: '../../etc/passwd' }, { file: 'wild/wrangler.jsonc' }, { file: 'toString' }, { file: 'README.md' }], got = [];

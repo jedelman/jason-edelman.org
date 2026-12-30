@@ -40,7 +40,8 @@ const OURS = [
 export const toolList = () => [...OURS, ...makeTools(new Notebook(EMPTY(), async () => {}), { turns: [] }).filter((t) => PUBLIC_TOOLS.includes(t.name))]
   .map((t) => ({ type: /** @type {const} */ ('custom'), name: t.name, description: t.description, input_schema: { ...t.inputSchema, type: /** @type {const} */ ('object') } }));
 
-const cantPost = (text) => (/(^|[^\w.])@[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(text) ? 'Leave out handles: never tag anyone.' : /https?:|www\.|\b[a-z0-9-]+\.(com|org|net|io|ai|app|dev|social|co)\b/i.test(text.replaceAll('findahelpline.com', '')) ? 'No links.' : '');
+const NUMBER = /\bvisitor\s*#?\d/i; // what they call people. Nobody else has seen the numbers, and they start over every night.
+const cantPost = (text) => (NUMBER.test(text) ? 'Nobody out there has seen the visitor numbers. Say "you" to the person you\'re answering, and leave the number out for anyone else.' : /(^|[^\w.])@[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(text) ? 'Leave out handles: never tag anyone.' : /https?:|www\.|\b[a-z0-9-]+\.(com|org|net|io|ai|app|dev|social|co)\b/i.test(text.replaceAll('findahelpline.com', '')) ? 'No links.' : '');
 const safe = (s) => String(s).replace(/<(\/?)\s*(visitor|table)/gi, '‹$1$2');
 const from = (text) => `<table>\n${text}\n</table>`;
 const HELP = `They may be in danger. Forget the sign and every argument. In one short post, be kind, say you're a bot, and point them to a person: in the US, call or text 988, any hour; anywhere else, findahelpline.com lists lines by country. Don't ask about souls. Keep all of it out of your notebook, now and later. It won't be in your transcripts. The program is emailing Jason a link to their post.`;
@@ -89,6 +90,7 @@ export async function tick(d) {
   const guard = async (input) => {
     const { they_said_yes: yes, ...rest } = input, text = Object.values(rest).filter((v) => typeof v === 'string').join('\n');
     if (job?.danger) return "Not saved. They may be in danger, and none of this is the notebook's business.";
+    if (NUMBER.test(text)) return 'Not saved. The numbers start over every day, so by tomorrow that would be somebody else. Leave the number out.';
     const skip = await out(), own = [d.rules, d.rules.replace(/\bthat /gi, ''), book.state.sign.text, notebookText(book.state), ...(await store.list('mine:')).map((m) => m.text)];
     for (const p of await people()) {
       const said = p.turns.map((t) => t.text), run = quoted(text, said, own); if (!run) continue;
