@@ -60,7 +60,8 @@ export function agent({ api, store, system, repo, readToken }) {
       throw Object.assign(e, { where: "anthropic" });
     }
   };
-  const send = (id, event) => mine(() => beta.sessions.events.send(id, { events: [event] }));
+  // Never retried in here: a call can fail after it got through, and host.js checks for that before saying anything twice.
+  const send = (id, event) => mine(() => beta.sessions.events.send(id, { events: [event] }, { maxRetries: 0 }));
 
   return {
     /** Makes the agent and its empty, offline container the first time, and updates the agent when its rules change. Returns a fingerprint of the rules. */
@@ -135,7 +136,7 @@ export function agent({ api, store, system, repo, readToken }) {
           if (e.type === "agent.custom_tool_use" || e.type === "agent.tool_use") return { id: e.id, kind: e.type === "agent.tool_use" ? "theirs" : "tool", name: e.name, input: e.input, may: e.evaluated_permission ?? "allow" };
           if (e.type === "user.custom_tool_result") return { id: e.id, kind: "answered", call: e.custom_tool_use_id };
           if (e.type === "user.tool_confirmation") return { id: e.id, kind: "answered", call: e.tool_use_id };
-          if (e.type === "user.message" || e.type === "user.interrupt") return { id: e.id, kind: "said" };
+          if (e.type === "user.message" || e.type === "user.interrupt") return { id: e.id, kind: "said", text: e.type === "user.message" ? textOf(e.content) : "" };
           if (e.type === "session.status_idle") return { id: e.id, kind: "rest", why: e.stop_reason.type };
           if (e.type === "session.status_terminated" || e.type === "session.deleted") return { id: e.id, kind: "dead" };
           if (e.type === "span.model_request_end" && !e.is_error) {

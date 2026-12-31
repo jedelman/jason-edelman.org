@@ -16,7 +16,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const STUCK = 15 * MINUTE;
 const TOO_LITTLE = 25; // cents. Less than this isn't enough to wake up on.
-const FRESH = { cursor: null, stopped: false, queue: [], outbox: [], news: [], asks: [], nextAsk: 1, session: null, spent: {}, told: {}, retryAt: 0, fails: 0, heardAt: 0, checked: null };
+const FRESH = { seen: null, floor: 0, stopped: false, queue: [], outbox: [], news: [], asks: [], nextAsk: 1, session: null, spent: {}, told: {}, retryAt: 0, fails: 0, heardAt: 0, checked: null };
 
 /** The host's day runs from 4 am to 4 am where Jason is, so a late night is one day. */
 export const dayOf = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms - 4 * HOUR);
@@ -84,17 +84,22 @@ export async function tick(d) {
   // ---- Hearing him ------------------------------------------------------------------------------------------------
 
   async function listen() {
-    const messages = await dm.read(); // newest first
-    if (s.cursor === null) {
-      s.cursor = messages[0]?.rev ?? ""; // the first time, what's already there has been said to somebody else
-      return;
-    }
-    const isNew = (m) => m.rev > s.cursor;
+    // A message is known by its id. Its rev won't do: a reaction gives it a new one, and the host reacts to what it hears.
+    const time = (m) => Date.parse(m.at);
+    const messages = (await dm.read()).sort((a, b) => time(b) - time(a)); // newest first
+    const first = !s.seen && s.cursor === undefined;
+    // The first time, what's already there has been said to somebody else. Before ids, the host kept a rev as its cursor.
+    s.seen ??= messages.filter((m) => first || m.rev <= s.cursor).map((m) => m.id);
+    delete s.cursor;
+    const isNew = (m) => !s.seen.includes(m.id) && time(m) >= s.floor;
     const fresh = messages.filter(isNew).reverse();
     recent = messages.filter((m) => !isNew(m)).slice(0, 30).reverse();
+    // Nothing older than the oldest message in view can be new, so the list of ids stays short.
+    if (messages.length) s.floor = Math.max(s.floor, time(messages.at(-1)));
+    s.seen = [...new Set([...messages.filter((m) => !fresh.includes(m)).map((m) => m.id), ...s.seen])].slice(0, 200);
     for (const m of fresh) {
-      const before = messages.find((x) => x.rev < m.rev && x.sender === config.me);
-      s.cursor = m.rev;
+      const before = messages.slice(messages.indexOf(m) + 1).find((x) => x.sender === config.me);
+      s.seen.unshift(m.id);
       if (m.sender !== config.owner) continue;
       const word = m.text.trim().toLowerCase().replace(/[.!\s]+$/, "");
       if (word === "stop") {
@@ -194,18 +199,41 @@ export async function tick(d) {
 
   async function speak(text, kind, batch = []) {
     const x = s.session;
-    x.asked = await agent.say(x.id, text);
-    Object.assign(x, { busy: true, greeted: true, since: now, kind, batch, mute: false });
+    if (x.greeted) {
+      // If the line drops after this, the next tick can look for these words before saying them again.
+      x.saying = { text, kind, batch };
+      await save();
+    }
+    await said(await agent.say(x.id, text), kind, batch);
+  }
+
+  /** It got through. This and the shorter queue are saved together, so his message can't be both sent and waiting. */
+  async function said(id, kind, batch) {
+    Object.assign(s.session, { asked: id, busy: true, greeted: true, since: now, kind, batch, mute: false, saying: null, done: {} });
+    s.queue = s.queue.slice(batch.length);
+    if (batch.length) s.news = [];
     await save();
+  }
+
+  const heardFrom = (x) =>
+    agent.since(x.id, x.anchor).catch((e) => {
+      if (e.status === 404) return [{ kind: "dead" }]; // deleted in the Console
+      throw e;
+    });
+
+  /** The last thing said may have arrived even though the call failed. */
+  async function arrived() {
+    const { saying } = s.session;
+    const e = (await heardFrom(s.session)).findLast((x) => x.kind === "said" && x.text === saying.text);
+    if (e) await said(e.id, saying.kind, saying.batch);
+    else s.session.saying = null;
+    return Boolean(e);
   }
 
   /** Sees how a session is getting on. Runs what it asks for, and sends what it says once it has finished. */
   async function pump() {
     const x = s.session;
-    const events = await agent.since(x.id, x.anchor).catch((e) => {
-      if (e.status === 404) return [{ kind: "dead" }]; // deleted in the Console
-      throw e;
-    });
+    const events = await heardFrom(x);
     for (const e of events) if (e.kind === "size") x.context = e.tokens;
 
     if (events.some((e) => e.kind === "dead")) {
@@ -218,15 +246,16 @@ export async function tick(d) {
     }
     if (!x.busy) return;
 
+    x.done ??= {};
     const answered = new Set(events.filter((e) => e.kind === "answered").map((e) => e.call));
     let worked = false;
     for (const e of events) {
       if ((e.kind !== "tool" && e.kind !== "theirs") || answered.has(e.id)) continue;
       if (e.may === "ask") await agent.refuse(x.id, e.id);
       else if (e.kind === "tool" && e.may === "allow") {
-        const result = await use(e.name, e.input);
+        x.done[e.id] ??= await use(e.name, e.input); // once, even if telling Claude about it has to be tried again
         await save(); // a question to Jason is on the record before Claude hears that it was asked
-        await agent.answer(x.id, e.id, result);
+        await agent.answer(x.id, e.id, x.done[e.id]);
       } else continue;
       worked = true;
     }
@@ -300,6 +329,7 @@ export async function tick(d) {
 4. Save the now page. Check each line against the repository first, and leave out what you couldn't check.`;
 
   async function work() {
+    if (s.session?.saying && (await arrived())) return;
     if (s.session) await pump();
     if (s.session?.busy) return;
 
@@ -341,10 +371,8 @@ export async function tick(d) {
     const opening = s.session ? null : await wake();
     const batch = s.queue;
     const news = s.news.length ? `${s.news.join("\n")}\n\n` : "";
-    const said = batch.map((m) => `[${short(m.at)}] ${m.text}`).join("\n\n");
-    await speak(`${opening ? `${opening}\n\n` : ""}${news}Jason says:\n\n${said}`, "dm", batch);
-    s.queue = [];
-    s.news = [];
+    const lines = batch.map((m) => `[${short(m.at)}] ${m.text}`).join("\n\n");
+    await speak(`${opening ? `${opening}\n\n` : ""}${news}Jason says:\n\n${lines}`, "dm", batch);
   }
 
   /** Something outside failed. Silence is the one thing it must never answer him with. */
