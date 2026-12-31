@@ -7,6 +7,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@atcute/lexicons": "2.1.1",
     "@atcute/tid": "1.1.4",
     "@lichen-wiki/client": "0.3.0"

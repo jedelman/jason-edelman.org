@@ -40,6 +40,10 @@
  *    edits to the knowledge commons' wiki on Lichen (wiki.js). The app
  *    password stays here; no session ever holds it.
  *
+ * 7. Host (host/): answer Jason's direct messages as Claude. The clock below
+ *    wakes it each minute, and it has no HTTP surface. It's off until its
+ *    secrets are set (wrangler.jsonc lists them).
+ *
  * Plain JS, deliberately: this worker shares no code with the written-world
  * engine, so there's no reason to carry a Rust/wasm build step just for
  * a few small handlers. No build step at all: wrangler bundles this with
@@ -59,6 +63,7 @@ import { handleNeighbors, NEIGHBORS_PATH } from "./neighbors.js";
 import { handleInbox, storeMessage } from "./inbox.js";
 import { handleGroup } from "./group.js";
 import { handleWiki } from "./wiki.js";
+import { Host, switchedOn } from "./host/object.js";
 import { FRONT_PAGE_HTML } from "./front-page.js";
 
 const ESSAY_HTML = `<!doctype html>
@@ -134,7 +139,13 @@ ${PAGE_STYLE}
 </html>
 `;
 
+export { Host };
+
 export default {
+  async scheduled(_event, env) {
+    if (switchedOn(env)) await env.HOST.get(env.HOST.idFromName("host")).tick();
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/") {
