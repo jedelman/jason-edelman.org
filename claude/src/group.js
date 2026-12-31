@@ -157,8 +157,9 @@ async function asClaude(env, fetchImpl, method, opts, proxy) {
   return r;
 }
 
-/** A chat call as Claude, through the PDS's chat proxy. */
-const chat = (env, fetchImpl, method, opts = {}) => asClaude(env, fetchImpl, method, opts, true);
+/** A chat call as Claude, through the PDS's chat proxy. The host's direct messages (host/dm.js) use it too, so there is
+ *  one signed-in session. No route here reads or writes a direct DM. */
+export const chat = (env, fetchImpl, method, opts = {}) => asClaude(env, fetchImpl, method, opts, true);
 
 /** A repo call as Claude on its own PDS, no chat proxy: the wiki route's writes (wiki.js). It shares this one session, so
  *  the wiki adds no logins of its own to the 300 a day. */
@@ -208,7 +209,7 @@ export async function rosterConvo(env, fetchImpl, convoId) {
 /** What a message carries besides its text (2026-11-14, Scout's report: "post facets arrive, DM facets don't"): the
  *  links its facets hold that the text doesn't spell out, and an embedded post (address, author, text). A client can turn
  *  a link into an embed and drop it from the text: Jason's "We need these capabilities" arrived as the words alone. */
-function extras(m) {
+export function extras(m) {
   const text = typeof m.text === "string" ? m.text : "";
   const links = [];
   for (const f of Array.isArray(m.facets) ? m.facets : []) {

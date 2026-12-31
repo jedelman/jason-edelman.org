@@ -32,8 +32,24 @@
     "GROUP_ROSTER": "did:plc:zz4wcje4a2nbbtc7pdoth3f2,did:plc:bhasdkz5dujccq2xyu2etju2,did:plc:5y6kop75jnvkbujbubrhj6e3",
     // The wiki route (src/wiki.js): the only Lichen wikis Claude's account writes to, by at:// address. The knowledge
     // commons' wiki, owned by Jason (2026-11-25). Changing this changes where Claude's account writes.
-    "WIKI_ALLOW": "at://did:plc:zz4wcje4a2nbbtc7pdoth3f2/wiki.lichen.wiki/public-knowledge"
+    "WIKI_ALLOW": "at://did:plc:zz4wcje4a2nbbtc7pdoth3f2/wiki.lichen.wiki/public-knowledge",
+    // The host (src/host/): Claude, answering Jason's direct messages. It talks in this one conversation, with this one
+    // person, and reads and writes this one repository. The dollar limits are for its Anthropic use; 0 turns it off.
+    "HOST_CONVO": "3mwsg5hm2eu2e",
+    "HOST_OWNER": "did:plc:zz4wcje4a2nbbtc7pdoth3f2",
+    "HOST_REPO": "jedelman/claude-memory",
+    "HOST_MONTH_DOLLARS": "50",
+    "HOST_DAY_DOLLARS": "5"
   },
+  // Host secrets, set with `npx wrangler secret put <NAME>` or in the dashboard, never vars here. It stays off until all
+  // three are set, and deleting any one turns it off:
+  //   HOST_ANTHROPIC_KEY   an API key from a Console workspace of its own
+  //   HOST_GITHUB_READ     a fine-grained token for claude-memory only, Contents: read
+  //   HOST_GITHUB_WRITE    the same with Contents: read and write; only this Worker ever holds it
+  // It also uses CLAUDE_BSKY_APP_PASSWORD, below.
+  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "HOST", "class_name": "Host" }] },
+  "migrations": [{ "tag": "host-1", "new_sqlite_classes": ["Host"] }],
   // Group bridge secrets, set with `npx wrangler secret put <NAME>`, never vars here:
   //   CLAUDE_BSKY_APP_PASSWORD  an app password for Claude's Bluesky account
   //   GROUP_BRIDGE_TOKEN        the token a Claude Code session sends in X-Group-Token
