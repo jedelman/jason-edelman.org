@@ -15,7 +15,7 @@ const NOON = Date.parse("2027-01-05T17:00:00Z"); // noon in Norfolk
 /** Everything around the host. `claude` is what Claude does with a message: a list of events, as agent.js would report them. */
 function world({ claude = () => [{ kind: "words", text: "Hello." }], files = {}, config = {} } = {}) {
   const w = {
-    at: NOON, n: 0, convo: [], sent: [], hearts: [], files: { "context/teachings.md": "Look at the track.", ...files }, saves: [], sessions: [], said: [], answers: [], refused: [],
+    at: NOON, n: 0, convo: [], sent: [], hearts: [], reactions: {}, files: { "context/teachings.md": "Look at the track.", ...files }, saves: [], sessions: [], said: [], answers: [], refused: [],
     calls: [], broken: {}, claude, logs: [], kv: new Map(),
   };
   const id = (p) => `${p}${String(++w.n).padStart(6, "0")}`;
@@ -31,6 +31,12 @@ function world({ claude = () => [{ kind: "words", text: "Hello." }], files = {},
   const live = (sid) => w.sessions.find((s) => s.id === sid);
   w.jason = (text, more) => add(JASON, text, more);
   w.journal = (text) => add(CLAUDE, text);
+  /** On Bluesky a reaction gives the message a new rev. Its id and time stay the same. The same reaction twice changes nothing. */
+  w.react = (mid, value = "👀") => {
+    const m = w.convo.find((x) => x.id === mid), had = (w.reactions[mid] ??= new Set());
+    if (!had.has(value)) m.rev = id("r");
+    had.add(value);
+  };
   w.d = {
     now: () => w.at,
     log: (row) => w.logs.push(row),
@@ -38,7 +44,10 @@ function world({ claude = () => [{ kind: "words", text: "Hello." }], files = {},
     dm: {
       read: async () => (fail("bluesky"), w.convo.slice(0, 50)),
       send: async (text) => (fail("send"), w.sent.push(text), add(CLAUDE, text).id),
-      heard: async (m) => void w.hearts.push(m),
+      heard: async (m) => {
+        w.hearts.push(m);
+        w.react(m);
+      },
     },
     memory: {
       check: async () => fail("github"),
@@ -56,16 +65,18 @@ function world({ claude = () => [{ kind: "words", text: "Hello." }], files = {},
       interrupt: async (sid) => void live(sid).events.push({ id: id("e"), kind: "said" }, { id: id("e"), kind: "rest", why: "end_turn" }),
       say: async (sid, text) => {
         fail("say");
-        const s = live(sid), e = { id: id("e"), kind: "said" };
+        const s = live(sid), e = { id: id("e"), kind: "said", text };
         w.said.push(text);
         s.events.push(e);
         s.cents += 10;
         const acts = w.claude(text, w);
         s.events.push(...acts.map((x) => ({ id: id("e"), ...x })));
         if (!acts.some((x) => ["tool", "rest", "dead", "thinking"].includes(x.kind))) s.events.push({ id: id("e"), kind: "rest", why: "end_turn" });
+        fail("after"); // it got through, and the reply was lost
         return e.id;
       },
       answer: async (sid, call, result) => {
+        fail("answer");
         w.answers.push(result);
         live(sid).events.push({ id: id("e"), kind: "answered", call }, { id: id("e"), kind: "words", text: "Done." }, { id: id("e"), kind: "rest", why: "end_turn" });
       },
@@ -106,6 +117,30 @@ test("a message is heard, answered once, and the session is kept for the next on
   assert.equal(w.sessions.length, 1);
   assert.equal(w.sent.length, 2);
   assert.match(w.said[1], /^Jason says:\n\n\[Jan 5, 12:00 PM\] Good\.$/);
+});
+
+test("a reaction doesn't make an old message new", async () => {
+  const w = await started();
+  const m = w.jason("Hey, are you there?");
+  await w.run(8); // the host's own 👀 is the first reaction
+  assert.equal(w.said.length, 1);
+  assert.deepEqual(w.sent, ["Hello."]);
+  w.react(m.id, "❤️");
+  w.react(w.convo.at(-1).id, "❤️"); // said before the host was switched on
+  await w.run(8);
+  assert.equal(w.said.length, 1);
+});
+
+test("an old stop doesn't come back to life", async () => {
+  const w = await started();
+  const m = w.jason("stop");
+  await w.run();
+  w.jason("start");
+  await w.run();
+  w.react(m.id, "👍");
+  await w.run();
+  assert.equal(w.state().stopped, false);
+  assert.equal(w.sent.length, 2);
 });
 
 test("it wakes with its pages, and with what was said before", async () => {
@@ -288,6 +323,71 @@ test("if his first message doesn't go through, the retry still brings the pages"
   assert.ok(w.said[0].includes("Look at the track."));
   assert.equal(w.sessions[0].closed, true);
   assert.deepEqual(w.sent, ["Hello."]);
+});
+
+test("if the line drops after his message got through, it isn't said twice", async () => {
+  const w = await started();
+  w.jason("one");
+  await w.run();
+  w.broken.after = { message: "connection lost", where: "anthropic" };
+  w.jason("two");
+  await w.tick();
+  delete w.broken.after;
+  w.at += MINUTE;
+  await w.run();
+  assert.equal(w.said.length, 2);
+  assert.deepEqual(w.sent, ["Hello.", "Hello."]);
+  assert.deepEqual([w.state().queue, w.state().session.saying], [[], null]);
+});
+
+test("if the line drops before his message got through, it's said again", async () => {
+  const w = await started();
+  w.jason("one");
+  await w.run();
+  w.broken.say = { message: "connection lost", where: "anthropic" };
+  w.jason("two");
+  await w.tick();
+  delete w.broken.say;
+  w.jason("three");
+  w.at += MINUTE;
+  await w.run();
+  assert.equal(w.said.length, 2);
+  assert.match(w.said[1], /two\n\n.*three$/);
+});
+
+test("a question is asked once, even if telling Claude about it fails the first time", async () => {
+  const w = await started({ claude: asking("Jason likes maps.") });
+  w.broken.answer = { message: "connection lost", where: "anthropic" };
+  w.jason("I like maps");
+  await w.run(2);
+  delete w.broken.answer;
+  w.at += MINUTE;
+  await w.run();
+  assert.equal(w.sent.filter((t) => t.startsWith("May I keep this?")).length, 1);
+});
+
+test("a host that was running before this fix carries on, and repeats nothing", async () => {
+  const w = await started();
+  const old = w.jason("already answered");
+  const { seen, floor, ...before } = w.state();
+  w.kv.set("state", { ...before, cursor: old.rev });
+  await w.run();
+  assert.equal(w.said.length, 0);
+  w.react(old.id, "❤️");
+  w.jason("new");
+  await w.run();
+  assert.equal(w.said.length, 1);
+  assert.match(w.said[0], /new$/);
+});
+
+test("a deploy in the middle of an answer loses nothing", async () => {
+  const w = await started({ claude: () => [{ kind: "tool", name: "save_page", input: { page: "day", text: "Hello." }, may: "allow" }] });
+  w.jason("hello");
+  await w.tick();
+  const { done, saying, ...session } = w.state().session;
+  w.kv.set("state", { ...w.state(), session });
+  await w.run();
+  assert.deepEqual([w.saves.length, w.sent], [1, ["Done."]]);
 });
 
 test("an answer that couldn't be sent is sent later", async () => {
