@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demon Flight</title>
+<meta name="description" content="A death metal game you play with your whole body, through a webcam.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="flight.css">
+</head>
+<body data-state="door">
+<canvas id="stage" aria-hidden="true"></canvas>
+<video id="video" playsinline muted></video>
+
+<main id="door">
+  <h1>Demon Flight</h1>
+  <p class="lead">A death metal game you play with your whole body. It lasts about ten minutes.</p>
+  <ul>
+    <li>Stand about two metres back, with room to swing your arms. The camera needs your head, hands and hips.</li>
+    <li>Turn it up. With Bluetooth headphones, use the computer's own microphone.</li>
+    <li>It's loud, and it flashes and shakes. You can be loud too: there's shouting in it.</li>
+  </ul>
+  <div id="saved" hidden><p id="where"></p><button id="over">Start from the beginning</button></div>
+  <div class="go"><button id="start" class="main">Start the camera</button><button id="keys">Play with keys</button><button id="watch">Just watch</button></div>
+  <p id="trouble" role="alert"></p>
+  <p class="fine">The video and sound are read on this computer and never leave it. This browser remembers how far you got.</p>
+</main>
+
+<section id="cue" aria-live="polite"><p id="big"></p><p id="small"></p><div id="bar"><b></b></div></section>
+<p id="line" aria-live="polite"></p>
+<canvas id="me" role="img" aria-label="You, as the camera reads you"></canvas>
+<p id="nobody">I can't see you</p>
+<button id="pause">Pause</button>
+
+<div id="paused" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="go"><button id="resume" class="main">Go on</button><button id="restand">Find me again</button><button id="leave">Leave</button></div>
+  <dl><div><dt>Lean</dt><dd>← →</dd></div><div><dt>Strike up, strike down</dt><dd>↑ ↓</dd></div><div><dt>Block, parry</dt><dd>A D</dd></div><div><dt>Get down, jump up</dt><dd>hold S, let go</dd></div><div><dt>Shout</dt><dd>Space</dd></div></dl></div>
+
+<main id="done">
+  <h2>This was you</h2>
+  <ul id="had"></ul>
+  <p id="move"></p>
+  <div class="go"><button id="again" class="main">Fly again</button></div>
+  <details><summary id="how">How well it read you</summary>
+    <p id="more"></p>
+    <p id="timing"></p>
+    <table><tbody id="rows"></tbody></table>
+    <div class="go"><button id="copy">Copy the numbers</button><button id="save">Save my joints as a file</button></div>
+    <p class="fine">The file holds where your joints were, moment by moment, and no picture or sound. It stays on your computer until you give it to someone.</p>
+  </details>
+</main>
+<noscript><p class="fine">This page needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
