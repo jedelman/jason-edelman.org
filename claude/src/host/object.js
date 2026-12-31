@@ -8,6 +8,7 @@ import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
 import { agent } from "./agent.js";
 import { dms } from "./dm.js";
+import { experts } from "./experts.js";
 import { tick } from "./host.js";
 import { memory } from "./memory.js";
 import rules from "./rules.md";
@@ -32,6 +33,7 @@ export class Host extends DurableObject {
         dm: dms(env),
         agent: agent({ api, store, system: rules, repo: env.HOST_REPO, readToken: env.HOST_GITHUB_READ }),
         memory: memory({ repo: env.HOST_REPO, readToken: env.HOST_GITHUB_READ, writeToken: env.HOST_GITHUB_WRITE, ...(env.GITHUB_API_URL ? { api: env.GITHUB_API_URL } : {}) }),
+        experts: experts(env, env.ANTHROPIC_BASE_URL ? { api: env.ANTHROPIC_BASE_URL } : {}),
         config: {
           owner: env.HOST_OWNER,
           me: env.CLAUDE_DID,

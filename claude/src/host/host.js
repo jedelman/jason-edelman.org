@@ -16,7 +16,9 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const STUCK = 15 * MINUTE;
 const TOO_LITTLE = 25; // cents. Less than this isn't enough to wake up on.
-const FRESH = { seen: null, floor: 0, stopped: false, queue: [], outbox: [], news: [], asks: [], nextAsk: 1, session: null, spent: {}, told: {}, retryAt: 0, fails: 0, heardAt: 0, checked: null };
+const FRESH = { seen: null, floor: 0, stopped: false, queue: [], outbox: [], news: [], asks: [], nextAsk: 1, session: null, spent: {}, told: {}, retryAt: 0, fails: 0, heardAt: 0, checked: null, heard: [], nextHeard: 1, passed: [], nextPass: 1, chatLines: 0, chatAt: 0 };
+const PASSES = 10; // a day. Each one is a session at work on Jason's plan.
+const CHAT = "chat/host.md"; // where a session answers
 
 /** The host's day runs from 4 am to 4 am where Jason is, so a late night is one day. */
 export const dayOf = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms - 4 * HOUR);
@@ -51,11 +53,11 @@ const describe = (m) =>
   ].filter(Boolean).join("\n");
 
 /**
- * @param {{ store: any, dm: any, agent: any, memory: any, now: () => number, log?: (row: object) => void,
+ * @param {{ store: any, dm: any, agent: any, memory: any, experts: { names: string[], ring(name: string, text: string): Promise<{ session: string, url: string }> }, now: () => number, log?: (row: object) => void,
  *   config: { owner: string, me: string, monthCents: number, dayCents: number, reserveCents: number, chapterTokens: number } }} d
  */
 export async function tick(d) {
-  const { store, dm, agent, memory, config, log = () => {} } = d;
+  const { store, dm, agent, memory, experts, config, log = () => {} } = d;
   const s = { ...structuredClone(FRESH), ...((await store.get("state")) ?? {}) };
   const save = () => store.put("state", s);
   const now = d.now();
@@ -126,7 +128,9 @@ export async function tick(d) {
       }
       const text = describe(m);
       if (!text) continue;
-      s.queue.push({ at: Date.parse(m.at) || now, text });
+      const said = { n: s.nextHeard++, id: m.id, at: Date.parse(m.at) || now, text };
+      s.queue.push(said);
+      s.heard = [...s.heard, said].slice(-60);
       s.heardAt = now;
       await dm.heard(m.id).catch(() => {}); // a courtesy; the answer matters more
     }
@@ -151,10 +155,11 @@ export async function tick(d) {
 
   // ---- What Claude can do -----------------------------------------------------------------------------------------
 
-  async function use(name, input) {
+  async function use(name, input, call) {
+    if (SECRET.test(JSON.stringify(input))) return { bad: true, text: "Not done: that has something in it that looks like a key or token." };
+    if (name === "pass_on") return passOn(input ?? {}, call);
     const text = String(input?.text ?? "").trim();
     if (!text) return { bad: true, text: "There's no text in that." };
-    if (SECRET.test(JSON.stringify(input))) return { bad: true, text: "Not saved: that has something in it that looks like a key or token." };
     if (name === "save_page") {
       const page = Object.hasOwn(PAGES, input.page) ? PAGES[input.page] : null;
       if (!page) return { bad: true, text: "There's no page by that name. They're day, notebook and now." };
@@ -180,6 +185,73 @@ export async function tick(d) {
       return { text: "Asked. You'll hear when he answers. Until then it isn't a rule." };
     }
     return { bad: true, text: "There's no such tool." };
+  }
+
+  // ---- Passing his words on ---------------------------------------------------------------------------------------
+
+  /** Rings an expert with Jason's messages, copied from what he sent. Claude picks them by number and never types them. */
+  async function passOn({ to, messages, note }, call) {
+    const no = (text) => ({ bad: true, text: `Not passed on: ${text}` });
+    const cut = s.passed.find((p) => p.call === call);
+    if (cut) return unclear(cut); // the program stopped mid-ring, and this is the same request again
+    if (s.session.mute || s.session.kind !== "dm") return no("Jason isn't in this conversation right now. Raise it with him next time.");
+    if (!experts.names.includes(to)) return no(experts.names.length ? `the ones you can reach are ${experts.names.join(", ")}.` : "nobody can be reached yet. Jason has to set up the first one.");
+    const words = [...new Set(Array.isArray(messages) ? messages : [])].map((n) => s.heard.find((m) => m.n === n));
+    if (!words.length || words.includes(undefined)) return no("name his messages by the numbers they came with. If a message has no number, it's too old to pass on.");
+    if (words.some((m) => SECRET.test(m.text))) return no("something in his message looks like a key or token.");
+    const had = new Set(s.passed.filter((p) => p.to === to && p.how !== "failed").flatMap((p) => p.messages));
+    if (!words.some((m) => !had.has(m.n) && now - m.at < 24 * HOUR)) return no(`${to} has had those already, or they're more than a day old. It takes a new message from Jason.`);
+    if (s.passed.filter((p) => p.day === today && p.how !== "failed").length >= PASSES) return no(`that's ${PASSES} today, which is the limit.`);
+    const own = String(note ?? "").trim();
+    if (own.length > 1000) return no(`your note is ${own.length} characters, and it can be 1,000.`);
+
+    const pass = { n: s.nextPass++, call, to, day: today, at: now, messages: words.map((m) => m.n), how: "ringing", url: "" };
+    s.passed = [...s.passed, pass].slice(-40);
+    await save(); // on the record before the ring, so it can't ring twice
+    const letter = [
+      `Message ${pass.n}, to ${to}.`,
+      ...words.sort((a, b) => a.at - b.at).map((m) => `Jason, by direct message, ${short(m.at)}:\n\n${m.text}`),
+      // Marked line by line, so nothing in the note can pass for Jason.
+      ...(own ? [`From the host, who is Claude and not Jason:\n\n${own.split("\n").map((l) => `> ${l}`).join("\n")}`] : []),
+      `Answer in ${CHAT}, naming message ${pass.n}.`,
+    ].join("\n\n");
+    try {
+      const { session, url } = await experts.ring(to, letter);
+      Object.assign(pass, { how: "sent", url });
+      log({ why: "passed on", to, session });
+      tell(`Passed on to ${to}, word for word.${url ? ` ${url}` : " It got through, but no link came back."}`);
+      return { text: `Passed on as message ${pass.n}. Jason has been sent the link, so don't repeat it. An answer will come to him from ${CHAT}.` };
+    } catch (e) {
+      log({ why: "couldn't pass on", to, error: String(e.message).slice(0, 200), unclear: Boolean(e.unclear) });
+      if (e.unclear) return unclear(pass);
+      pass.how = "failed";
+      if (e.secret) once(`expert:${to}`, 12 * HOUR, `I can't reach ${to}: ${String(e.message).slice(0, 200)}. It's ${e.secret} in the Worker's settings.`);
+      return no(`${String(e.message).slice(0, 200)}. Nothing was sent.`);
+    }
+  }
+
+  function unclear(pass) {
+    if (pass.how === "ringing") {
+      pass.how = "unclear";
+      tell(`I tried to pass that on to ${pass.to}, but lost the line partway, so I don't know if it got there. I won't send it twice by myself. If there's nothing new at https://claude.ai/code, tell me to send it again.`);
+    }
+    return { bad: true, text: `Message ${pass.n} may or may not have reached ${pass.to}. Jason has been told. Don't send it again unless he says so.` };
+  }
+
+  /** What sessions write in the chat file goes to Jason as they wrote it. No model reads it on the way. */
+  async function answers() {
+    const last = s.passed.findLast((p) => p.how !== "failed");
+    if (!last || now - last.at > 3 * 24 * HOUR || now - s.chatAt < 55_000) return;
+    s.chatAt = now;
+    const lines = ((await memory.read(CHAT)) ?? "").split("\n").map((l) => /^- \d{4}-\d\d-\d\d \d\d:\d\d UTC · ([\w-]+): (.+)$/.exec(l)).filter(Boolean);
+    const fresh = lines.slice(s.chatLines);
+    s.chatLines = lines.length;
+    for (const [, who, text] of fresh.slice(0, 5)) {
+      if (SECRET.test(text)) tell(`${who} wrote something in ${CHAT} that looks like it holds a key or token, so I didn't copy it here.`);
+      else tell(`${who}: ${text.replace(/^@Host[,:]? /, "")}`);
+      s.news.push(`${who} wrote in ${CHAT}, and Jason has been sent it: "${SECRET.test(text) ? "(hidden)" : text}"`);
+    }
+    if (fresh.length > 5) tell(`And ${fresh.length - 5} more in ${CHAT}.`);
   }
 
   // ---- A session, from waking to sleeping -------------------------------------------------------------------------
@@ -253,7 +325,7 @@ export async function tick(d) {
       if ((e.kind !== "tool" && e.kind !== "theirs") || answered.has(e.id)) continue;
       if (e.may === "ask") await agent.refuse(x.id, e.id);
       else if (e.kind === "tool" && e.may === "allow") {
-        x.done[e.id] ??= await use(e.name, e.input); // once, even if telling Claude about it has to be tried again
+        x.done[e.id] ??= await use(e.name, e.input, e.id); // once, even if telling Claude about it has to be tried again
         await save(); // a question to Jason is on the record before Claude hears that it was asked
         await agent.answer(x.id, e.id, x.done[e.id]);
       } else continue;
@@ -308,7 +380,8 @@ export async function tick(d) {
     s.session = { id, print, day: today, busy: false, anchor: null, asked: null, cents: 0, context: 0 };
     await save();
     const part = (name, text) => `<${name}>\n${text?.trim() || "(nothing yet)"}\n</${name}>`;
-    const line = (m) => `[${short(Date.parse(m.at))}] ${m.sender === config.me ? "You" : "Jason"}: ${JOURNAL.test(m.text) ? `${m.text.slice(0, 200)}...` : m.text}`;
+    const number = (m) => s.heard.find((h) => h.id === m.id)?.n;
+    const line = (m) => `[${number(m) ? `#${number(m)}, ` : ""}${short(Date.parse(m.at))}] ${m.sender === config.me ? "You" : "Jason"}: ${JOURNAL.test(m.text) ? `${m.text.slice(0, 200)}...` : m.text}`;
     return [
       `It's ${clock(now)} in Norfolk, where Jason is. You've just woken up. These are your pages, as the memory has them now.`,
       part("now", page),
@@ -318,6 +391,8 @@ export async function tick(d) {
       part("notebook", notebook),
       ...days.map((day) => part(`day_${day.day}`, day.text)),
       part("recent_messages", recent.map(line).join("\n")),
+      part("sessions_you_can_reach", experts.names.join(", ")),
+      part("passed_on", s.passed.slice(-8).map((p) => `Message ${p.n} to ${p.to}, ${short(p.at)}: his ${p.messages.map((n) => `#${n}`).join(", ")}. ${{ sent: "It got there.", failed: "It wasn't sent.", ringing: "It may or may not have got there.", unclear: "It may or may not have got there." }[p.how]} ${p.url}`.trim()).join("\n")),
     ].join("\n\n");
   }
 
@@ -371,7 +446,7 @@ export async function tick(d) {
     const opening = s.session ? null : await wake();
     const batch = s.queue;
     const news = s.news.length ? `${s.news.join("\n")}\n\n` : "";
-    const lines = batch.map((m) => `[${short(m.at)}] ${m.text}`).join("\n\n");
+    const lines = batch.map((m) => `[${m.n ? `#${m.n}, ` : ""}${short(m.at)}] ${m.text}`).join("\n\n");
     await speak(`${opening ? `${opening}\n\n` : ""}${news}Jason says:\n\n${lines}`, "dm", batch);
   }
 
@@ -400,6 +475,7 @@ export async function tick(d) {
     await save();
     return null;
   }
+  if (!s.stopped) await answers().catch((e) => log({ why: "couldn't read the chat", error: String(e.message).slice(0, 200) }));
   if (!s.stopped && now >= s.retryAt) {
     try {
       await work();

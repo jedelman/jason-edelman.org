@@ -2,7 +2,7 @@
  * The host's mind: a Claude Managed Agent, through the official SDK. Anthropic runs the loop and the container.
  *
  * The container has no network. It holds a copy of the memory, cloned with a token that can only read, which stays
- * outside the container. Everything the host can change goes through the two tools below, and this program runs those.
+ * outside the container. Everything the host can change goes through the three tools below, and this program runs those.
  */
 /** @typedef {import("@anthropic-ai/sdk").default} Anthropic */
 
@@ -41,6 +41,20 @@ export const TOOLS = [
         why: { type: "string", description: "What made you think so, in one sentence. At most 300 characters." },
       },
       required: ["text", "why"],
+    },
+  },
+  {
+    type: "custom",
+    name: "pass_on",
+    description: "Passes Jason's messages on to a Claude Code session that works on something with him, and starts it working. The program copies his words in exactly as he sent them; you only pick which. It sends him the link to the session. It can't be taken back, and it uses his plan.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "Whose session, by name, from sessions_you_can_reach." },
+        messages: { type: "array", items: { type: "integer" }, description: "The numbers of his messages, as in #12. At least one has to be new to that session and less than a day old." },
+        note: { type: "string", description: "Optional: what the session needs and his words don't say, such as which file or pull request he means. It's marked as yours, not his. Don't restate him. At most 1,000 characters." },
+      },
+      required: ["to", "messages"],
     },
   },
 ];
