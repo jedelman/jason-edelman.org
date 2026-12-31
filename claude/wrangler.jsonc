@@ -47,6 +47,8 @@
   //   HOST_GITHUB_READ     a fine-grained token for claude-memory only, Contents: read
   //   HOST_GITHUB_WRITE    the same with Contents: read and write; only this Worker ever holds it
   // It also uses CLAUDE_BSKY_APP_PASSWORD, below.
+  // One more for each Claude Code session it can pass Jason's words on to, named EXPERT_ and one word (EXPERT_ENGINE):
+  //   the scheduled task's API address and its token, pasted together. The token can ring that one task and read nothing.
   "triggers": { "crons": ["* * * * *"] },
   "durable_objects": { "bindings": [{ "name": "HOST", "class_name": "Host" }] },
   "migrations": [{ "tag": "host-1", "new_sqlite_classes": ["Host"] }],
