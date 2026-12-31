@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The set</title>
+<meta name="description" content="Stand beside a creek and say what should be there.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c33">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="A creek in a valley, seen from its bank"></canvas>
+<form id="say"><input id="words" type="text" autocomplete="off" placeholder="More reeds along the creek" aria-label="Say what should be here"><button type="submit">Say it</button></form>
+<button id="leave" type="button">Leave</button>
+<main>
+  <h1>The set</h1>
+  <p class="lede">You’re standing beside a creek with not much on it. Say what should be there, and it grows in around you.</p>
+  <p id="who"></p>
+  <p id="crew-note" role="status"></p>
+  <p id="trouble" role="alert" hidden></p>
+  <ol>
+    <li>
+      <h2>Wake the remote</h2>
+      <p>Hold its bottom button until the light pulses.</p>
+      <button id="pair" type="button">Connect the remote</button> <span id="pair-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Let it hear you</h2>
+      <p>Chrome sends the sound to Google to turn it into words. Nothing else leaves your phone.</p>
+      <button id="hear" type="button">Allow the microphone</button> <span id="hear-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Put the phone in</h2>
+      <button id="go" type="button" class="main">Start</button>
+    </li>
+  </ol>
+  <h2>One thumb</h2>
+  <dl>
+    <dt>Swipe the pad</dt><dd>look around</dd>
+    <dt>Hold the middle button</dt><dd>say what you want</dd>
+    <dt>Hold the pad down</dt><dd>go stand where you’re looking</dd>
+    <dt>Press the bottom button</dt><dd>take the last one back</dd>
+  </dl>
+  <h2>Things it knows</h2>
+  <p>Reeds, grass, trees, stones, flowers, lilies, herons, birds, fireflies. Dawn, day, dusk, night. Mist, wind, rain, the water’s height. More, fewer, none, taller, shorter. Here, left, right, along the creek, on the hills. “Take me up a tree.”</p>
+  <p>“There” is wherever the small dot is when you let go of the button. “What’s that?” tells you about something the crew brought.</p>
+  <p class="aside">Anything else you ask for is written down for the crew, with the spot you were looking at. When you come out it’s all here to copy, with a link that builds the same set again. This page sends it nowhere.</p>
+  <p class="aside">No headset? <button id="peek" type="button" class="link">Stand on it on this screen</button>. Drag to look, press and hold to go there, and type what you’d say.</p>
+  <p class="aside"><a href="../">Houses at dusk</a> is the other room.</p>
+  <section id="after" hidden>
+    <h2>To copy</h2>
+    <textarea id="result" readonly rows="13" aria-label="What you directed, and test results"></textarea>
+    <button id="copy" type="button">Copy this</button>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

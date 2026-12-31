@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Headset test</title>
+<meta name="description" content="A test page for an old phone headset: can you lie back, turn with your thumb and talk to things?">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c33">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="A valley at dusk seen from up a tree, with a row of small houses"></canvas>
+<button id="leave" type="button">Leave</button>
+<main>
+  <h1>Houses at dusk</h1>
+  <p class="lede">A test for the Daydream View and its remote. Lie back: you’re up a tree, looking out over a valley, and your thumb does the turning.</p>
+  <p id="who"></p>
+  <p id="trouble" role="alert" hidden></p>
+  <ol>
+    <li>
+      <h2>Wake the remote</h2>
+      <p>Hold its bottom button until the light pulses.</p>
+      <button id="pair" type="button">Connect the remote</button> <span id="pair-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Let it hear you</h2>
+      <p>Chrome sends the sound to Google to turn it into words. Nothing else leaves your phone. Skip this if you’d rather.</p>
+      <button id="hear" type="button">Allow the microphone</button> <span id="hear-note" role="status"></span>
+    </li>
+    <li>
+      <h2>Put the phone in</h2>
+      <button id="go" type="button" class="main">Start</button>
+    </li>
+  </ol>
+  <h2>One thumb</h2>
+  <dl>
+    <dt>Swipe the pad</dt><dd>go to the next house</dd>
+    <dt>Hold the middle button</dt><dd>talk to it</dd>
+    <dt>Hold the pad down</dt><dd>yes, keep that</dd>
+    <dt>Press the bottom button</dt><dd>talk to everyone</dd>
+  </dl>
+  <p class="aside">When you come out, what you said is here to copy. This page sends it nowhere.</p>
+  <p class="aside">No remote? A Bluetooth trackball should work too: wheel to turn, right button to talk, left button for yes.</p>
+  <p class="aside">No headset? <button id="peek" type="button" class="link">Look at it on this screen</button>. Drag sideways, and press and hold for yes. With a keyboard: arrows, hold T to talk, hold Enter for yes, E for everyone.</p>
+  <p class="aside"><a href="set/">The set</a> is the other room: a creek that changes when you say so.</p>
+  <section id="after" hidden>
+    <h2>To copy</h2>
+    <textarea id="result" readonly rows="13" aria-label="Test results"></textarea>
+    <button id="copy" type="button">Copy this</button>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

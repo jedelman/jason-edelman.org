@@ -165,6 +165,16 @@ const PROJECTS = [
     exclude: ['test', 'README.md', 'package.json'],
   },
   {
+    // Headset test (2026-12-27): a phone in a Daydream View, its remote and voice. In the build so that a branch preview
+    // serves it over HTTPS, which the sensors, Bluetooth and microphone need. Not linked, and out of the sitemap below.
+    name: 'headset',
+    dir: 'headset',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+    exclude: ['test', 'README.md', 'package.json', 'crew.mjs'],
+  },
+  {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
     dir: 'qri',
     buildCmd: null,
@@ -432,6 +442,8 @@ function shouldExclude(urlPath) {
   if (last === '404') return true;
   // Dawn Chorus is served but not listed until Jason links it from the site
   if (parts[0] === 'dawn-chorus') return true;
+  // The headset test, likewise
+  if (parts[0] === 'headset') return true;
   // Exclude stub/coming-soon pages (abolish-lawns stubs all return "In preparation")
   // We identify them by being in the known stub list
   const STUBS = new Set(['science']);
