@@ -593,6 +593,24 @@
           "verified": "2026-12-30T10:28:35.555Z"
         }
       ]
+    },
+    {
+      "id": "simacota-decree-184-bars-daytime-garden-watering",
+      "statement": "The municipal administration of Simacota (Santander, Colombia), in Decree 184 of 2026 as reported by Vanguardia, prohibits watering gardens, grassy areas (prados), green areas and sports grounds with aqueduct water between 6 a.m. and 6 p.m.",
+      "topic": "South America watering rules",
+      "first_seen": "2026-12-31",
+      "sources": [
+        {
+          "url": "https://www.vanguardia.com/santander/comunera/2026/12/30/simacota-decreta-prohibiciones-y-sanciones-para-el-ahorro-del-agua-hasta-marzo-de-2027/",
+          "publisher": "Vanguardia",
+          "origin": "Alcaldía de Simacota (Decreto 184 de 2026, as reported by Vanguardia)",
+          "date": "2026-12-30",
+          "seen": "2026-12-31",
+          "stance": "asserts",
+          "quote": "Lavar con manguera y agua del acueducto fachadas, andenes, terrazas, patios, vías y demás zonas duras, salvo por razones sanitarias. Regar con agua del acueducto jardines, prados, zonas verdes y escenarios deportivos entre las 6:00 a. m. y las 6:00 p. m.",
+          "verified": "2026-12-31T10:29:00.534Z"
+        }
+      ]
     }
   ]
 }
