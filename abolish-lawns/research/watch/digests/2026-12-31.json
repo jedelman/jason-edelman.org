@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-31",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr6q2jr6ZodwXeYwdyu",
+  "summary": "Vanguardia reports that the municipal administration of Simacota, in Santander, Colombia, issued Decree 184 of 2026, which prohibits watering gardens, lawns, green areas and sports grounds with aqueduct water between 6 a.m. and 6 p.m. until 31 March 2027. Nothing else new and verifiable in scope turned up in the seeds and news-search feeds checked.",
+  "checked": [
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br",
+    "crossref-new-papers",
+    "xerces-blog",
+    "audubon-news",
+    "chesapeake-bay-program",
+    "plantlife-press",
+    "mwd-newsroom",
+    "dialogue-earth",
+    "mongabay-india",
+    "down-to-earth",
+    "mongabay-latam"
+  ],
+  "unreachable": [
+    {
+      "url": "https://bocapost.com/boca-raton-news/hidden-valley-golf-course-67-homes-approved-boca-raton-infill-law/",
+      "why": "403"
+    }
+  ],
+  "items": [
+    {
+      "title": "Simacota, Colombia (via Vanguardia): Decree 184 bars watering gardens, grassy areas and green areas with aqueduct water from 6 a.m. to 6 p.m.",
+      "url": "https://www.vanguardia.com/santander/comunera/2026/12/30/simacota-decreta-prohibiciones-y-sanciones-para-el-ahorro-del-agua-hasta-marzo-de-2027/",
+      "publisher": "Vanguardia",
+      "origin": "Alcaldía de Simacota (Decreto 184 de 2026, as reported by Vanguardia)",
+      "kind": "news",
+      "published": "2026-12-30",
+      "quote": "Lavar con manguera y agua del acueducto fachadas, andenes, terrazas, patios, vías y demás zonas duras, salvo por razones sanitarias. Regar con agua del acueducto jardines, prados, zonas verdes y escenarios deportivos entre las 6:00 a. m. y las 6:00 p. m.",
+      "note": "Quote in Spanish. The page introduces this list as the prohibitions in article five of the decree, says they run until 31 March 2027, and gives a fall in the supply source's flow as the reason; none of that is in the quote. \"Prados\" is rendered here as grassy areas.",
+      "claims": [
+        "simacota-decree-184-bars-daytime-garden-watering"
+      ],
+      "verified": "2026-12-31T10:29:00.534Z"
+    }
+  ]
+}
