@@ -4,8 +4,9 @@ Streets: OpenStreetMap (raw/bikeweek/osm, fetched for the bike week), residentia
 except its through roads. Speeds: every hop between two stops in HRT's weekday timetable from 7 am to 7 pm is laid on its shortest path along
 those streets, and least squares gives each kind of road the speed that best explains all the hops' times, stops and lights included.
 
-    python3 reach/streets.py      # from data/, about a minute; writes raw/redraw/streets.pkl and output/bus_speeds.json
+    python3 reach/streets.py      # from data/, about a minute; writes raw/whole/streets.pkl and output/bus_speeds.json
 """
+import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import csv, glob, json, math, os, pickle, sys
 from collections import Counter, defaultdict
 import numpy as np
@@ -19,7 +20,7 @@ KY, KX = 111195.0, 88920.9356                       # meters a degree, as the bi
 KIND = {"motorway": "freeway", "motorway_link": "freeway", "trunk": "main road", "trunk_link": "main road", "primary": "main road", "primary_link": "main road",
         "secondary": "main road", "secondary_link": "main road", "tertiary": "collector", "tertiary_link": "collector", "unclassified": "street", "residential": "street", "living_street": "street"}
 KINDS = ["freeway", "main road", "collector", "street"]
-CACHE = os.path.join(DATA, "raw", "redraw", "streets.pkl")
+CACHE = os.path.join(DATA, "raw", "whole", "streets.pkl")
 
 
 def xy(lat, lon): return lon * KX, lat * KY
@@ -29,7 +30,7 @@ def build():
     import unsprawl as U, upcycle_in_place as I, twin
     G = I.grid(); f = G["f"]; mil = G["c"] == U.C["military"]
     ways = {}
-    for p in glob.glob(os.path.join(DATA, "raw", "bikeweek", "osm", "*.json")):
+    for p in glob.glob(os.path.join(DATA, "raw", "bikeweek", "osm", "*.json")) + glob.glob(os.path.join(DATA, "raw", "whole", "osm", "*.json")):
         for e in json.load(open(p))["elements"]:
             t = e.get("tags", {})
             if e["type"] == "way" and t.get("highway") in KIND and t.get("access") not in ("private", "no", "military") and t.get("bus") != "no": ways[e["id"]] = e
@@ -69,9 +70,14 @@ def graph(S, weight):
     first = np.r_[True, (a[1:] != a[:-1]) | (b[1:] != b[:-1])]; return coo_matrix((w[first], (a[first], b[first])), shape=(n, n)).tocsr(), o[first]
 
 
-def hops():
-    """HRT's weekday hops between stops, 7 am to 7 pm: {(stop a, stop b): [seconds...]}, and the stops."""
-    c = json.load(open(os.path.join(DATA, "output/reach_u/inplace_today.cfg.json"))); d = os.path.join(DATA, c["feeds"]["hrt"]); rd = lambda f: csv.DictReader(open(f"{d}/{f}", encoding="utf-8-sig"))
+def hops(agency="hrt"):
+    """One agency's weekday hops between stops, 7 am to 7 pm: {(stop a, stop b): [seconds...]}, and the stops. "all": every agency's (HRT, and Williamsburg's WATA)."""
+    c = json.load(open(os.path.join(DATA, "output/reach_whole/inplace_today.cfg.json")))
+    if agency == "all":
+        out, stops = {}, {}
+        for a in c["feeds"]: p, s = hops(a); out.update({tuple(f"{a}:{x}" for x in k): v for k, v in p.items()}); stops.update({f"{a}:{k}": v for k, v in s.items()})
+        return out, stops
+    d = os.path.join(DATA, c["feeds"][agency]); rd = lambda f: csv.DictReader(open(f"{d}/{f}", encoding="utf-8-sig"))
     day = c["dates"]["weekday"].replace("-", ""); act = {r["service_id"] for r in rd("calendar.txt") if r["wednesday"] == "1" and r["start_date"] <= day <= r["end_date"]}
     for r in rd("calendar_dates.txt"):
         if r["date"] == day: (act.add if r["exception_type"] == "1" else act.discard)(r["service_id"])

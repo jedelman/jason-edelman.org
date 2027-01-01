@@ -9,6 +9,7 @@ Losing a bus: people within a ten-minute walk of a weekday stop on today's map w
 
     python3 reach/redraw_score.py TAG_MILLIONS ...      # from data/, after redraw.py's feed and reach.py; no arguments: every result there is
 """
+import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import json, os, pickle, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.normpath(os.path.join(HERE, "..")); sys.path[:0] = [HERE, os.path.join(DATA, "scripts")]; os.chdir(DATA)
 import numpy as np
@@ -20,7 +21,7 @@ G = I.grid(); M, T = I.masks(G), I.thresholds(); WHERE_THEY_STAND = {k: 1e15 for
 def score(name, homes=None):
     """Every result reach.py left for one network; homes names the result with homes on the strip malls, when that ran on a network of its own."""
     out = {}
-    for level, f in (("today", f"raw/redraw/{name}.json"), ("centres", f"raw/redraw/{homes or 'centres_' + name}.json")):
+    for level, f in (("today", f"raw/whole/{name}.json"), ("centres", f"raw/whole/{homes or 'centres_' + name}.json")):
         if not os.path.exists(f): continue
         R = json.load(open(f))["bg"]; pop = now if level == "today" else I.layouts(G)[0]["centres"]
         for half, t in (("getting_there", WHERE_THEY_STAND), ("staying_open", T)):
@@ -37,9 +38,9 @@ def worse_off(name, first=None):
     from scipy.spatial import cKDTree
     import redraw as R
     if "had" not in R.C: R.setup()
-    def no_stop(d): at = [R.ST.xy(float(r["stop_lat"]), float(r["stop_lon"])) for q in (d, "harbor") for r in csv.DictReader(open(f"raw/redraw/{q}/stops.txt"))]; return R.C["had"] & (R.foot(cKDTree(at).query(R.C["cells"])[0]) > 600)
+    def no_stop(d): at = [R.ST.xy(float(r["stop_lat"]), float(r["stop_lon"])) for q in (d, "harbor") for r in csv.DictReader(open(f"raw/whole/{q}/stops.txt"))]; return R.C["had"] & (R.foot(cKDTree(at).query(R.C["cells"])[0]) > 600)
     def met(f):
-        B = {o["id"]: o for o in json.load(open(f"raw/redraw/{f}.json"))["bg"]}; rule = {k: v for k, v in I.RULE.items() if k != "library"}
+        B = {o["id"]: o for o in json.load(open(f"raw/whole/{f}.json"))["bg"]}; rule = {k: v for k, v in I.RULE.items() if k != "library"}
         return np.array([[B[i][k] is not None and B[i][k] <= v for k, v in rule.items()] + [B[i]["j45"] >= I.JOBS] if i in B else [False] * (len(rule) + 1) for i in R.C["ids"]])
     a, b, far = met("hrt"), met(name), no_stop(name); short = (a & ~b).any(1); w = R.C["pop"]; n = lambda m: int(round(float(w[m].sum()), -2)); out = dict(lose_their_stop=n(far), lose_a_place=n(short), either=n(far | short), could_do_the_week_and_couldnt=n(a.all(1) & ~b.all(1)))
     if first:
@@ -71,7 +72,7 @@ def network(design, millions):
     """The chosen size out of redraw.py's design: its lines on the map, its buses, and who has a stop within a ten-minute walk."""
     from shapely.geometry import LineString
     import redraw as R
-    d = pickle.load(open(design, "rb")); P = pickle.load(open("raw/redraw/streets.pkl", "rb"))["P"]; cost = lambda q: sum(d["lines"][i]["cost"] for i in q["lines"]) / 1e6
+    d = pickle.load(open(design, "rb")); P = pickle.load(open("raw/whole/streets.pkl", "rb"))["P"]; cost = lambda q: sum(d["lines"][i]["cost"] for i in q["lines"]) / 1e6
     size = [(round(cost(q), 1), q) for q in d["steps"]]; usd, q = max((z for z in size if z[0] <= millions), key=lambda z: z[0]); lines = [d["lines"][i] for i in q["lines"] if d["lines"][i]["cost"]]; out = []; miles = []
     for l in lines:
         xy = np.asarray(P[np.asarray(l["path"]).astype(int)] if l["path"] is not None else l["xy"]); miles.append(np.hypot(*np.diff(xy, axis=0).T).sum() / 1609.34)
@@ -95,5 +96,5 @@ if __name__ == "__main__":
         more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
         json.dump(out, open("output/redraw.json", "w"), separators=(",", ":")); print({k: v for k, v in out.items() if k not in ("lines", "lines_with_homes", "rules")})
     else:
-        for f in a or sorted(q[:-5] for q in os.listdir("raw/redraw") if q.endswith(".json") and not q.startswith(("dest", "some", "centres"))):
+        for f in a or sorted(q[:-5] for q in os.listdir("raw/whole") if q.endswith(".json") and not q.startswith(("dest", "some", "centres"))):
             s = score(f); print(f, {k: (v["whole_week"] if isinstance(v, dict) else v) for k, v in s.items()}, s["getting_there_today"]["by_city"], s["getting_there_today"]["need"])

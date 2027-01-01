@@ -166,10 +166,15 @@ def rescale(key, pop):
 
 # ---------- OSM ----------
 
+def tiles(kind, key):
+    """The saved tiles: the frame's own, and on the whole ground the ones around it (reach/fetch_whole.py)."""
+    return sorted(glob.glob(os.path.join(TW, "osm", f"{kind}_{key}_*.json")) + (glob.glob(os.path.join(TW, "osm", f"{kind}_w*.json")) if twin.WHOLE else []))
+
+
 def osm_pois(key):
     f = twin.FRAMES[key]
     seen, out = set(), []
-    for p in sorted(glob.glob(os.path.join(TW, "osm", f"poi_{key}_*.json"))):
+    for p in tiles("poi", key):
         for e in json.load(open(p))["elements"]:
             k = (e["type"], e["id"])
             if k in seen:
@@ -199,7 +204,7 @@ def osm_landuse(key):
     f = twin.FRAMES[key]
     polys = {"industrial": [], "military": []}
     seen = set()
-    for p in sorted(glob.glob(os.path.join(TW, "osm", f"lu_{key}_*.json"))):
+    for p in tiles("lu", key):
         for e in json.load(open(p))["elements"]:
             if (e["type"], e["id"]) in seen:
                 continue

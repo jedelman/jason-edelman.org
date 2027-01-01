@@ -137,6 +137,9 @@ WALK_M = 928.0                                                         # a 15-mi
 CITIES = {"51700": "Newport News", "51650": "Hampton", "51740": "Portsmouth", "51710": "Norfolk",     # rule 12
           "51550": "Chesapeake", "51810": "Virginia Beach", "51800": "Suffolk"}
 CITY_ORDER = ["Newport News", "Hampton", "Suffolk", "Portsmouth", "Norfolk", "Chesapeake", "Virginia Beach", "Elsewhere"]
+if twin.WHOLE:
+    CITIES.update({"51735": "Poquoson", "51199": "York County", "51095": "James City County", "51830": "Williamsburg"})
+    CITY_ORDER[-1:] = ["Poquoson", "York County", "James City County", "Williamsburg", "Elsewhere"]
 CLASSES = A.CLASSES + ["given back", "marsh"]                          # given back: dry ground, oak and pecan
 CLASSES5 = CLASSES + ["park"]                                          # park: a park inside the city (rule 8)
 C = {k: i for i, k in enumerate(CLASSES5)}
@@ -152,7 +155,7 @@ def elevation(f):
             b = r.bounds
             if b.right < w or b.left > e or b.top < s or b.bottom > n:
                 continue
-            win = from_bounds(max(w, b.left), max(s, b.bottom), min(e, b.right), min(n, b.top), r.transform)
+            win = from_bounds(max(w, b.left), max(s, b.bottom), min(e, b.right), min(n, b.top), r.transform).round_offsets().round_lengths()
             a = r.read(1, window=win)
             tr = r.window_transform(win)
             nod = r.nodata
@@ -184,7 +187,7 @@ def jobs_grid(f):
 
 def load(key):
     f = twin.FRAMES[key]
-    g = dict(np.load(os.path.join(A.TW, f"grid_{key}.npz")))
+    g = dict(np.load(os.path.join(A.TW, f"grid_{key}{twin.TAG}.npz")))
     X, Y = A.centres(f)
     pop, _ = A.rescale(key, g["pop"])
     P = A.osm_pois(key)

@@ -16,11 +16,12 @@ than the newest line adds is taken out. The times here use an average wait (five
 What it can't see: no line earned its way across the harbor, so redraw_score.py prices keeping the four of today's buses that cross it, on top. Nobody has checked turns, bridges, stops or drivers' shifts.
 LEVEL=centres draws for the region once there are homes on the strip malls (upcycle_in_place's "centres"), with a store wherever enough people live within a walk to keep it open.
 
-    DESIGN=raw/redraw/keep.pkl python3 reach/redraw.py design 410              # from data/; about five minutes on four cores; stops at $410 million a year
-    DESIGN=raw/redraw/keep.pkl TAG=keep python3 reach/redraw.py feed 300       # a timetable for the network as it stood at $300 million, and a config for reach.py
-    python3 -I reach/reach.py raw/redraw/keep_300_1.cfg raw/redraw/keep_300_1.json 4
+    DESIGN=raw/whole/keep.pkl python3 reach/redraw.py design 410              # from data/; about five minutes on four cores; stops at $410 million a year
+    DESIGN=raw/whole/keep.pkl TAG=keep python3 reach/redraw.py feed 300       # a timetable for the network as it stood at $300 million, and a config for reach.py
+    python3 -I reach/reach.py raw/whole/keep_300_1.cfg raw/whole/keep_300_1.json 4
     python3 reach/redraw_score.py                                              # says how to write output/redraw.json, the record the pages read
 """
+import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import csv, json, math, os, pickle, sys, time
 from collections import defaultdict
 from multiprocessing import Pool
@@ -37,7 +38,7 @@ EVERY, HOURS, LAYOVER, COST_H, GAP = 600, (6, 22), 1.288, 125.58, 350.0
 NEED = ["grocery", "pharmacy", "clinic", "worship", "travel"]; LIMIT = np.array([20, 20, 45, 30, 60, 45]) * 60.0; JOBS = 25000; BIG = 1e7
 PACE = list(json.load(open("output/bus_speeds.json"))["seconds_a_meter"].values()); AIRLINE = {"ORF", "PHF", "RIC", "BWI", "DCA", "IAD", "PHL"}
 LEVEL = os.environ.get("LEVEL") or "today"                                  # "centres": with homes on the strip malls, and stores wherever there are neighbors to keep them
-SEED, CANDS, OUT = 7, 9000, os.environ.get("DESIGN") or "raw/redraw/design.pkl"
+SEED, CANDS, OUT = 7, 13500, os.environ.get("DESIGN") or "raw/whole/design.pkl"
 foot = lambda d: d * CIRC / WALK
 HARBOR = ("961", "966", "967", "972")
 KEEP = float(os.environ.get("KEEP") or .5)                                  # what it's worth, in weeks, that someone with a bus stop today still has one
@@ -50,14 +51,14 @@ def dollars(sec):
 
 def load():
     import unsprawl as U, upcycle_in_place as I
-    G = I.grid(); mil = G["c"] == U.C["military"]; O = json.load(open(f"output/reach_u/orig_inplace_{LEVEL}.json")); here = G["pop"] if LEVEL == "today" else I.layouts(G)[0][LEVEL]; off = np.where(mil, 0, here); w = []; kept = []
+    G = I.grid(); mil = G["c"] == U.C["military"]; O = json.load(open(f"output/reach_whole/orig_inplace_{LEVEL}.json")); here = G["pop"] if LEVEL == "today" else I.layouts(G)[0][LEVEL]; off = np.where(mil, 0, here); w = []; kept = []
     T, W = I.thresholds(), I.walkshed(here)
     for o in O:
         i, j = map(int, o["id"].split("_")); s = (slice(i * 4, i * 4 + 4), slice(j * 4, j * 4 + 4)); w.append(off[s].sum())
         kept.append([LEVEL != "today" and k in T and (off[s] * (W[s] >= T[k])).sum() > .5 * off[s].sum() for k in NEED])   # where most of a square's people have enough neighbors in a walk to keep the store
-    D = json.load(open("raw/reach/dest/51710.json")); D["pharmacy"] = json.load(open("output/pharmacy_places.json"))["list"]
+    D = json.load(open("raw/reach/dest/whole.json")); D["pharmacy"] = json.load(open("output/pharmacy_places.json"))["list"]
     D["travel"] = [p for p in D["travel"] if p["t"].get("aeroway") != "aerodrome" or p["t"].get("iata") in AIRLINE]; at = lambda L: np.array([ST.xy(p["lat"], p["lon"]) for p in L])
-    J = np.array(json.load(open(f"output/reach_u/jobs_inplace_{LEVEL}.json")), float); jx = np.c_[J[:, 1] * KX, J[:, 0] * KY]; z = {}; q = np.floor(jx / 800).astype(int)
+    J = np.array(json.load(open(f"output/reach_whole/jobs_inplace_{LEVEL}.json")), float); jx = np.c_[J[:, 1] * KX, J[:, 0] * KY]; z = {}; q = np.floor(jx / 800).astype(int)
     for i, k in enumerate(map(tuple, q)): z.setdefault(k, []).append(i)
     Z = sorted(((J[i, 2].sum(), i) for i in z.values()), key=lambda v: -v[0]); tot = J[:, 2].sum(); cum = 0; keep = []
     for n, i in Z:
@@ -86,7 +87,7 @@ def setup():
     C.update(load()); C["ctree"] = cKDTree(C["cells"]); C["dtree"] = [cKDTree(d) for d in C["dest"]]; C["ztree"] = cKDTree(C["zones"])
     C["walk"] = np.where(C["kept"], 0, np.array([foot(t.query(C["cells"])[0]) for t in C["dtree"]])); d = np.hypot(C["cells"][:, None, 0] - C["zones"][None, :, 0], C["cells"][:, None, 1] - C["zones"][None, :, 1]); C["zwalk"] = foot(d).astype(np.float32)
     C["walk"] = np.vstack([C["walk"], [reach_jobs(C["zwalk"])], [np.full(len(C["pop"]), BIG)]])                     # the last row: seconds on foot to any stop
-    pats, stops = ST.hops(); C["had"] = foot(cKDTree([stops[i] for i in {i for p in pats for i in p}]).query(C["cells"])[0]) <= 600
+    pats, stops = ST.hops("all"); C["had"] = foot(cKDTree([stops[i] for i in {i for p in pats for i in p}]).query(C["cells"])[0]) <= 600
 
 
 def reach_jobs(T):
@@ -143,8 +144,8 @@ def gain(l, T, tree, V, base):
 
 
 def today():
-    """HRT's own weekday routes, each as its longest pattern runs at midday."""
-    pats, stops = ST.hops(); c = json.load(open("output/reach_u/inplace_today.cfg.json")); d = c["feeds"]["hrt"]; rd = lambda f: csv.DictReader(open(f"{d}/{f}", encoding="utf-8-sig")); out = []
+    """HRT's and WATA's own weekday routes, each as its longest pattern runs at midday."""
+    pats, stops = ST.hops("all"); out = []
     for p, runs in pats.items():
         m = sum(math.dist(stops[a], stops[b]) for a, b in zip(p, p[1:])); t = np.median(np.array([np.array(r) - r[0] for r in runs]), 0)
         if m > 2000 and t[-1] > 0: out.append((m, p, t))
@@ -157,7 +158,7 @@ def today():
 
 def fixed():
     """The Tide and the Elizabeth River Ferry, from HRT's timetable: rails and docks that are already there."""
-    c = json.load(open("output/reach_u/inplace_today.cfg.json")); d = c["feeds"]["hrt"]; rd = lambda f: csv.DictReader(open(f"{d}/{f}", encoding="utf-8-sig")); kind = {r["route_id"]: r["route_type"] for r in rd("routes.txt") if r["route_type"] != "3"}
+    c = json.load(open("output/reach_whole/inplace_today.cfg.json")); d = c["feeds"]["hrt"]; rd = lambda f: csv.DictReader(open(f"{d}/{f}", encoding="utf-8-sig")); kind = {r["route_id"]: r["route_type"] for r in rd("routes.txt") if r["route_type"] != "3"}
     trip = {r["trip_id"]: r["route_id"] for r in rd("trips.txt") if r["route_id"] in kind}; stops = {r["stop_id"]: ST.xy(float(r["stop_lat"]), float(r["stop_lon"])) for r in rd("stops.txt") if r.get("stop_lat")}; rows = defaultdict(list)
     for r in rd("stop_times.txt"):
         if r["trip_id"] in trip and r["arrival_time"]: h, m, s = map(int, r["departure_time"].split(":")); rows[r["trip_id"]].append((int(r["stop_sequence"]), r["stop_id"], h * 3600 + m * 60 + s))
@@ -175,8 +176,8 @@ def anchors(S, rng):
         for p in P:
             if all(math.dist(p, q) > r for q in keep): keep.append(p)
         return np.array(keep)
-    shops = merge(np.vstack([C["dest"][0], C["dest"][1]]), 500); inside = cKDTree(C["cells"]).query(shops)[0] < 800; shops = shops[inside]; jobs = merge(C["zones"][:60], 1500); hubs = merge(C["dest"][4][cKDTree(C["cells"]).query(C["dest"][4])[0] < 2500], 400)
-    w = C["pop"] / C["pop"].sum(); homes, _ = kmeans2(C["cells"][rng.choice(len(w), 40000, p=w)] + rng.normal(0, 90, (40000, 2)), 320, seed=SEED, minit="++")
+    shops = merge(np.vstack([C["dest"][0], C["dest"][1]]), 500); inside = cKDTree(C["cells"]).query(shops)[0] < 800; shops = shops[inside]; jobs = merge(C["zones"][:90], 1500); hubs = merge(C["dest"][4][cKDTree(C["cells"]).query(C["dest"][4])[0] < 2500], 400)
+    w = C["pop"] / C["pop"].sum(); homes, _ = kmeans2(C["cells"][rng.choice(len(w), 40000, p=w)] + rng.normal(0, 90, (40000, 2)), 480, seed=SEED, minit="++")
     on = np.unique(S["E"][S["E"][:, 3] > 0][:, 0].astype(int)); tr = cKDTree(S["P"][on]); snap = lambda P: np.unique(on[tr.query(P)[1]]); return snap(shops), snap(np.vstack([jobs, hubs])), snap(homes)
 
 
@@ -255,7 +256,7 @@ def join(job):
 
 
 def design(budget=520e6):
-    t0 = time.time(); rng = np.random.default_rng(SEED); setup(); S = C["S"] = pickle.load(open("raw/redraw/streets.pkl", "rb")); C["kind"] = {}; E = S["E"]
+    t0 = time.time(); rng = np.random.default_rng(SEED); setup(); S = C["S"] = pickle.load(open("raw/whole/streets.pkl", "rb")); C["kind"] = {}; E = S["E"]
     for a, b, m, k in E: q = (int(a), int(b)); C["kind"][q] = min(C["kind"].get(q, 9), int(k))
     C["anch"] = anchors(S, rng); lines = [Line(x, t, n) for x, t, n in fixed()]; old = [Line(x, t, "HRT") for x, t in today()]; log = []; print("places", [len(a) for a in C["anch"]], "zones", len(C["zn"]), "HRT routes", len(old), "built already", [(l.name, len(l.xy), round(l.cost / 1e6, 1)) for l in lines], flush=True)
     with Pool(4) as P:
@@ -304,7 +305,7 @@ def at_money(log, millions):
 
 def harbor():
     """Today's buses across the harbor, as they run now. No new line earned a crossing, so these stay on top of the new map (redraw_score.py prices them)."""
-    src = "raw/gtfs/feed/"; d = "raw/redraw/harbor"; os.makedirs(d, exist_ok=True); rows = lambda f: list(csv.DictReader(open(src + f, encoding="utf-8-sig")))
+    src = "raw/gtfs/feed/"; d = "raw/whole/harbor"; os.makedirs(d, exist_ok=True); rows = lambda f: list(csv.DictReader(open(src + f, encoding="utf-8-sig")))
     def put(f, r): w = csv.DictWriter(open(f"{d}/{f}", "w", newline=""), r[0]); w.writeheader(); w.writerows(r)
     ours = {r["route_id"] for r in rows("routes.txt") if r["route_short_name"] in HARBOR}; trips = [r for r in rows("trips.txt") if r["route_id"] in ours]; on = {r["trip_id"] for r in trips}; times = [r for r in rows("stop_times.txt") if r["trip_id"] in on]; at = {r["stop_id"] for r in times}
     put("trips.txt", trips); put("stop_times.txt", times); put("stops.txt", [r for r in rows("stops.txt") if r["stop_id"] in at]); put("calendar.txt", rows("calendar.txt")); put("calendar_dates.txt", rows("calendar_dates.txt")); return d
@@ -312,7 +313,7 @@ def harbor():
 
 def feed(millions, seed=1):
     """A timetable with each line starting its ten minutes at its own moment, and reach.py's settings with the registry's pharmacies."""
-    q = at_money(saved(), millions); d = f"raw/redraw/{os.environ.get('TAG') or 'feed'}_{millions:g}_{seed}"; os.makedirs(d, exist_ok=True); rng = np.random.default_rng(seed); hms = lambda s: f"{int(s) // 3600:02d}:{int(s) // 60 % 60:02d}:{int(s) % 60:02d}"
+    q = at_money(saved(), millions); d = f"raw/whole/{os.environ.get('TAG') or 'feed'}_{millions:g}_{seed}"; os.makedirs(d, exist_ok=True); rng = np.random.default_rng(seed); hms = lambda s: f"{int(s) // 3600:02d}:{int(s) // 60 % 60:02d}:{int(s) % 60:02d}"
     w = lambda f, head, rows: csv.writer(open(f"{d}/{f}.txt", "w", newline="")).writerows([head, *rows]); trips, times, stops = [], [], []
     for i, l in enumerate(q["lines"]):
         stops += [(f"{i}_{j}", l["name"], x[1] / KY, x[0] / KX) for j, x in enumerate(l["xy"])]
@@ -321,9 +322,9 @@ def feed(millions, seed=1):
             for k, t0 in enumerate(range(HOURS[0] * 3600 + o, HOURS[1] * 3600, EVERY)): trips.append((i, "all", f"{i}.{way}.{k}")); times += [(f"{i}.{way}.{k}", hms(t0 + v), hms(t0 + v), s, n + 1) for n, (s, v) in enumerate(zip(ids, t))]
     w("stops", ["stop_id", "stop_name", "stop_lat", "stop_lon"], stops); w("trips", ["route_id", "service_id", "trip_id"], trips); w("stop_times", ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"], times)
     w("calendar", ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"], [("all", *"1111111", "20260101", "20271231")])
-    D = json.load(open("raw/reach/dest/51710.json")); D["pharmacy"] = [dict(lat=p["lat"], lon=p["lon"], t={}) for p in json.load(open("output/pharmacy_places.json"))["list"]]; json.dump(D, open("raw/redraw/dest.json", "w"))
-    over = harbor(); cfg = json.load(open(f"output/reach_u/inplace_{LEVEL}.cfg.json")); cfg["dest"] = "raw/redraw/dest.json"; json.dump(cfg, open(f"raw/redraw/hrt{'' if LEVEL == 'today' else '_' + LEVEL}.cfg", "w")); O = json.load(open(cfg["origins"])); w = np.array([o["pop"] for o in O]); pick = np.random.default_rng(3).choice(len(O), 800, p=w / w.sum()); json.dump([{**O[i], "pop": 1} for i in pick], open("raw/redraw/some.json", "w"))
-    json.dump({**cfg, "origins": "raw/redraw/some.json"}, open("raw/redraw/some_hrt.cfg", "w")); json.dump({**cfg, "name": "a sample of 800 people", "origins": "raw/redraw/some.json", "feeds": {"new": d, "harbor": over}}, open(d.replace("redraw/", "redraw/some_") + ".cfg", "w")); json.dump({**cfg, "name": f"redrawn, ${millions:g}M", "feeds": {"new": d, "harbor": over}}, open(d + ".cfg", "w")); print(d, len(q["lines"]), "lines", round(q["dollars"] / 1e6, 1), "M", round(100 * q["whole"], 1))
+    D = json.load(open("raw/reach/dest/whole.json")); D["pharmacy"] = [dict(lat=p["lat"], lon=p["lon"], t={}) for p in json.load(open("output/pharmacy_places.json"))["list"]]; json.dump(D, open("raw/whole/dest.json", "w"))
+    over = harbor(); cfg = json.load(open(f"output/reach_whole/inplace_{LEVEL}.cfg.json")); cfg["dest"] = "raw/whole/dest.json"; json.dump(cfg, open(f"raw/whole/hrt{'' if LEVEL == 'today' else '_' + LEVEL}.cfg", "w")); O = json.load(open(cfg["origins"])); w = np.array([o["pop"] for o in O]); pick = np.random.default_rng(3).choice(len(O), 800, p=w / w.sum()); json.dump([{**O[i], "pop": 1} for i in pick], open("raw/whole/some.json", "w"))
+    json.dump({**cfg, "origins": "raw/whole/some.json"}, open("raw/whole/some_hrt.cfg", "w")); json.dump({**cfg, "name": "a sample of 800 people", "origins": "raw/whole/some.json", "feeds": {"new": d, "harbor": over}}, open(d.replace("whole/", "whole/some_") + ".cfg", "w")); json.dump({**cfg, "name": f"redrawn, ${millions:g}M", "feeds": {"new": d, "harbor": over}}, open(d + ".cfg", "w")); print(d, len(q["lines"]), "lines", round(q["dollars"] / 1e6, 1), "M", round(100 * q["whole"], 1))
 
 
 if __name__ == "__main__":
