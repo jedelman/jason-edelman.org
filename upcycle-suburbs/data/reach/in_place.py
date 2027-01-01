@@ -3,7 +3,7 @@
     python3 reach/in_place.py      # from data/, after redraw.py and the reach.py runs named below; writes output/redraw_in_place.json
 """
 import json, redraw_score as S
-I, RUNS = S.I, {"today": ("hrt", "keep_300_1"), "centres": ("centres_hrt", "centres_new_500_1"), "accessory": ("accessory_hrt", "accessory_new_500_1")}
+I, RUNS = S.I, {"today": ("hrt", "back_365.5_1"), "centres": ("centres_hrt", "centres_back_529_1"), "accessory": ("accessory_hrt", "accessory_back_529_1")}
 out = {}; here = {}; L = I.layouts(S.G)[0]
 for level, (old, new) in RUNS.items():
     pop = S.now if level == "today" else L[level]; R = {k: json.load(open(f"raw/redraw/{k}.json"))["bg"] for k in (old, new)}

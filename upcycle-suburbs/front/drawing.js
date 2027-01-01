@@ -350,8 +350,8 @@ const circle = (x, y, r, k, col, dash) => { if (k <= .01) return; ctx.globalAlph
 const LABELS = {
   park: () => { const t = proj(176, -1266); tag('the park today', ...t); if (cam.grow > .15) for (const p of P.new_parks) { const n = spot(...p, 7, C.good); tag('a new park', n[0], n[1] - 26, 'center', 1, n); } },
   line: () => { const g = spot(...P.store, 7, C.good); tag('the supermarket', g[0], g[1] - 26, 'center', 1, g); if (cam.ride > .9) { const l = pairs(P.new_line[1]), q = proj(...l[Math.round(l.length * .72)]); tag('the new bus', q[0], q[1] + (W < 600 ? 24 : 30), 'center', 1, q); } },
-  four: () => over(`${Math.round(5 + 52 * cam.near)} in 100 can do the whole week without a car`),
-  region: () => over(`${Math.round(57 + 28 * cam.then)} in 100 can do the whole week without a car`),
+  four: () => over(`${Math.round(5 + 55 * cam.near)} in 100 can do the whole week without a car`),
+  region: () => over(`${Math.round(60 + 25 * cam.then)} in 100 can do the whole week without a car`),
   walk: () => { const q = proj(P.walk.at[0], P.walk.at[1] + P.walk.r); over('3,500 people within a fifteen-minute walk'); const m = spot(...P.walk.at, 6, C.ink); tag('the typical home', m[0], m[1] - 24, 'center', 1, m); },
   mall: () => { over('3,500 people within a fifteen-minute walk'); mallName(); },
   mallthen: () => { over(cam.more > .97 ? '6,500 people within a fifteen-minute walk' : 'New neighbors arriving'); mallName(); },

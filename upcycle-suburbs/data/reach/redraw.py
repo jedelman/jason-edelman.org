@@ -39,6 +39,7 @@ PACE = list(json.load(open("output/bus_speeds.json"))["seconds_a_meter"].values(
 LEVEL = os.environ.get("LEVEL") or "today"                                  # "centres": with homes on the strip malls, and stores wherever there are neighbors to keep them
 SEED, CANDS, OUT = 7, 9000, os.environ.get("DESIGN") or "raw/redraw/design.pkl"
 foot = lambda d: d * CIRC / WALK
+HARBOR = ("961", "966", "967", "972")
 KEEP = float(os.environ.get("KEEP") or .5)                                  # what it's worth, in weeks, that someone with a bus stop today still has one
 
 
@@ -301,6 +302,14 @@ def at_money(log, millions):
     return max((q for q in log if q["dollars"] <= millions * 1e6), key=lambda q: q["dollars"])
 
 
+def harbor():
+    """Today's buses across the harbor, as they run now. No new line earned a crossing, so these stay on top of the new map (redraw_score.py prices them)."""
+    src = "raw/gtfs/feed/"; d = "raw/redraw/harbor"; os.makedirs(d, exist_ok=True); rows = lambda f: list(csv.DictReader(open(src + f, encoding="utf-8-sig")))
+    def put(f, r): w = csv.DictWriter(open(f"{d}/{f}", "w", newline=""), r[0]); w.writeheader(); w.writerows(r)
+    ours = {r["route_id"] for r in rows("routes.txt") if r["route_short_name"] in HARBOR}; trips = [r for r in rows("trips.txt") if r["route_id"] in ours]; on = {r["trip_id"] for r in trips}; times = [r for r in rows("stop_times.txt") if r["trip_id"] in on]; at = {r["stop_id"] for r in times}
+    put("trips.txt", trips); put("stop_times.txt", times); put("stops.txt", [r for r in rows("stops.txt") if r["stop_id"] in at]); put("calendar.txt", rows("calendar.txt")); put("calendar_dates.txt", rows("calendar_dates.txt")); return d
+
+
 def feed(millions, seed=1):
     """A timetable with each line starting its ten minutes at its own moment, and reach.py's settings with the registry's pharmacies."""
     q = at_money(saved(), millions); d = f"raw/redraw/{os.environ.get('TAG') or 'feed'}_{millions:g}_{seed}"; os.makedirs(d, exist_ok=True); rng = np.random.default_rng(seed); hms = lambda s: f"{int(s) // 3600:02d}:{int(s) // 60 % 60:02d}:{int(s) % 60:02d}"
@@ -313,8 +322,8 @@ def feed(millions, seed=1):
     w("stops", ["stop_id", "stop_name", "stop_lat", "stop_lon"], stops); w("trips", ["route_id", "service_id", "trip_id"], trips); w("stop_times", ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"], times)
     w("calendar", ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"], [("all", *"1111111", "20260101", "20271231")])
     D = json.load(open("raw/reach/dest/51710.json")); D["pharmacy"] = [dict(lat=p["lat"], lon=p["lon"], t={}) for p in json.load(open("output/pharmacy_places.json"))["list"]]; json.dump(D, open("raw/redraw/dest.json", "w"))
-    cfg = json.load(open(f"output/reach_u/inplace_{LEVEL}.cfg.json")); cfg["dest"] = "raw/redraw/dest.json"; json.dump(cfg, open(f"raw/redraw/hrt{'' if LEVEL == 'today' else '_' + LEVEL}.cfg", "w")); O = json.load(open(cfg["origins"])); w = np.array([o["pop"] for o in O]); pick = np.random.default_rng(3).choice(len(O), 800, p=w / w.sum()); json.dump([{**O[i], "pop": 1} for i in pick], open("raw/redraw/some.json", "w"))
-    json.dump({**cfg, "origins": "raw/redraw/some.json"}, open("raw/redraw/some_hrt.cfg", "w")); json.dump({**cfg, "name": "a sample of 800 people", "origins": "raw/redraw/some.json", "feeds": {"new": d}}, open(d.replace("redraw/", "redraw/some_") + ".cfg", "w")); json.dump({**cfg, "name": f"redrawn, ${millions:g}M", "feeds": {"new": d}}, open(d + ".cfg", "w")); print(d, len(q["lines"]), "lines", round(q["dollars"] / 1e6, 1), "M", round(100 * q["whole"], 1))
+    over = harbor(); cfg = json.load(open(f"output/reach_u/inplace_{LEVEL}.cfg.json")); cfg["dest"] = "raw/redraw/dest.json"; json.dump(cfg, open(f"raw/redraw/hrt{'' if LEVEL == 'today' else '_' + LEVEL}.cfg", "w")); O = json.load(open(cfg["origins"])); w = np.array([o["pop"] for o in O]); pick = np.random.default_rng(3).choice(len(O), 800, p=w / w.sum()); json.dump([{**O[i], "pop": 1} for i in pick], open("raw/redraw/some.json", "w"))
+    json.dump({**cfg, "origins": "raw/redraw/some.json"}, open("raw/redraw/some_hrt.cfg", "w")); json.dump({**cfg, "name": "a sample of 800 people", "origins": "raw/redraw/some.json", "feeds": {"new": d, "harbor": over}}, open(d.replace("redraw/", "redraw/some_") + ".cfg", "w")); json.dump({**cfg, "name": f"redrawn, ${millions:g}M", "feeds": {"new": d, "harbor": over}}, open(d + ".cfg", "w")); print(d, len(q["lines"]), "lines", round(q["dollars"] / 1e6, 1), "M", round(100 * q["whole"], 1))
 
 
 if __name__ == "__main__":
