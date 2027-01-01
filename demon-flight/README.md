@@ -17,14 +17,17 @@ seconds into its song, and `?lite` uses the smaller pose model, for slower machi
 
 ## The music
 
-Everything is played by code. `band/band.c` is the instruments and `band/score.py` is the notes. No recordings, samples or
-other people's songs. To make it again:
+Six songs, and no one else's. `band/score.py` is the notes and `band/hands.py` is how a riff is written down. `band/band.c` is
+the guitars, the bass and the throats, all worked out in code. `band/drums.py` is the drummer, who plays recordings of a real
+kit, and `band/desk.py` mixes. To make them again you need the kit, which isn't in this repo:
+[CrocellKit, the stereo mix](https://drumgizmo.org/kits/CrocellKit/CrocellKit_Stereo_MIX.rar) (561 MB), unpacked. You also
+need a C compiler, and Python with numpy and scipy.
 
-    cc -O3 -march=native -ffast-math -o /tmp/band demon-flight/band/band.c -lm
-    python3 demon-flight/band/score.py /tmp/band /tmp/wav
-    ffmpeg -i /tmp/wav/run.wav -b:a 160k demon-flight/music/run.mp3    # and the others
+    demon-flight/band/make.sh KIT_FOLDER                                 # about three minutes; add a song's name for only that one
+    ffmpeg -i demon-flight/out/band/run.wav -b:a 192k demon-flight/music/run.mp3    # and the others
 
-If you change a tempo or a length there, change it in `PIECES` in `js/chart.js` too.
+If you change a tempo or a length there, change it in `PIECES` in `js/chart.js` too. The Unreal version keeps the same `band/`
+folder in its own repo, so a change to one belongs in both.
 
 ## What leaves the computer
 
@@ -52,4 +55,7 @@ for the move it asked for, within about half a second of the beat.
 ## Licences
 
 MediaPipe is Apache 2.0, three.js is MIT, and Grenze and Grenze Gotisch are under the SIL Open Font License. Each licence
-sits beside its files.
+sits beside its files. The drums are the [CrocellKit](https://drumgizmo.org/wiki/doku.php?id=kits:crocellkit), the kit of the
+Danish death metal band Crocell, recorded by Lars Muldjord and Jacob Olsen for DrumGizmo.org, in Henry Järvinen's stereo mix,
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Here they're compressed, mixed and played by code. The page
+credits them too, on its last screen.

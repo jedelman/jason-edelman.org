@@ -172,7 +172,7 @@ const PROJECTS = [
     buildCmd: null,
     outDir: '.',
     required: true,
-    exclude: ['test', 'band', 'README.md'],
+    exclude: ['test', 'band', 'out', 'README.md'],
   },
   {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)

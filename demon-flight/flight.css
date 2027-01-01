@@ -10,7 +10,7 @@ h1,h2,#big,#nobody{font-family:"Grenze Gotisch","Grenze",Georgia,serif;font-weig
 button{font:600 1.2rem/1 Grenze,Georgia,serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);min-height:48px;padding:.65rem 1.1rem;cursor:pointer}
 button:hover{background:#fff}button.main{background:var(--ink);color:#fff}button.main:hover{background:var(--red);border-color:var(--red)}
 button:focus-visible,summary:focus-visible{outline:4px solid var(--red);outline-offset:3px}button:disabled{opacity:.45;cursor:default}
-.go{display:flex;flex-wrap:wrap;gap:.75rem}.fine{font-size:1.05rem;max-width:38rem}
+.go{display:flex;flex-wrap:wrap;gap:.75rem}.fine{font-size:1.05rem;max-width:38rem}.fine a{color:inherit;text-underline-offset:.15em}
 
 /* the door and the end: a sheet of paper laid over the world */
 main{position:fixed;inset:0 auto 0 0;width:min(100%,38rem);padding:clamp(1.25rem,5vw,3.5rem);background:var(--paper);display:none;flex-direction:column;gap:1.25rem;overflow-y:auto}
