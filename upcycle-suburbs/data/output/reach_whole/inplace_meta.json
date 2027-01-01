@@ -1,5 +1,5 @@
 {
- "floor_enough": 191.04130365885794,
+ "floor_enough": 100.6855456950143,
  "cottage_people_a_square": 124.19900861408598,
  "local_jobs_a_resident": 0.23308100089156028,
  "lodes": {
@@ -16,34 +16,34 @@
    "origins": 14353
   },
   "centres": {
-   "people": 2760813,
-   "added": 1102713,
-   "jobs_added": 257021,
-   "origins": 14473
+   "people": 2730888,
+   "added": 1072788,
+   "jobs_added": 250047,
+   "origins": 14421
   },
   "accessory": {
-   "people": 3270734,
-   "added": 1612634,
-   "jobs_added": 375874,
-   "origins": 14481
+   "people": 3240809,
+   "added": 1582709,
+   "jobs_added": 368899,
+   "origins": 14429
   },
   "enough": {
-   "people": 19606315,
-   "added": 17948214,
-   "jobs_added": 4183388,
-   "origins": 18781
+   "people": 9721374,
+   "added": 8063274,
+   "jobs_added": 1879396,
+   "origins": 14695
   },
   "cottages": {
-   "people": 13244092,
-   "added": 11585991,
-   "jobs_added": 2700474,
-   "origins": 18781
+   "people": 11656463,
+   "added": 9998362,
+   "jobs_added": 2330428,
+   "origins": 14695
   },
   "four": {
-   "people": 28564707,
-   "added": 26906607,
-   "jobs_added": 6271419,
-   "origins": 18781
+   "people": 24960312,
+   "added": 23302212,
+   "jobs_added": 5431303,
+   "origins": 14695
   }
  }
 }

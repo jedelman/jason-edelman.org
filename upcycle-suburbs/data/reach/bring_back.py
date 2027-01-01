@@ -1,15 +1,15 @@
 """Nobody loses their bus: more lines on top of the redrawn map, for the people whose stop it takes away.
 
 Jason, 2027-01-01: "if we get a better outcome at half the cost with an optimized network, why not use those cost savings to improve service for that 47k?"
-redraw.py's map leaves about 47,000 people more than a ten-minute walk from any stop who have one now, and about 17,000 who could get to one of the week's places in time on
+redraw.py's map leaves about 78,000 people more than a ten-minute walk from any stop who have one now, and about 42,000 who could get to one of the week's places in time on
 today's buses and couldn't on the new ones. This starts from that map and adds lines one at a time, each the one that gives the most of them back what they had for its money (with a
 say for what it does for anyone's week). It prints every size, and the front page's is the one where bringing back the next person starts to cost about what a car does, $6,600 a year
 (scripts/car_cost.py). Lines may be as short as 1.2 km here, because a bus to the next line is a good bus when that line comes every ten minutes.
 Everything else is redraw.py's: real streets, today's speeds, every ten minutes, HRT's cost.
 For comparison, todays() prices the other way: keep enough of today's routes, on today's timetable, that everyone who would lose a stop keeps one.
 
-    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py 300 raw/whole/back.pkl          # from data/, about two minutes on four cores
-    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py todays 300
+    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py 400 raw/whole/back.pkl          # from data/, about five minutes on four cores
+    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py todays 400
 """
 import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import csv, json, math, pickle, sys, time

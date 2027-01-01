@@ -55,13 +55,13 @@ def main(design, millions, out):
             _, i, j = min((cKDTree(at[j]).query(at[i])[0].min(), i, j) for i in range(len(G)) for j in range(len(G)) if i != j and (people[i], i) < (people[j], j)); dist, mate = cKDTree(at[j]).query(at[i]); u = int(dist.argmin()); ends = []
             for A, z in ((at[i], at[i][u]), (at[j], at[j][mate[u]])): A = A[np.hypot(*(A - z).T) < NEAR]; o = np.argsort(np.hypot(*(A - z).T)); ends.append(np.unique(node(A[np.unique(np.r_[o[:ENDS // 2], o[np.linspace(0, len(o) - 1, ENDS // 2).astype(int)]])])))
             got = [p for _, v in P.imap_unordered(R.paths, [(int(a), ends[1].tolist(), W) for a in ends[0]]) for p in v if len(p) > 1]; c = [l for p in got for l, m in [R.to_line(p)] if m > 300]; c = [l for l in c if all(np.isfinite(cKDTree(A).query(l.xy, distance_upper_bound=R.XFER)[0]).any() for A in (at[i], at[j]))]
-            g = R.score((c, T, X, V)); b = int(np.argmin([l.cost - PRICE * v for l, v in zip(c, g)])); lines = lines + [c[b]]; joins.append(c[b]); T, X, V = R.timing(lines); print(f"{dist.min() / 1000:4.1f} km to {len([n for n in G[i] if n < len(lines)]):3d} lines, {people[i]:7.0f} people; {c[b].t[-1] / 60:3.0f} minutes, ${c[b].cost / 1e6:.2f}M", flush=True)
+            g = R.score((c, T, X, V)); b = int(np.argmin([l.cost - PRICE * v for l, v in zip(c, g)])); lines = lines + [c[b]]; c[b].name = "join"; joins.append(c[b]); T, X, V = R.timing(lines); print(f"{dist.min() / 1000:4.1f} km to {len([n for n in G[i] if n < len(lines)]):3d} lines, {people[i]:7.0f} people; {c[b].t[-1] / 60:3.0f} minutes, ${c[b].cost / 1e6:.2f}M", flush=True)
     for l in list(joins):
         rest = [k for k in lines if k is not l]; G, at, people = groups(rest); sides = [n for x, n in zip(at, people) if np.isfinite(cKDTree(x).query(l.xy, distance_upper_bound=R.XFER)[0]).any()]
         if len(sides) < 2 or l.cost - PRICE * R.score(([l], *R.timing(rest)))[0] > PRICE * min(sides): lines = rest; print(f"taken out: ${l.cost / 1e6:.2f}M for {min(sides):.0f} people")
     T, X, V = R.timing(lines); a, b, c = B.out_of_luck(T); steps.append(dict(lines=list(lines), dollars=sum(l.cost for l in lines), whole=R.whole(T), lost=a, needs=[], short=b, either=c)); G, at, people = groups(lines)
     print(f"{len(lines)} lines, ${steps[-1]['dollars'] / 1e6:.1f}M, of it ${sum(l.cost for l in lines if any(l is k for k in joins)) / 1e6:.1f}M for {sum(any(l is k for k in joins) for l in lines)} joins; whole week {100 * steps[-1]['whole']:.1f}, worse off {c:.0f}; still apart {sorted(map(int, people))[:-1]}; {time.time() - t0:.0f} s")
-    R.OUT = out; R.save(steps); d = pickle.load(open(out, "rb")); d["joins"] = sorted(set(d["steps"][-1]["lines"]) - set(d["steps"][-2]["lines"])); pickle.dump(d, open(out, "wb")); print(f"{math.ceil(steps[-1]['dollars'] / 1e5) / 10:g}")
+    R.OUT = out; R.save(steps); print(f"{math.ceil(steps[-1]['dollars'] / 1e5) / 10:g}")
 
 
 if __name__ == "__main__": main(sys.argv[1], float(sys.argv[2]), sys.argv[3])

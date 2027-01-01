@@ -10,15 +10,15 @@ neighborhood; or any of today's own weekday routes (HRT's, Williamsburg's, Suffo
 Every line runs every ten minutes, both ways, seven days, 6 am to 10 pm, and costs HRT's own $125.58 an hour with its own layovers.
 How one is picked: the week is groceries and a pharmacy in 20 minutes door to door, worship in 30, a clinic and 25,000 jobs in 45, and a way out of town in 60. Each round scores every
 candidate by how much nearer it brings people to having all of it, with changes to the lines already there, per dollar a year. The best ones are added and everything is timed again.
-Nobody's stop for free: someone who has a bus stop within ten minutes' walk today is worth half a week more if they still have one (KEEP). Without that rule a $97 million map took the bus
-from 427,000 people. Lines are charged for whole buses, so two that end in the same place run through as one when that saves a bus. After every 25 lines, any line whose loss would cost less
-than the newest line adds is taken out. The times here use an average wait (five minutes); reach.py then tests the result against a real timetable, and the two agree within a point and a half.
+Nobody's stop for free: someone who has a bus stop within ten minutes' walk today is worth half a week more if they still have one (KEEP). Without that rule, on the ground close
+to Norfolk, a $97 million map took the bus from 427,000 people. Lines are charged for whole buses, so two that end in the same place run through as one when that saves a bus. After every 25 lines, any line whose loss would cost less
+than the newest line adds is taken out. The times here use an average wait (five minutes); reach.py then tests the result against a real timetable, and the two agree within two points.
 What it can't see: no line earned its way across the harbor, so redraw_score.py prices keeping the four of today's buses that cross it, on top. Nobody has checked turns, bridges, stops or drivers' shifts.
 LEVEL=centres draws for the region once there are homes on the strip malls (upcycle_in_place's "centres"), with a store wherever enough people live within a walk to keep it open.
 
-    DESIGN=raw/whole/keep.pkl python3 reach/redraw.py design 410              # from data/; about five minutes on four cores; stops at $410 million a year
-    DESIGN=raw/whole/keep.pkl TAG=keep python3 reach/redraw.py feed 300       # a timetable for the network as it stood at $300 million, and a config for reach.py
-    python3 -I reach/reach.py raw/whole/keep_300_1.cfg raw/whole/keep_300_1.json 4
+    DESIGN=raw/whole/keep.pkl python3 reach/redraw.py design 430              # from data/; about ten minutes on four cores; stops at $430 million a year
+    DESIGN=raw/whole/keep.pkl TAG=keep python3 reach/redraw.py feed 400       # a timetable for the network as it stood at $400 million, and a config for reach.py
+    python3 -I reach/reach.py raw/whole/keep_400_1.cfg raw/whole/keep_400_1.json 4
     python3 reach/redraw_score.py                                              # says how to write output/redraw.json, the record the pages read
 """
 import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)

@@ -110,6 +110,8 @@ def masks(G):
     dry = np.nan_to_num(G["elev"], nan=-9) >= U.DRY_M
     res = np.isin(c, [U.C["residential"], U.C["mixed"]]) & land
     com = (c == U.C["commercial"]) & land
+    if twin.WHOLE:                                                       # and only the ground of those places: no homes in the counties nobody is counted in
+        here = G["city"] != U.CITY_ORDER.index("Elsewhere"); res &= here; com &= here
     return dict(dry=dry, res=res, com=com, mil=c == U.C["military"])
 
 
