@@ -72,10 +72,7 @@ def boxes(bg, park):
 
 ten = json.load(open("output/reach_u/inplace_today.json"))["bg"]
 out["boxes"] = {"today": boxes(frame, False), "a_park_near_every_home": boxes(frame, True), "and_a_bus_every_ten_minutes": boxes(ten, True), "the_buses_without_the_park": boxes(ten, False)}
-# one new park could do it: the spot that puts the most people within ten minutes, counting the park that's there
-spots = [(sum(b["pop"] for b in here if min(b["park"], on_foot(b, la, lo)) <= 10), la, lo) for la in np.arange(36.843, 36.857, .0005) for lo in np.arange(-76.224, -76.208, .0005)]
-best = max(spots); out["one_new_park"] = {"people_within_ten_minutes_percent": round(100 * best[0] / sum(b["pop"] for b in here), 1), "lat": round(float(best[1]), 4), "lon": round(float(best[2]), 4),
-                                         "spots_that_do_as_well": sum(s[0] >= best[0] - 1 for s in spots)}
+# where the new parks would go is in poplar_hall_parks.py, which walks the streets: a straight line crosses the creek
 out["squares_short_only_of_a_park"] = [{k: b[k] for k in ("lat", "lon", "pop", *RULE, "j45")} for b in here if short(b) == ["park"]]
 out["the_house"] = max((b for b in here if short(b) == ["park"]), key=lambda b: b["park"] if b["pop"] > 300 else 0)
 

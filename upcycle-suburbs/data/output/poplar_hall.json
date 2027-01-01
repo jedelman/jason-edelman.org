@@ -123,12 +123,6 @@
    }
   }
  },
- "one_new_park": {
-  "people_within_ten_minutes_percent": 99.7,
-  "lat": 36.853,
-  "lon": -76.22,
-  "spots_that_do_as_well": 5
- },
  "squares_short_only_of_a_park": [
   {
    "lat": 36.853719,

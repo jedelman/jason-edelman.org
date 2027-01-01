@@ -17,6 +17,7 @@ const DUSK = hues({ water: '#0e1a22', land: '#1b2229', dot: '#b9c3cc', lawn: '#1
 const WALLS = ['#f3efe6', '#b5654a', '#e9dfc8', '#a9573f', '#cfdbe0', '#f6f4ee', '#c98b6b', '#dfe6d2', '#b96e55', '#e8e6e1'].map(rgb), ROOFS = ['#6f6a66', '#7d6a5b', '#59616a', '#8a7f76', '#5f5650'].map(rgb), DOORS = ['#c8402f', '#1f5c7a', '#e0a02b', '#2f6b45', '#7a3b63'].map(rgb);
 const LEAF = ['#5b9a48', '#6ea556', '#47823f', '#7fae5e', '#568f55'].map(rgb), CARS = ['#8e969e', '#e6e8ea', '#4a5866', '#b23b32', '#2f5f9e', '#c9ccce', '#39434c'].map(rgb);
 const SHIRT = ['#d8432f', '#2f6fc4', '#f2b01e', '#8a4aa0', '#1f8f86', '#f27a3d', '#ffffff', '#e0559a'].map(rgb), SKIN = ['#6b432c', '#a36a45', '#e2b48f', '#8a5a3c', '#f0cba8', '#4e3122'].map(rgb), PANTS = ['#34465e', '#5b6b7c', '#2f3338', '#7a6a4f'].map(rgb);
+const BRIGHT = ['#d8432f', '#2f6fc4', '#f2b01e', '#8a4aa0', '#e0559a', '#f27a3d'].map(rgb);
 let C = night.matches ? DUSK : DAY, dim = night.matches ? .62 : 1;
 const lamp = (c, k = 1, a = 1) => css(c, k * dim, a); // a painted thing: darker by evening
 
@@ -26,24 +27,24 @@ const GHENT = { x: 0, y: 0, w: 1668, h: 2060, th: 0, el: 89.9, ghent: 1 };
 const V = {
   us:      { ...ALL, names: 1 },
   play:    { ...STREET, kids: 1 },
-  boxes:   { ...STREET, cars: 1 },
+  boxes:   { ...STREET, cars: 1, drive: 1 },
   week:    { ...AREA, th: -14, el: 56, week: 1, bus: 1 },
   cars:    { ...AREA, th: 0, el: 78, lots: 1 },
   park:    { ...AREA, th: -14, el: 60, park: 1, labels: 'park', after: { grow: 1 }, wait: 700, ms: 1600 },
   four:    { ...ALL, pass: 1, labels: 'four' },
   walk:    { x: -152, y: -549, w: 2050, h: 2050, th: -14, el: 62, walk: 1, labels: 'walk' },
   mall:    { x: 420, y: -400, w: 2450, h: 2100, th: -24, el: 50, walk: 1, labels: 'mall', after: { rise: 1, more: 1, labels: 'mallthen' }, wait: 600, ms: 2200 },
-  region:  { ...ALL, pass: 1, labels: 'four', after: { then: 1, labels: 'region' }, wait: 800, ms: 3200 },
+  region:  { ...ALL, pass: 1, labels: 'four', after: { then: 1, labels: 'region' }, wait: 500, ms: 2400 },
   ghent:   { ...GHENT, labels: 'ghent' },
   carfree: { ...GHENT, free: 1, labels: 'free' },
-  leave:   { ...STREET, kids: 1, after: { kids: 0 }, wait: 900, ms: 2600 },
+  leave:   { ...STREET, kids: 1, after: { kids: 0 }, wait: 200, ms: 1900 },
   stay:    { ...STREET, kids: 1 },
-  homes:   { x: 0, y: 1, w: 31, h: 23, th: -32, el: 27, house: 1, labels: 'rent', after: { paid: 1, labels: 'paid' }, wait: 2200, ms: 500 },
+  homes:   { x: 0, y: 1, w: 29, h: 20, th: -32, el: 27, house: 1, labels: 'rent', after: { paid: 1, labels: 'paid' }, wait: 2200, ms: 500 },
   vauban:  { x: -168, y: -412, w: 150, h: 125, th: 40, el: 47, cars: 1, labels: 'today', after: { cars: 172 / 695, labels: 'vauban' }, wait: 900, ms: 2400 },
-  quiet:   { x: -60, y: -540, w: 1420, h: 1300, th: 16, el: 62, quiet: 1, labels: 'quiet' },
+  quiet:   { x: -100, y: -540, w: 1420, h: 1300, th: -14, el: 62, quiet: 1, labels: 'quiet' },
   end:     { ...STREET, x: -181, y: -408, w: 54, h: 46, th: 66, el: 34, kids: 1 }
 };
-const SHOWN = ['cars', 'kids', 'week', 'bus', 'lots', 'park', 'grow', 'walk', 'more', 'rise', 'pass', 'then', 'names', 'ghent', 'free', 'quiet', 'house', 'paid'], NUM = ['x', 'y', 's', 'th', 'el', ...SHOWN];
+const SHOWN = ['cars', 'kids', 'week', 'bus', 'lots', 'park', 'grow', 'walk', 'more', 'rise', 'pass', 'then', 'names', 'ghent', 'free', 'quiet', 'house', 'paid', 'drive'], NUM = ['x', 'y', 's', 'th', 'el', ...SHOWN];
 let P, R, B = [], T = [], K = [], G = {}, W = 1, H = 1, dpr = 1, step = 'us', cam, from, to, t0 = 0, dur = 0, queued = false, later = 0, opening = 1, arrived = false;
 
 const now = () => dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
@@ -76,7 +77,7 @@ function frame() {
     if (t === 1) { to = null; dur = 0; }
   }
   draw();
-  if (to || opening < 1 || (cam.kids > .02 && S > 3 && !still.matches && seenNow)) ask();
+  if (to || opening < 1 || ((cam.kids > .02 || cam.drive > .02) && S > 3 && !still.matches && seenNow)) ask();
 }
 let seenNow = true; new IntersectionObserver(e => { seenNow = e[0].isIntersecting; if (seenNow) ask(); }).observe(stage);
 
@@ -150,7 +151,7 @@ function streets(k) {
 }
 const hue = b => { // a building's color when the whole neighborhood is in view
   let k = b.kind ? C.home : C.other;
-  if (cam.park > 0 && b.kind && b.kind < 4) k = mix(k, b.kind === 1 || (cam.grow > 0 && Math.hypot(b.x - P.new_park[0], b.y - P.new_park[1]) <= cam.grow * P.park_walk) ? C.good : C.miss, cam.park);
+  if (cam.park > 0 && b.kind && b.kind < 4) k = mix(k, b.kind === 1 || (b.kind === 2 && cam.grow > 0 && Math.min(...P.new_parks.map(p => Math.hypot(b.x - p[0], b.y - p[1]))) <= cam.grow * 900) ? C.good : C.miss, cam.park);
   if (cam.lots > 0) k = mix(k, b.kind ? C.ink : C.dull, cam.lots * (b.kind ? .8 : 1));
   return k;
 };
@@ -198,7 +199,7 @@ function block(x, y, a, l, w, z0, z1, col, lit = 1) { // a box lying along a
   poly(p.map(q => proj(...q, z1))); ctx.fillStyle = lamp(col, lit); ctx.fill();
 }
 function car(k) {
-  const a = clamp(cam.cars * K.length - k.i); if (a <= 0) return; ctx.globalAlpha *= a;
+  const a = k.i < 0 ? cam.drive : clamp(cam.cars * K.length - k.i); if (a <= 0) return; ctx.globalAlpha *= a;
   if (S < 2.4) block(k.x, k.y, k.a, 4.5, 1.8, 0, 1.3, k.c);
   else { poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => proj(k.x + .45 + Math.cos(k.a) * 2.3 * i - Math.sin(k.a) * .95 * j, k.y + .38 + Math.sin(k.a) * 2.3 * i + Math.cos(k.a) * .95 * j))); ctx.fillStyle = 'rgba(15,25,30,.24)'; ctx.fill(); block(k.x, k.y, k.a, 4.5, 1.8, .1, .92, k.c); block(k.x - Math.cos(k.a) * .2, k.y - Math.sin(k.a) * .2, k.a, 2.5, 1.55, .92, 1.42, [60, 74, 84], 1); block(k.x - Math.cos(k.a) * .2, k.y - Math.sin(k.a) * .2, k.a, 2, 1.45, 1.42, 1.46, k.c, 1.05); }
   ctx.globalAlpha /= a || 1;
@@ -215,6 +216,12 @@ function person(x, y, z, tall, i, g = 0, o = {}) {
   const arm = o.arms || [[-.2 - Math.sin(g) * .1, .22], [.2 + Math.sin(g) * .1, .22]];
   limb(X - u * .1, neck + u * .04, X + arm[0][0] * u, neck + arm[0][1] * u, u * .085, skin); limb(X, hip, X, neck + u * .07, u * .25, shirt); limb(X + u * .1, neck + u * .04, X + arm[1][0] * u, neck + arm[1][1] * u, u * .085, skin);
   const r = u * .135, hy = neck - r * .85; ctx.fillStyle = lamp(skin); ctx.beginPath(); ctx.arc(X, hy, r, 0, 7); ctx.fill(); ctx.fillStyle = lamp([[38, 28, 24], [92, 58, 34], [30, 26, 30], [168, 120, 62]][i % 4]); ctx.beginPath(); ctx.arc(X, hy - r * .12, r * 1.06, Math.PI * .95, TAU * 1.02); ctx.fill();
+}
+/** Why nobody's playing yet: every few seconds, somebody drives through. */
+function traffic(t) {
+  const l = G.road ||= (() => { const p = pairs(P.block), d = [0]; let mid = 0, low = 1e9; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < 1; k += .05) { const h = Math.hypot(a[0] + (b[0] - a[0]) * k - STREET.x, a[1] + (b[1] - a[1]) * k - STREET.y); if (h < low) { low = h; mid = d[i - 1] + L * k; } } d.push(d[i - 1] + L); } return { p, d, mid, L: d.at(-1) }; })();
+  const trip = Math.floor(t / 10), way = trip % 2 ? 1 : -1, u = clamp(l.mid + way * ((t % 10) * 9 - 45), 0, l.L), i = Math.max(1, l.d.findIndex(v => v >= u)), a = l.p[i - 1], b = l.p[i], r = (u - l.d[i - 1]) / (l.d[i] - l.d[i - 1] || 1), g = Math.atan2(b[1] - a[1], b[0] - a[0]); // 20 miles an hour, as posted
+  return { car: 1, i: -1, x: a[0] + (b[0] - a[0]) * r + Math.sin(g) * 1.7 * way, y: a[1] + (b[1] - a[1]) * r - Math.cos(g) * 1.7 * way, a: g, c: CARS[(trip * 3 + 3) % CARS.length] };
 }
 /** What each game adds to the picture, as things with a place, so a ball can pass behind a friend. */
 function games(t) {
@@ -268,6 +275,7 @@ function close(k) {
   const pad = 30 + 16 * S, list = [], on = (o, extra = 0) => { const q = proj(o.x, o.y); if (q[0] < -pad || q[0] > W + pad || q[1] < -pad || q[1] > H + pad + extra) return; o.d = depth(o.x, o.y); list.push(o); };
   const over = S >= 1.1;
   if (over) { for (const b of B) on(b); for (const t of T) on(t, 20 * S); if (cam.cars > 0) for (const q of K) on(q); }
+  if (cam.drive > .02 && S > 2) on(traffic(still.matches ? 4.4 : performance.now() / 1000));
   if (cam.kids > .02 && S > 2) for (const g of games(still.matches ? 3.3 : performance.now() / 1000)) on(g);
   list.sort((a, b) => b.d - a.d);
   for (const o of list) { ctx.globalAlpha = k * (o.edge ?? 1) * (o.f ? cam.kids : 1); if (o.tree) tree(o); else if (o.car) car(o); else if (o.f) o.f(); else house(o); }
@@ -300,7 +308,7 @@ function ghent(k) {
   for (const [n, a] of [['today', 1], ['car-free', f]]) if (G[n] && a > 0) { ctx.save(); ctx.globalAlpha = k * a; ctx.translate(g.x, g.y); ctx.scale(1, -1); ctx.drawImage(G[n], 0, 0, g.w, g.h); ctx.restore(); }
   flat(); const at = a => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = g.x + a[i]; o[i + 1] = g.y - a[i + 1]; } return o; };
   G.folk ||= [at(g.people), at(g.more), at(g.cars)]; const size = clamp(2.5 * S, .9, 2.4), ink = night.matches ? [240, 242, 244] : [24, 28, 32];
-  dots(G.folk[2], Math.round(g.cars.length / 2 * (1 - f)), size * 1.35, css(C.lit, 1, k)); dots(G.folk[0], g.people.length / 2, size, css(ink, 1, k)); dots(G.folk[1], Math.round(g.more.length / 2 * f), size, css(ink, 1, k));
+  dots(G.folk[2], Math.round(g.cars.length / 2 * (1 - f)), size * 1.35, css(C.lit, 1, k)); dots(G.folk[0], g.people.length / 2, size, css(ink, 1, k)); dots(G.folk[1], Math.round(g.more.length / 2 * f), size, css([255, 255, 255], 1, k));
 }
 
 // ---------- four homes, opened up. A made-up building, not one in Ghent
@@ -312,8 +320,8 @@ function fourplex() {
   const cells = (z, a, b) => { const order = c * 1 > 0 && sn < 0 ? [1, 0] : [0, 1]; for (const j of sn < 0 ? [0, 1] : [1, 0]) { const col = [a, b][j], x = x0 + j * wide / 2; box(x + .06, y0, wide / 2 - .12, deep, z, z + 3, col); windows(x + .06, y0, wide / 2 - .12, deep, z, j); const q = proj(x + wide / 4, y0, z + 1.5), e = proj(j ? x0 + wide : x0, y0, z + 1.6); tags.push([e, j, q]); } };
   const windows = (x, y, w, d, z, j) => { const front = { a: [x, y], b: [x + w, y], L: w }; for (const u of [.24, .76]) { ctx.beginPath(); side(front, z + .8, z + 2.3, u - .1, u + .1); ctx.fillStyle = css(C.glass, 1, .85); ctx.fill(); } if (z < 1) { ctx.beginPath(); side(front, z, z + 2.2, .43, .57); ctx.fillStyle = lamp(DOORS[j * 2]); ctx.fill(); } const s = sn < 0 ? { a: [x + w, y], b: [x + w, y + d], L: d } : { a: [x, y + d], b: [x, y], L: d }; if ((sn < 0) === (j === 1)) for (const u of [.15, .38, .62, .85]) { ctx.beginPath(); side(s, z + .8, z + 2.3, u - .05, u + .05); ctx.fillStyle = css(C.glass, 1, .7); ctx.fill(); } };
   cells(0, hues4[0], hues4[1]); box(x0 - .1, y0 - .1, wide + .2, deep + .2, 3, 3.2, [235, 230, 220]);
-  cells(5.4, hues4[2], hues4[3]); box(x0 - .1, y0 - .1, wide + .2, deep + .2, 8.4, 8.6, [235, 230, 220]);
-  const o = [[x0 - .5, y0 - .5], [-x0 + .5, y0 - .5], [-x0 + .5, -y0 + .5], [x0 - .5, -y0 + .5]], r = [[0, y0 + 5.5], [0, y0 + 5.5], [0, -y0 - 5.5], [0, -y0 - 5.5]], z = 11;
+  cells(3.2, hues4[2], hues4[3]); box(x0 - .1, y0 - .1, wide + .2, deep + .2, 6.2, 6.4, [235, 230, 220]);
+  const o = [[x0 - .5, y0 - .5], [-x0 + .5, y0 - .5], [-x0 + .5, -y0 + .5], [x0 - .5, -y0 + .5]], r = [[0, y0 + 5.5], [0, y0 + 5.5], [0, -y0 - 5.5], [0, -y0 - 5.5]], z = 6.4;
   for (const i of [2, sn < 0 ? 3 : 1, 0, sn < 0 ? 1 : 3]) { poly([proj(...o[i], z), proj(...o[(i + 1) % 4], z), proj(...r[(i + 1) % 4], z + 3.2), proj(...r[i], z + 3.2)]); ctx.fillStyle = lamp([122, 108, 98], [.95, .84, .8, 1.06][i]); ctx.fill(); }
   const rent = cam.paid > .5 ? '$850' : '$1,470'; for (const [, , q] of tags) tag(rent, q[0], q[1], 'center', 1.15);
 }
@@ -329,7 +337,7 @@ const over = text => tag(text, W / 2, W < 600 ? 20 : 30);
 const spot = (x, y, r = 6, col = C.miss) => { const q = proj(x, y, 0); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = css(col); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = css(C.tag); ctx.stroke(); return q; };
 const circle = (x, y, r, k, col, dash) => { if (k <= .01) return; ctx.globalAlpha = k; ctx.setLineDash(dash ? [8, 6] : []); ctx.strokeStyle = css(col); ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = proj(x + Math.cos(i * TAU / 90) * r, y + Math.sin(i * TAU / 90) * r); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; };
 const LABELS = {
-  park: () => { if (cam.grow > .5) { const n = spot(...P.new_park, 6, C.good); tag('one new park', n[0], n[1] - 24, 'center', 1, n); } },
+  park: () => { const t = proj(176, -1266); tag('the park today', ...t); if (cam.grow > .15) for (const p of P.new_parks) { const n = spot(...p, 7, C.good); tag('a new park', n[0], n[1] - 26, 'center', 1, n); } },
   four: () => over('4 in 100 can do the whole week without a car'),
   region: () => over(`${Math.round(4 + 69 * cam.then)} in 100 can do the whole week without a car`),
   walk: () => { const q = proj(P.walk.at[0], P.walk.at[1] + P.walk.r); over('3,500 people within a fifteen-minute walk'); const m = spot(...P.walk.at, 6, C.ink); tag('the typical home', m[0], m[1] - 24, 'center', 1, m); },
@@ -337,19 +345,19 @@ const LABELS = {
   mallthen: () => { over(cam.more > .97 ? '6,500 people within a fifteen-minute walk' : 'New neighbors arriving'); mallName(); },
   ghent: () => over('Ghent today: a dot for each person, red for each car'), free: () => over('Without cars: nearly twice the people'),
   rent: () => over('First year, with a public loan: each home, each month'), paid: () => over('Thirty years on, the loan paid off'),
-  today: () => over('Poplar Hall’s cars today'), vauban: () => over('As few as Vauban has: about one in four'),
-  quiet: () => over('50 children, five minutes from the typical home')
+  today: () => over('Poplar Hall, parked as it is now'), vauban: () => over('Poplar Hall, parked like Vauban: one car in four'),
+  quiet: () => { over('50 children, five minutes from the typical home'); const m = spot(...P.walk.at, 6, C.ink); tag('the typical home', m[0], m[1] - 24, 'center', 1, m); }
 };
 const mallName = () => { const q = proj(1080, -330); tag('the empty mall', ...q); };
 function marks() {
-  if (cam.week > .5) { circle(0, 0, P.park_walk, (cam.week - .5) * 2, C.miss, 1); const h = spot(0, 0, 7, C.ink), g = spot(...P.store, 6, C.good), top = proj(0, P.park_walk); tag('the house', h[0], h[1] - 24, 'center', 1, h); tag('groceries', g[0], g[1] - 24, 'center', 1, g); tag('ten minutes on foot: no park', top[0], top[1]); }
+  if (cam.week > .5) { circle(0, 0, P.park_walk, (cam.week - .5) * 2, C.miss, 1); const h = spot(0, 0, 7, C.ink), g = spot(...P.store, 6, C.good), top = proj(0, P.park_walk); tag('the house', h[0], h[1] - 24, 'center', 1, h); tag('groceries', g[0], g[1] - 24, 'center', 1, g); tag('ten minutes on foot: no park', top[0], top[1]); const b = G.stop ||= P.bus.flatMap(l => pairs(l[1])).reduce((a, v) => Math.hypot(v[0] + 260, v[1] + 1330) < Math.hypot(a[0] + 260, a[1] + 1330) ? v : a); tag('today’s buses', ...proj(...b)); }
   if (cam.names > .5 && R && opening >= 1) for (const [n, x, y] of R.cities) { const q = proj(x, y); ctx.globalAlpha = (cam.names - .5) * 2; tag(n, ...q, 'center', W < 600 ? .85 : .95); ctx.globalAlpha = 1; }
-  if (cam.labels && !(to && now() < .8)) LABELS[cam.labels]();
+  if (cam.labels && (!(to && now() < .8) || cam.then > .01)) LABELS[cam.labels]();
 }
 
 // ---------- one frame
 function draw() {
-  c = Math.cos(cam.th); sn = Math.sin(cam.th); se = Math.sin(cam.el); ce = Math.cos(cam.el); S = cam.s; ox = W / 2; oy = H / 2 + (cam.house > .5 ? S * 4.6 : Math.min(S * 1.6, 26)) + (cam.labels ? 8 : 0);
+  c = Math.cos(cam.th); sn = Math.sin(cam.th); se = Math.sin(cam.el); ce = Math.cos(cam.el); S = cam.s; ox = W / 2; oy = H / 2 + (cam.house > .5 ? S * 2.9 : Math.min(S * 1.6, 26)) + (cam.labels ? 8 : 0);
   flat(); ctx.globalAlpha = 1;
   if (cam.house > .5) { ctx.fillStyle = css(C.outside); ctx.fillRect(0, 0, W, H); fourplex(); marks(); return; }
   const near = ease(S, .045, .13) * (1 - cam.ghent), lawn = mix(C.lawn, C.outside, cam.ghent);
@@ -360,8 +368,7 @@ function draw() {
     if (cam.rise > .01) { const l = G.fill.slice().sort((a, b) => depth(b.x, b.y) - depth(a.x, a.y)); for (const f of l) fresh(f, near); }
     if (S >= 1.7) close(near * ease(S, 1.7, 2.1));
     if (cam.walk > .01) { const s = clamp(5.5 * S, 1.6, 3.4); dots(P.now, P.now.length / 2, s, css(C.ink, 1, near * cam.walk)); if (cam.more > .01) dots(P.more, Math.round(P.more.length / 2 * cam.more), s * .72, css([255, 255, 255], 1, near)); circle(...P.walk.at, P.walk.r, near * cam.walk, C.ink, 1); }
-    if (cam.quiet > .01) { dots(G.kids, 50, clamp(9 * S, 3, 7), css(C.miss, 1, near * cam.quiet)); circle(...P.walk.at, 309, near * cam.quiet, C.miss, 1); }
-    circle(...P.new_park, P.park_walk * cam.grow, near * cam.park * clamp(cam.grow * 4), C.good, 1);
+    if (cam.quiet > .01) { for (let i = 0; i < 50; i++) { const q = proj(G.kids[i * 2], G.kids[i * 2 + 1], 4), r = clamp(8 * S, 3, 6); ctx.globalAlpha = near * cam.quiet; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = css(BRIGHT[i % BRIGHT.length]); ctx.fill(); ctx.strokeStyle = css(C.tag); ctx.lineWidth = 1.4; ctx.stroke(); } ctx.globalAlpha = 1; circle(...P.walk.at, 309, near * cam.quiet, C.ink, 1); }
   }
   if (R && S < .13) { region(1 - ease(S, .045, .13)); if (S < .05) { ctx.globalAlpha = 1 - ease(S, .03, .05); edge(); ctx.globalAlpha = 1; } }
   if (R && cam.ghent > .01) ghent(cam.ghent * ease(S, .04, .2));

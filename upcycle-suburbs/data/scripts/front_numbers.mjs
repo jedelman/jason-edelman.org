@@ -4,7 +4,7 @@
 // account of them, and quoted figures (Vauban, the Census, prices) carry their source on the page itself.
 import { readFileSync } from 'node:fs';
 const at = p => new URL('../../' + p, import.meta.url), text = p => readFileSync(at(p), 'utf8'), json = p => JSON.parse(text(p));
-const P = json('data/output/poplar_hall.json'), I = json('data/output/upcycle_in_place.json').levels.centres, M = json('data/output/upcycle_in_place.json').meta.levels.centres;
+const P = json('data/output/poplar_hall.json'), K = json('data/output/poplar_hall_parks.json'), I = json('data/output/upcycle_in_place.json').levels.centres, M = json('data/output/upcycle_in_place.json').meta.levels.centres;
 const C = json('data/output/car_cost_frame.json'), T = json('../ghent-streets/car-free/map.json').totals, R = json('data/output/ghent_rent.json'), place = json('front/place.json'), notes = text('README.md').replace(/\s+/g, ' ');
 const strip = s => s.replace(/<(style|script|noscript)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,])/g, '$1');
 const page = strip(text('index.html')), drawing = text('front/drawing.js');
@@ -37,7 +37,9 @@ const games = place.play.reduce((a, g) => a + g[1], 0), homes = [1, 2, 3].map(k 
 const TRUE = [
   ['“Roughly half” rents', P.households_that_rent.percent > 45 && P.households_that_rent.percent < 55], ['most of its streets are posted at 20', P.street_length_by_posted_speed_percent['20'] > 50],
   ['seven in ten are missing three or more', Math.round(P.frame.three_or_more_short / 10) === 7], ['Ghent’s people nearly double', T.people.car_free / T.people.today > 1.85 && T.people.car_free / T.people.today < 2],
-  [`the drawing has ${games} children playing`, games === P.children_5_to_14_within_five_minutes], ['the sources say how many homes the new park reaches', page.includes(`it puts ${homes[1]} of the ${homes[1] + homes[2]} orange homes within ten minutes`)],
+  [`the drawing has ${games} children playing`, games === P.children_5_to_14_within_five_minutes], ['the sources say how many homes the two new parks reach', page.includes(`They put ${K.two_new_parks.reach} of the ${K.short_of_one} orange homes within ten minutes`) && page.includes(`One park alone reaches ${K.one_new_park.reaches}.`)],
+  ['the homes a path would reach', page.includes(`Of the ${K.left_over.homes} left over, ${K.left_over.within_170_m_of_todays_park} are within 170 meters of the park`) && K.left_over.homes === K.short_of_one - K.two_new_parks.reach],
+  ['the drawing’s homes are the study’s', homes[0] === K.near_a_park_today && homes[1] === K.two_new_parks.reach && homes[1] + homes[2] === K.short_of_one], ['two parks reach nearly everyone who’s missing one', K.two_new_parks.reach / K.short_of_one > .95 && page.includes('Two new parks in the right places would reach nearly everyone')],
 ];
 const wrong = [...SAYS.filter(s => !page.includes(s)).map(s => `the page doesn’t say “${s}”`), ...DRAWN.filter(s => !drawing.includes(s)).map(s => `the drawing doesn’t say “${s}”`), ...TRUE.filter(t => !t[1]).map(t => `not so: ${t[0]}`)];
 if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }

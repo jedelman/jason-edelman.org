@@ -8,6 +8,7 @@ counts come from `scripts/poplar_hall.py` (output: `output/poplar_hall.json`), i
 ```
 curl -A research-fetch/0.1 "https://data.norfolk.gov/resource/46ui-daq6.json?$limit=5000" -o raw/norfolk_parks_amenities.json
 python3 scripts/poplar_hall.py       # from data/, a few seconds
+python3 scripts/poplar_hall_parks.py # 15 seconds; writes output/poplar_hall_parks.json (where two new parks would go)
 python3 scripts/front_page.py        # half a minute; writes ../front/ (the drawing's data); --check says whether it's current
 node scripts/front_numbers.mjs       # a moment; the numbers on the page and the drawing against the measured files
 python3 scripts/poplar_hall_map.py   # about 20 seconds; writes ../poplar-hall-{park,filled,today}-light.webp
@@ -35,9 +36,22 @@ What it would take for the people who live there now, one step at a time (the tw
 | A park within ten minutes of every home | 61.0 | groceries 39.0, library 37.5 |
 | ...and a bus every ten minutes on today's routes | 81.7 | groceries 18.3 (everyone left), library 7.1 |
 
-One new park could do nearly all of the first step. The best spot is at the north end (36.853, -76.220), and four others half
-a street away do as well. It reaches 466 of the 506 home buildings that have no park within ten minutes (the city assessor's
-word for which buildings are homes; sheds and stores left out). It's a spot on a map, not a lot anyone has picked or offered.
+Two new parks could do nearly all of the first step (`scripts/poplar_hall_parks.py`, `output/poplar_hall_parks.json`). This
+one is walked along the City's streets, because the week's rule (a straight line plus 30%) crosses the creek that runs through
+the neighborhood. Homes are the building outlines on lots the city assessor calls homes, so sheds and stores are left out.
+
+| Poplar Hall's 840 home buildings, ten minutes' walk by street | Homes |
+|---|---|
+| Near a park today | 203 |
+| Short of one | 637 |
+| ...reached by the best single new park | 441 |
+| ...reached by the best two | 619 |
+
+Of the 18 left over, 14 stand within 170 meters of the park that's there now, with no street that reaches it. A footpath would do.
+
+More than 8,000 other pairs of spots do nearly as well (within 3%), so which lots is a question for the people who live there.
+The spots are street corners on dry ground, not lots anyone has picked or offered. Footpaths the street layer doesn't have
+would only shorten the walks. The week's own table above still uses the straight-line rule, like the rest of the region.
 
 Homes on the shopping centers put enough neighbors for a supermarket within a walk of 68% of Poplar Hall (today, none of it).
 We don't count that as fixing the last 18, because they live on the west side, where the count still falls short.

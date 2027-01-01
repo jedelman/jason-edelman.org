@@ -1,0 +1,29 @@
+{
+ "what": "Poplar Hall's home buildings within ten minutes' walk of a park, along the streets. See poplar_hall_parks.py.",
+ "homes": 840,
+ "near_a_park_today": 203,
+ "short_of_one": 637,
+ "one_new_park": {
+  "lat": 36.85023,
+  "lon": -76.22034,
+  "reaches": 441
+ },
+ "two_new_parks": {
+  "spots": [
+   {
+    "lat": 36.85097,
+    "lon": -76.21426
+   },
+   {
+    "lat": 36.85261,
+    "lon": -76.2224
+   }
+  ],
+  "reach": 619,
+  "pairs_nearly_as_good": 8343
+ },
+ "left_over": {
+  "homes": 18,
+  "within_170_m_of_todays_park": 14
+ }
+}

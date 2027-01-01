@@ -7,9 +7,9 @@
                       (0 outside, then the uses in the order below); the page colors them
 
 Measured: the City's building footprints, curb lines, sidewalks, driveways, parking lots, streets and posted limits, and water, and its assessor's word for which are homes;
-parks and the grocery store from OpenStreetMap; roof heights and trees from the 2024 laser survey (fetch_lidar.py); bus lines
-from Hampton Roads Transit's timetable. Modeled: the squares the "centres" level fills (upcycle_in_place.py), the one new park
-(poplar_hall.py), who passes the eight-place test (reach/), and Ghent's car-free ground (ghent_aerial.py).
+parks and the grocery store from OpenStreetMap; each home's walk to a park, along those streets (poplar_hall_parks.py); roof heights and trees from the 2024 laser survey (fetch_lidar.py); bus lines
+from Hampton Roads Transit's timetable. Modeled: the squares the "centres" level fills (upcycle_in_place.py), the two new parks
+(poplar_hall_parks.py), who passes the eight-place test (reach/), and Ghent's car-free ground (ghent_aerial.py).
 Placed by us: each person as a dot inside a house or a square that holds that many; the children, as many as live within five
 minutes' walk of the typical home, all out on one quiet block beside it, with some neighbors at the curb; the parked cars, in real
 driveways and then along the curb, at the region's 1.78 a household.
@@ -29,7 +29,7 @@ from shapely.strtree import STRtree
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); os.chdir(D); sys.path.insert(0, "scripts")
 import twin, unsprawl_spectra as SP, upcycle_in_place as I
 
-P = json.load(open("output/poplar_hall.json")); HOUSE = P["the_house"]; NEW = P["one_new_park"]
+P = json.load(open("output/poplar_hall.json")); HOUSE = P["the_house"]
 K = 111195.; KX = math.cos(math.radians(36.85)); LON, LAT = HOUSE["lon"], HOUSE["lat"]
 xy = lambda lo, la: ((lo - LON) * K * KX, (la - LAT) * K)
 FRAME = box(*xy(-76.2325, 36.8385), *xy(-76.1965, 36.8615)); CLOSE = (-85., -465.)  # around here the drawing comes down to street level
@@ -95,17 +95,32 @@ def mask_of(shapes, up, cell):
     return np.asarray(im)
 
 
-def place():
-    league = local(next(shape(f["geometry"]) for f in json.load(open("raw/civic_leagues.geojson"))["features"] if f["properties"]["LEAGUE"] == "Poplar Hall")); home = prep(league)
-    reach = 600 * 1.34 / 1.3; spot = Point(xy(NEW["lon"], NEW["lat"]))
+def outlines():
+    """The City's building outlines, each with whether its lot is one the assessor calls homes."""
+    B = [p for g in layer("buildings") for p in parts(g) if p.area > 12]; use = {r["gpin"]: r["use"] for r in csv.DictReader(open("raw/norfolk_parcels_joined.csv"))}
+    lived = [g for g, q in layer("parcels", props=True) if use.get(q["GPIN"]) in LIVED]; lot = STRtree(lived)
+    return B, [p.area >= 45 and any(lived[k].contains(p.representative_point()) for k in lot.query(p.representative_point())) for p in B]
+
+
+def neighborhood(B=None, lived=None):
+    """Poplar Hall for the walk to a park: its edge, the parks around it, the water, its homes, and the streets past the frame."""
     import poplar_hall_map_parks as Q
-    parks = [local(Polygon(p)).buffer(0) for p in Q.parks("raw/reach/dest/51710.json")]; parks = [p for p in parks if p.intersects(FRAME)]; green = unary_union(parks)
-    up, soft, at, cell = survey()
-    B = [p for g in layer("buildings") for p in parts(g) if p.area > 12]; built = mask_of(B, up, cell)
+    if B is None: B, lived = outlines()
+    league = local(next(shape(f["geometry"]) for f in json.load(open("raw/civic_leagues.geojson"))["features"] if f["properties"]["LEAGUE"] == "Poplar Hall")); inside = prep(league)
+    parks = [local(Polygon(p)).buffer(0) for p in Q.parks("raw/reach/dest/51710.json")]
+    return league, [p for p in parks if p.intersects(FRAME)], unary_union(list(layer("hydro_area"))), [b for b, h in zip(B, lived) if h and inside.contains(b.centroid)], [l for g in layer("streets", FRAME.buffer(600)) for l in getattr(g, "geoms", [g])]
+
+
+def place():
+    import poplar_hall_parks as W
+    B, lived = outlines(); league, parks, pond, ours, ways = neighborhood(B, lived); home = prep(league); NEW = json.load(open("output/poplar_hall_parks.json"))["two_new_parks"]; spots = [xy(s["lon"], s["lat"]) for s in NEW["spots"]]
+    # each home's walk to a park along the streets, today and with the two new ones
+    S = W.Streets(ways); doors = np.array([(p.representative_point().x, p.representative_point().y) for p in ours]); then = S.walk([int(S.on[S.tree.query(s)[1]]) for s in spots], doors, True)
+    walks = {id(p): 1 if g <= W.WALK else 2 if t <= W.WALK else 3 for p, g, t in zip(ours, W.today(S, parks, doors), then)}
+    up, soft, at, cell = survey(); built = mask_of(B, up, cell)
     # a roof is the top of the building's cells; its eave is what the cells at its edge stand at
-    use = {r["gpin"]: r["use"] for r in csv.DictReader(open("raw/norfolk_parcels_joined.csv"))}; lived = [g for g, q in layer("parcels", props=True) if use.get(q["GPIN"]) in LIVED]; lot = STRtree(lived)
     out = []; seen = 0
-    for p in B:
+    for p, lived_in in zip(B, lived):
         x0, y0, x1, y1 = p.bounds; gx, gy = np.meshgrid(np.arange(x0 + .5, x1, 1.2), np.arange(y0 + .5, y1, 1.2)); import shapely
         inside = shapely.contains_xy(p.buffer(-.6), gx, gy); z = np.array([])
         if inside.any():
@@ -113,11 +128,9 @@ def place():
         if len(z) >= 4: top, eave = float(np.percentile(z, 92)), float(np.percentile(z, 15)); seen += 1
         else: top, eave = (4.9, 2.9) if p.area > 60 else (3, 2.4)
         top = min(top, 30); eave = max(2.2, min(eave, top - .3)); c = p.centroid
-        kind = 0                                       # 0 isn't a home (a store, a school, a shed); in Poplar Hall a home is 1 with a park in ten minutes today, 2 with the new one, 3 still without; 4 is a home elsewhere
-        if p.area >= 45 and any(lived[k].contains(p.representative_point()) for k in lot.query(p.representative_point())): kind = 4
-        if kind and home.contains(c): kind = 1 if green.distance(c) <= reach else 2 if spot.distance(c) <= reach else 3
+        kind = walks.get(id(p), 4 if lived_in else 0)  # 0 isn't a home (a store, a school, a shed); in Poplar Hall a home is 1 with a park in ten minutes today, 2 with the new ones, 3 still without; 4 is a home elsewhere
         fine = math.hypot(c.x - CLOSE[0], c.y - CLOSE[1]) < 480; r = p.simplify(.35 if fine else .9); out.append([kind, round(top * 10), round(eave * 10), flat(r.exterior, 10 if fine else 2)])
-    n = [sum(b[0] == k for b in out) for k in range(5)]; print("buildings", len(out), "with a surveyed roof", seen, "| homes in Poplar Hall", sum(n[1:4]), ": near a park", n[1], "| not", n[2] + n[3], ", and the new park reaches", n[2], "of those | homes elsewhere", n[4])
+    n = [sum(b[0] == k for b in out) for k in range(5)]; print("buildings", len(out), "with a surveyed roof", seen, "| homes in Poplar Hall", sum(n[1:4]), ": near a park", n[1], "| not", n[2] + n[3], ", and the new parks reach", n[2], "of those | homes elsewhere", n[4]); assert n[2] == NEW["reach"], (n, NEW)
     # trees: a crown is a local top that isn't a roof, with leaves enough to let some of the laser through
     h = np.nan_to_num(up, nan=0) * FT; veg = np.where(~ndi.binary_dilation(built) & (h > 2.6) & (soft > .15), h, 0); veg = np.where(veg > 32, 0, veg); sm = ndi.gaussian_filter(veg, 1.1)
     top = (sm == ndi.maximum_filter(sm, size=5)) & (sm > 2.2); J, II = np.nonzero(top); order = np.argsort(-sm[J, II]); lab = np.zeros(h.shape, int); lab[J[order], II[order]] = np.arange(1, len(order) + 1)
@@ -172,7 +185,7 @@ def place():
     w = P["walk"]; ij = min(map(tuple, np.argwhere(ph)), key=lambda q: abs(W0[q] - w["typical_home_today"]) + abs(W1[q] - w["with_strip_malls_and_centers_filled"]) + np.hypot(sx[q], sy[q]) / 50)
     mid = (float(sx[ij]), float(sy[ij])); R = SP.WALK_M
     print("the typical home's square", [round(v) for v in mid], "holds in its walk", round(W0[ij]), "then", round(W1[ij]), "| page says", w["typical_home_today"], w["with_strip_malls_and_centers_filled"], "| circle", R, "m")
-    houses = STRtree(B); big = [b.representative_point() for b in B]
+    green = unary_union(parks); houses = STRtree(B); big = [b.representative_point() for b in B]
     def seat(x, y, n, where=None):
         got = []; cellbox = box(x - 50, y - 50, x + 50, y + 50); hs = [i for i in houses.query(cellbox) if cellbox.contains(big[i]) and 55 < B[i].area < 2500] if where is None else []
         for k in range(n):
@@ -182,7 +195,11 @@ def place():
                     u = Point(rng.uniform(a0, a1), rng.uniform(b0, b1))
                     if b.contains(u): q = u; break
                 q = q or b.representative_point(); got += [round(q.x), round(q.y)]
-            else: got += [round(x + rng.uniform(-43, 43)), round(y + rng.uniform(-43, 43))]
+            else:
+                for _ in range(200):  # no house in the square: somewhere dry in it
+                    q = Point(x + rng.uniform(-43, 43), y + rng.uniform(-43, 43))
+                    if not (pond.contains(q) or green.contains(q)): break
+                got += [round(q.x), round(q.y)]
         return got
     now, more, carry0, carry1 = [], [], 0., 0.
     for i, j in np.argwhere(here & ((pop > 0) | (add > 1))):
@@ -224,7 +241,7 @@ def place():
     return dict(what="Made by data/scripts/front_page.py; its heading says what each part is and where it's from. Meters east and north of the story's house.",
                 frame=[round(v) for v in FRAME.bounds], buildings=out, curb=rings(curb, 2), walks=rings(walkway.simplify(.4)), drives=[flat(p.simplify(.4).exterior) for p in drives], lanes=lanes,
                 lots=[r for g in lots for r in rings(g, 2)], water=[r for g in ponds for r in rings(g, 1)], parks=[r for p in parks for r in rings(p.intersection(FRAME).simplify(1), 1)], league=rings(league.simplify(4), 1), trees=trees, bus=lines,
-                fill=fill, walk=dict(at=[round(v) for v in mid], r=round(R)), now=now, more=more, block=line(block), play=play, kerbside=[v for q in curb_line for v in q], cars=[v for q in cars for v in (round(q[0], 1), round(q[1], 1), round(q[2], 2))], new_park=[round(v) for v in (spot.x, spot.y)], park_walk=round(reach), park=[round(gate.x), round(gate.y)], store=[round(v) for v in xy(store["lon"], store["lat"])])
+                fill=fill, walk=dict(at=[round(v) for v in mid], r=round(R)), now=now, more=more, block=line(block), play=play, kerbside=[v for q in curb_line for v in q], cars=[v for q in cars for v in (round(q[0], 1), round(q[1], 1), round(q[2], 2))], new_parks=[[round(v) for v in s] for s in spots], park_walk=round(600 * 1.34 / 1.3), park=[round(gate.x), round(gate.y)], store=[round(v) for v in xy(store["lon"], store["lat"])])
 
 
 def region():
