@@ -3,7 +3,7 @@ the quiet streets. The park picture's walk is 1.3 times the straight line at 1.3
 the spot poplar_hall.py found, not a lot anyone has picked.
 Measured: the City's building footprints, parking lots, streets with their posted limits, and water; the parks are OpenStreetMap's.
 Modeled: the squares the "centres" level fills with homes (upcycle_in_place.layouts), 100 m each, four floors at most.
-python3 scripts/poplar_hall_map.py   # from data/; writes poplar-hall-{park,filled,today}-{light,dark}.webp beside the front door"""
+python3 scripts/poplar_hall_map.py   # from data/; writes poplar-hall-{park,filled,today}-light.webp beside the front door, for readers without JavaScript"""
 import io, json, math, os, sys
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
@@ -75,7 +75,7 @@ lon, lat = (np.asarray(a) for a in twin.to_lonlat(G["f"], G["X"], G["Y"])); dx, 
 new = (L["centres"] - pop > 1) & (lon > X0 - dx) & (lon < X1 + dx) & (lat > Y0 - dy) & (lat < Y1 + dy)
 fill = [[(x - .88 * dx, y - .88 * dy), (x + .88 * dx, y - .88 * dy), (x + .88 * dx, y + .88 * dy), (x - .88 * dx, y + .88 * dy)] for x, y in zip(lon[new], lat[new])]
 
-for theme, C in INK.items():
+for theme, C in [("light", INK["light"])]:  # the page shows these only without JavaScript, on a light ground
     for name in ("park", "filled", "today"):
         fig = plt.figure(figsize=(W_PX / 200, H_PX / 200), dpi=200); ax = fig.add_axes([0, 0, 1, 1]); ax.set_axis_off(); ax.set_xlim(X0, X1); ax.set_ylim(Y0, Y1); ax.set_aspect(1 / KX); fig.patch.set_facecolor(C["bg"])
         

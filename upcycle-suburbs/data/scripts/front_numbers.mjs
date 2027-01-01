@@ -1,0 +1,44 @@
+// Ties the front page's numbers, and the numbers written on its drawing, to the files they were measured into.
+// node upcycle-suburbs/data/scripts/front_numbers.mjs   (npm run check runs it). Writes nothing.
+// A number that isn't here has no measured file in the repo: the rents of the four homes are checked against the README's
+// account of them, and quoted figures (Vauban, the Census, prices) carry their source on the page itself.
+import { readFileSync } from 'node:fs';
+const at = p => new URL('../../' + p, import.meta.url), text = p => readFileSync(at(p), 'utf8'), json = p => JSON.parse(text(p));
+const P = json('data/output/poplar_hall.json'), I = json('data/output/upcycle_in_place.json').levels.centres, M = json('data/output/upcycle_in_place.json').meta.levels.centres;
+const C = json('data/output/car_cost_frame.json'), T = json('../ghent-streets/car-free/map.json').totals, R = json('data/output/ghent_rent.json'), place = json('front/place.json'), notes = text('README.md').replace(/\s+/g, ' ');
+const strip = s => s.replace(/<(style|script|noscript)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,])/g, '$1');
+const page = strip(text('index.html')), drawing = text('front/drawing.js');
+const n = (v, to = 1) => (Math.round(v / to) * to).toLocaleString('en-US'), green = w => 100 * (T.ground_share[w].green_public + T.ground_share[w].green_private), B = P.boxes, H = P.the_house, W = P.walk;
+const written = (re) => { const m = notes.match(re); return m ? Number(m[1].replace(',', '')) : NaN; };
+const paid = written(/and \$([\d,]+) once the loan is paid/), bank = written(/rent at \$([\d,]+) in year one/), lender = written(/public lender.s rate[^$]*\$([\d,]+), under market/);
+const SAYS = [
+  // the week
+  `Groceries ${n(H.grocery)} of 20 minutes`, `The pharmacy ${n(H.pharmacy)} of 20`, `The doctor ${n(H.clinic)} of 45`, `temple ${n(H.worship)} of 30`, `The library ${n(H.library)} of 30`, `out of town ${n(H.travel)} of 60`,
+  `${n(H.j45, 1000)} jobs within 45 minutes`, `A park ${n(H.park)}, and the limit is 10`, `for the ${n(H.pop)} people in the 400-meter square`,
+  `each car costs about $${n(C['what households spend'].a_car_a_year, 100)} a year`, `spends about $${n(C['what households spend'].a_household_a_year, 100)} a year`,
+  // one park, then the buses
+  `Then ${n(B.a_park_near_every_home.all_eight)} in 100 people`, `Today it’s ${n(B.today.all_eight)}.`, `and it’s ${n(B.and_a_bus_every_ten_minutes.all_eight)}.`, `is ${n(P.week.one_short_of.park)} in 100`,
+  // the neighbors
+  `Today only ${n(P.frame.all_eight)}% of us`, `${P.frame.all_eight}% pass and ${n(P.frame.three_or_more_short)}% are three or more`, `where about ${n(W.a_supermarket_needs, 100)} people live`, `has ${n(W.ghent_today, 10)}`,
+  `Poplar Hall’s ${n(W.typical_home_today, 100)} becomes ${n(W.with_strip_malls_and_centers_filled, 100)}`,
+  // the region, and Ghent
+  `Then ${n(100 * I.network_and_public_places.every_need)} in 100 of us`, `up to ${n(M.added, 1000)} of them`, `Green goes from ${n(green('today'))}% to ${n(green('car_free'))}% of Ghent`,
+  // the ground
+  `about $${n(paid, 10)} a month`, `The going rent is $${n(R.ghent_today.median_gross_rent_a_month)}`, `public loan $${n(lender, 10)}`, `bank loan $${n(bank, 10)}`,
+  // the street
+  `Roughly ${P.children_5_to_14_within_five_minutes} children live`, `All ${P.children_5_to_14_within_five_minutes} of them`,
+];
+const DRAWN = [
+  `'${n(P.frame.all_eight)} in 100 can do the whole week`, `Math.round(${n(P.frame.all_eight)} + ${Math.round(100 * I.network_and_public_places.every_need) - Math.round(P.frame.all_eight)} * cam.then)} in 100`,
+  `'${n(W.typical_home_today, 100)} people within a fifteen-minute walk'`, `'${n(W.with_strip_malls_and_centers_filled, 100)} people within a fifteen-minute walk'`, `'${P.children_5_to_14_within_five_minutes} children, five minutes`,
+  `$${n(lender, 10)}`, `$${n(paid, 10)}`,
+];
+const games = place.play.reduce((a, g) => a + g[1], 0), homes = [1, 2, 3].map(k => place.buildings.filter(b => b[0] === k).length);
+const TRUE = [
+  ['“Roughly half” rents', P.households_that_rent.percent > 45 && P.households_that_rent.percent < 55], ['most of its streets are posted at 20', P.street_length_by_posted_speed_percent['20'] > 50],
+  ['seven in ten are missing three or more', Math.round(P.frame.three_or_more_short / 10) === 7], ['Ghent’s people nearly double', T.people.car_free / T.people.today > 1.85 && T.people.car_free / T.people.today < 2],
+  [`the drawing has ${games} children playing`, games === P.children_5_to_14_within_five_minutes], ['the sources say how many homes the new park reaches', page.includes(`it puts ${homes[1]} of the ${homes[1] + homes[2]} orange homes within ten minutes`)],
+];
+const wrong = [...SAYS.filter(s => !page.includes(s)).map(s => `the page doesn’t say “${s}”`), ...DRAWN.filter(s => !drawing.includes(s)).map(s => `the drawing doesn’t say “${s}”`), ...TRUE.filter(t => !t[1]).map(t => `not so: ${t[0]}`)];
+if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
+console.log(`${SAYS.length + DRAWN.length + TRUE.length} numbers on the front page match what was measured`);

@@ -31,6 +31,17 @@ hands on to the next. The depth pages run in the same order, each opening on wha
 `in-five-pictures/` stays short because the printed posters' QR codes point to it. The story's numbers:
 [`data/poplar-hall.md`](data/poplar-hall.md).
 
+**The front page is one drawing that moves with the words (2027-01-01, Jason, after the street-smarts front page: "The treatment we
+just gave Street Smarts - can we do that with the landing page in Upcycle the Suburbs?").** `front/drawing.js` draws it and
+`front/front.css` lays it out; neither uses a library. It opens on all of us, a dot for every hundred, drops to one street in Poplar
+Hall with children playing in it, and comes back to that street at the end with all fifty who live nearby. Between them each step is
+a view in `V` at the top of `drawing.js`, and a `<section data-v="...">` in `index.html` holds its words. To change what a step shows,
+change its view; to add one, add both. `data/scripts/front_page.py` writes everything it draws into `front/` from the measured layers,
+and its heading says which parts are measured, which are modeled and which are ours. `npm run check` compares the numbers on the page
+and on the drawing with the files they came from (`data/scripts/front_numbers.mjs`). Without JavaScript the page shows
+`front/street.jpg` and three flat maps. On a real street, don't name it, and don't mark anyone's house: the children, the neighbors and
+the parked cars are ours, and the captions say so.
+
 `in-place/` is the plan where nobody moves. Its bike and strip-mall work is written up in
 [`data/bikeweek/README.md`](data/bikeweek/README.md), not here, because GitHub stops rendering this file partway down.
 

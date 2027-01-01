@@ -2,12 +2,15 @@
 
 The front page follows one neighborhood, Poplar Hall in Norfolk, from the car to the commons. The story's
 counts come from `scripts/poplar_hall.py` (output: `output/poplar_hall.json`), its home count and building dates from Study 1
-(`study-1/leagues.json`), and the three maps from `scripts/poplar_hall_map.py`.
+(`study-1/leagues.json`), and the drawing beside the words from `scripts/front_page.py`. The three flat maps from
+`scripts/poplar_hall_map.py` stand in for it when a browser runs no JavaScript.
 
 ```
 curl -A research-fetch/0.1 "https://data.norfolk.gov/resource/46ui-daq6.json?$limit=5000" -o raw/norfolk_parks_amenities.json
 python3 scripts/poplar_hall.py       # from data/, a few seconds
-python3 scripts/poplar_hall_map.py   # about 40 seconds; writes ../poplar-hall-{park,filled,today}-{light,dark}.webp
+python3 scripts/front_page.py        # half a minute; writes ../front/ (the drawing's data); --check says whether it's current
+node scripts/front_numbers.mjs       # a moment; the numbers on the page and the drawing against the measured files
+python3 scripts/poplar_hall_map.py   # about 20 seconds; writes ../poplar-hall-{park,filled,today}-light.webp
 ```
 
 ## The week
@@ -33,8 +36,8 @@ What it would take for the people who live there now, one step at a time (the tw
 | ...and a bus every ten minutes on today's routes | 81.7 | groceries 18.3 (everyone left), library 7.1 |
 
 One new park could do nearly all of the first step. The best spot is at the north end (36.853, -76.220), and four others half
-a street away do as well. It reaches 785 of the 908 buildings that have no park within ten minutes. It's a spot on a map, not
-a lot anyone has picked or offered.
+a street away do as well. It reaches 466 of the 506 home buildings that have no park within ten minutes (the city assessor's
+word for which buildings are homes; sheds and stores left out). It's a spot on a map, not a lot anyone has picked or offered.
 
 Homes on the shopping centers put enough neighbors for a supermarket within a walk of 68% of Poplar Hall (today, none of it).
 We don't count that as fixing the last 18, because they live on the west side, where the count still falls short.
