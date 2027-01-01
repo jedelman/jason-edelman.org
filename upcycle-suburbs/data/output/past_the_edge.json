@@ -1,0 +1,12 @@
+{
+ "people_who_lose_every_stop": 97404,
+ "by_city": {
+  "Newport News": 83207,
+  "Chesapeake": 8699,
+  "Hampton": 5498
+ },
+ "households": 40230,
+ "households_without_a_car": 3093,
+ "bus_to_work": 433,
+ "keep_todays_trips_there_usd_m": 23.6
+}
