@@ -199,6 +199,7 @@ def place():
                 for _ in range(200):  # no house in the square: somewhere dry in it
                     q = Point(x + rng.uniform(-43, 43), y + rng.uniform(-43, 43))
                     if not (pond.contains(q) or green.contains(q)): break
+                else: q = B[min((i for i in houses.query(q.buffer(300)) if 55 < B[i].area < 2500), key=lambda i: B[i].distance(q))].representative_point()  # a square that's all creek: the nearest house
                 got += [round(q.x), round(q.y)]
         return got
     now, more, carry0, carry1 = [], [], 0., 0.
@@ -207,6 +208,7 @@ def place():
         carry0 += pop[i, j]; n = int(round(carry0)); carry0 -= n; now += seat(sx[i, j], sy[i, j], n)
         if add[i, j] > 1: carry1 += add[i, j]; n = int(round(carry1)); carry1 -= n; more += seat(sx[i, j], sy[i, j], n, 1)
     print("dots in the walk", len(now) // 2, "and new", len(more) // 2)
+    assert not any(pond.contains(Point(p)) for p in zip((now + more)[::2], (now + more)[1::2])), "someone is in the creek"
     # one quiet block by the typical home: straight, posted at 20, houses on both sides
     quiet = [LineString(np.reshape(l[1], (-1, 2))) for l in lanes if l[0] == 1]
     block = max((l for l in quiet if l.length > 180 and l.centroid.distance(Point(mid)) < 309), key=lambda l: Point(l.coords[0]).distance(Point(l.coords[-1])) / l.length * len([1 for k in houses.query(l.buffer(26)) if B[k].area > 60]) / l.length)
