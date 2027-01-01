@@ -69,23 +69,28 @@ open" also puts one wherever enough people live within a walk to keep it ([two q
 | Today's map, every ten minutes | 548 | 33.7 | 36.4 |
 | The first 130 lines | 398 | 48.8 | 50.1 |
 | **The new map** (281 lines) | 569 | **51.9** | 53.4 |
-| **With homes on the strip malls** (290 lines) | 606 | 67.4 | **71.5** |
+| **With homes on the strip malls** (277 lines) | 588 | 67.0 | **71.3** |
 
 The rows with homes on the strip malls count everyone, newcomers included, and newcomers would live right beside the new
-stores. Of the people here now, the last row is 61.5 in 100, and that's the number the front page leads with.
+stores. Of the people here now, the last row is 58.6 in 100, and that's the number the front page leads with. With other departure
+times it's 60.3, and 71.2 for everyone.
+
+On that map 16,000 people would lose a stop or a trip if they had to use the stores and clinics that stand today. About 7,000 of them live on one
+stretch of the bay shore in Virginia Beach, where the ride to a clinic goes from 39 minutes to 46 or more, past the 45 we allow. Nearly all of them would have a clinic open within a
+walk once the homes were built. Counting the new stores, 5,800 people lose something (7,300 with other departure times). So the buses there shouldn't change before the homes come.
 
 Five things to read off it:
 
 - **The map matters more than the money.** Running today's routes every ten minutes would cost $548 million a year and get 34 in 100 of
   us through the week. The new map costs $569 million and gets 52.
 - **It isn't free.** It's $890 a household a year, against $175 now. Nobody has said who pays.
-- **Neighbors pay for buses too.** Homes on the strip malls bring the region from 644,000 households to about 1,084,000.
-  Drawn by the same rules, their map has 290 lines and costs $560 a household instead of $890.
+- **Neighbors pay for buses too.** Homes on the strip malls bring the region from 644,000 households to about 1,072,000.
+  Drawn by the same rules, their map has 277 lines and costs $550 a household instead of $890.
   Density helps twice: it keeps the store open, and it shares the bus.
 - **Buses can't fix distance.** By city, getting there: Norfolk 79, Newport News 70, Portsmouth 69, Hampton 58, Virginia Beach 54, Chesapeake 48, Williamsburg 46, Suffolk 10, York County 10, James City County 0, Poquoson 0. Where homes are far
   apart, a bus every ten minutes passes too few doors. Up the Peninsula the missing thing is mostly work: few homes in York and James City
   counties can get to 25,000 jobs in 45 minutes. Homes at the strip malls change that, along with the shop, school and clinic jobs we add for new residents: York goes from
-  10 to 66, and James City from 0 to 56.
+  10 to 65, and James City from 0 to 56.
 - **Williamsburg does better on its own routes.** Run those every ten minutes and 70 in 100 people in the city could do the whole week, against
   46 on our lines. It sits right at the edge of 25,000 jobs, so a little more or less bus flips it. Keeping all of them out to James City and York,
   16 hours a day like the rest of the map, would cost about $114 million a year, and our lines there cost $51 million.
@@ -119,6 +124,6 @@ DESIGN=raw/whole/joined.pkl TAG=joined python3 reach/redraw.py feed 569.5
 python3 -I reach/reach.py raw/whole/joined_569.5_1.cfg raw/whole/joined_569.5_1.json 4
 ```
 
-With homes on the strip malls, set `LEVEL=centres` and another `DESIGN` and `TAG` on the same commands, with 690, 470 and 585.1 as the sizes. Then
+With homes on the strip malls, set `LEVEL=centres` and another `DESIGN` and `TAG` on the same commands, with 690, 470 and 576.1 as the sizes. Then
 `redraw_score.py` (its heading says how) writes `output/redraw.json`, `in_place.py` fills the table on
 [Nobody has to move](https://jason-edelman.org/upcycle-suburbs/in-place/), `scripts/front_page.py` puts the lines on the front page's drawing, and `npm run check` compares the page's numbers with both.

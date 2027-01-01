@@ -40,7 +40,7 @@ the people, which real blocks aren't.
 the model's dry commercial squares, four floors at most, each time where they bring a supermarket, a pharmacy and a doctor within a walk
 for the most people per new neighbor. The share of residents with all three goes from 21.9% to 30.9% after 25,000 homes, 40% after 70,000,
 and stops at 50.9% when those squares are full, at 166,000 homes. Filling every strip mall, shopping center and office park (the "centres"
-level) houses 1.1 million people, about 460,000 homes, and reaches 64%. If the homes at the full count drew only today's residents, the
+level) houses 1.1 million people, about 450,000 homes, and reaches 65%. If the homes at the full count drew only today's residents, the
 share would end between 31% and 40%. The region's eleven cities and counties permitted 5,101 homes a year in 2019 to 2024. A new home holds
 2.4 people: that's an assumption. (In the 44 by 36 km around Norfolk alone: 30.0% today, 40% after 21,807 homes, 56.9% when full, and 72%
 with the centers filled; `output/strip_malls.json`.)

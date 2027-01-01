@@ -31,8 +31,9 @@ def score(name, homes=None):
     return out
 
 
-def worse_off(name, first=None):
+def worse_off(name, first=None, homes=False):
     """People off the bases who have something on today's buses, as they run now, that they wouldn't have on the redrawn ones: a stop within a ten-minute walk, or one of the week's places in time.
+    homes counts it a second time with the stores, pharmacies and clinics that would open within a walk once there are homes on the strip malls.
     first names an earlier map: then also how many of the people it left worse off could do the whole week, on today's buses, on that map and on this one."""
     import csv
     from scipy.spatial import cKDTree
@@ -43,6 +44,14 @@ def worse_off(name, first=None):
         B = {o["id"]: o for o in json.load(open(f"raw/whole/{f}.json"))["bg"]}; rule = {k: v for k, v in I.RULE.items() if k != "library"}
         return np.array([[B[i][k] is not None and B[i][k] <= v for k, v in rule.items()] + [B[i]["j45"] >= I.JOBS] if i in B else [False] * (len(rule) + 1) for i in R.C["ids"]])
     a, b, far = met("hrt"), met(name), no_stop(name); short = (a & ~b).any(1); w = R.C["pop"]; n = lambda m: int(round(float(w[m].sum()), -2)); out = dict(lose_their_stop=n(far), lose_a_place=n(short), either=n(far | short), could_do_the_week_and_couldnt=n(a.all(1) & ~b.all(1)))
+    if homes:                                                            # each square's share of people with one opening in their walk
+        W = I.walkshed(I.layouts(G)[0]["centres"]); rule = [k for k in I.RULE if k != "library"]; left = np.zeros(len(w))
+        for i in np.where(short & ~far)[0]:
+            y, x = (int(q) * I.AGG for q in R.C["ids"][i].split("_")); q = (slice(y, y + I.AGG), slice(x, x + I.AGG)); p = now[q]; lost = [rule[j] if j < len(rule) else "jobs" for j in np.where(a[i] & ~b[i])[0]]
+            still = np.zeros(p.shape, bool)
+            for k in lost: still |= W[q] < T.get(k, 1e15)
+            left[i] = (p * still).sum() / max(p.sum(), 1e-9)
+        out["either_once_new_stores_open"] = int(round(float((w * np.where(far, 1, left)).sum()), -2))
     if first:
         c = met(first); them = no_stop(first) | (a & ~c).any(1); week = lambda m: round(100 * float(w[them & m.all(1)].sum() / w[them].sum()), 1); out["the_people_the_first_lines_leave_worse_off"] = dict(people=n(them), whole_week_today=week(a), on_the_first_lines=week(c), on_this_map=week(b))
     return out
@@ -126,12 +135,13 @@ def network(design, millions):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and the first map's result with another set of departure times
+    if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and both maps' results with another set of departure times
         net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame_whole.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
         out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(sum(over[f"all_of_{k}_on_this_arithmetic"] for k in ("hrt", "williamsburgs", "suffolks")) * 1e6 / homes),
                    todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10"), every_ten_minutes_costs=every_ten()), redrawn=score(a[3], a[6]), lines=lines)
-        one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
+        one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9], True)      # with homes: no credit for the stores that would open beside them
         out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])
+        if len(a) > 11: out["other_departure_times_with_homes"] = dict(score(a[3], a[11])["staying_open_centres"], worse_off=worse_off(a[11], None, True))
         more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
         keep("redraw_today", "hrt"); keep("redraw_new", a[3]); keep("redraw_new_centres", a[6])
         json.dump(out, open("output/redraw.json", "w"), separators=(",", ":")); print({k: v for k, v in out.items() if k not in ("lines", "lines_with_homes", "rules")})
