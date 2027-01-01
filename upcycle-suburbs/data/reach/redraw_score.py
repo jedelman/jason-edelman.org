@@ -76,6 +76,12 @@ def hours(feed):
     return out, every
 
 
+def keep(name, result):
+    """The minutes front_page.py draws from, square by square, small enough for the repo: output/reach_whole/NAME.json."""
+    want = ("id", "grocery", "pharmacy", "clinic", "library", "worship", "travel", "park", "j45"); d = json.load(open(f"raw/whole/{result}.json"))
+    json.dump(dict(what=f"Minutes on foot or by bus to the nearest of each, and jobs within 45 minutes, for each 400 m square: reach.py's {result}.", bg=[{k: b[k] for k in want} for b in d["bg"]]), open(f"output/reach_whole/{name}.json", "w"), separators=(",", ":"))
+
+
 def network(design, millions):
     """The chosen size out of redraw.py's design: its lines on the map, its buses, and who has a stop within a ten-minute walk."""
     from shapely.geometry import LineString
@@ -102,6 +108,7 @@ if __name__ == "__main__":
         one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
         out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])
         more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
+        keep("redraw_today", "hrt"); keep("redraw_new", a[3]); keep("redraw_new_centres", a[6])
         json.dump(out, open("output/redraw.json", "w"), separators=(",", ":")); print({k: v for k, v in out.items() if k not in ("lines", "lines_with_homes", "rules")})
     else:
         for f in a or sorted(q[:-5] for q in os.listdir("raw/whole") if q.endswith(".json") and not q.startswith(("dest", "some", "centres"))):
