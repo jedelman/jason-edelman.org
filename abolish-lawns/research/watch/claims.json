@@ -611,6 +611,24 @@
           "verified": "2026-12-31T10:29:00.534Z"
         }
       ]
+    },
+    {
+      "id": "pune-pmc-stops-drinking-water-43-public-gardens-dec-2026",
+      "statement": "The Free Press Journal reports that Pune Municipal Corporation has stopped drinking water supply to 43 of the city's 215 public gardens amid drought-like conditions.",
+      "topic": "watering restrictions",
+      "first_seen": "2027-01-01",
+      "sources": [
+        {
+          "url": "https://www.freepressjournal.in/pune/water-cuts-hit-punes-gardens-supply-to-43-parks-stopped-civic-body-seeks-tankers-for-treated-water",
+          "publisher": "Free Press Journal",
+          "origin": "Free Press Journal",
+          "date": "2026-12-30",
+          "seen": "2027-01-01",
+          "stance": "asserts",
+          "quote": "Pune Municipal Corporation has stopped drinking water supply to 43 of the city's 215 public gardens amid drought-like conditions.",
+          "verified": "2027-01-01T10:28:21.058Z"
+        }
+      ]
     }
   ]
 }

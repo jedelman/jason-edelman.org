@@ -1,0 +1,38 @@
+{
+  "date": "2027-01-01",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr8Y7oREi6ivMdDwVqU",
+  "summary": "Virginia Mercury reports that Sen. Richard Stuart, R-King George, will sponsor a package of data center bills in the 2027 General Assembly session, led by eliminating the sales and use tax exemption for the industry. Nothing else new and in scope turned up in the Virginia Mercury, Cardinal News, DatacenterDynamics or WHRO pages checked.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "Virginia Mercury: Sen. Richard Stuart will sponsor a package of data center bills for 2027, led by ending the sales and use tax exemption",
+      "url": "https://virginiamercury.com/2026/12/31/gop-senator-proposes-package-of-strict-data-center-regulations-ahead-of-general-assembly-session/",
+      "publisher": "Virginia Mercury",
+      "origin": "Virginia Mercury (reporter Shannon Heckt)",
+      "kind": "news",
+      "published": "2026-12-31",
+      "quote": "Sen. Richard Stuart, R-King George, will sponsor a package of data center policy proposals. Chief among them is the move to eliminate the sales and use tax exemption for the industry",
+      "note": "A Virginia case on the DCRSUT open question: the quote covers only what the package is led by, not the other bills the article describes.",
+      "claims": [
+        "stuart-2027-package-ends-data-center-sales-tax-exemption"
+      ],
+      "verified": "2027-01-01T10:28:21.058Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.scc.virginia.gov/",
+      "why": "closed by robots.txt"
+    },
+    {
+      "url": "https://www.virginiabusiness.com/",
+      "why": "403"
+    }
+  ]
+}
