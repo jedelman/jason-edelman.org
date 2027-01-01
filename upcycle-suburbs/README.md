@@ -31,6 +31,26 @@ hands on to the next. The depth pages run in the same order, each opening on wha
 `in-five-pictures/` stays short because the printed posters' QR codes point to it. The story's numbers:
 [`data/poplar-hall.md`](data/poplar-hall.md).
 
+**Getting there and staying open are two questions (2027-01-01, Jason: "this is a two sided equation - on the one side people need to
+get somewhere; on the other side, there need to be enough people to get there to keep it open. Not the same thing. Density benefits
+both").** The week (`reach/`) is the first side: parks, buses and paths answer it. The neighbors (`density/`) are the second. Don't use one
+to answer the other. An earlier front page said a bus couldn't fix Poplar Hall's groceries, when only today's routes had been tried; one
+new line does it (`data/scripts/poplar_hall_bus.py`). Across the region it takes a
+new bus map, drawn from front doors outward and priced with Hampton Roads Transit's own hours: [`data/reach/REDRAW.md`](data/reach/REDRAW.md)
+has the method, the numbers, who would lose a stop, and what nobody has checked. It replaced a network of every route every ten minutes plus
+rapid lines (`upcycle_in_place.py`'s `network`, 54.8% and 73.1%), which cost about three times as much.
+
+**The front page is one drawing that moves with the words (2027-01-01, Jason, after the street-smarts front page: "The treatment we
+just gave Street Smarts - can we do that with the landing page in Upcycle the Suburbs?").** `front/drawing.js` draws it and
+`front/front.css` lays it out; neither uses a library. It opens on all of us, a dot for every hundred, drops to one street in Poplar
+Hall with children playing in it, and comes back to that street at the end with all fifty who live nearby. Between them each step is
+a view in `V` at the top of `drawing.js`, and a `<section data-v="...">` in `index.html` holds its words. To change what a step shows,
+change its view; to add one, add both. `data/scripts/front_page.py` writes everything it draws into `front/` from the measured layers,
+and its heading says which parts are measured, which are modeled and which are ours. `npm run check` compares the numbers on the page
+and on the drawing with the files they came from (`data/scripts/front_numbers.mjs`). Without JavaScript the page shows
+`front/street.jpg` and three flat maps. On a real street, don't name it, and don't mark anyone's house: the children, the neighbors and
+the parked cars are ours, and the captions say so.
+
 `in-place/` is the plan where nobody moves. Its bike and strip-mall work is written up in
 [`data/bikeweek/README.md`](data/bikeweek/README.md), not here, because GitHub stops rendering this file partway down.
 

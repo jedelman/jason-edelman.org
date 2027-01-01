@@ -1,0 +1,24 @@
+{
+ "what": "How fast HRT's buses go on each kind of road, weekdays 7 am to 7 pm, stops and lights included. See reach/streets.py.",
+ "mph": {
+  "freeway": 40.7,
+  "main road": 17.1,
+  "collector": 13.4,
+  "street": 9.4
+ },
+ "seconds_a_meter": {
+  "freeway": 0.05503,
+  "main road": 0.13117,
+  "collector": 0.16712,
+  "street": 0.23866
+ },
+ "patterns": 120,
+ "miles_of_each": {
+  "freeway": 99,
+  "main road": 1095,
+  "collector": 267,
+  "street": 123
+ },
+ "r2": 0.641,
+ "typical_miss_percent": 16.2
+}

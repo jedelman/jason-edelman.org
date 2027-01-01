@@ -249,16 +249,17 @@ def bus_cost():
                 timetable_hours_a_year=b["timetable_hours_a_year"])
 
 
-def evaluate(G, M, T, pop, R, public):
+def evaluate(G, M, T, pop, R, public, who=None):
     """reach.py's every-need test on one level, scored per 100 m square (each takes its 400 m cell's times). public:
-    a park within ten minutes' walk and a library branch within 30 minutes come to wherever people live."""
+    a park within ten minutes' walk and a library branch within 30 minutes come to wherever people live. who: count these
+    people instead of everyone there, such as today's, once newcomers have moved in beside them."""
     live = ~M["mil"]
     ny, nx = pop.shape
     idx = {o["id"]: o for o in R}
     ids = np.array([[f"{i // AGG}_{j // AGG}" for j in range(nx)] for i in range(ny)])
     have = np.vectorize(lambda k: k in idx, otypes=[bool])(ids)
     W = walkshed(pop)
-    w = np.where(live & have, pop, 0.0)
+    w = np.where(live & have, pop if who is None else who, 0.0)
     tot = w.sum()
     tt = {k: np.vectorize(lambda q, h, k=k: idx[q][k] if h else np.nan, otypes=[float])(ids, have) for k in list(RULE) + ["j45", "play"]}
     ok = {k: tt[k] <= v for k, v in RULE.items()}

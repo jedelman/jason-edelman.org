@@ -2,12 +2,16 @@
 
 The front page follows one neighborhood, Poplar Hall in Norfolk, from the car to the commons. The story's
 counts come from `scripts/poplar_hall.py` (output: `output/poplar_hall.json`), its home count and building dates from Study 1
-(`study-1/leagues.json`), and the three maps from `scripts/poplar_hall_map.py`.
+(`study-1/leagues.json`), and the drawing beside the words from `scripts/front_page.py`. The three flat maps from
+`scripts/poplar_hall_map.py` stand in for it when a browser runs no JavaScript.
 
 ```
 curl -A research-fetch/0.1 "https://data.norfolk.gov/resource/46ui-daq6.json?$limit=5000" -o raw/norfolk_parks_amenities.json
 python3 scripts/poplar_hall.py       # from data/, a few seconds
-python3 scripts/poplar_hall_map.py   # about 40 seconds; writes ../poplar-hall-{park,filled,today}-{light,dark}.webp
+python3 scripts/poplar_hall_parks.py # 15 seconds; writes output/poplar_hall_parks.json (where two new parks would go)
+python3 scripts/front_page.py        # half a minute; writes ../front/ (the drawing's data); --check says whether it's current
+node scripts/front_numbers.mjs       # a moment; the numbers on the page and the drawing against the measured files
+python3 scripts/poplar_hall_map.py   # about 20 seconds; writes ../poplar-hall-{park,filled,today}-light.webp
 ```
 
 ## The week
@@ -32,9 +36,36 @@ What it would take for the people who live there now, one step at a time (the tw
 | A park within ten minutes of every home | 61.0 | groceries 39.0, library 37.5 |
 | ...and a bus every ten minutes on today's routes | 81.7 | groceries 18.3 (everyone left), library 7.1 |
 
-One new park could do nearly all of the first step. The best spot is at the north end (36.853, -76.220), and four others half
-a street away do as well. It reaches 785 of the 908 buildings that have no park within ten minutes. It's a spot on a map, not
-a lot anyone has picked or offered.
+The last row isn't what a bus can do. It's what *today's routes* can do, and none of them enters the neighborhood. An earlier front page
+said "A bus can't fix that one." Jason, 2027-01-01: "a bus wouldn't fix groceries? Really?" It does (`scripts/poplar_hall_bus.py`,
+`output/poplar_hall_bus.json`):
+
+| A park near every home, and one new line every ten minutes: Red Mill Road, the supermarket, Poplar Hall Drive | |
+|---|---|
+| Whole week, today's other buses unchanged | 100 |
+| The same at the worst-timed of five offsets, others every ten minutes | 97.5 |
+| Homes that reach the supermarket in 20 minutes, along the streets from their own doors, average wait | 823 of 840 |
+| The same if you've just missed a bus | 448 of 840 |
+| Cost, before fares: five buses, 24,900 hours a year | $3.13M, or $3,070 a household |
+
+The line runs at 9.7 mph, the slowest local bus on those roads. Whether the streets suit a full-size bus is unchecked.
+
+Two new parks could do nearly all of the first step (`scripts/poplar_hall_parks.py`, `output/poplar_hall_parks.json`). This
+one is walked along the City's streets, because the week's rule (a straight line plus 30%) crosses the creek that runs through
+the neighborhood. Homes are the building outlines on lots the city assessor calls homes, so sheds and stores are left out.
+
+| Poplar Hall's 840 home buildings, ten minutes' walk by street | Homes |
+|---|---|
+| Near a park today | 203 |
+| Short of one | 637 |
+| ...reached by the best single new park | 441 |
+| ...reached by the best two | 619 |
+
+Of the 18 left over, 14 stand within 170 meters of the park that's there now, with no street that reaches it. A footpath would do.
+
+More than 8,000 other pairs of spots do nearly as well (within 3%), so which lots is a question for the people who live there.
+The spots are street corners on dry ground, not lots anyone has picked or offered. Footpaths the street layer doesn't have
+would only shorten the walks. The week's own table above still uses the straight-line rule, like the rest of the region.
 
 Homes on the shopping centers put enough neighbors for a supermarket within a walk of 68% of Poplar Hall (today, none of it).
 We don't count that as fixing the last 18, because they live on the west side, where the count still falls short.

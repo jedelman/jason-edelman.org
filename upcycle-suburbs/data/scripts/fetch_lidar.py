@@ -47,7 +47,8 @@ CORNERS = {"ghent": (12127540, 3484092), "wards-corner": (12134008, 3500219), "m
 WIN = 2000
 # Other areas, as bounding boxes (x0, y0, x1, y1), fetched after the windows. HC-G2 is Ghent Streets' district (its
 # outline in ghent-streets/explorer/data/ghent.json), with 300 ft around it.
-AREAS = {"hc-g2": (12125601, 3479441, 12128428, 3482672)}
+AREAS = {"hc-g2": (12125601, 3479441, 12128428, 3482672),
+         "poplar-hall": (12147527, 3474103, 12152872, 3479273)}  # the civic league's outline, for the front page's drawing
 CELL = 5
 OUT = os.path.join(RAW, "lidar")
 

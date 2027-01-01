@@ -140,6 +140,14 @@ try {
   fail(`research watch: ${String(e.stderr || e.stdout || e.message).trim().split('\n').slice(0, 4).join(' / ')}`);
 }
 
+// ── 7. Upcycle the Suburbs front page ───────────────────────────────────────
+console.log('\n[7] Upcycle the Suburbs front page');
+try {
+  pass(execSync('node upcycle-suburbs/data/scripts/front_numbers.mjs', { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' }).trim());
+} catch (e) {
+  fail(`upcycle-suburbs/index.html: ${String(e.stderr || e.message).trim().split('\n').slice(0, 6).join(' / ')}`);
+}
+
 // ── Result ───────────────────────────────────────────────────────────────────
 if (failed) {
   console.error('\n\x1b[31m\x1b[1mpre-commit failed — fix the issues above before committing.\x1b[0m');
