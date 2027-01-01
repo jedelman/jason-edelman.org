@@ -229,14 +229,14 @@ def flight():
 
 
 def higher():
-    """Two hundred beats a minute, 56 bars. It starts in A and goes up a step every eight bars, from Egypt toward the light, until there isn't enough air to carry a drum."""
+    """Two hundred beats a minute, 56 bars. It starts in A and goes up a step every eight bars, toward the light, until there isn't enough air to carry a drum."""
     start(200, '.5 1 0 0 2 0 0', loud=1.5)
     Z = [[(8, 0), (4, 1), (4, 4)], [(8, 5), (4, 4), (4, 1)], [(8, 0), (4, 8), (4, 7)], [(4, 10), (4, 8), (4, 7), (4, 5)]]
     TECH = ['0 0 1n 4n 0 0 5n 4n 0 0 8n 7n 5n 4n 1n 0n', '>0p - 0 0 >7p - 0 0 >5p - 4p - 1p - 0 0', '0 0 7n 8n 0 0 10n 8n 0 0 7n 5n 4n 5n 4n 1n', '>6t - 6 6 >5t - 5 5 >4t - 4 4 >1p 1 1 1']
-    SC = [NILE, NILE, NILE, MINOR, MINOR, MAJOR, MAJOR]; LT = [IN_NILE, IN_NILE, IN_NILE, IN_MINOR, IN_MINOR, IN_MAJOR, IN_MAJOR]; holes = [(15.5, 16), (23, 23.5), (30.5, 31), (38, 38.5)]
+    SC = [NILE, HALF, NILE, PHRYG, MINOR]; LT = [IN_NILE, IN_PHRYG, IN_NILE, IN_PHRYG, IN_MINOR]; holes = [(15.5, 16), (23, 23.5), (30.5, 31), (38, 38.5)]
     for b in range(40):
         st, i = divmod(b, 8); r = A + st * 2; top = r + 24; sc, lt = SC[st], LT[st]; ride = 11 <= b < 15 or 26 <= b < 30
-        fit = (lambda k: k) if sc is NILE else lambda k: {1: 2, 4: 3}.get(k, k)
+        fit = (lambda k: k) if sc is NILE else (lambda k: {1: 2, 4: 3}.get(k, k)) if sc is MINOR else lambda k: {4: 3}.get(k, k)
         if i in (2, 3) and st % 2 == 0 or ride and i % 2: riff(b, TECH[i % 4], root=r, harm=(sc, 2) if i % 2 == 0 else None); feet(b, ride='n' if ride else 'r', x='x...............')
         else: tremolo(b, [(n, fit(k)) for n, k in Z[b % 4]], steps=16, root=r, shape='p' if i < 6 else 'o'); (bomb if i in (3, 7) else blast)(b, n=16, x='x...............' if b % 2 == 0 else '........x.......')
         if b % 8 == 7 and b != 23 and b != 15: fill(b, .5, 16)
@@ -244,6 +244,7 @@ def higher():
         elif i in (4, 5) and not any(a - .2 < b + 1 and b < z for a, z in holes): shred(b, sc, i - 4, ('sixes', 'threes')[i % 2], 16, top, tr=2 + i % 2)
         elif b not in (15, 23, 30, 38): lull(b, i, lt, root=top, harm=(sc, 2), vel=.8, steps=16, picked=i % 4 != 3)
     for a, z in holes: e('t', at(a), 1.1, 55); e('x', at(a), 1.); scream(int(z) if z % 1 == 0 else int(z) + 1, 0, .4, A + int(a // 8) * 2 + 43, 2, tr=3)
+    [growl(b, SAY[k], 36 + b // 16) for b, k in ((1, 1), (2, 2), (5, 0), (6, 3), (8, 1), (11, 0), (12, 2), (14, 3), (16, 0), (18, 1), (21, 3), (24, 1), (27, 2), (28, 0), (32, 3), (34, 2), (35, 1))]
     growl(0, '0:7:h.ah>er 8:7:oh>ah', 36); growl(3, '0:3:t.ah 4:3:h.ee 8:7:er>ah', 36); growl(9, '0:4:h.oh 4:4:er 8:7:ah>oh', 37); growl(17, '0:7:h.er>ah 8:7:oh', 37); growl(20, '0:3:t.ee 4:3:ah 8:7:h.oh>ah', 37); growl(25, '0:14:h.uh>ah', 38); growl(33, '0:7:h.ah>ee 8:7:er>ah', 38); growl(36, '0:3:t.ah 4:3:ah 8:7:h.er>oh', 38)
     for b in range(40, 48):                                         # thinner
         i = b - 40; r = A + 10; v = .74 - i * .06; i % 2 == 0 and riff(b, '0p' + ' -' * 15, root=r + (0, 5, 9, 7)[i // 2] - (12 if i // 2 == 2 else 0), vel=v, bass=i < 4)
