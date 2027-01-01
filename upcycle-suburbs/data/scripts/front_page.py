@@ -253,32 +253,34 @@ def region():
     """One dot for 100 people. Today's dots stay where they are; the plan only adds."""
     G = I.grid(); M = I.masks(G); pop = np.nan_to_num(G["pop"]).astype(float); L = I.layouts(G)[0]["centres"]; T = I.thresholds(); add = np.maximum(0, L - pop); ny, nx = pop.shape; A = I.AGG
     lon, lat = (np.asarray(a) for a in twin.to_lonlat(G["f"], G["X"], G["Y"])); sx, sy = xy(lon, lat)
-    import collections
+    import collections; rng = np.random.default_rng(100)                      # its own, so the region's dots and the neighborhood's don't shuffle each other
     key = lambda o: tuple(int(v) for v in o["id"].split("_"))
     RULE = {"grocery": 20, "pharmacy": 20, "clinic": 45, "library": 30, "worship": 30, "travel": 60, "park": 10}
     read = lambda f: {key(b): b for b in json.load(open(f"output/reach_u/{f}.json"))["bg"]}; RD = json.load(open("output/redraw.json")); W = SP.walkshed(L)
     was, bus, then = read("redraw_today"), read("redraw_new"), read("redraw_new_centres"); close = [k for k in I.RULE if k != "library"]
     # three counts, square by square: today; the redrawn lines, with a park and a library close by and every store where it stands; and the same with homes on the strip malls and stores where there are neighbors to keep them
-    p0, pb, p1 = (np.zeros(pop.shape, bool) for _ in range(3)); known = np.zeros(pop.shape, bool)
+    p0, pb, p1 = (np.zeros(pop.shape, int) for _ in range(3)); known = np.zeros(pop.shape, bool)      # how many of the week's eight places each square can reach in time
     for i in range(ny):
         for j in range(nx):
             c = (i // A, j // A); t, n, b = was.get(c), bus.get(c), then.get(c); known[i, j] = b is not None
-            if t: p0[i, j] = all(t[k] <= v for k, v in RULE.items()) and t["j45"] >= I.JOBS
-            if n: pb[i, j] = all(n[k] <= I.RULE[k] for k in close) and n["j45"] >= I.JOBS
-            if b: p1[i, j] = all(b[k] <= I.RULE[k] or k in I.KINDS and W[i, j] >= T[k] for k in close) and b["j45"] >= I.JOBS
-    base = M["mil"]; live = ~base & known; share0 = (pop * p0).sum() / pop.sum(); shareb = (pop * pb)[live].sum() / pop[live].sum(); share1 = (L * p1)[live].sum() / L[live].sum(); said = RD["redrawn"]
-    print("region: today", round(100 * share0, 1), "| page", P["frame"]["all_eight"], "| redrawn buses", round(100 * shareb, 1), "| the study", said["getting_there_today"]["whole_week"], "| and homes", round(100 * share1, 1), "| the study", said["staying_open_centres"]["whole_week"])
-    assert abs(100 * share0 - P["frame"]["all_eight"]) < .2 and abs(100 * shareb - said["getting_there_today"]["whole_week"]) < .2 and abs(100 * share1 - said["staying_open_centres"]["whole_week"]) < .2
-    # dots by kind, so that every kind's count is right: bit 1 passes today, 2 with the buses, 4 with the homes too; 8 on a base; new people are 9 (doesn't) and 10 (does)
-    kinds = [(pop * (~base & (p0 * 1 + pb * 2 + p1 * 4 == k)), k) for k in range(8)] + [(pop * base, 8), (add * ~p1, 9), (add * p1, 10)]
-    dots = [[] for _ in range(11)]; snake = [(i, j if i % 2 == 0 else nx - 1 - j) for i in range(ny) for j in range(nx)]
-    for w, k in kinds:
-        c = 0.
-        for i, j in snake:
-            if w[i, j] <= 0: continue
-            c += w[i, j]
-            while c >= 50: c -= 100; dots[k] += [round((sx[i, j] + rng.uniform(-60, 60)) / 10), round((sy[i, j] + rng.uniform(-60, 60)) / 10)]
-    print("dots", [len(d) // 2 for d in dots], "today", sum(len(d) for d in dots[:9]) // 2, "then", sum(map(len, dots)) // 2)
+            if t: p0[i, j] = sum(t[k] is not None and t[k] <= v for k, v in RULE.items()) + (t["j45"] >= I.JOBS)
+            if n: pb[i, j] = 2 + sum(n[k] is not None and n[k] <= I.RULE[k] for k in close) + (n["j45"] >= I.JOBS)          # 2: the park and the library
+            if b: p1[i, j] = 2 + sum(b[k] is not None and b[k] <= I.RULE[k] or k in I.KINDS and W[i, j] >= T[k] for k in close) + (b["j45"] >= I.JOBS)
+    base = M["mil"]; live = ~base & known; share = lambda w, n: 100 * (w * (n == 8))[live].sum() / w[live].sum(); said = RD["redrawn"]; shares = [share(pop, p0), share(pop, pb), share(L, p1)]
+    print("region: the whole week, today", round(shares[0], 1), "| redrawn buses", round(shares[1], 1), "| the study", said["getting_there_today"]["whole_week"], "| and homes", round(shares[2], 1), "| the study", said["staying_open_centres"]["whole_week"])
+    assert abs(shares[1] - said["getting_there_today"]["whole_week"]) < .2 and abs(shares[2] - said["staying_open_centres"]["whole_week"]) < .2
+    # dots in groups that change together: how many of the eight they can reach today, with the buses, and with the homes too. On a base, or unknown: -1. New people: only the last
+    was3 = np.where(live, p0 * 100 + pb * 10 + p1, -1); groups = [([int(k) // 100, int(k) // 10 % 10, int(k) % 10], pop * (was3 == k)) for k in np.unique(was3[(pop > 0) & live])] + [([-1, -1, -1], pop * ~live)] + [([-2, -2, int(k)], add * (live & (p1 == k))) for k in np.unique(p1[(add > 0) & live])]
+    snake = [(i, j if i % 2 == 0 else nx - 1 - j) for i in range(ny) for j in range(nx)]; order = np.array([i * nx + j for i, j in snake]); dots = []; carry = collections.defaultdict(float)
+    for k, w in groups:                                                       # what a group can't make a whole dot of goes to the next one that's as well off at the end, so few get lost in the rounding
+        w = w.ravel()[order]; at = np.flatnonzero(w > 0); c = carry[k[0] == -2, k[2]]; d = []
+        for q in at:
+            c += w[q]; i, j = snake[q]
+            while c >= 50: c -= 100; d += [round((sx[i, j] + rng.uniform(-60, 60)) / 10), round((sy[i, j] + rng.uniform(-60, 60)) / 10)]
+        carry[k[0] == -2, k[2]] = c
+        if d: dots.append([k, d])
+    tell = lambda n: [round(100 * float((w_ * (c_ == n))[live].sum() / w_[live].sum()), 1) for w_, c_ in ((pop, p0), (pop, pb), (L, p1))]; by = [tell(n) for n in range(9)]; mean = [round(float((w_ * c_)[live].sum() / w_[live].sum()), 2) for w_, c_ in ((pop, p0), (pop, pb), (L, p1))]
+    print("dots", sum(len(d) for k, d in dots if k[0] > -2) // 2, "and new", sum(len(d) for k, d in dots if k[0] == -2) // 2, "in", len(dots), "groups; places in reach, mean", mean, "; in 100 by places", by)
     lines, lines2 = ([[round(v / 10) for q in l for v in xy(*q)] for l in RD[k]] for k in ("lines", "lines_with_homes"))
     # the shore: where a square is half land
     from contourpy import contour_generator
@@ -291,7 +293,7 @@ def region():
         if g.area < 2.5e5: continue
         shore += [flat(q.simplify(45).exterior, 1) for q in parts(g)]
     names = [[n, *(round(float((v * pop)[G["city"] == q].sum() / pop[G["city"] == q].sum())) for v in (sx, sy))] for q, n in enumerate(I.U.CITY_ORDER) if n != "Elsewhere" and pop[G["city"] == q].sum() > 3e4]
-    return dict(what="One dot for 100 people, in tens of meters from the story's house. dots: bit 1 passes today, 2 with the redrawn buses, 4 with the homes too; 8 on a base; 9 and 10 new people who don't and do. lines and lines2: the redrawn buses, and as redrawn again once the homes are there, in tens of meters. shore: meters.", dots=dots, lines=lines, lines2=lines2, shore=shore, cities=names, frame=[round(float(v)) for v in (sx.min(), sy.min(), sx.max(), sy.max())])
+    return dict(what="One dot for 100 people, in tens of meters from the story's house. dots: groups, each with how many of the week's eight places its people can reach without a car today, with the redrawn buses, and with the homes too (-1: on a base; -2: not here yet), then the dots. places: how many in 100 can reach 0, 1, ... 8, at each step; mean: the average person's count. lines and lines2: the redrawn buses, and as redrawn again once the homes are there, in tens of meters. shore: meters.", dots=dots, places=by, mean=mean, lines=lines, lines2=lines2, shore=shore, cities=names, frame=[round(float(v)) for v in (sx.min(), sy.min(), sx.max(), sy.max())])
 
 
 def ghent():
@@ -313,7 +315,7 @@ def ghent():
 
 
 if __name__ == "__main__":
-    pics, g = ghent(); r = region(); r["ghent"] = g; p = place(); dump = lambda o: json.dumps(o, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").encode(); files = {"place.json": dump(p), "region.json": dump(r), **pics}
+    only = [a for a in sys.argv[1:] if a == "region"]; pics, g = ghent(); r = region(); r["ghent"] = g; p = None if only else place(); dump = lambda o: json.dumps(o, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").encode(); files = {**({} if only else {"place.json": dump(p)}), "region.json": dump(r), **pics}
     os.makedirs("../front", exist_ok=True); stale = []
     for n, b in files.items():
         f = f"../front/{n}"; same = os.path.exists(f) and open(f, "rb").read() == b
