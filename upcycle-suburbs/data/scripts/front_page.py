@@ -254,6 +254,9 @@ def place():
 NAMED = ("Newport News", "Hampton", "Suffolk", "Portsmouth", "Norfolk", "Chesapeake", "Virginia Beach", "Williamsburg", "York County")      # Poquoson and James City would print over their neighbors
 
 
+VIEW = [-17500, 20500, 82500, 85000]                                         # Williamsburg to the ocean. The country past its south edge holds about one person in a hundred
+
+
 def region():
     """One dot for 100 people. Today's dots stay where they are; the plan only adds."""
     G = I.grid(); M = I.masks(G); pop = np.nan_to_num(G["pop"]).astype(float); L = I.layouts(G)[0]["centres"]; T = I.thresholds(); add = np.maximum(0, L - pop); ny, nx = pop.shape; A = I.AGG
@@ -298,7 +301,7 @@ def region():
         if g.area < 2.5e5: continue
         shore += [flat(q.simplify(45).exterior, 1) for q in parts(g)]
     names = [[n, *(round(float((v * pop)[G["city"] == q].sum() / pop[G["city"] == q].sum())) for v in (sx, sy))] for q, n in enumerate(I.U.CITY_ORDER) if n in NAMED]
-    return dict(what="One dot for 100 people, in tens of meters from the story's house. dots: groups, each with how many of the week's eight places its people can reach without a car today, with the redrawn buses, and with the homes too (-1: on a base; -2: not here yet), then the dots. places: how many in 100 can reach 0, 1, ... 8, at each step; mean: the average person's count. lines and lines2: the redrawn buses, and as redrawn again once the homes are there, in tens of meters. shore: meters.", dots=dots, places=by, mean=mean, lines=lines, lines2=lines2, shore=shore, cities=names, frame=[round(float(v)) for v in (sx.min(), sy.min(), sx.max(), sy.max())])
+    return dict(what="One dot for 100 people, in tens of meters from the story's house. dots: groups, each with how many of the week's eight places its people can reach without a car today, with the redrawn buses, and with the homes too (-1: on a base; -2: not here yet), then the dots. places: how many in 100 can reach 0, 1, ... 8, at each step; mean: the average person's count. lines and lines2: the redrawn buses, and as redrawn again once the homes are there, in tens of meters. shore: meters. view: the middle, width and height the page opens on, in meters.", dots=dots, places=by, mean=mean, lines=lines, lines2=lines2, shore=shore, cities=names, frame=[round(float(v)) for v in (sx.min(), sy.min(), sx.max(), sy.max())], view=VIEW)
 
 
 def ghent():

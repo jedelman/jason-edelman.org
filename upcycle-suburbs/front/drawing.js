@@ -25,7 +25,7 @@ let C = night.matches ? DUSK : DAY, dim = night.matches ? .62 : 1;
 const lamp = (c, k = 1, a = 1) => css(c, k * dim, a); // a painted thing: darker by evening
 
 // ---------- the views. Anything a view doesn't name is 0
-const AREA = { x: 255, y: -470, w: 2350, h: 2000 }, STREET = { x: -193, y: -410, w: 38, h: 33, th: 60, el: 31 }, ALL = { x: -350, y: 2400, w: 41500, h: 35200, th: 0, el: 89.9 };
+const AREA = { x: 255, y: -470, w: 2350, h: 2000 }, STREET = { x: -193, y: -410, w: 38, h: 33, th: 60, el: 31 }, ALL = { x: -350, y: 2400, w: 41500, h: 35200, th: 0, el: 89.9, all: 1 };
 const GHENT = { x: 0, y: 0, w: 1668, h: 2060, th: 0, el: 89.9, ghent: 1 };
 const V = {
   us:      { ...ALL, names: 1 },
@@ -57,6 +57,7 @@ const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); 
 function target(v) {
   const near = v.w < 90 && W < 600 ? .72 : 1, n = { x: v.x, y: v.y, s: Math.min(W / (v.w * near), (H - (W < 600 ? 20 : 50)) / (v.h * near * Math.sin(v.el * DEG))), th: v.th * DEG, el: v.el * DEG, labels: v.labels };
   for (const k of SHOWN) n[k] = v[k] || 0;
+  if (v.all && R?.view) [n.x, n.y] = R.view, n.s = Math.min(W / R.view[2], (H - (W < 600 ? 20 : 50)) / R.view[3]);   // the region's own frame, as measured
   if (v.ghent && R) { n.x = R.ghent.x + R.ghent.w / 2; n.y = R.ghent.y - R.ghent.h / 2; }
   return n;
 }
@@ -138,6 +139,7 @@ function regionSetup() {
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
   G.dots = R.dots.map(([n, a]) => { const d = pairs(a); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } const o = new Float32Array(d.length * 2); d.forEach((v, i) => { o[i * 2] = v[0] * 10; o[i * 2 + 1] = v[1] * 10; }); o.in = n; return o; });
   G.shore = shape(R.shore);
+  { const [x0, y0, x1, y1] = R.frame; G.far = Math.max(...[x0, x1].flatMap(x => [y0, y1].map(y => Math.hypot(x, y)))) * 1.05; } // the opening spreads from the story's house to the farthest corner
   [G.net, G.net2] = [R.lines, R.lines2].map(l => l.map(a => { const q = pairs(a).map(v => [v[0] * 10, v[1] * 10]), p = new Path2D(); let L = 0; q.forEach((v, i) => { p[i ? 'lineTo' : 'moveTo'](...v); if (i) L += Math.hypot(v[0] - q[i - 1][0], v[1] - q[i - 1][1]); }); return [p, L]; }));
 }
 
@@ -297,7 +299,7 @@ const dots = (a, n, size, color) => { ctx.fillStyle = color; ctx.beginPath(); co
 // ---------- the region, and Ghent
 function region(k) {
   const size = clamp(92 * S, 1.15, 3.4), d = G.dots, grey = mix(C.dot, C.dull, cam.pass);
-  if (opening < 1) { const r2 = (opening * 46000) ** 2; ctx.fillStyle = css(C.dot, 1, k); ctx.beginPath(); for (const a of d) if (a.in[0] > -2) for (let i = 0; i < a.length; i += 2) { const x = a[i], y = a[i + 1]; if (x * x + y * y > r2) continue; const q = proj(x, y); ctx.rect(q[0], q[1], size, size); } ctx.fill(); return; }
+  if (opening < 1) { const r2 = (opening * G.far) ** 2; ctx.fillStyle = css(C.dot, 1, k); ctx.beginPath(); for (const a of d) if (a.in[0] > -2) for (let i = 0; i < a.length; i += 2) { const x = a[i], y = a[i + 1]; if (x * x + y * y > r2) continue; const q = proj(x, y); ctx.rect(q[0], q[1], size, size); } ctx.fill(); return; }
   if (cam.lines > .01) { ctx.save(); ground(); const [x0, y0, x1, y1] = R.frame; ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = (W < 600 ? 1.3 : 1.8) / S; for (const [net, a] of [[G.net, 1 - cam.then], [G.net2, cam.then]]) { if (a < .01) continue; ctx.strokeStyle = css(C.blue, 1, k * a * .8); for (const [p, L] of net) { if (cam.lines < .6) ctx.setLineDash([L * cam.lines / .6, L * 2]); ctx.stroke(p); } } ctx.restore(); flat(); }
   for (const a of d) { // each group of dots moves up the scale as its moment comes: with the buses, then with the neighbors
     const [t, b, p] = a.in, n = a.length / 2; if (t === -1) { dots(a, n, size, css(grey, 1, k)); continue; }
@@ -355,11 +357,12 @@ const key = () => { // nine steps, and what the two ends mean
   ctx.fillStyle = css(C.tag, 1, .93); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill(); ctx.fillStyle = css(C.ink); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(a, x + 8, y + h / 2 + 1); ctx.fillText(b, x + w - wb - 8, y + h / 2 + 1);
   for (let n = 0; n < 9; n++) { ctx.fillStyle = css(reach(n)); ctx.fillRect(x + 16 + wa + n * u, y + 7, u - 1, u); }
 };
+const week = (a, b, k) => `${Math.round(Math.round(a) + (Math.round(b) - Math.round(a)) * k)} in 100 can do the whole week without a car`; // as measured: region.json
 const LABELS = {
   park: () => { const t = proj(176, -1266); tag('the park today', ...t); if (cam.grow > .15) for (const p of P.new_parks) { const n = spot(...p, 7, C.good); tag('a new park', n[0], n[1] - 26, 'center', 1, n); } },
   line: () => { const g = spot(...P.store, 7, C.good); tag('the supermarket', g[0], g[1] - 26, 'center', 1, g); if (cam.ride > .9) { const l = pairs(P.new_line[1]), q = proj(...l[Math.round(l.length * .72)]); tag('the new bus', q[0], q[1] + (W < 600 ? 24 : 30), 'center', 1, q); } },
-  four: () => { over(`${Math.round(5 + 55 * cam.near)} in 100 can do the whole week without a car`); key(); },
-  region: () => { over(`${Math.round(60 + 25 * cam.then)} in 100 can do the whole week without a car`); key(); },
+  four: () => { over(week(R.places[8][0], R.places[8][1], cam.near)); key(); },
+  region: () => { over(week(R.places[8][1], R.places[8][2], cam.then)); key(); },
   walk: () => { const q = proj(P.walk.at[0], P.walk.at[1] + P.walk.r); over('3,500 people within a fifteen-minute walk'); const m = spot(...P.walk.at, 6, C.ink); tag('the typical home', m[0], m[1] - 24, 'center', 1, m); },
   mall: () => { over('3,500 people within a fifteen-minute walk'); mallName(); },
   mallthen: () => { over(cam.more > .97 ? '6,500 people within a fifteen-minute walk' : 'New neighbors arriving'); mallName(); },

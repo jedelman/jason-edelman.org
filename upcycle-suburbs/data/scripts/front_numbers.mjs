@@ -33,7 +33,7 @@ const SAYS = [
   `Roughly ${P.children_5_to_14_within_five_minutes} children live`, `All ${P.children_5_to_14_within_five_minutes} of them`,
 ];
 const DRAWN = [
-  `Math.round(${n(P.frame.all_eight)} + ${Math.round(near.whole_week) - Math.round(P.frame.all_eight)} * cam.near)} in 100`, `Math.round(${n(near.whole_week)} + ${Math.round(far.whole_week) - Math.round(near.whole_week)} * cam.then)} in 100`,
+  `over(week(R.places[8][0], R.places[8][1], cam.near))`, `over(week(R.places[8][1], R.places[8][2], cam.then))`,
   `'${n(W.typical_home_today, 100)} people within a fifteen-minute walk'`, `'${n(W.with_strip_malls_and_centers_filled, 100)} people within a fifteen-minute walk'`, `'${P.children_5_to_14_within_five_minutes} children, five minutes`,
   `$${n(lender, 10)}`, `$${n(paid, 10)}`,
 ];
