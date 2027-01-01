@@ -50,9 +50,9 @@ def worse_off(name, first=None):
 
 def crossings():
     """What today's buses across the harbor cost a year, as they run now: the redrawn lines don't cross it, so these are kept on top.
-    Williamsburg's buses are priced with the same arithmetic, so today's total covers the same ground as the redrawn map."""
-    out, every = hours("feed"); _, wata = hours("wata"); usd = lambda h: round(h * 1.288 * 125.58 / 1e6, 2)
-    return dict(millions_a_year=usd(sum(out.values())), by_route={k: usd(v) for k, v in out.most_common() if v}, all_of_hrt_on_this_arithmetic=usd(every), all_of_williamsburgs_on_this_arithmetic=usd(wata))
+    Williamsburg's buses and Suffolk's are priced with the same arithmetic, so today's total covers the same ground as the redrawn map."""
+    out, every = hours("feed"); _, wata = hours("wata"); _, suffolk = hours("suffolk"); usd = lambda h: round(h * 1.288 * 125.58 / 1e6, 2)
+    return dict(millions_a_year=usd(sum(out.values())), by_route={k: usd(v) for k, v in out.most_common() if v}, all_of_hrt_on_this_arithmetic=usd(every), all_of_williamsburgs_on_this_arithmetic=usd(wata), all_of_suffolks_on_this_arithmetic=usd(suffolk))
 
 
 def hours(feed):
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and the first map's result with another set of departure times
         net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame_whole.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
-        out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round((over["all_of_hrt_on_this_arithmetic"] + over["all_of_williamsburgs_on_this_arithmetic"]) * 1e6 / homes),
+        out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(sum(over[f"all_of_{k}_on_this_arithmetic"] for k in ("hrt", "williamsburgs", "suffolks")) * 1e6 / homes),
                    todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10")), redrawn=score(a[3], a[6]), lines=lines)
         one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
         out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])

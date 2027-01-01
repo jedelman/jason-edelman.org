@@ -3,6 +3,9 @@
 Its public feed (the state's GTFS clearinghouse lists it) only holds the current month. This takes the weekday, Saturday and Sunday that run while William & Mary is in
 session, January 27, 30 and 31, 2027, and files them under the study's dates, December 9, 12 and 13, 2026, when class was in session too. Nothing else is changed.
 
+Suffolk's own city buses need nothing like this: the city's feed already covers December. Unzip it as it is into raw/gtfs/suffolk/
+(https://www.suffolkva.us/DocumentCenter/View/5568/Suffolk-Transit-GTFS, listed by the state's GTFS clearinghouse; downloaded January 1, 2027).
+
     python3 reach/wata.py GTFS_WATA.zip      # from data/; writes raw/gtfs/wata/    (https://gtfs.wata.cadavl.com/WATA/GTFS/GTFS_WATA.zip)
 """
 import csv, io, os, sys, zipfile

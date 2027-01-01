@@ -206,8 +206,8 @@ def play_grid(G):
 
 
 def whole_cfg():
-    """reach.py's settings for the whole region: Hampton Roads Transit's buses and Williamsburg's, and the places in both boxes."""
-    return dict(name="Hampton Roads, whole", fips=sorted(U.CITIES), cenpop=["raw/cenpop/CenPop2020_Mean_BG51.txt"], feeds=dict(hrt="raw/gtfs/feed", wata="raw/gtfs/wata"), lodes=["raw/lodes24/va_wac_S000_JT00_2024.csv.gz"],
+    """reach.py's settings for the whole region: Hampton Roads Transit's buses, Williamsburg's and Suffolk's, and the places in both boxes."""
+    return dict(name="Hampton Roads, whole", fips=sorted(U.CITIES), cenpop=["raw/cenpop/CenPop2020_Mean_BG51.txt"], feeds=dict(hrt="raw/gtfs/feed", wata="raw/gtfs/wata", suffolk="raw/gtfs/suffolk"), lodes=["raw/lodes24/va_wac_S000_JT00_2024.csv.gz"],
                 dest="raw/reach/dest/whole.json", dates=dict(weekday="2026-12-09", saturday="2026-12-12", sunday="2026-12-13"))
 
 
