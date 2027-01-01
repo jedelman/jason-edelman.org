@@ -1,8 +1,8 @@
 """The front page's drawing, as data: one street, one neighborhood, the whole region, and Ghent with and without cars.
 
   front/place.json    Poplar Hall and the mall across the road, in meters east and north of the story's house
-  front/region.json   one dot for every 100 people in the 44 by 36 km around Norfolk, today, with the redrawn buses (reach/redraw.py)
-                      and with the in-place plan's homes too, each marked by whether the people there can do the whole week without a car
+  front/region.json   one dot for every 100 people from Virginia Beach to Williamsburg, today, with the redrawn buses (reach/redraw.py)
+                      and with the in-place plan's homes too, each marked by how many of the week's eight places the people there can reach without a car
   front/ghent-today.png, front/ghent-car-free.png   Ghent's ground by use, three meters to two pixels, as plain numbers
                       (0 outside, then the uses in the order below); the page colors them
 
@@ -15,6 +15,7 @@ minutes' walk of the typical home, all out on one quiet block beside it, with so
 driveways and then along the curb, at the region's 1.78 a household.
 
     python3 scripts/front_page.py           # from data/; writes ../front/
+    python3 scripts/front_page.py region    # only the region: that part runs on the wider ground (GROUND=whole, scripts/twin.py)
     python3 scripts/front_page.py --check   # says whether ../front/ is what this would write
 """
 import csv, io, json, math, os, sys
@@ -27,6 +28,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); os.chdir(D); sys.path.insert(0, "scripts")
+if "region" in sys.argv: os.environ["GROUND"] = "whole"
 import twin, unsprawl_spectra as SP, upcycle_in_place as I
 
 P = json.load(open("output/poplar_hall.json")); HOUSE = P["the_house"]
@@ -249,6 +251,9 @@ def place():
                 fill=fill, walk=dict(at=[round(v) for v in mid], r=round(R)), now=now, more=more, block=line(block), play=play, kerbside=[v for q in curb_line for v in q], cars=[v for q in cars for v in (round(q[0], 1), round(q[1], 1), round(q[2], 2))], new_parks=[[round(v) for v in s] for s in spots], park_walk=round(600 * 1.34 / 1.3), park=[round(gate.x), round(gate.y)], store=[round(v) for v in xy(store["lon"], store["lat"])])
 
 
+NAMED = ("Newport News", "Hampton", "Suffolk", "Portsmouth", "Norfolk", "Chesapeake", "Virginia Beach", "Williamsburg", "York County")      # Poquoson and James City would print over their neighbors
+
+
 def region():
     """One dot for 100 people. Today's dots stay where they are; the plan only adds."""
     G = I.grid(); M = I.masks(G); pop = np.nan_to_num(G["pop"]).astype(float); L = I.layouts(G)[0]["centres"]; T = I.thresholds(); add = np.maximum(0, L - pop); ny, nx = pop.shape; A = I.AGG
@@ -256,7 +261,7 @@ def region():
     import collections; rng = np.random.default_rng(100)                      # its own, so the region's dots and the neighborhood's don't shuffle each other
     key = lambda o: tuple(int(v) for v in o["id"].split("_"))
     RULE = {"grocery": 20, "pharmacy": 20, "clinic": 45, "library": 30, "worship": 30, "travel": 60, "park": 10}
-    read = lambda f: {key(b): b for b in json.load(open(f"output/reach_u/{f}.json"))["bg"]}; RD = json.load(open("output/redraw.json")); W = SP.walkshed(L)
+    read = lambda f: {key(b): b for b in json.load(open(f"output/reach_whole/{f}.json"))["bg"]}; RD = json.load(open("output/redraw.json")); W = SP.walkshed(L)
     was, bus, then = read("redraw_today"), read("redraw_new"), read("redraw_new_centres"); close = [k for k in I.RULE if k != "library"]
     # three counts, square by square: today; the redrawn lines, with a park and a library close by and every store where it stands; and the same with homes on the strip malls and stores where there are neighbors to keep them
     p0, pb, p1 = (np.zeros(pop.shape, int) for _ in range(3)); known = np.zeros(pop.shape, bool)      # how many of the week's eight places each square can reach in time
@@ -292,7 +297,7 @@ def region():
         g = Polygon(c).buffer(0)
         if g.area < 2.5e5: continue
         shore += [flat(q.simplify(45).exterior, 1) for q in parts(g)]
-    names = [[n, *(round(float((v * pop)[G["city"] == q].sum() / pop[G["city"] == q].sum())) for v in (sx, sy))] for q, n in enumerate(I.U.CITY_ORDER) if n != "Elsewhere" and pop[G["city"] == q].sum() > 3e4]
+    names = [[n, *(round(float((v * pop)[G["city"] == q].sum() / pop[G["city"] == q].sum())) for v in (sx, sy))] for q, n in enumerate(I.U.CITY_ORDER) if n in NAMED]
     return dict(what="One dot for 100 people, in tens of meters from the story's house. dots: groups, each with how many of the week's eight places its people can reach without a car today, with the redrawn buses, and with the homes too (-1: on a base; -2: not here yet), then the dots. places: how many in 100 can reach 0, 1, ... 8, at each step; mean: the average person's count. lines and lines2: the redrawn buses, and as redrawn again once the homes are there, in tens of meters. shore: meters.", dots=dots, places=by, mean=mean, lines=lines, lines2=lines2, shore=shore, cities=names, frame=[round(float(v)) for v in (sx.min(), sy.min(), sx.max(), sy.max())])
 
 
@@ -315,11 +320,15 @@ def ghent():
 
 
 if __name__ == "__main__":
-    only = [a for a in sys.argv[1:] if a == "region"]; pics, g = ghent(); r = region(); r["ghent"] = g; p = None if only else place(); dump = lambda o: json.dumps(o, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").encode(); files = {**({} if only else {"place.json": dump(p)}), "region.json": dump(r), **pics}
-    os.makedirs("../front", exist_ok=True); stale = []
+    dump = lambda o: json.dumps(o, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").encode(); files = {}; stale = []
+    if "region" in sys.argv: files, g = ghent(); r = region(); r["ghent"] = g; files["region.json"] = dump(r)
+    else: files["place.json"] = dump(place())
+    os.makedirs("../front", exist_ok=True)
     for n, b in files.items():
         f = f"../front/{n}"; same = os.path.exists(f) and open(f, "rb").read() == b
         if not same: stale.append(n)
         if "--check" not in sys.argv: open(f, "wb").write(b)
         print(n, round(len(b) / 1000), "KB")
-    if "--check" in sys.argv: print("front/ is behind: " + ", ".join(stale) if stale else "front/ is up to date"); sys.exit(bool(stale))
+    if "--check" in sys.argv: print("front/ is behind: " + ", ".join(stale) if stale else "front/ is up to date")
+    rest = 0 if "region" in sys.argv else __import__("subprocess").run([sys.executable, os.path.abspath(__file__), "region", *sys.argv[1:]]).returncode
+    sys.exit(bool(rest or ("--check" in sys.argv and stale)))
