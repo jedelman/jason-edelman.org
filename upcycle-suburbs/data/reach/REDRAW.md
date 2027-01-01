@@ -49,6 +49,11 @@ made whole. We stopped where the next person would cost about what a car does, $
 7,100 people are still worse off: 3,400 lose their stop, most of them by a minute or two, and 3,900 lose a trip. Before anyone drew this
 for real, they should come first. Keeping today's routes running for them gets dear fast, so they may want a van they can call.
 
+**And the map stops at the edge of the study.** Today's buses don't. Past the edge, about 97,000 people live within a ten-minute
+walk of a stop now and would have none: 83,000 in upper Newport News, 9,000 in Chesapeake and 5,000 in Hampton. We drew them
+nothing. Of their 40,000 households, 3,100 have no car. Keeping every trip that crosses the edge, as it runs today, would cost
+about $24 million a year (`past_the_edge.py`, counted by census block group, bases not taken out). That isn't in the map's cost. The better answer is to extend the study up the Peninsula and draw lines there too.
+
 What we tried instead: today's own routes, kept on today's timetable for the people who'd lose a stop ($30 million, and 4,300 still without one);
 the promise built in from the first line, which finds more whole weeks for the money and still leaves 27,000 worse off at $355 million;
 and joining the short new lines end to end, which changed nothing.
@@ -118,4 +123,4 @@ python3 -I reach/reach.py raw/redraw/back_365.5_1.cfg raw/redraw/back_365.5_1.js
 
 With homes on the strip malls, set `LEVEL=centres` and another `DESIGN` and `TAG` on the same commands. Then
 `redraw_score.py` (its heading says how) writes `output/redraw.json`, `scripts/front_page.py` puts the lines on the
-front page's drawing, and `npm run check` compares the page's numbers with both.
+front page's drawing, `reach/past_the_edge.py` counts who's past the edge, and `npm run check` compares the page's numbers with both.
