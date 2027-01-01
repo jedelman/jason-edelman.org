@@ -49,15 +49,23 @@ def worse_off(name, first=None):
 
 
 def crossings():
-    """What today's buses across the harbor cost a year, as they run now: the redrawn lines don't cross it, so these are kept on top."""
+    """What today's buses across the harbor cost a year, as they run now: the redrawn lines don't cross it, so these are kept on top.
+    Williamsburg's buses are priced with the same arithmetic, so today's total covers the same ground as the redrawn map."""
+    out, every = hours("feed"); _, wata = hours("wata"); usd = lambda h: round(h * 1.288 * 125.58 / 1e6, 2)
+    return dict(millions_a_year=usd(sum(out.values())), by_route={k: usd(v) for k, v in out.most_common() if v}, all_of_hrt_on_this_arithmetic=usd(every), all_of_williamsburgs_on_this_arithmetic=usd(wata))
+
+
+def hours(feed):
+    """Bus hours a year in one timetable: each route's trips across the harbor, and every trip."""
     import csv, collections, datetime
-    rows = lambda n: csv.DictReader(open("raw/gtfs/feed/" + n, encoding="utf-8-sig")); days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    rows = lambda n: csv.DictReader(open(f"raw/gtfs/{feed}/{n}", encoding="utf-8-sig")); days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
     extra = collections.defaultdict(set); [extra[c["service_id"], c["date"]].add(c["exception_type"]) for c in rows("calendar_dates.txt")]; cal = list(rows("calendar.txt")); times = collections.Counter()
     for d, n in (("20261209", 5), ("20261212", 1), ("20261213", 1)):
         k = days[datetime.datetime.strptime(d, "%Y%m%d").weekday()]
-        for c in cal:
-            on = c[k] == "1" and c["start_date"] <= d <= c["end_date"]; x = extra[c["service_id"], d]
-            if "1" in x or on and "2" not in x: times[c["service_id"]] += n
+        on = {c["service_id"] for c in cal if c[k] == "1" and c["start_date"] <= d <= c["end_date"]}
+        for i in on | {i for i, q in extra if q == d}:                   # Williamsburg lists its services by date alone
+            x = extra.get((i, d), ())
+            if "1" in x or i in on and "2" not in x: times[i] += n
     north = {r["stop_id"]: float(r["stop_lat"]) > 36.985 or float(r["stop_lat"]) > 36.93 and float(r["stop_lon"]) < -76.36 for r in rows("stops.txt")}; trips = {r["trip_id"]: r for r in rows("trips.txt")}; T = collections.defaultdict(list)
     for r in rows("stop_times.txt"):
         if r["departure_time"]: h, m, q = map(int, r["departure_time"].split(":")); T[r["trip_id"]].append((h + m / 60 + q / 3600, north[r["stop_id"]]))
@@ -65,7 +73,7 @@ def crossings():
     for t, v in T.items():
         q = (max(v)[0] - min(v)[0]) * times[trips[t]["service_id"]] * 365 / 7; every += q
         if len({x[1] for x in v}) == 2: out[name[trips[t]["route_id"]]] += q
-    usd = lambda h: round(h * 1.288 * 125.58 / 1e6, 2); return dict(millions_a_year=usd(sum(out.values())), by_route={k: usd(v) for k, v in out.most_common() if v}, all_of_hrt_on_this_arithmetic=usd(every))
+    return out, every
 
 
 def network(design, millions):
@@ -88,8 +96,8 @@ def network(design, millions):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and the first map's result with another set of departure times
-        net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
-        out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(over["all_of_hrt_on_this_arithmetic"] * 1e6 / homes),
+        net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame_whole.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
+        out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round((over["all_of_hrt_on_this_arithmetic"] + over["all_of_williamsburgs_on_this_arithmetic"]) * 1e6 / homes),
                    todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10")), redrawn=score(a[3], a[6]), lines=lines)
         one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
         out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])

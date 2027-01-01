@@ -68,11 +68,16 @@ def describe():
             "sources": [SOURCE_CEX, SOURCE_AAA]}
 
 
+# Chesapeake, Hampton, James City, Newport News, Norfolk, Poquoson, Portsmouth, Suffolk, Virginia Beach, Williamsburg, York
+WHOLE_REGION = {"51550", "51650", "51095", "51700", "51710", "51735", "51740", "51800", "51810", "51830", "51199"}
+
+
 def the_frame():
     """What a household in the Hampton Roads frame (twin.py's 44 by 36 km around Norfolk, the five pictures' region)
     spends on its cars: ACS 2019-2023 B25044 (tenure by vehicles available) for every census tract whose internal
     point is in the frame, five or more vehicles counted as five, priced at each tenure's rate a car. Writes
-    output/car_cost_frame.json."""
+    output/car_cost_frame.json. With GROUND=whole (twin.py), the frame is the whole region, and only tracts in the study's
+    eleven places count; that goes to output/car_cost_frame_whole.json."""
     import json, os, sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import twin
@@ -93,7 +98,7 @@ def the_frame():
             if not p[0].startswith("1400000US") or g not in points:
                 continue
             x, y = twin.to_km(f, *points[g])
-            if abs(x) > twin.W_KM / 2 or abs(y) > twin.H_KM / 2:
+            if abs(x) > twin.W_KM / 2 or abs(y) > twin.H_KM / 2 or (twin.WHOLE and g[:5] not in WHOLE_REGION):
                 continue
             d = dict(zip(head, p))
             e = lambda k: float(d[f"B25044_E{k:03d}"] or 0)
@@ -111,7 +116,7 @@ def the_frame():
                      "a_renting_household_a_year": t["renters_cars"] * rate("renting", case) / t["renting"],
                      "an_owning_household_a_year": t["owners_cars"] * rate("owning", case) / t["owning"]}
     out["rates"] = describe()
-    json.dump(out, open("output/car_cost_frame.json", "w"), indent=1)
+    json.dump(out, open(f"output/car_cost_frame{twin.TAG}.json", "w"), indent=1)
     return out
 
 
