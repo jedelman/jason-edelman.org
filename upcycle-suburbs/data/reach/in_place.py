@@ -1,13 +1,13 @@
 """The table on in-place/: who could do the whole week, by the homes there are and the buses there are, with a store wherever enough people live to keep it.
 
-    python3 reach/in_place.py X Y  # from data/, after reach.py has timed back_X_1, centres_back_Y_1 and accessory_back_Y_1; writes output/redraw_in_place.json
+    python3 reach/in_place.py X Y  # from data/, after reach.py has timed joined_X_1, centres_joined_Y_1 and accessory_joined_Y_1; writes output/redraw_in_place.json
 
 X and Y are the two maps' sizes in millions of dollars a year, as pick_size.py gives them: with today's homes, and with homes on the strip malls.
 """
 import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import json, sys, redraw_score as S
 X, Y = sys.argv[1:3]
-I, RUNS = S.I, {"today": ("hrt", f"back_{X}_1"), "centres": ("centres_hrt", f"centres_back_{Y}_1"), "accessory": ("accessory_hrt", f"accessory_back_{Y}_1")}
+I, RUNS = S.I, {"today": ("hrt", f"joined_{X}_1"), "centres": ("centres_hrt", f"centres_joined_{Y}_1"), "accessory": ("accessory_hrt", f"accessory_joined_{Y}_1")}
 out = {}; here = {}; L = I.layouts(S.G)[0]
 for level, (old, new) in RUNS.items():
     pop = S.now if level == "today" else L[level]; R = {k: json.load(open(f"raw/whole/{k}.json"))["bg"] for k in (old, new)}

@@ -118,7 +118,8 @@ def network(design, millions):
     R.setup(); had = R.C["had"]; near = np.full(len(had), 1e9)
     from scipy.spatial import cKDTree
     near = R.foot(cKDTree(np.vstack([l["xy"] for l in (d["lines"][i] for i in q["lines"])])).query(R.C["cells"])[0]) <= 600; w = R.C["pop"]; n = lambda m: int(round(float(w[m].sum()), -3))
-    return dict(millions_a_year=usd, lines=len(lines), median_miles=round(float(np.median(miles)), 1), buses_out=int(sum(np.ceil(2.2 * l["t"][-1] / R.EVERY) for l in lines)),
+    joins = [d["lines"][i]["cost"] / 1e6 for i in d.get("joins", ())]
+    return dict(millions_a_year=usd, lines=len(lines), first_lines=len(d["steps"][0]["lines"]), joins=dict(lines=len(joins), millions_a_year=round(sum(joins), 1)), median_miles=round(float(np.median(miles)), 1), buses_out=int(sum(np.ceil(2.2 * l["t"][-1] / R.EVERY) for l in lines)),
                 a_stop_within_ten_minutes=dict(today=n(had), redrawn=n(near), lose_theirs=n(had & ~near), gain_one=n(near & ~had), of=int(round(float(w.sum()), -3))),
                 sizes=[dict(millions=m, lines=len(z["lines"]), whole_week=round(100 * z["whole"], 1), lose_their_stop=int(round(z["lost"], -3))) for m, z in size[::5]]), out
 
