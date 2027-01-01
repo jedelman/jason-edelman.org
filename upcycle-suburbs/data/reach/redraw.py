@@ -6,7 +6,7 @@ them more often. This keeps nothing but what's already built in rails and docks 
 Who and where: today's people on today's ground (upcycle_in_place's "today"), nobody moved, nothing built. Stores, clinics and congregations where they are, pharmacies
 from pharmacy_places.py, today's jobs. A park and a library close by are taken as given, as in every step after Poplar Hall's.
 What a line can be: any way through the region's streets (streets.py) between two places worth going, or from a neighborhood to a shopping street and on to another
-neighborhood; or any of HRT's own weekday routes, as it runs today. New lines stop about every 350 meters, go at the speed HRT's buses make on each kind of road, and have no lanes of their own.
+neighborhood; or any of today's own weekday routes (HRT's, Williamsburg's, Suffolk's), as it runs today. New lines stop about every 350 meters, go at the speed HRT's buses make on each kind of road, and have no lanes of their own.
 Every line runs every ten minutes, both ways, seven days, 6 am to 10 pm, and costs HRT's own $125.58 an hour with its own layovers.
 How one is picked: the week is groceries and a pharmacy in 20 minutes door to door, worship in 30, a clinic and 25,000 jobs in 45, and a way out of town in 60. Each round scores every
 candidate by how much nearer it brings people to having all of it, with changes to the lines already there, per dollar a year. The best ones are added and everything is timed again.
@@ -144,7 +144,7 @@ def gain(l, T, tree, V, base):
 
 
 def today():
-    """HRT's and WATA's own weekday routes, each as its longest pattern runs at midday."""
+    """HRT's, Williamsburg's and Suffolk's own weekday routes, each as its longest pattern runs at midday."""
     pats, stops = ST.hops("all"); out = []
     for p, runs in pats.items():
         m = sum(math.dist(stops[a], stops[b]) for a, b in zip(p, p[1:])); t = np.median(np.array([np.array(r) - r[0] for r in runs]), 0)

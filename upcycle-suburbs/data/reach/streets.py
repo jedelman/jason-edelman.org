@@ -71,7 +71,7 @@ def graph(S, weight):
 
 
 def hops(agency="hrt"):
-    """One agency's weekday hops between stops, 7 am to 7 pm: {(stop a, stop b): [seconds...]}, and the stops. "all": every agency's (HRT, and Williamsburg's WATA)."""
+    """One agency's weekday hops between stops, 7 am to 7 pm: {(stop a, stop b): [seconds...]}, and the stops. "all": every agency's (Hampton Roads Transit, Williamsburg's and Suffolk's)."""
     c = json.load(open(os.path.join(DATA, "output/reach_whole/inplace_today.cfg.json")))
     if agency == "all":
         out, stops = {}, {}

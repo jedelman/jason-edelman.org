@@ -76,6 +76,30 @@ def hours(feed):
     return out, every
 
 
+def every_ten():
+    """What today's routes would cost a year with a run every ten minutes, all three agencies: reach.py's own rule (a run every 600 seconds from a stop pattern's first run to its last, where
+    there isn't one already), priced like everything else. For Hampton Roads Transit alone it gives the $475 million upcycle_in_place.py's bus_cost() does."""
+    import bisect, csv, collections, datetime
+    out = {}; sec = lambda t: sum(int(x) * k for x, k in zip(t.split(":"), (3600, 60, 1)))
+    for name, feed in (("hrt", "feed"), ("williamsburgs", "wata"), ("suffolks", "suffolk")):
+        rows = lambda n: list(csv.DictReader(open(f"raw/gtfs/{feed}/{n}", encoding="utf-8-sig"))); cal, extra, trips = rows("calendar.txt"), rows("calendar_dates.txt"), rows("trips.txt"); S = collections.defaultdict(list); total = 0
+        for r in rows("stop_times.txt"):
+            if r["departure_time"]: S[r["trip_id"]].append((int(r["stop_sequence"]), r["stop_id"], sec(r["arrival_time"] or r["departure_time"]), sec(r["departure_time"])))
+        for d, n in (("20261209", 255), ("20261212", 52), ("20261213", 58)):
+            on = {c["service_id"] for c in cal if c[datetime.datetime.strptime(d, "%Y%m%d").strftime("%A").lower()] == "1" and c["start_date"] <= d <= c["end_date"]}
+            for c in extra:
+                if c["date"] == d: (on.add if c["exception_type"] == "1" else on.discard)(c["service_id"])
+            pat = collections.defaultdict(list)
+            for t in trips:
+                if t["service_id"] in on and len(S[t["trip_id"]]) > 1: q = sorted(S[t["trip_id"]]); pat[tuple(x[1] for x in q)].append((q[0][3], q[-1][2] - q[0][3]))
+            for v in pat.values():
+                v.sort(); go = [x[0] for x in v]; new = 0
+                for t0 in range(go[0], go[-1] + 1, 600): j = bisect.bisect_left(go, t0 - 300); new += not (j < len(go) and abs(go[j] - t0) < 300)
+                total += n * (sum(x[1] for x in v) + new * sorted(x[1] for x in v)[len(v) // 2])
+        out[name] = round(total / 3600 * 1.288 * 125.58 / 1e6, 1)
+    return dict(out, millions_a_year=round(sum(out.values()), 1))
+
+
 def keep(name, result):
     """The minutes front_page.py draws from, square by square, small enough for the repo: output/reach_whole/NAME.json."""
     want = ("id", "grocery", "pharmacy", "clinic", "library", "worship", "travel", "park", "j45"); d = json.load(open(f"raw/whole/{result}.json"))
@@ -104,7 +128,7 @@ if __name__ == "__main__":
     if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and the first map's result with another set of departure times
         net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame_whole.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
         out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(sum(over[f"all_of_{k}_on_this_arithmetic"] for k in ("hrt", "williamsburgs", "suffolks")) * 1e6 / homes),
-                   todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10")), redrawn=score(a[3], a[6]), lines=lines)
+                   todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10"), every_ten_minutes_costs=every_ten()), redrawn=score(a[3], a[6]), lines=lines)
         one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
         out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])
         more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
