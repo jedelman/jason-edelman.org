@@ -30,6 +30,23 @@ def score(name, homes=None):
     return out
 
 
+def worse_off(name, first=None):
+    """People off the bases who have something on today's buses, as they run now, that they wouldn't have on the redrawn ones: a stop within a ten-minute walk, or one of the week's places in time.
+    first names an earlier map: then also how many of the people it left worse off could do the whole week, on today's buses, on that map and on this one."""
+    import csv
+    from scipy.spatial import cKDTree
+    import redraw as R
+    if "had" not in R.C: R.setup()
+    def no_stop(d): at = [R.ST.xy(float(r["stop_lat"]), float(r["stop_lon"])) for q in (d, "harbor") for r in csv.DictReader(open(f"raw/redraw/{q}/stops.txt"))]; return R.C["had"] & (R.foot(cKDTree(at).query(R.C["cells"])[0]) > 600)
+    def met(f):
+        B = {o["id"]: o for o in json.load(open(f"raw/redraw/{f}.json"))["bg"]}; rule = {k: v for k, v in I.RULE.items() if k != "library"}
+        return np.array([[B[i][k] is not None and B[i][k] <= v for k, v in rule.items()] + [B[i]["j45"] >= I.JOBS] if i in B else [False] * (len(rule) + 1) for i in R.C["ids"]])
+    a, b, far = met("hrt"), met(name), no_stop(name); short = (a & ~b).any(1); w = R.C["pop"]; n = lambda m: int(round(float(w[m].sum()), -2)); out = dict(lose_their_stop=n(far), lose_a_place=n(short), either=n(far | short), could_do_the_week_and_couldnt=n(a.all(1) & ~b.all(1)))
+    if first:
+        c = met(first); them = no_stop(first) | (a & ~c).any(1); week = lambda m: round(100 * float(w[them & m.all(1)].sum() / w[them].sum()), 1); out["the_people_the_first_lines_leave_worse_off"] = dict(people=n(them), whole_week_today=week(a), on_the_first_lines=week(c), on_this_map=week(b))
+    return out
+
+
 def crossings():
     """What today's buses across the harbor cost a year, as they run now: the redrawn lines don't cross it, so these are kept on top."""
     import csv, collections, datetime
@@ -69,10 +86,12 @@ def network(design, millions):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, and then the same three for the network with homes on the strip malls
+    if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, the same three for the network with homes on the strip malls, the same three for the first lines, before bring_back.py, and the first map's result with another set of departure times
         net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
         out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(over["all_of_hrt_on_this_arithmetic"] * 1e6 / homes),
                    todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10")), redrawn=score(a[3], a[6]), lines=lines)
+        one, _ = network(a[7], float(a[8])); out["the_first_lines"] = dict(lines=one["lines"], millions_a_year=one["millions_a_year"], whole_week=score(a[9])["getting_there_today"]["whole_week"], worse_off=worse_off(a[9])); out["worse_off"] = worse_off(a[3], a[9]); out["worse_off_with_homes"] = worse_off(a[6], a[9])      # with homes: no credit for the stores that would open beside them
+        out["other_departure_times"] = dict(whole_week=score(a[10])["getting_there_today"]["whole_week"], worse_off=worse_off(a[10])["either"])
         more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
         json.dump(out, open("output/redraw.json", "w"), separators=(",", ":")); print({k: v for k, v in out.items() if k not in ("lines", "lines_with_homes", "rules")})
     else:

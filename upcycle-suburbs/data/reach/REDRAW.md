@@ -24,7 +24,7 @@ in every step of the front page after Poplar Hall's.
 - **An hour of service costs $125.58**, Hampton Roads Transit's own figure (National Transit Database, 2024), with its own
   layovers. On that arithmetic today's service comes to $98 million a year, which is about what it costs.
 - **Hampton Roads Transit's own routes are candidates too.** They have to earn their place like any other line.
-- **Someone who has a stop now should keep one.** See below.
+- **Nobody should lose a stop, or a trip they can make today.** See below.
 
 ## Who loses a bus
 
@@ -32,11 +32,33 @@ The first map had no rule about today's riders. At today's budget it scored high
 bus from 427,000 people. So the designer now counts keeping someone's stop as worth half a week. We tried a whole week
 too: at about $240 million it kept a stop for 27,000 more people and cost six in 100 of us the whole week.
 
-At the size on the front page, 120,000 people gain a stop within a ten-minute walk and 47,000 lose one. Before anyone
-drew this for real, those 47,000 should come first.
+That still left 56,500 people with less than they have today: 46,100 more than a ten-minute walk from any stop, and 16,600
+who couldn't make one of the week's trips in time that they make now. Counting lost stops alone had missed most of the second group.
+
+Jason, the same day: "if we get a better outcome at half the cost with an optimized network, why not use those cost
+savings to improve service for that 47k?" (The 47,000 was the lost stops.) So `bring_back.py` keeps going from line 94, and now each line is
+the one that gives the most of those people back what they had for its money. The first ones cost about $500 a year for each person
+made whole. We stopped where the next person would cost about what a car does, $6,600 a year.
+
+| of the people the first 94 lines leave worse off | could do the whole week, in 100 |
+|---|---:|
+| on today's buses | 12 |
+| on the first 94 lines | 23 |
+| on all 159 | 36 |
+
+7,100 people are still worse off: 3,400 lose their stop, most of them by a minute or two, and 3,900 lose a trip. Before anyone drew this
+for real, they should come first. Keeping today's routes running for them gets dear fast, so they may want a van they can call.
+
+What we tried instead: today's own routes, kept on today's timetable for the people who'd lose a stop ($30 million, and 4,300 still without one);
+the promise built in from the first line, which finds more whole weeks for the money and still leaves 27,000 worse off at $355 million;
+and joining the short new lines end to end, which changed nothing.
+
+Keeping the promise isn't free. Spent on whole weeks alone, the same money would reach about 63 in 100, by the designer's estimate, instead of 60.
+
+On the front page's map, 150,000 people gain a stop within a ten-minute walk.
 
 No new line earned a crossing of the harbor. That would strand people who cross it now, so we kept the four of today's
-buses that do, 961, 967, 966 and 972, on top of the new map, for $3.8 million a year. They're in the cost and not in the score.
+buses that do, 961, 967, 966 and 972, on top of the new map, for $3.8 million a year. They're in the cost, and timed with everything else.
 
 ## What it found
 
@@ -48,29 +70,29 @@ open" also puts one wherever enough people live within a walk to keep it ([two q
 | Today's map, today's timetable | 98 | 9.5 | 13.8 |
 | Today's map, every ten minutes | 475 | 40.6 | 44.2 |
 | The new map, smaller | 195 | 42.7 | 45.5 |
-| **The new map** (94 lines) | 299 | **57.4** | 59.6 |
-| The new map, larger | 400 | 67.7 | 69.9 |
-| With homes on the strip malls, same lines | 299 | 64.4 | 67.6 |
-| **With homes on the strip malls, same cost a household** (160 lines) | 498 | 79.8 | **84.7** |
+| The first 94 lines | 299 | 57.4 | 59.6 |
+| **The new map** (159 lines) | 364 | **59.7** | 61.9 |
+| **With homes on the strip malls** (190 lines) | 529 | 80.1 | **85.0** |
 
 The rows with homes on the strip malls count everyone, newcomers included, and newcomers would live right beside the new
-stores. Of the people here now, the last row is 78.9 in 100, and that's the number the front page leads with.
+stores. Of the people here now, the last row is 79.2 in 100, and that's the number the front page leads with.
 
-Three things to read off it:
+Four things to read off it:
 
 - **The map matters as much as the money.** The new map gets as many people the whole week for $195 million as today's
   routes do for $475 million.
-- **It isn't free.** At the size on the front page it's $680 a household a year, against $220 now. Nobody has said who pays.
-- **Neighbors pay for buses too.** Homes on the strip malls bring the region from 444,000 households to about 732,000,
-  so the same cost a household runs 160 lines instead of 94. Density helps twice: it keeps the store open, and it
-  shares the bus.
+- **It isn't free.** At the size on the front page it's $830 a household a year, against $220 now. Nobody has said who pays.
+- **Neighbors pay for buses too.** Homes on the strip malls bring the region from 444,000 households to about 732,000.
+  Drawn by the same two rules, their map has 190 lines, costs $730 a household instead of $830, and leaves 5,200 people
+  worse off instead of 7,100. Density helps twice: it keeps the store open, and it shares the bus.
+- **It levels off.** With the homes there, 215 lines for $601 million a year got the same 79 in 100 of the people here now.
 
-By city, on the front page's map, getting there: Norfolk 75, Portsmouth 72, Newport News 67, Hampton 55, Virginia Beach 50, Chesapeake 48, Suffolk 18. Suffolk's homes are far apart, and most of them stay out of reach of a bus every ten minutes.
+By city, on the front page's map, getting there: Norfolk 78, Portsmouth 74, Newport News 73, Hampton 59, Chesapeake 51, Virginia Beach 51, Suffolk 22. Suffolk's homes are far apart, and most of them stay out of reach of a bus every ten minutes.
 
 ## How sure we are
 
 - The designer uses an average wait. `reach.py` uses real departures, and the two agree within a point and a half. Moving every
-  departure by a few minutes gives 57.8 instead of 57.4.
+  departure by a few minutes gives 59.9 instead of 59.7, and 8,100 people worse off instead of 7,100.
 - Walks to stops are straight lines plus 30%. Where a creek is in the way, that flatters us. For one neighborhood,
   walk the streets instead (`scripts/poplar_hall_bus.py` does).
 - Nobody has checked a turn, a bridge, a stop, a driver's shift or a depot. Buying the buses isn't in the cost.
@@ -82,15 +104,16 @@ By city, on the front page's map, getting there: Norfolk 75, Portsmouth 72, Newp
 
 ## Run it
 
-From `data/`, on four cores: the design takes about five minutes, and each `reach.py` run about a minute and a half. `VA_ROWS.csv` is the
+From `data/`, on four cores: the design takes about five minutes, `bring_back.py` about two, and each `reach.py` run one to three. `VA_ROWS.csv` is the
 national pharmacy registry's rows for Virginia, and `output/pharmacy_places.json` already holds what comes out of it.
 
 ```
 python3 scripts/pharmacy_places.py VA_ROWS.csv
 python3 reach/streets.py
 DESIGN=raw/redraw/keep.pkl python3 reach/redraw.py design 410
-DESIGN=raw/redraw/keep.pkl TAG=keep python3 reach/redraw.py feed 300
-python3 -I reach/reach.py raw/redraw/keep_300_1.cfg raw/redraw/keep_300_1.json 4
+DESIGN=raw/redraw/keep.pkl python3 reach/bring_back.py 300 raw/redraw/back.pkl
+DESIGN=raw/redraw/back.pkl TAG=back python3 reach/redraw.py feed 365.5
+python3 -I reach/reach.py raw/redraw/back_365.5_1.cfg raw/redraw/back_365.5_1.json 4
 ```
 
 With homes on the strip malls, set `LEVEL=centres` and another `DESIGN` and `TAG` on the same commands. Then
