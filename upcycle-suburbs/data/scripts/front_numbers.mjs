@@ -17,9 +17,9 @@ const SAYS = [
   `${n(H.j45, 1000)} jobs within 45 minutes`, `A park ${n(H.park)}, and the limit is 10`, `for the ${n(H.pop)} people in the 400-meter square`,
   `each car costs about $${n(C['what households spend'].a_car_a_year, 100)} a year`, `spends about $${n(C['what households spend'].a_household_a_year, 100)} a year`,
   // one park, then the buses
-  `Then ${n(B.a_park_near_every_home.all_eight)} in 100 people`, `Today it’s ${n(B.today.all_eight)}.`, `and it’s ${n(B.and_a_bus_every_ten_minutes.all_eight)}.`, `is ${n(P.week.one_short_of.park)} in 100`,
+  `Today, ${n(B.today.all_eight)} in 100 people in Poplar Hall`, `near every home, ${n(B.a_park_near_every_home.all_eight)} could`, `and it’s ${n(B.and_a_bus_every_ten_minutes.all_eight)}.`, `is ${n(P.week.one_short_of.park)} in 100`,
   // the neighbors
-  `Today only ${n(P.frame.all_eight)}% of us`, `${P.frame.all_eight}% pass and ${n(P.frame.three_or_more_short)}% are three or more`, `where about ${n(W.a_supermarket_needs, 100)} people live`, `has ${n(W.ghent_today, 10)}`,
+  `Today only ${n(P.frame.all_eight)}% of us`, `${P.frame.all_eight}% pass and ${n(P.frame.three_or_more_short)}% are three or more`, `about ${n(W.a_supermarket_needs, 100)} people within a fifteen-minute walk`, `has ${n(W.ghent_today, 10)}`, `Poplar Hall has ${n(W.typical_home_today, 100)}`, `The ${100 - Math.round(B.and_a_bus_every_ten_minutes.all_eight)} in 100 still left out are all short of the same thing`, `The park misses by ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][Math.round(H.park) - 10]} minutes`,
   `Poplar Hall’s ${n(W.typical_home_today, 100)} becomes ${n(W.with_strip_malls_and_centers_filled, 100)}`,
   // the region, and Ghent
   `Then ${n(100 * I.network_and_public_places.every_need)} in 100 of us`, `up to ${n(M.added, 1000)} of them`, `Green goes from ${n(green('today'))}% to ${n(green('car_free'))}% of Ghent`,
@@ -35,11 +35,12 @@ const DRAWN = [
 ];
 const games = place.play.reduce((a, g) => a + g[1], 0), homes = [1, 2, 3].map(k => place.buildings.filter(b => b[0] === k).length);
 const TRUE = [
+  ['a public loan starts at about the going rent, and a bank’s higher', Math.abs(lender / R.ghent_today.median_gross_rent_a_month - 1) < .03 && bank > 1.05 * R.ghent_today.median_gross_rent_a_month],
   ['“Roughly half” rents', P.households_that_rent.percent > 45 && P.households_that_rent.percent < 55], ['most of its streets are posted at 20', P.street_length_by_posted_speed_percent['20'] > 50],
   ['seven in ten are missing three or more', Math.round(P.frame.three_or_more_short / 10) === 7], ['Ghent’s people nearly double', T.people.car_free / T.people.today > 1.85 && T.people.car_free / T.people.today < 2],
   [`the drawing has ${games} children playing`, games === P.children_5_to_14_within_five_minutes], ['the sources say how many homes the two new parks reach', page.includes(`They put ${K.two_new_parks.reach} of the ${K.short_of_one} orange homes within ten minutes`) && page.includes(`One park alone reaches ${K.one_new_park.reaches}.`)],
   ['the homes a path would reach', page.includes(`Of the ${K.left_over.homes} left over, ${K.left_over.within_170_m_of_todays_park} are within 170 meters of the park`) && K.left_over.homes === K.short_of_one - K.two_new_parks.reach],
-  ['the drawing’s homes are the study’s', homes[0] === K.near_a_park_today && homes[1] === K.two_new_parks.reach && homes[1] + homes[2] === K.short_of_one], ['two parks reach nearly everyone who’s missing one', K.two_new_parks.reach / K.short_of_one > .95 && page.includes('Two new parks in the right places would reach nearly everyone')],
+  ['the drawing’s homes are the study’s', homes[0] === K.near_a_park_today && homes[1] === K.two_new_parks.reach && homes[1] + homes[2] === K.short_of_one], ['two parks reach nearly every home that’s too far from one', K.two_new_parks.reach / K.short_of_one > .95 && page.includes('Two new parks, in the right places, would reach nearly every home')],
 ];
 const wrong = [...SAYS.filter(s => !page.includes(s)).map(s => `the page doesn’t say “${s}”`), ...DRAWN.filter(s => !drawing.includes(s)).map(s => `the drawing doesn’t say “${s}”`), ...TRUE.filter(t => !t[1]).map(t => `not so: ${t[0]}`)];
 if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
