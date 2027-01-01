@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 const at = p => new URL('../../' + p, import.meta.url), text = p => readFileSync(at(p), 'utf8'), json = p => JSON.parse(text(p));
 const P = json('data/output/poplar_hall.json'), K = json('data/output/poplar_hall_parks.json'), I = json('data/output/upcycle_in_place.json').levels.centres, M = json('data/output/upcycle_in_place.json').meta.levels.centres;
+const L = json('data/output/poplar_hall_bus.json'), N = json('data/output/upcycle_in_place.json').levels.today.network_and_public_places;
 const C = json('data/output/car_cost_frame.json'), T = json('../ghent-streets/car-free/map.json').totals, R = json('data/output/ghent_rent.json'), place = json('front/place.json'), notes = text('README.md').replace(/\s+/g, ' ');
 const strip = s => s.replace(/<(style|script|noscript)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,])/g, '$1');
 const page = strip(text('index.html')), drawing = text('front/drawing.js');
@@ -17,12 +18,14 @@ const SAYS = [
   `${n(H.j45, 1000)} jobs within 45 minutes`, `A park ${n(H.park)}, and the limit is 10`, `for the ${n(H.pop)} people in the 400-meter square`,
   `each car costs about $${n(C['what households spend'].a_car_a_year, 100)} a year`, `spends about $${n(C['what households spend'].a_household_a_year, 100)} a year`,
   // one park, then the buses
-  `Today, ${n(B.today.all_eight)} in 100 people in Poplar Hall`, `near every home, ${n(B.a_park_near_every_home.all_eight)} could`, `and it’s ${n(B.and_a_bus_every_ten_minutes.all_eight)}.`, `is ${n(P.week.one_short_of.park)} in 100`,
+  `Today, ${n(B.today.all_eight)} in 100 people in Poplar Hall`, `near every home, ${n(B.a_park_near_every_home.all_eight)} could`, `The other ${100 - Math.round(B.a_park_near_every_home.all_eight)} in 100 are all too far from a supermarket`,
+  // the new bus
+  `about $${n(L.cost.a_household, 100)} a year for each household in Poplar Hall`, `gets ${n(B.and_a_bus_every_ten_minutes.all_eight)} in 100 to the whole week`, `${L.along_the_streets.walk_or_this_line_in_20_minutes.average_wait} of ${L.along_the_streets.homes} homes reach that supermarket`, `${L.line.miles.toFixed(1)} miles, from Red Mill Road`, `about ${n(L.cost.bus_hours_a_year, 100)} hours a year`, `over about ${n(L.cost.households)} households`, `is ${n(P.week.one_short_of.park)} in 100`,
   // the neighbors
-  `Today only ${n(P.frame.all_eight)}% of us`, `${P.frame.all_eight}% pass and ${n(P.frame.three_or_more_short)}% are three or more`, `about ${n(W.a_supermarket_needs, 100)} people within a fifteen-minute walk`, `has ${n(W.ghent_today, 10)}`, `Poplar Hall has ${n(W.typical_home_today, 100)}`, `The ${100 - Math.round(B.and_a_bus_every_ten_minutes.all_eight)} in 100 still left out are all short of the same thing`, `The park misses by ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][Math.round(H.park) - 10]} minutes`,
+  `Today only ${n(P.frame.all_eight)}% of us`, `${P.frame.all_eight}% pass and ${n(P.frame.three_or_more_short)}% are three or more`, `about ${n(W.a_supermarket_needs, 100)} people within a fifteen-minute walk`, `has ${n(W.ghent_today, 10)}`, `Poplar Hall has ${n(W.typical_home_today, 100)}`, `The park misses by ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][Math.round(H.park) - 10]} minutes`,
   `Poplar Hall’s ${n(W.typical_home_today, 100)} becomes ${n(W.with_strip_malls_and_centers_filled, 100)}`,
   // the region, and Ghent
-  `Then ${n(100 * I.network_and_public_places.every_need)} in 100 of us`, `up to ${n(M.added, 1000)} of them`, `Green goes from ${n(green('today'))}% to ${n(green('car_free'))}% of Ghent`,
+  `Then ${n(100 * N.every_need)} in 100 of us could do the whole week`, `from ${n(100 * N.every_need)} in 100 to ${n(100 * I.network_and_public_places.every_need)}.`, `At that point ${n(100 - 100 * N.need.pharmacy)}% are more than 20 minutes from a pharmacy and ${n(100 - 100 * N.need.grocery)}% from a supermarket`, `up to ${n(M.added, 1000)} of them`, `Green goes from ${n(green('today'))}% to ${n(green('car_free'))}% of Ghent`,
   // the ground
   `about $${n(paid, 10)} a month`, `The going rent is $${n(R.ghent_today.median_gross_rent_a_month)}`, `public loan $${n(lender, 10)}`, `bank loan $${n(bank, 10)}`,
   // the street
@@ -35,6 +38,9 @@ const DRAWN = [
 ];
 const games = place.play.reduce((a, g) => a + g[1], 0), homes = [1, 2, 3].map(k => place.buildings.filter(b => b[0] === k).length);
 const TRUE = [
+  ['one new bus line, with the parks, gives nearly all of Poplar Hall the week', L.with_parks_and_the_line_but_todays_timetable_elsewhere > 97 && L.along_the_streets.walk_or_this_line_in_20_minutes.average_wait / L.along_the_streets.homes > .95], ['it costs a household less than half of what a car does', L.cost.a_household < C['what households spend'].a_car_a_year / 2],
+  ['all of those 39 are short of groceries, and nearly all of a library', Math.abs(B.a_park_near_every_home.short_of.grocery - (100 - B.a_park_near_every_home.all_eight)) < .11 && B.a_park_near_every_home.short_of.library / B.a_park_near_every_home.short_of.grocery > .95],
+  ['new neighbors double the people who’d share the bus', (W.with_strip_malls_and_centers_filled - W.typical_home_today) / P.week.people > .95],
   ['a public loan starts at about the going rent, and a bank’s higher', Math.abs(lender / R.ghent_today.median_gross_rent_a_month - 1) < .03 && bank > 1.05 * R.ghent_today.median_gross_rent_a_month],
   ['“Roughly half” rents', P.households_that_rent.percent > 45 && P.households_that_rent.percent < 55], ['most of its streets are posted at 20', P.street_length_by_posted_speed_percent['20'] > 50],
   ['seven in ten are missing three or more', Math.round(P.frame.three_or_more_short / 10) === 7], ['Ghent’s people nearly double', T.people.car_free / T.people.today > 1.85 && T.people.car_free / T.people.today < 2],

@@ -31,6 +31,7 @@ const V = {
   week:    { ...AREA, th: -14, el: 56, week: 1, bus: 1 },
   cars:    { ...AREA, th: 0, el: 78, lots: 1 },
   park:    { ...AREA, th: -14, el: 60, park: 1, labels: 'park', after: { grow: 1 }, wait: 700, ms: 1600 },
+  line:    { ...AREA, th: -14, el: 60, bus: 1, line: 1, labels: 'line', after: { ride: 1 }, wait: 900, ms: 2600 },
   four:    { ...ALL, pass: 1, labels: 'four' },
   walk:    { x: -152, y: -549, w: 2050, h: 2050, th: -14, el: 62, walk: 1, labels: 'walk' },
   mall:    { x: 420, y: -400, w: 2450, h: 2100, th: -24, el: 50, walk: 1, labels: 'mall', after: { rise: 1, more: 1, labels: 'mallthen' }, wait: 600, ms: 2200 },
@@ -44,7 +45,7 @@ const V = {
   quiet:   { x: -100, y: -540, w: 1420, h: 1300, th: -14, el: 62, quiet: 1, labels: 'quiet' },
   end:     { ...STREET, x: -181, y: -408, w: 54, h: 46, th: 66, el: 34, kids: 1 }
 };
-const SHOWN = ['cars', 'kids', 'week', 'bus', 'lots', 'park', 'grow', 'walk', 'more', 'rise', 'pass', 'then', 'names', 'ghent', 'free', 'quiet', 'house', 'paid', 'drive'], NUM = ['x', 'y', 's', 'th', 'el', ...SHOWN];
+const SHOWN = ['cars', 'kids', 'week', 'bus', 'lots', 'park', 'grow', 'line', 'ride', 'walk', 'more', 'rise', 'pass', 'then', 'names', 'ghent', 'free', 'quiet', 'house', 'paid', 'drive'], NUM = ['x', 'y', 's', 'th', 'el', ...SHOWN];
 let P, R, B = [], T = [], K = [], G = {}, W = 1, H = 1, dpr = 1, step = 'us', cam, from, to, t0 = 0, dur = 0, queued = false, later = 0, opening = 1, arrived = false;
 
 const now = () => dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
@@ -123,7 +124,10 @@ function setup() {
   const fine = B.filter(b => b.far < 420), shade = new Path2D();
   for (const b of fine) { const d = z => b.p.map(v => [v[0] + .5 * z, v[1] + .42 * z]), z = b.eave + .6, add = r => { let a = 0; r.forEach((v, i) => { const w = r[(i + 1) % r.length]; a += v[0] * w[1] - w[0] * v[1]; }); ring(shade, (a < 0 ? r.slice().reverse() : r).flat()); }; add(d(z)); for (const w of b.walls) add([w.a, w.b, [w.b[0] + .5 * z, w.b[1] + .42 * z], [w.a[0] + .5 * z, w.a[1] + .42 * z]]); }
   const of = k => line(P.lanes.filter(l => l[0] === k).map(l => l[1]));
-  G = { ...G, shade, water: shape(P.water), parks: shape(P.parks), lots: shape(P.lots), curb: shape(P.curb), walks: shape(P.walks), drives: shape(P.drives), slow: of(1), fast: of(2), bus: line(P.bus.map(b => b[1])) };
+  G = { ...G, shade, water: shape(P.water), parks: shape(P.parks), lots: shape(P.lots), curb: shape(P.curb), walks: shape(P.walks), drives: shape(P.drives), slow: of(1), fast: of(2), bus: line(P.bus.map(b => b[1])), ours: P.new_line.map(l => [line([l]), pairs(l).reduce((s, v, i, a) => i ? s + Math.hypot(v[0] - a[i - 1][0], v[1] - a[i - 1][1]) : 0, 0)]) };
+  for (const i of P.far_off) { // when the new line, growing out from the supermarket, gets nearest this home
+    let near = 1e9; P.new_line.forEach((l, n) => { let run = 0; pairs(l).forEach((v, j, a) => { if (j) run += Math.hypot(v[0] - a[j - 1][0], v[1] - a[j - 1][1]); const d = Math.hypot(B[i].x - v[0], B[i].y - v[1]); if (d < near) { near = d; B[i].served = Math.min(.98, run / G.ours[n][1]); } }); });
+  }
   G.fill = P.fill.map(([x, y]) => ({ fill: 1, x, y })); for (const b of B) { const f = P.fill.find(([x, y]) => Math.abs(b.x - x) < 50 && Math.abs(b.y - y) < 50); if (f) b.under = f; }
 }
 function regionSetup() {
@@ -142,6 +146,7 @@ function streets(k) {
   if (S > .8) { ctx.globalAlpha = k * ease(S, .8, 1.6); ctx.fillStyle = css(C.walk); ctx.fill(G.walks, 'evenodd'); ctx.fillStyle = css(mix(C.walk, C.road, .35)); ctx.fill(G.drives, 'evenodd'); ctx.globalAlpha = k; }
   if (cam.quiet > .01) { ctx.globalAlpha = k * cam.quiet; ctx.strokeStyle = css(C.good); ctx.lineWidth = Math.max(8, 3.4 / S); ctx.stroke(G.slow); ctx.globalAlpha = k; }
   if (cam.bus > .01) { ctx.globalAlpha = k * cam.bus * .8; ctx.strokeStyle = css(C.blue); ctx.lineWidth = 2.6 / S; ctx.stroke(G.bus); ctx.globalAlpha = k; }
+  if (cam.line > .01 && cam.ride > .01) for (const [col, w] of [[C.tag, 9.5], [C.blue, 6]]) { ctx.globalAlpha = k * cam.line; ctx.strokeStyle = css(col); ctx.lineWidth = w / S; ctx.lineCap = ctx.lineJoin = 'round'; for (const [p, L] of G.ours) { ctx.setLineDash([L * cam.ride, L * 2]); ctx.stroke(p); } ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.globalAlpha = k; }
   if (S > 2) { ctx.globalAlpha = k * .2 * ease(S, 2, 4); ctx.fillStyle = night.matches ? '#000' : '#22343a'; ctx.fill(G.shade, 'nonzero'); ctx.globalAlpha = k; }
   // the drawing ends where our layers end: let it go softly
   const [x0, y0, x1, y1] = P.frame, m = 260, base = css(C.lawn), none = css(C.lawn, 1, 0);
@@ -152,13 +157,14 @@ function streets(k) {
 const hue = b => { // a building's color when the whole neighborhood is in view
   let k = b.kind ? C.home : C.other;
   if (cam.park > 0 && b.kind && b.kind < 4) k = mix(k, b.kind === 1 || (b.kind === 2 && cam.grow > 0 && Math.min(...P.new_parks.map(p => Math.hypot(b.x - p[0], b.y - p[1]))) <= cam.grow * 900) ? C.good : C.miss, cam.park);
+  if (cam.line > 0 && b.kind && b.kind < 4) k = mix(k, b.kind === 3 || (b.served !== undefined && cam.ride <= b.served) ? C.miss : C.good, cam.line); // 3 still has no park near
   if (cam.lots > 0) k = mix(k, b.kind ? C.ink : C.dull, cam.lots * (b.kind ? .8 : 1));
   return k;
 };
 function small(k) { // the neighborhood from above: every building at once, by color
   const by = new Map(), pad = 30;
   for (const b of B) { const q = proj(b.x, b.y); if (q[0] < -pad || q[0] > W + pad || q[1] < -pad || q[1] > H + pad) continue; const h = hue(b), key = h.map(v => v | 0).join() + '|' + Math.round(b.edge * 6); (by.get(key) || by.set(key, { h, e: Math.round(b.edge * 6) / 6, l: [] }).get(key)).l.push(b); }
-  if (S < 2.1) { ctx.globalAlpha = k * .85; for (const col of LEAF) { ctx.beginPath(); for (const t of T) { if (t.c !== col || t.edge < .4 || t.r * S < .55) continue; const q = proj(t.x, t.y, t.h * .5); if (q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; ctx.moveTo(q[0] + t.r * S, q[1]); ctx.arc(q[0], q[1], t.r * S, 0, 7); } ctx.fillStyle = css(mix(mix(col, C.lawn, night.matches ? .55 : .35), C.lawn, cam.lots * .6 + cam.park * .35 + cam.quiet * .3)); ctx.fill(); } }
+  if (S < 2.1) { ctx.globalAlpha = k * .85; for (const col of LEAF) { ctx.beginPath(); for (const t of T) { if (t.c !== col || t.edge < .4 || t.r * S < .55) continue; const q = proj(t.x, t.y, t.h * .5); if (q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; ctx.moveTo(q[0] + t.r * S, q[1]); ctx.arc(q[0], q[1], t.r * S, 0, 7); } ctx.fillStyle = css(mix(mix(col, C.lawn, night.matches ? .55 : .35), C.lawn, cam.lots * .6 + (cam.park + cam.line) * .35 + cam.quiet * .3)); ctx.fill(); } }
   for (const { h, e, l } of by.values()) {
     ctx.globalAlpha = k * e; ctx.beginPath();
     for (const b of l) for (const w of b.walls) if (w.nx * sn + w.ny * c < 0) { const q = [proj(...w.a), proj(...w.b), proj(...w.b, b.top), proj(...w.a, b.top)]; q.forEach((v, i) => i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); } // no closePath: a fill closes itself, and closing thousands in one path is what made this slow
@@ -338,6 +344,7 @@ const spot = (x, y, r = 6, col = C.miss) => { const q = proj(x, y, 0); ctx.begin
 const circle = (x, y, r, k, col, dash) => { if (k <= .01) return; ctx.globalAlpha = k; ctx.setLineDash(dash ? [8, 6] : []); ctx.strokeStyle = css(col); ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = proj(x + Math.cos(i * TAU / 90) * r, y + Math.sin(i * TAU / 90) * r); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; };
 const LABELS = {
   park: () => { const t = proj(176, -1266); tag('the park today', ...t); if (cam.grow > .15) for (const p of P.new_parks) { const n = spot(...p, 7, C.good); tag('a new park', n[0], n[1] - 26, 'center', 1, n); } },
+  line: () => { const g = spot(...P.store, 7, C.good); tag('the supermarket', g[0], g[1] - 26, 'center', 1, g); if (cam.ride > .9) { const l = pairs(P.new_line[1]), q = proj(...l[Math.round(l.length * .72)]); tag('the new bus', q[0], q[1] + (W < 600 ? 24 : 30), 'center', 1, q); } },
   four: () => over('4 in 100 can do the whole week without a car'),
   region: () => over(`${Math.round(4 + 69 * cam.then)} in 100 can do the whole week without a car`),
   walk: () => { const q = proj(P.walk.at[0], P.walk.at[1] + P.walk.r); over('3,500 people within a fifteen-minute walk'); const m = spot(...P.walk.at, 6, C.ink); tag('the typical home', m[0], m[1] - 24, 'center', 1, m); },

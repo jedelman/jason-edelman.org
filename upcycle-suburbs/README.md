@@ -31,6 +31,13 @@ hands on to the next. The depth pages run in the same order, each opening on wha
 `in-five-pictures/` stays short because the printed posters' QR codes point to it. The story's numbers:
 [`data/poplar-hall.md`](data/poplar-hall.md).
 
+**Getting there and staying open are two questions (2027-01-01, Jason: "this is a two sided equation - on the one side people need to
+get somewhere; on the other side, there need to be enough people to get there to keep it open. Not the same thing. Density benefits
+both").** The week (`reach/`) is the first side: parks, buses and paths answer it. The neighbors (`density/`) are the second. Don't use one
+to answer the other. An earlier front page said a bus couldn't fix Poplar Hall's groceries, when only today's routes had been tried; one
+new line does it (`data/scripts/poplar_hall_bus.py`). Across the region, parks, libraries, ten-minute buses and the rapid lines take the whole
+week from 3.7% to 54.8% with nobody new, and homes on the parking lots take it to 73.1%. New local lines like that one aren't in the 54.8%.
+
 **The front page is one drawing that moves with the words (2027-01-01, Jason, after the street-smarts front page: "The treatment we
 just gave Street Smarts - can we do that with the landing page in Upcycle the Suburbs?").** `front/drawing.js` draws it and
 `front/front.css` lays it out; neither uses a library. It opens on all of us, a dot for every hundred, drops to one street in Poplar

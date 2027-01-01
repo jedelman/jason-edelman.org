@@ -9,7 +9,7 @@
 Measured: the City's building footprints, curb lines, sidewalks, driveways, parking lots, streets and posted limits, and water, and its assessor's word for which are homes;
 parks and the grocery store from OpenStreetMap; each home's walk to a park, along those streets (poplar_hall_parks.py); roof heights and trees from the 2024 laser survey (fetch_lidar.py); bus lines
 from Hampton Roads Transit's timetable. Modeled: the squares the "centres" level fills (upcycle_in_place.py), the two new parks
-(poplar_hall_parks.py), who passes the eight-place test (reach/), and Ghent's car-free ground (ghent_aerial.py).
+(poplar_hall_parks.py) and the new bus line (poplar_hall_bus.py), who passes the eight-place test (reach/), and Ghent's car-free ground (ghent_aerial.py).
 Placed by us: each person as a dot inside a house or a square that holds that many; the children, as many as live within five
 minutes' walk of the typical home, all out on one quiet block beside it, with some neighbors at the curb; the parked cars, in real
 driveways and then along the curb, at the region's 1.78 a household.
@@ -154,6 +154,9 @@ def place():
         for l in getattr(g, "geoms", [g]):
             kind = 1 if 0 < s <= 20 and league.buffer(20).contains(l.centroid) else 2 if s >= 35 else 0
             lanes.append([kind, line(l.simplify(.5))])
+    # the one new line (poplar_hall_bus.py), as its two halves, each from the supermarket out; and the homes in squares that parks alone leave short of something
+    L = json.load(open("output/poplar_hall_bus.json")); new_line = [line(LineString([xy(lo, la) for la, lo in way])) for way in L["route"]]; mids = np.array([xy(lo, la) for la, lo, _ in L["squares"]])
+    far_off = [i for i, b in enumerate(out) if 0 < b[0] < 4 and L["squares"][int(np.argmin(np.hypot(*(mids - [np.mean(b[3][::2]), np.mean(b[3][1::2])]).T)))][2]]; print("homes the new line is for", len(far_off))
     # buses: today's routes through the frame, each shape once
     sys_routes = {r["route_id"]: r["route_short_name"] for r in csv.DictReader(open("raw/gtfs/feed/routes.txt"))}
     used = {}
@@ -242,7 +245,7 @@ def place():
     lots = [g.buffer(0).intersection(FRAME).simplify(1) for g in layer("parking")]; ponds = [g.buffer(0).intersection(FRAME).simplify(1.2) for g in lake]
     return dict(what="Made by data/scripts/front_page.py; its heading says what each part is and where it's from. Meters east and north of the story's house.",
                 frame=[round(v) for v in FRAME.bounds], buildings=out, curb=rings(curb, 2), walks=rings(walkway.simplify(.4)), drives=[flat(p.simplify(.4).exterior) for p in drives], lanes=lanes,
-                lots=[r for g in lots for r in rings(g, 2)], water=[r for g in ponds for r in rings(g, 1)], parks=[r for p in parks for r in rings(p.intersection(FRAME).simplify(1), 1)], league=rings(league.simplify(4), 1), trees=trees, bus=lines,
+                lots=[r for g in lots for r in rings(g, 2)], water=[r for g in ponds for r in rings(g, 1)], parks=[r for p in parks for r in rings(p.intersection(FRAME).simplify(1), 1)], league=rings(league.simplify(4), 1), trees=trees, bus=lines, new_line=new_line, far_off=far_off,
                 fill=fill, walk=dict(at=[round(v) for v in mid], r=round(R)), now=now, more=more, block=line(block), play=play, kerbside=[v for q in curb_line for v in q], cars=[v for q in cars for v in (round(q[0], 1), round(q[1], 1), round(q[2], 2))], new_parks=[[round(v) for v in s] for s in spots], park_walk=round(600 * 1.34 / 1.3), park=[round(gate.x), round(gate.y)], store=[round(v) for v in xy(store["lon"], store["lat"])])
 
 

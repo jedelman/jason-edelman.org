@@ -36,6 +36,20 @@ What it would take for the people who live there now, one step at a time (the tw
 | A park within ten minutes of every home | 61.0 | groceries 39.0, library 37.5 |
 | ...and a bus every ten minutes on today's routes | 81.7 | groceries 18.3 (everyone left), library 7.1 |
 
+The last row isn't what a bus can do. It's what *today's routes* can do, and none of them enters the neighborhood. An earlier front page
+said "A bus can't fix that one." Jason, 2027-01-01: "a bus wouldn't fix groceries? Really?" It does (`scripts/poplar_hall_bus.py`,
+`output/poplar_hall_bus.json`):
+
+| A park near every home, and one new line every ten minutes: Red Mill Road, the supermarket, Poplar Hall Drive | |
+|---|---|
+| Whole week, today's other buses unchanged | 100 |
+| The same at the worst-timed of five offsets, others every ten minutes | 97.5 |
+| Homes that reach the supermarket in 20 minutes, along the streets from their own doors, average wait | 823 of 840 |
+| The same if you've just missed a bus | 448 of 840 |
+| Cost, before fares: five buses, 24,900 hours a year | $3.13M, or $3,070 a household |
+
+The line runs at 9.7 mph, the slowest local bus on those roads. Whether the streets suit a full-size bus is unchecked.
+
 Two new parks could do nearly all of the first step (`scripts/poplar_hall_parks.py`, `output/poplar_hall_parks.json`). This
 one is walked along the City's streets, because the week's rule (a straight line plus 30%) crosses the creek that runs through
 the neighborhood. Homes are the building outlines on lots the city assessor calls homes, so sheds and stores are left out.
