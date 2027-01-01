@@ -15,3 +15,6 @@ CNAME
 
 # Incremental build state (scripts/build.mjs)
 .build-cache/
+
+# The songs, before they are packed for the page (demon-flight/band/make.sh)
+demon-flight/out/
