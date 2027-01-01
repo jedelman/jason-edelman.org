@@ -35,8 +35,10 @@ hands on to the next. The depth pages run in the same order, each opening on wha
 get somewhere; on the other side, there need to be enough people to get there to keep it open. Not the same thing. Density benefits
 both").** The week (`reach/`) is the first side: parks, buses and paths answer it. The neighbors (`density/`) are the second. Don't use one
 to answer the other. An earlier front page said a bus couldn't fix Poplar Hall's groceries, when only today's routes had been tried; one
-new line does it (`data/scripts/poplar_hall_bus.py`). Across the region, parks, libraries, ten-minute buses and the rapid lines take the whole
-week from 3.7% to 54.8% with nobody new, and homes on the parking lots take it to 73.1%. New local lines like that one aren't in the 54.8%.
+new line does it (`data/scripts/poplar_hall_bus.py`). Across the region it takes a
+new bus map, drawn from front doors outward and priced with Hampton Roads Transit's own hours: [`data/reach/REDRAW.md`](data/reach/REDRAW.md)
+has the method, the numbers, who would lose a stop, and what nobody has checked. It replaced a network of every route every ten minutes plus
+rapid lines (`upcycle_in_place.py`'s `network`, 54.8% and 73.1%), which cost about three times as much.
 
 **The front page is one drawing that moves with the words (2027-01-01, Jason, after the street-smarts front page: "The treatment we
 just gave Street Smarts - can we do that with the landing page in Upcycle the Suburbs?").** `front/drawing.js` draws it and

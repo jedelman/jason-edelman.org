@@ -63,13 +63,13 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as T:
         json.dump(here, open(f"{T}/here.json", "w")); jobs = []
         for o in OFFSETS:
-            os.mkdir(f"{T}/{o}"); feed(f"{T}/{o}", stops, S, o); c = {**cfg, "origins": f"{T}/here.json", "feeds": {**cfg["feeds"], "line": f"{T}/{o}"}}; json.dump(c, open(f"{T}/{o}.cfg", "w")); jobs.append(o)
+            os.mkdir(f"{T}/{o}"); feed(f"{T}/{o}", stops, S, o); c = {**cfg, "origins": f"{T}/here.json", "dest": "raw/redraw/dest.json", "feeds": {**cfg["feeds"], "line": f"{T}/{o}"}}; json.dump(c, open(f"{T}/{o}.cfg", "w")); jobs.append(o)
         jobs = [(o, f) for f in (str(EVERY), "") for o in jobs]  # the other routes every ten minutes too, and then left on today's timetable
         for i in range(0, len(jobs), 4):
             ps = [subprocess.Popen([sys.executable, "-I", "reach/reach.py", f"{T}/{o}.cfg", f"{T}/{o}-{f}.json", "1"], env={**os.environ, "FREQ": f}, stdout=subprocess.DEVNULL) for o, f in jobs[i:i + 4]]
             assert all(p.wait() == 0 for p in ps)
         read = lambda f: {o: {b["id"]: b for b in json.load(open(f"{T}/{o}-{f}.json"))["bg"]} for o in OFFSETS}; got, alone = read(str(EVERY)), read("")
-    before = {b["id"]: b for b in json.load(open("output/reach_u/inplace_today.json"))["bg"]}; middle = lambda g: {b["id"]: {k: statistics.median(g[o][b["id"]][k] for o in OFFSETS) for k in (*P.RULE, "j45")} for b in here}; mid = middle(got); lone = middle(alone)
+    before = {b["id"]: b for b in json.load(open("output/reach_u/redraw_todays_map_every_10.json"))["bg"]}; middle = lambda g: {b["id"]: {k: statistics.median(g[o][b["id"]][k] for o in OFFSETS) for k in (*P.RULE, "j45")} for b in here}; mid = middle(got); lone = middle(alone)
     left = [b for b in here if [k for k in P.short(before[b["id"]]) if k != "park"]]; still = {b["id"]: [k for k in P.short(mid[b["id"]]) if k != "park"] for b in here}
     # the same trip from each home's door, along the streets; the average wait, and the longest
     homes_at = np.array([(p.representative_point().x, p.representative_point().y) for p in F.neighborhood()[3]]); v = MPH / 2.23694; to = S.walk([n for n, _ in stops], homes_at); ride = np.array([abs(m - shop) / v for _, m in stops])

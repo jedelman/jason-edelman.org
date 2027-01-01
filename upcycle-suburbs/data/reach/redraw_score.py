@@ -1,0 +1,80 @@
+"""The redrawn network against today's, as reach.py timed them, in the two halves the front page tells.
+
+  getting there   stores, pharmacies, clinics and congregations where they stand today
+  staying open    the same, and a supermarket, pharmacy or clinic also wherever enough people live within a walk to keep one
+                  (upcycle_in_place.py's rule), for the people here now and with homes on the strip malls ("centres")
+
+Both take a park and a library close by as given, unless a line says "with today's parks". People living on bases are left out.
+Losing a bus: people within a ten-minute walk of a weekday stop on today's map who wouldn't be within one of any stop on the new.
+
+    python3 reach/redraw_score.py TAG_MILLIONS ...      # from data/, after redraw.py's feed and reach.py; no arguments: every result there is
+"""
+import json, os, pickle, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.normpath(os.path.join(HERE, "..")); sys.path[:0] = [HERE, os.path.join(DATA, "scripts")]; os.chdir(DATA)
+import numpy as np
+import upcycle_in_place as I
+
+G = I.grid(); M, T = I.masks(G), I.thresholds(); WHERE_THEY_STAND = {k: 1e15 for k in T}; now = np.nan_to_num(G["pop"]).astype(float)
+
+
+def score(name, homes=None):
+    """Every result reach.py left for one network; homes names the result with homes on the strip malls, when that ran on a network of its own."""
+    out = {}
+    for level, f in (("today", f"raw/redraw/{name}.json"), ("centres", f"raw/redraw/{homes or 'centres_' + name}.json")):
+        if not os.path.exists(f): continue
+        R = json.load(open(f))["bg"]; pop = now if level == "today" else I.layouts(G)[0]["centres"]
+        for half, t in (("getting_there", WHERE_THEY_STAND), ("staying_open", T)):
+            e = I.evaluate(G, M, t, pop, R, True); out[f"{half}_{level}"] = dict(whole_week=round(100 * e["every_need"], 1), need={k: round(100 * v, 1) for k, v in e["need"].items()}, by_city={k: round(100 * v["every_need"], 1) for k, v in e["by_city"].items()})
+        if level != "today": out[f"staying_open_{level}"]["people_here_now"] = round(100 * I.evaluate(G, M, T, pop, R, True, now)["every_need"], 1)   # the rest are newcomers, who'd live beside the new stores
+        if level == "today": out["with_todays_parks"] = round(100 * I.evaluate(G, M, WHERE_THEY_STAND, pop, R, False)["every_need"], 1)
+    return out
+
+
+def crossings():
+    """What today's buses across the harbor cost a year, as they run now: the redrawn lines don't cross it, so these are kept on top."""
+    import csv, collections, datetime
+    rows = lambda n: csv.DictReader(open("raw/gtfs/feed/" + n, encoding="utf-8-sig")); days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    extra = collections.defaultdict(set); [extra[c["service_id"], c["date"]].add(c["exception_type"]) for c in rows("calendar_dates.txt")]; cal = list(rows("calendar.txt")); times = collections.Counter()
+    for d, n in (("20261209", 5), ("20261212", 1), ("20261213", 1)):
+        k = days[datetime.datetime.strptime(d, "%Y%m%d").weekday()]
+        for c in cal:
+            on = c[k] == "1" and c["start_date"] <= d <= c["end_date"]; x = extra[c["service_id"], d]
+            if "1" in x or on and "2" not in x: times[c["service_id"]] += n
+    north = {r["stop_id"]: float(r["stop_lat"]) > 36.985 or float(r["stop_lat"]) > 36.93 and float(r["stop_lon"]) < -76.36 for r in rows("stops.txt")}; trips = {r["trip_id"]: r for r in rows("trips.txt")}; T = collections.defaultdict(list)
+    for r in rows("stop_times.txt"):
+        if r["departure_time"]: h, m, q = map(int, r["departure_time"].split(":")); T[r["trip_id"]].append((h + m / 60 + q / 3600, north[r["stop_id"]]))
+    name = {r["route_id"]: r["route_short_name"] for r in rows("routes.txt")}; out = collections.Counter(); every = 0
+    for t, v in T.items():
+        q = (max(v)[0] - min(v)[0]) * times[trips[t]["service_id"]] * 365 / 7; every += q
+        if len({x[1] for x in v}) == 2: out[name[trips[t]["route_id"]]] += q
+    usd = lambda h: round(h * 1.288 * 125.58 / 1e6, 2); return dict(millions_a_year=usd(sum(out.values())), by_route={k: usd(v) for k, v in out.most_common() if v}, all_of_hrt_on_this_arithmetic=usd(every))
+
+
+def network(design, millions):
+    """The chosen size out of redraw.py's design: its lines on the map, its buses, and who has a stop within a ten-minute walk."""
+    from shapely.geometry import LineString
+    import redraw as R
+    d = pickle.load(open(design, "rb")); P = pickle.load(open("raw/redraw/streets.pkl", "rb"))["P"]; cost = lambda q: sum(d["lines"][i]["cost"] for i in q["lines"]) / 1e6
+    size = [(round(cost(q), 1), q) for q in d["steps"]]; usd, q = max((z for z in size if z[0] <= millions), key=lambda z: z[0]); lines = [d["lines"][i] for i in q["lines"] if d["lines"][i]["cost"]]; out = []; miles = []
+    for l in lines:
+        xy = np.asarray(P[np.asarray(l["path"]).astype(int)] if l["path"] is not None else l["xy"]); miles.append(np.hypot(*np.diff(xy, axis=0).T).sum() / 1609.34)
+        out.append([[round(x / R.KX, 4), round(y / R.KY, 4)] for x, y in LineString(xy).simplify(25).coords])
+    R.setup(); had = R.C["had"]; near = np.full(len(had), 1e9)
+    from scipy.spatial import cKDTree
+    near = R.foot(cKDTree(np.vstack([l["xy"] for l in (d["lines"][i] for i in q["lines"])])).query(R.C["cells"])[0]) <= 600; w = R.C["pop"]; n = lambda m: int(round(float(w[m].sum()), -3))
+    return dict(millions_a_year=usd, lines=len(lines), median_miles=round(float(np.median(miles)), 1), buses_out=int(sum(np.ceil(2.2 * l["t"][-1] / R.EVERY) for l in lines)),
+                a_stop_within_ten_minutes=dict(today=n(had), redrawn=n(near), lose_theirs=n(had & ~near), gain_one=n(near & ~had), of=int(round(float(w.sum()), -3))),
+                sizes=[dict(millions=m, lines=len(z["lines"]), whole_week=round(100 * z["whole"], 1), lose_their_stop=int(round(z["lost"], -3))) for m, z in size[::5]]), out
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a and a[0] == "write":                                            # write DESIGN.pkl MILLIONS RESULT, and then the same three for the network with homes on the strip malls
+        net, lines = network(a[1], float(a[2])); homes = json.load(open("output/car_cost_frame.json"))["households"]; over = crossings(); total = net["millions_a_year"] + over["millions_a_year"]
+        out = dict(rules=__doc__, households=round(homes), network=net, kept_across_the_harbor=over, dollars_a_household=round(total * 1e6 / homes), todays_dollars_a_household=round(over["all_of_hrt_on_this_arithmetic"] * 1e6 / homes),
+                   todays_map=dict(todays_timetable=score("hrt"), every_ten_minutes=score("hrt_every10")), redrawn=score(a[3], a[6]), lines=lines)
+        more = float(I.layouts(G)[0]["centres"][~M["mil"]].sum() / now[~M["mil"]].sum()); n2, out["lines_with_homes"] = network(a[4], float(a[5])); n2.pop("a_stop_within_ten_minutes"); out["network_with_homes"] = dict(n2, households=round(homes * more), dollars_a_household=round((n2["millions_a_year"] + over["millions_a_year"]) * 1e6 / (homes * more)))
+        json.dump(out, open("output/redraw.json", "w"), separators=(",", ":")); print({k: v for k, v in out.items() if k not in ("lines", "lines_with_homes", "rules")})
+    else:
+        for f in a or sorted(q[:-5] for q in os.listdir("raw/redraw") if q.endswith(".json") and not q.startswith(("dest", "some", "centres"))):
+            s = score(f); print(f, {k: (v["whole_week"] if isinstance(v, dict) else v) for k, v in s.items()}, s["getting_there_today"]["by_city"], s["getting_there_today"]["need"])

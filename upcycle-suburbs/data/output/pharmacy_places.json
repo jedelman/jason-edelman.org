@@ -1,0 +1,749 @@
+{
+ "what": "Walk-in pharmacy counters in the region, November 2026. See pharmacy_places.py.",
+ "found": 236,
+ "not_placed": 14,
+ "places": 146,
+ "kinds": {
+  "independent": 15,
+  "health system": 11,
+  "counter in a store": 51,
+  "drugstore chain": 69
+ },
+ "on_openstreetmap": {
+  "places": 79,
+  "with_a_registry_counter_within_250_m": 55
+ },
+ "registry_counters_with_none_on_openstreetmap_within_250_m": 86,
+ "list": [
+  {
+   "lat": 36.83632,
+   "lon": -76.348279,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.799206,
+   "lon": -76.276599,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.86366,
+   "lon": -76.028021,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.841999,
+   "lon": -76.088161,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.903623,
+   "lon": -76.13103,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.851452,
+   "lon": -76.026934,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.820963,
+   "lon": -76.226332,
+   "kind": "independent"
+  },
+  {
+   "lat": 37.042095,
+   "lon": -76.380687,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.823641,
+   "lon": -76.068607,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.829545,
+   "lon": -76.413682,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.862155,
+   "lon": -76.210037,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.791584,
+   "lon": -76.120875,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.881462,
+   "lon": -76.425656,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.841594,
+   "lon": -76.088683,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.722762,
+   "lon": -76.307291,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.768919,
+   "lon": -76.248942,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.762513,
+   "lon": -76.009594,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.773746,
+   "lon": -76.229417,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.865344,
+   "lon": -76.210837,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.790578,
+   "lon": -76.110837,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.846986,
+   "lon": -76.021288,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.823209,
+   "lon": -76.414937,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.043869,
+   "lon": -76.375173,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.816101,
+   "lon": -76.112021,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.915358,
+   "lon": -76.221787,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.074134,
+   "lon": -76.473804,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.914793,
+   "lon": -76.273407,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.790883,
+   "lon": -76.121177,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.780984,
+   "lon": -76.192464,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.713992,
+   "lon": -76.238382,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.933585,
+   "lon": -76.253968,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.861873,
+   "lon": -76.210401,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.871115,
+   "lon": -76.296391,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.860679,
+   "lon": -76.395948,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.764504,
+   "lon": -76.251639,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.783795,
+   "lon": -76.333979,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.832776,
+   "lon": -76.341873,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.865813,
+   "lon": -76.13245,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.032347,
+   "lon": -76.418846,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.871198,
+   "lon": -76.172071,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.760931,
+   "lon": -76.005187,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.797438,
+   "lon": -76.175322,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.817161,
+   "lon": -76.214301,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.84169,
+   "lon": -76.090288,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.90439,
+   "lon": -76.134518,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.841355,
+   "lon": -76.113356,
+   "kind": "independent"
+  },
+  {
+   "lat": 37.067963,
+   "lon": -76.492514,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.851306,
+   "lon": -76.200291,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.841685,
+   "lon": -76.088057,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.746792,
+   "lon": -76.245051,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.830714,
+   "lon": -76.343255,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.783442,
+   "lon": -76.334254,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.773662,
+   "lon": -76.229387,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.855637,
+   "lon": -75.980401,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.754256,
+   "lon": -76.0638,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.862541,
+   "lon": -76.304924,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.91236,
+   "lon": -76.255178,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.83033,
+   "lon": -76.340502,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 37.063586,
+   "lon": -76.397577,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.862112,
+   "lon": -76.46579,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.794796,
+   "lon": -76.168287,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.773793,
+   "lon": -76.088257,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.916799,
+   "lon": -76.228074,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.894257,
+   "lon": -76.142728,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.037694,
+   "lon": -76.406454,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.042668,
+   "lon": -76.394671,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.851299,
+   "lon": -76.020087,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.058315,
+   "lon": -76.465364,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.762301,
+   "lon": -76.203955,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.804289,
+   "lon": -76.132878,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.860131,
+   "lon": -75.979618,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.769134,
+   "lon": -76.227719,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.864511,
+   "lon": -76.293708,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.825028,
+   "lon": -76.339038,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.917953,
+   "lon": -76.193302,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.914813,
+   "lon": -76.242551,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.87491,
+   "lon": -76.251891,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.762634,
+   "lon": -76.015669,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.804797,
+   "lon": -76.382979,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.024161,
+   "lon": -76.349704,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.862069,
+   "lon": -76.39526,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.848309,
+   "lon": -76.210272,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.829477,
+   "lon": -76.095266,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.026703,
+   "lon": -76.323067,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.773011,
+   "lon": -76.320735,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.843685,
+   "lon": -76.133662,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.84365,
+   "lon": -76.131147,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.021555,
+   "lon": -76.446056,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 37.060714,
+   "lon": -76.466493,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.812433,
+   "lon": -76.205856,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.85918,
+   "lon": -75.979347,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.816162,
+   "lon": -76.109976,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.76902,
+   "lon": -76.344264,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.792045,
+   "lon": -76.080823,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.748202,
+   "lon": -76.244322,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.769004,
+   "lon": -76.123431,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.796952,
+   "lon": -76.258353,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.064903,
+   "lon": -76.484637,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.914155,
+   "lon": -76.272749,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.806852,
+   "lon": -76.134305,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.860551,
+   "lon": -76.394299,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.710218,
+   "lon": -76.263214,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.843495,
+   "lon": -76.142951,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.742407,
+   "lon": -76.225522,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.782397,
+   "lon": -76.189684,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 37.044156,
+   "lon": -76.374362,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.827743,
+   "lon": -76.338814,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.722886,
+   "lon": -76.291339,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.873589,
+   "lon": -76.039462,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.037061,
+   "lon": -76.399627,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.87907,
+   "lon": -76.302193,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.871113,
+   "lon": -76.420827,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.849431,
+   "lon": -76.022021,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.040078,
+   "lon": -76.403403,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.862901,
+   "lon": -76.400799,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.916124,
+   "lon": -76.253413,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.99063,
+   "lon": -76.43823,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.779116,
+   "lon": -76.255386,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.860861,
+   "lon": -76.278141,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.761627,
+   "lon": -76.260949,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.847931,
+   "lon": -76.021296,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.86776,
+   "lon": -76.286447,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 37.022117,
+   "lon": -76.319427,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.784885,
+   "lon": -76.000156,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 37.04298,
+   "lon": -76.383215,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.816385,
+   "lon": -76.064961,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.714585,
+   "lon": -76.18667,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.714705,
+   "lon": -76.238524,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.862148,
+   "lon": -76.467372,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.797179,
+   "lon": -76.174873,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.874104,
+   "lon": -76.134737,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.847986,
+   "lon": -76.190004,
+   "kind": "drugstore chain"
+  },
+  {
+   "lat": 36.740365,
+   "lon": -76.211471,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.910157,
+   "lon": -76.079446,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.761516,
+   "lon": -76.250721,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.834859,
+   "lon": -76.317473,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.828174,
+   "lon": -76.167337,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.861295,
+   "lon": -76.301711,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.771944,
+   "lon": -76.251612,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.836372,
+   "lon": -76.337625,
+   "kind": "health system"
+  },
+  {
+   "lat": 37.025221,
+   "lon": -76.3647,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.880138,
+   "lon": -76.221248,
+   "kind": "health system"
+  },
+  {
+   "lat": 36.765284,
+   "lon": -76.014414,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 36.726655,
+   "lon": -76.299461,
+   "kind": "counter in a store"
+  },
+  {
+   "lat": 37.024574,
+   "lon": -76.331971,
+   "kind": "independent"
+  },
+  {
+   "lat": 36.915123,
+   "lon": -76.269906,
+   "kind": "drugstore chain"
+  }
+ ]
+}

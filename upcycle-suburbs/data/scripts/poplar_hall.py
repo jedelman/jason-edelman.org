@@ -1,7 +1,7 @@
 """One neighborhood's week: the numbers behind the front door's story (Poplar Hall, Norfolk).
-  week      every need's minutes on foot or by today's buses, square by square (output/reach_u/today.json: 400 m squares)
+  week      every need's minutes on foot or by today's buses, square by square (output/reach_u/redraw_today.json: 400 m squares)
   boxes     what it would take: a park within ten minutes' walk of every home, then a bus every ten minutes on today's routes
-            (output/reach_u/inplace_today.json). Playing in the street isn't one of the boxes. It's what they're for
+            (output/reach_u/redraw_todays_map_every_10.json). Playing in the street isn't one of the boxes. It's what they're for
   parks     the same count with Norfolk's own list of parks added, because OpenStreetMap misses some
   walk      people within a 15-minute walk of the typical home, today and with the strip malls and shopping centers filled
             (upcycle_in_place's "centres" level), against what a supermarket needs (density_viability.json)
@@ -26,7 +26,7 @@ JOBS = 25000
 LEAGUE = "Poplar Hall"
 leagues = {f["properties"]["LEAGUE"]: shape(f["geometry"]) for f in json.load(open("raw/civic_leagues.geojson"))["features"]}
 inside = prep(leagues[LEAGUE])
-frame = json.load(open("output/reach_u/today.json"))["bg"]
+frame = json.load(open("output/reach_u/redraw_today.json"))["bg"]
 norfolk = json.load(open("output/reach_norfolk.json"))["bg"]
 here = [b for b in frame if inside.contains(Point(b["lon"], b["lat"]))]
 
@@ -70,7 +70,7 @@ def boxes(bg, park):
     return dict(all_eight=round(100 * ok / t, 1), short_of={k: round(100 * v / t, 1) for k, v in lack.most_common()})
 
 
-ten = json.load(open("output/reach_u/inplace_today.json"))["bg"]
+ten = json.load(open("output/reach_u/redraw_todays_map_every_10.json"))["bg"]
 out["boxes"] = {"today": boxes(frame, False), "a_park_near_every_home": boxes(frame, True), "and_a_bus_every_ten_minutes": boxes(ten, True), "the_buses_without_the_park": boxes(ten, False)}
 # where the new parks would go is in poplar_hall_parks.py, which walks the streets: a straight line crosses the creek
 out["squares_short_only_of_a_park"] = [{k: b[k] for k in ("lat", "lon", "pop", *RULE, "j45")} for b in here if short(b) == ["park"]]
