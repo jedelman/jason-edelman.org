@@ -1,16 +1,17 @@
 """Nobody loses their bus: more lines on top of the redrawn map, for the people whose stop it takes away.
 
 Jason, 2027-01-01: "if we get a better outcome at half the cost with an optimized network, why not use those cost savings to improve service for that 47k?"
-redraw.py's map leaves about 47,000 people more than a ten-minute walk from any stop who have one now, and about 17,000 who could get to one of the week's places in time on
+redraw.py's map leaves about 78,000 people more than a ten-minute walk from any stop who have one now, and about 42,000 who could get to one of the week's places in time on
 today's buses and couldn't on the new ones. This starts from that map and adds lines one at a time, each the one that gives the most of them back what they had for its money (with a
 say for what it does for anyone's week). It prints every size, and the front page's is the one where bringing back the next person starts to cost about what a car does, $6,600 a year
 (scripts/car_cost.py). Lines may be as short as 1.2 km here, because a bus to the next line is a good bus when that line comes every ten minutes.
 Everything else is redraw.py's: real streets, today's speeds, every ten minutes, HRT's cost.
 For comparison, todays() prices the other way: keep enough of today's routes, on today's timetable, that everyone who would lose a stop keeps one.
 
-    DESIGN=raw/redraw/keep.pkl python3 reach/bring_back.py 300 raw/redraw/back.pkl          # from data/, about two minutes on four cores
-    DESIGN=raw/redraw/keep.pkl python3 reach/bring_back.py todays 300
+    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py 400 raw/whole/back.pkl          # from data/, about five minutes on four cores
+    DESIGN=raw/whole/keep.pkl python3 reach/bring_back.py todays 400
 """
+import os; os.environ["GROUND"] = "whole"                                 # the whole region (scripts/twin.py)
 import csv, json, math, pickle, sys, time
 from collections import Counter, defaultdict
 from multiprocessing import Pool
@@ -35,7 +36,7 @@ def out_of_luck(T):
 
 
 def start(millions):
-    R.setup(); B = {o["id"]: o for o in json.load(open("raw/redraw/hrt.json"))["bg"]}; row = lambda o: [o is not None and (o["j45"] >= R.JOBS if k == "j45" else o[k] is not None and o[k] <= m) for k, m in zip([*R.NEED, "j45"], R.LIMIT / 60)]
+    R.setup(); B = {o["id"]: o for o in json.load(open("raw/whole/hrt.json"))["bg"]}; row = lambda o: [o is not None and (o["j45"] >= R.JOBS if k == "j45" else o[k] is not None and o[k] <= m) for k, m in zip([*R.NEED, "j45"], R.LIMIT / 60)]
     C["met"] = np.array([row(B.get(i)) for i in C["ids"]]).T; R.worth = worth; q = R.at_money(R.saved(), millions); return [R.Line(l["xy"], l["t"], l["name"], l["path"]) for l in q["lines"]]
 
 
@@ -67,7 +68,7 @@ def candidates(S, T, X, P, rng, left):
 
 
 def add(millions, out):
-    t0 = time.time(); rng = np.random.default_rng(R.SEED); lines = start(millions); S = C["S"] = pickle.load(open("raw/redraw/streets.pkl", "rb")); C["kind"] = {}
+    t0 = time.time(); rng = np.random.default_rng(R.SEED); lines = start(millions); S = C["S"] = pickle.load(open("raw/whole/streets.pkl", "rb")); C["kind"] = {}
     for a, b, m, k in S["E"]: q = (int(a), int(b)); C["kind"][q] = min(C["kind"].get(q, 9), int(k))
     C["anch"] = R.anchors(S, rng); R.KEEP = STOP_WORTH; old = [R.Line(x, t, "HRT") for x, t in R.today()]; log = []; T, X, V = R.timing(lines)
     def note(): a, b, c = out_of_luck(T); log.append(dict(lines=list(lines), dollars=sum(l.cost for l in lines), whole=R.whole(T), lost=a, needs=[], short=b, either=c)); q = log[-1]; print(f"{len(lines):4d} lines ${q['dollars'] / 1e6:6.1f}M  whole week {100 * q['whole']:.1f}  lost a stop {a / 1e3:5.1f}k  a place {b / 1e3:5.1f}k  either {c / 1e3:5.1f}k  {lines[-1].name} {time.time() - t0:.0f} s", flush=True)

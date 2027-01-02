@@ -1,0 +1,49 @@
+{
+ "floor_enough": 100.6855456950143,
+ "cottage_people_a_square": 124.19900861408598,
+ "local_jobs_a_resident": 0.23308100089156028,
+ "lodes": {
+  "local_jobs": 376724,
+  "all_jobs": 716557,
+  "residents": 1616279
+ },
+ "freq_s": 600,
+ "levels": {
+  "today": {
+   "people": 1658100,
+   "added": 0,
+   "jobs_added": 0,
+   "origins": 14353
+  },
+  "centres": {
+   "people": 2730888,
+   "added": 1072788,
+   "jobs_added": 250047,
+   "origins": 14421
+  },
+  "accessory": {
+   "people": 3240809,
+   "added": 1582709,
+   "jobs_added": 368899,
+   "origins": 14429
+  },
+  "enough": {
+   "people": 9721374,
+   "added": 8063274,
+   "jobs_added": 1879396,
+   "origins": 14695
+  },
+  "cottages": {
+   "people": 11656463,
+   "added": 9998362,
+   "jobs_added": 2330428,
+   "origins": 14695
+  },
+  "four": {
+   "people": 24960312,
+   "added": 23302212,
+   "jobs_added": 5431303,
+   "origins": 14695
+  }
+ }
+}

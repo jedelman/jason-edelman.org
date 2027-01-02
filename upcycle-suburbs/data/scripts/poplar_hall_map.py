@@ -58,7 +58,7 @@ parks = [ring(q["pts"]) for q in json.load(open("raw/reach/dest/51710.json"))["p
 parks = [p for p in parks if Polygon(p).envelope.intersects(frame)]
 
 # homes by whether a park is within ten minutes' walk along the streets, as front_page.py marked them
-PLACE = json.load(open("../front/place.json")); HOUSE = json.load(open("output/poplar_hall.json"))["the_house"]; KY = 111195.; KXM = KY * math.cos(math.radians(36.85))
+PLACE = json.load(open("output/poplar_hall_ground.json")); HOUSE = json.load(open("output/poplar_hall.json"))["the_house"]; KY = 111195.; KXM = KY * math.cos(math.radians(36.85))
 deg = lambda a: np.c_[np.array(a[0::2]) / KXM + HOUSE["lon"], np.array(a[1::2]) / KY + HOUSE["lat"]]
 near, far, out_ = ([(deg(b[3]), []) for b in PLACE["buildings"] if b[0] in k] for k in ((1,), (2, 3), (0, 4))); SPOTS = json.load(open("output/poplar_hall_parks.json"))["two_new_parks"]["spots"]
 print("homes near a park today", len(near), "not", len(far))

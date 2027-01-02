@@ -2,25 +2,25 @@
  "what": "In 100 people off the bases: today's buses, the redrawn buses, and the redrawn buses with a park and a library near everyone.",
  "rows": {
   "today": [
-   7.0,
-   35.2,
-   61.9
+   5.6,
+   28.3,
+   53.4
   ],
   "centres": [
-   10.4,
-   42.4,
-   85.0
+   9.6,
+   32.5,
+   71.3
   ],
   "accessory": [
-   11.3,
-   42.5,
-   85.1
+   10.0,
+   32.4,
+   71.1
   ]
  },
  "last_column_for_the_people_here_now": {
-  "today": 61.9,
-  "centres": 79.2,
-  "accessory": 81.3
+  "today": 53.4,
+  "centres": 58.6,
+  "accessory": 61.9
  },
- "norfolk": 93.3
+ "norfolk": 92.0
 }

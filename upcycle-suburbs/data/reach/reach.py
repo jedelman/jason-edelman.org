@@ -3,6 +3,8 @@ at the hour it's used, and jobs within 30/45/60 minutes at the morning peak.
 Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes;
 FREQ_ROUTES=001,002 with it: only those route_ids get the frequency, the rest keep today's timetable)
 A config may name its own "origins" ([{id, lat, lon, pop}]) and "jobs" ([[lat, lon, n]]) instead of the census's.
+An origin may bring its own walks to stops, measured on real streets ("near": [["feed:stop_id", seconds], ...]); then the minutes
+to each need are by bus alone, and whoever measured those walks compares them with the walk all the way (scripts/places_week.py).
 Router rules as transit/access.py: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
 3 transfers. Each window has three departures 20 minutes apart; a trip's time is the median of the three."""
 import csv, json, math, sys, bisect, datetime, gzip, collections, os
@@ -107,9 +109,9 @@ DP={k:[(p['lat'],p['lon']) for p in DEST[k]] for k in NEED_WIN if k in DEST}
 DP['jobs']=[(a,b) for a,b,n in JB]; JN=[n for a,b,n in JB]
 PARK=[pt for p in DEST['park'] for pt in p['pts']]
 EGR={k:[near(p,ACCESS_M) for p in pts] for k,pts in DP.items()}
-def one(day,t0,orig):
+def one(day,t0,orig,own=None):
     P,sp=NET[day]; best={}; tau=[{} for _ in range(ROUNDS+1)]; rode=[set() for _ in range(ROUNDS+1)]; marked=set(); lim=t0+CUT
-    for s,t in near(orig,ACCESS_M):
+    for s,t in (near(orig,ACCESS_M) if own is None else own):
         a=t0+t
         if a<best.get(s,10**9): best[s]=a; tau[0][s]=a; marked.add(s)
     for k in range(1,ROUNDS+1):
@@ -139,10 +141,10 @@ def one(day,t0,orig):
         marked=newm|walked
         if not marked: break
     return best
-def times(kind,orig,best,t0):
+def times(kind,orig,best,t0,walk=True):
     out=[]
     for p,eg in zip(DP[kind],EGR[kind]):
-        dd=dist(orig,p); m=dd*CIRC/WALK
+        m=dist(orig,p)*CIRC/WALK if walk else 1e9
         for s,w in eg:
             a=best.get(s)
             if a is not None and a-t0+w<m: m=a-t0+w
@@ -150,14 +152,14 @@ def times(kind,orig,best,t0):
     return out
 def med(xs): xs=sorted(xs); return xs[len(xs)//2]
 def run(oi):
-    o=ORIG[oi]; orig=(o['lat'],o['lon']); res={}
+    o=ORIG[oi]; orig=(o['lat'],o['lon']); res={}; own=[(s,t) for s,t in o['near'] if s in stops] if 'near' in o else None
     for w,(day,t0s) in WIN.items():
         if w not in ONLY: continue
         kinds=[k for k,v in NEED_WIN.items() if v==w and k in DP]+(['jobs'] if w=='am' else [])
         per={k:[] for k in kinds}
         for t0 in t0s:
-            best=one(day,t0,orig)
-            for k in kinds: per[k].append(times(k,orig,best,t0))
+            best=one(day,t0,orig,own)
+            for k in kinds: per[k].append(times(k,orig,best,t0,own is None or k=='jobs'))
         for k in kinds:
             if k=='jobs':
                 m=[med(c)/60 for c in zip(*per[k])]

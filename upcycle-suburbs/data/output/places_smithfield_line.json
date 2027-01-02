@@ -1,0 +1,127 @@
+{
+ "what": "One more line for smithfield on top of the new map, every ten minutes, 6 am to 10 pm, each way. Minutes for the middle home, a figure for each of 4 sets of departure times. See scripts/places_week.py.",
+ "line": {
+  "name": "Smithfield to the shipyard",
+  "miles": 19.0,
+  "minutes": 45,
+  "millions_a_year": 8.54
+ },
+ "minutes": {
+  "grocery": [
+   22.6,
+   17.3,
+   16.8,
+   22.7
+  ],
+  "pharmacy": [
+   21.6,
+   16.3,
+   15.8,
+   21.7
+  ],
+  "clinic": [
+   18.8,
+   13.5,
+   13.1,
+   18.9
+  ],
+  "library": [
+   10.7,
+   10.7,
+   10.7,
+   10.7
+  ],
+  "worship": [
+   4.3,
+   4.3,
+   4.3,
+   4.3
+  ],
+  "travel": [
+   85.9,
+   87.1,
+   79.7,
+   80.6
+  ],
+  "park": [
+   3.4,
+   3.4,
+   3.4,
+   3.4
+  ]
+ },
+ "jobs": [
+  4331,
+  4764,
+  4764,
+  4331
+ ],
+ "jobs_in_an_hour": [
+  30249,
+  33367,
+  37513,
+  32333
+ ],
+ "stop": [
+  3.9,
+  3.9,
+  3.9,
+  3.9
+ ],
+ "whole_week": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "inside": {
+  "grocery": [
+   12.4,
+   85.0,
+   77.7,
+   13.4
+  ],
+  "pharmacy": [
+   12.4,
+   85.0,
+   77.7,
+   13.4
+  ],
+  "clinic": [
+   100.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "library": [
+   100.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "worship": [
+   100.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "travel": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "park": [
+   100.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "jobs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

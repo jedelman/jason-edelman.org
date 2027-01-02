@@ -1,9 +1,10 @@
 """How few homes make strip malls into centres? A centre is any dry commercial square; it is filled from the commercial squares within 500 m, four floors at most,
 just enough for its 15-minute walk to hold a supermarket, a pharmacy and a doctor. Most people served per new person goes first.
-Jason, 12-26: "Let's make it infill". python3 scripts/strip_malls.py   # from data/; writes output/strip_malls.json"""
+Jason, 12-26: "Let's make it infill". python3 scripts/strip_malls.py   # from data/; writes output/strip_malls.json
+With GROUND=whole (twin.py) it is the whole region, up to Williamsburg, and writes output/strip_malls_whole.json"""
 import os, sys, time, json, numpy as np
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),".."); sys.path.insert(0,D+"/scripts")
-import upcycle_in_place as I, unsprawl as U
+import twin, upcycle_in_place as I, unsprawl as U
 from scipy.spatial import cKDTree
 t0=time.time(); g=I.grid(); M=I.masks(g); T=I.thresholds(); need=max(T.values())*1.01; pop=np.nan_to_num(g["pop"]).astype(float); live=~M["mil"]; tot=pop[live].sum()
 base,W0=I.shop_share(pop,T,M); H,Wd=pop.shape
@@ -30,7 +31,7 @@ def go(frm):
         if n>1500: break
     return P.reshape(H,Wd),out,movable
 P,out,_=go("extra"); f,_=I.shop_share(P,T,M); print("today %.3f | ends at %d people, %d fills, %.3f (recount %.3f) %.0fs"%(base,out[-1][0],out[-1][2],out[-1][1],f,time.time()-t0))
-HH=2.4; Y=4319
+HH=2.4; Y=5101 if twin.WHOLE else 4319      # homes permitted a year, 2019 to 2024, Census county files: in the eleven places, and in the seven cities
 for x in (.4,.5,.6,.65,.7):
     h=next((o for o in out if o[1]>=x),None); print("share %.2f:"%x, h and "%d people, %d homes, %.1f years of today's building, %d fills"%(h[0],h[0]/HH,h[0]/HH/Y,h[2]))
 for y in (5,10,15,20,27.5):
@@ -40,4 +41,4 @@ new=P-pop; mv=new[live].sum();
 for nm,m in (("evenly from every lived square",live&(pop>0)),("only from squares without the three",live&(pop>0)&(W0<need/1.01)&~site)):
     Q=pop.copy(); Q[m]*=1-mv/pop[m].sum(); s,_=I.shop_share(Q+new,T,M); print("no newcomers, %d movers %s: %.3f; those squares lose %.0f%%"%(mv,nm,s,100*mv/pop[m].sum()))
 print("%.0fs"%(time.time()-t0))
-json.dump(dict(rule=__doc__,share_today=round(float(base),3),steps=[(round(a),round(float(b),4),k) for a,b,k in out]),open(D+"/output/strip_malls.json","w"))
+json.dump(dict(rule=__doc__,share_today=round(float(base),3),steps=[(round(a),round(float(b),4),k) for a,b,k in out]),open(D+f"/output/strip_malls{twin.TAG}.json","w"))

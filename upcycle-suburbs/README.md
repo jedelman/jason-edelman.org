@@ -20,16 +20,16 @@ Where a section below says "Page:", it means the file in the repo.
 **How the pages are ordered (2026-12-27, Jason: "build salience chains - logical introduction of concepts and interleaving
 explanation with narration to prevent the reader from getting fatigued. Humans don't have the same working memory you
 do!").** The front page starts from the picture everything else is for, children playing in the street, and asks what
-has to be true first: the week, the neighbors, the ground. It takes them one at a time through one neighborhood, Poplar Hall,
+has to be true first: the week, the neighbors, the ground. It takes them one at a time through a neighborhood the reader picks,
 and comes back to the street. "'Play in the street' doesn't check the box - it's a goal that requires all the other boxes to be
 checked. It's a recognizable positive organizing image that connects everything else together, so we're not trapped in an anti
-position" (Jason, 2026-12-27). So never count the street as one of the boxes, and lead with what we're for. White bands tell
-what happens in Poplar Hall, tinted bands give the idea it shows. Each band brings one new idea, uses the same word for it every time, and
+position" (Jason, 2026-12-27). So never count the street as one of the boxes, and lead with what we're for. Steps that tell
+what happens in the neighborhood alternate with steps that give the idea it shows. Each brings one new idea, uses the same word for it every time, and
 hands on to the next. The depth pages run in the same order, each opening on what the page before it left unanswered:
 `reach/` (the whole week), `density/` (enough neighbors), `permission/`, `in-place/`, `unsprawl-hr/`, `precedents/`,
 `small-trust/`. Tables, limits and sources sit behind folds. `what-we-measured/` is the notebook, and
 `in-five-pictures/` stays short because the printed posters' QR codes point to it. The story's numbers:
-[`data/poplar-hall.md`](data/poplar-hall.md).
+[`data/six-places.md`](data/six-places.md).
 
 **Getting there and staying open are two questions (2027-01-01, Jason: "this is a two sided equation - on the one side people need to
 get somewhere; on the other side, there need to be enough people to get there to keep it open. Not the same thing. Density benefits
@@ -42,14 +42,24 @@ rapid lines (`upcycle_in_place.py`'s `network`, 54.8% and 73.1%), which cost abo
 
 **The front page is one drawing that moves with the words (2027-01-01, Jason, after the street-smarts front page: "The treatment we
 just gave Street Smarts - can we do that with the landing page in Upcycle the Suburbs?").** `front/drawing.js` draws it and
-`front/front.css` lays it out; neither uses a library. It opens on all of us, a dot for every hundred, drops to one street in Poplar
-Hall with children playing in it, and comes back to that street at the end with all fifty who live nearby. Between them each step is
+`front/front.css` lays it out; neither uses a library. It opens on all of us, a dot for every hundred, drops to one street in the
+neighborhood you've picked, with children playing in it, and comes back to that street at the end with all the children who live nearby. Between them each step is
 a view in `V` at the top of `drawing.js`, and a `<section data-v="...">` in `index.html` holds its words. To change what a step shows,
-change its view; to add one, add both. `data/scripts/front_page.py` writes everything it draws into `front/` from the measured layers,
-and its heading says which parts are measured, which are modeled and which are ours. `npm run check` compares the numbers on the page
+change its view; to add one, add both. `data/scripts/front_page.py` (the region and Ghent's ground) and `front_places.py`
+(the six neighborhoods and the mall) write everything it draws into `front/` from the measured layers,
+and their headings say which parts are measured, which are modeled and which are ours. `npm run check` compares the numbers on the page
 and on the drawing with the files they came from (`data/scripts/front_numbers.mjs`). Without JavaScript the page shows
-`front/street.jpg` and three flat maps. On a real street, don't name it, and don't mark anyone's house: the children, the neighbors and
+`front/street.jpg` and the first neighborhood's words, lists and table, and the buttons still switch the words. On a real street, don't name it, and don't mark anyone's house: the children, the neighbors and
 the parked cars are ours, and the captions say so.
+
+**Six neighborhoods, one method (2027-01-01, Jason: "Could we build for Charlestowne, Hodges Manor, East Beach, Downtown NFK, and Smithfield?
+Those could be case study options for the reader to choose - identical methodology, different results. Then the reader could switch between
+them to compare and see the different types and sizes of gaps"; and the next morning, "let's bring in Ghent").** The reader picks one and
+every later step follows them there. The picker on the drawing switches at any point, and `?in=smithfield` opens the page in one. The lists,
+the table and the bars are filled in by `data/scripts/front_six.py`. The few sentences about each place are written by hand, in the
+`class="by" data-in="..."` blocks, and `front_numbers.mjs` checks the numbers in those. To add a place: a row in `data/scripts/places.py`, the steps in
+[`data/six-places.md`](data/six-places.md), and its sentences. Poplar Hall told the story before. Its closer look, with the one bus line and the
+two parks that would finish its week, is still in [`data/poplar-hall.md`](data/poplar-hall.md).
 
 `in-place/` is the plan where nobody moves. Its bike and strip-mall work is written up in
 [`data/bikeweek/README.md`](data/bikeweek/README.md), not here, because GitHub stops rendering this file partway down.

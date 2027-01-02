@@ -66,9 +66,9 @@ from unsprawl_spectra import walkshed                         # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, ".."))
 OUT = os.path.join(DATA, "output")
-RU = os.path.join(OUT, "reach_u")
-CACHE = os.path.join(DATA, "raw", "inplace", "grid.pkl")             # data/raw/ is not committed
-LEVELS_PKL = os.path.join(DATA, "raw", "inplace", "levels.pkl")
+RU = os.path.join(OUT, "reach_whole" if twin.WHOLE else "reach_u")
+CACHE = os.path.join(DATA, "raw", "inplace", f"grid{twin.TAG}.pkl")             # data/raw/ is not committed
+LEVELS_PKL = os.path.join(DATA, "raw", "inplace", f"levels{twin.TAG}.pkl")
 LEVELS = ["today", "centres", "accessory", "enough", "cottages", "four"]
 HOUSES_MAX = 50.0                       # people a square at most, for a square of detached houses
 ACRE_M2 = 4046.86
@@ -92,6 +92,8 @@ def grid():
     U.city_grid(H)
     G = {k: H[k] for k in ("f", "X", "Y", "pop", "c", "elev", "J", "pts", "city")}
     G["land"] = g["land"]
+    if twin.WHOLE:                                                       # only the people of the places in the study
+        G["pop"] = np.where(G["city"] == U.CITY_ORDER.index("Elsewhere"), 0, G["pop"])
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     pickle.dump(G, open(CACHE, "wb"))
     return G
@@ -108,6 +110,8 @@ def masks(G):
     dry = np.nan_to_num(G["elev"], nan=-9) >= U.DRY_M
     res = np.isin(c, [U.C["residential"], U.C["mixed"]]) & land
     com = (c == U.C["commercial"]) & land
+    if twin.WHOLE:                                                       # and only the ground of those places: no homes in the counties nobody is counted in
+        here = G["city"] != U.CITY_ORDER.index("Elsewhere"); res &= here; com &= here
     return dict(dry=dry, res=res, com=com, mil=c == U.C["military"])
 
 
@@ -191,7 +195,7 @@ def cells(f, pop, X, Y):
 def play_grid(G):
     """A park, or the country, within ten minutes' walk of each square: reach/unsprawled.py's measure, today's ground."""
     f, X, c = G["f"], G["X"], G["c"]
-    cfg = json.load(open(os.path.join(RU, "today.cfg.json")))
+    cfg = json.load(open(os.path.join(RU, "today.cfg.json"))) if not twin.WHOLE else whole_cfg()
     D = json.load(open(os.path.join(DATA, cfg["dest"])))
     parks = np.array([[*twin.to_km(f, lo, la)] for p in D["park"] for la, lo in p["pts"]])
     d, _ = cKDTree(parks).query(G["pts"], distance_upper_bound=PLAY_M / 1000)
@@ -203,13 +207,32 @@ def play_grid(G):
     return near_park | near_country, near_park, cfg
 
 
+def whole_cfg():
+    """reach.py's settings for the whole region: Hampton Roads Transit's buses, Williamsburg's and Suffolk's, and the places in both boxes."""
+    return dict(name="Hampton Roads, whole", fips=sorted(U.CITIES), cenpop=["raw/cenpop/CenPop2020_Mean_BG51.txt"], feeds=dict(hrt="raw/gtfs/feed", wata="raw/gtfs/wata", suffolk="raw/gtfs/suffolk"), lodes=["raw/lodes24/va_wac_S000_JT00_2024.csv.gz"],
+                dest="raw/reach/dest/whole.json", dates=dict(weekday="2026-12-09", saturday="2026-12-12", sunday="2026-12-13"))
+
+
+def whole_jobs(f):
+    """Today's jobs, LODES 2024: each 400 m cell's inside the frame, and each block group's past it, within 45 minutes of somebody."""
+    J, (X, Y) = U.jobs_grid(f), U.A.centres(f)
+    b = pd.read_csv(os.path.join(DATA, "raw", "lodes_blocks.csv"), dtype={"block": str})
+    w = pd.read_csv(os.path.join(DATA, "raw", "lodes24", "va_wac_S000_JT00_2024.csv.gz"), dtype={"w_geocode": str}, usecols=["w_geocode", "C000"]).merge(b, left_on="w_geocode", right_on="block")
+    x, y = twin.to_km(f, w.lon.values, w.lat.values)
+    far = w[((abs(x) > twin.W_KM / 2) | (abs(y) > twin.H_KM / 2)) & (np.hypot(x, y) < 90)].copy()
+    far["bg"] = far.block.str[:12]
+    g = far.groupby("bg").apply(lambda q: (np.average(q.lat, weights=q.C000), np.average(q.lon, weights=q.C000), q.C000.sum()))
+    return [[round(la, 6), round(lo, 6), round(n)] for la, lo, n, _ in cells(f, J, X, Y)] + [[round(float(a), 6), round(float(o), 6), int(n)] for a, o, n in g]
+
+
 def prep():
+    os.makedirs(RU, exist_ok=True)
     G = grid()
     L, info = layouts(G)
     per, jinfo = local_jobs_a_resident(G)
     play, near_park, cfg = play_grid(G)
     f, X, Y = G["f"], G["X"], G["Y"]
-    today_jobs = json.load(open(os.path.join(RU, "jobs_today.json")))
+    today_jobs = json.load(open(os.path.join(RU, "jobs_today.json"))) if not twin.WHOLE else whole_jobs(f)
     meta = dict(info, local_jobs_a_resident=per, lodes=jinfo, freq_s=FREQ_S, levels={})
     for key in LEVELS:
         pop = L[key]
@@ -229,6 +252,9 @@ def prep():
         c2 = dict(cfg, name=f"Hampton Roads, upcycled in place: {key}",
                   origins=rel(os.path.join(RU, f"orig_inplace_{key}.json")), jobs=rel(os.path.join(RU, f"jobs_inplace_{key}.json")))
         json.dump(c2, open(os.path.join(RU, f"inplace_{key}.cfg.json"), "w"))
+        if twin.WHOLE:
+            meta["levels"][key] = dict(people=round(float(pop.sum())), added=round(float(add.sum())), jobs_added=round(float(add.sum() * per)), origins=len(orig))
+            continue
         net = json.load(open(os.path.join(RU, "hundred_five.cfg.json")))["feeds"]
         json.dump(dict(c2, name=c2["name"] + ", with the Aim for 100 network", feeds=net),
                   open(os.path.join(RU, f"inplace_{key}_net.cfg.json"), "w"))

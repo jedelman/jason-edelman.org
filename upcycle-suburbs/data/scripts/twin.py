@@ -7,20 +7,30 @@ Each frame is 44 km across and 36 km tall, centred so it holds the harbour and i
 News and Hampton to Norfolk, Portsmouth and the Virginia Beach oceanfront; Barcelona from Castelldefels to Badalona and
 inland to Sabadell and Terrassa. Positions are kilometres east and north of the frame's centre (a local equirectangular
 projection; over 44 km its error is under 0.1%).
+
+GROUND=whole in the environment swaps the Hampton Roads frame for the whole region: the seven cities, Poquoson, York County,
+James City County and Williamsburg, 89.6 by 99.2 km, from the North Carolina line to Croaker and from Holland to Sandbridge
+(the same projection, now off by 0.6% at the far edges). Its squares are the old frame's squares with more around them, so what was
+measured on the old ground can be measured again on the new one. Files made for it carry TAG in their names.
 """
 import math
+import os
 
-W_KM, H_KM, CELL_KM = 44.0, 36.0, 0.1          # frame and grid cell (100 m)
-NX, NY = int(W_KM / CELL_KM), int(H_KM / CELL_KM)
+WHOLE = os.environ.get("GROUND") == "whole"
+TAG = "_whole" if WHOLE else ""
+W_KM, H_KM, CELL_KM = (89.6, 99.2, 0.1) if WHOLE else (44.0, 36.0, 0.1)          # frame and grid cell (100 m)
+NX, NY = round(W_KM / CELL_KM), round(H_KM / CELL_KM)
 
 FRAMES = {
     "hr": dict(name="Hampton Roads", lon0=-76.22, lat0=36.90),
     "bcn": dict(name="Barcelona", lon0=2.13, lat0=41.43),
 }
+if WHOLE:                                       # 19.2 km west and 10.8 km north of the old center, whole squares both ways
+    FRAMES = {"hr": dict(name="Hampton Roads", klat=36.90, lon0=-76.22 - 19.2 / (111.32 * math.cos(math.radians(36.90))), lat0=36.90 + 10.8 / 110.57)}
 
 
 def kx(f):
-    return 111.32 * math.cos(math.radians(f["lat0"]))
+    return 111.32 * math.cos(math.radians(f.get("klat", f["lat0"])))
 
 
 KY = 110.57

@@ -42,6 +42,8 @@ RAW = os.path.join(HERE, "../raw")
 OUT = os.path.join(HERE, "../output")
 SIX = {"51550": "Chesapeake", "51650": "Hampton", "51700": "Newport News", "51710": "Norfolk", "51740": "Portsmouth",
        "51810": "Virginia Beach"}
+if os.environ.get("GROUND") == "whole":                              # the bus map's ground (twin.py)
+    SIX.update({"51800": "Suffolk", "51735": "Poquoson", "51199": "York County", "51095": "James City County", "51830": "Williamsburg"})
 AD = os.environ.get("HOLC_AD", os.path.join(RAW, "holc", "ad_data.json"))
 PUBLIC_WORK = r"\bnav(y|al)\b|navy yard|shipyard|ship ?yard|government|municipal|langley"
 GRADES = ["A", "B", "C", "D"]

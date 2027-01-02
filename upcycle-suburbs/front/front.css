@@ -1,5 +1,5 @@
 /* VOICE a salience chain toward one picture: children playing in the street. It opens on all of us, drops to the picture, says the
-         three things that have to be true first, takes them one at a time through one neighborhood, and comes back to the street with
+         three things that have to be true first, takes them one at a time through the neighborhood you pick, and comes back to the street with
          all three done. The street is never one of the boxes (Jason, 12-27: "it's a goal that requires all the other boxes to be
          checked"). One new idea a step, few numbers, Jason's own headlines word for word.
    LAYOUT one drawing that stays put (drawing.js) and the steps that move it. White steps are story, tinted ones are idea. Each idea
@@ -11,7 +11,7 @@
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.58 "Public Sans", system-ui, sans-serif; }
 a { color: var(--blue); text-underline-offset: 3px; }
-:is(a, button, summary, #map):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:is(a, button, summary, select, #map):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 p { margin: 0; max-width: 36em; }
 img { display: block; width: 100%; height: auto; }
 
@@ -25,6 +25,7 @@ img { display: block; width: 100%; height: auto; }
 .tools[hidden] { display: none; }
 .tools button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; }
 .tools button:hover { background: var(--panel); }
+.tools select { height: 44px; max-width: 168px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); font: 600 16px "Public Sans", system-ui, sans-serif; cursor: pointer; }
 .tools svg { display: block; width: 20px; height: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .fail { position: absolute; left: 20px; right: 20px; bottom: 24px; background: var(--bg); padding: 12px 16px; border-radius: 6px; font-size: 16px; }
 
@@ -44,6 +45,20 @@ h2 { font-size: clamp(25px, 1.1rem + .9vw, 32px); line-height: 1.14; letter-spac
 .cap { font-size: 15px; line-height: 1.5; color: var(--mute); }
 .cap a { color: inherit; }
 
+/* the neighborhood you pick: words marked .by show only for their own place. The buttons are radios, so this works before the script does. */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.by { display: none; }
+body:has(#in-charlestowne:checked) .by[data-in="charlestowne"], body:has(#in-hodges-manor:checked) .by[data-in="hodges-manor"], body:has(#in-east-beach:checked) .by[data-in="east-beach"],
+body:has(#in-ghent:checked) .by[data-in="ghent"], body:has(#in-downtown:checked) .by[data-in="downtown"], body:has(#in-smithfield:checked) .by[data-in="smithfield"] { display: revert; }
+div.by > * + * { margin-top: 15px; }
+.pick { border: 0; margin: 2px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pick label { position: relative; cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: flex; align-items: center; min-height: 44px; padding: 0 15px; border: 2px solid var(--ink); border-radius: 6px; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.pick label:hover span { background: var(--panel); }
+.pick input:checked + span { background: var(--ink); color: var(--bg); }
+.pick input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+
 .boxes, .boxline, .week, .do, .trail ul { list-style: none; margin: 0; padding: 0; }
 .boxes { font-size: clamp(20px, 1rem + .5vw, 24px); font-weight: 800; letter-spacing: -.012em; line-height: 1.25; margin: 6px 0; display: grid; gap: 12px; }
 .boxes li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; }
@@ -62,22 +77,66 @@ h2 { font-size: clamp(25px, 1.1rem + .9vw, 32px); line-height: 1.14; letter-spac
 .week li:first-child { border-top: 0; }
 .week svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .week span { color: var(--mute); font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
-.week .miss { border-top: 0; margin-top: 6px; padding: 11px 12px; background: light-dark(#fdeee2, #38261a); border-radius: 6px; font-weight: 800; }
+.week .miss { border-top-color: transparent; padding: 7px 10px; margin: 0 -10px; background: light-dark(#fdeee2, #38261a); font-weight: 800; }
+.week :not(.miss) + .miss { margin-top: 6px; border-radius: 6px 6px 0 0; }
+.week .miss:last-child { border-radius: 0 0 6px 6px; }
+.week :not(.miss) + .miss:last-child { border-radius: 6px; }
 .week .miss svg { stroke: var(--warn); }
 .week .miss span { color: var(--ink); font-weight: 600; }
 
+/* all six, side by side: of every 100 people, how many can get there in time. The names pick, like the buttons above. */
+.six { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.six caption { text-align: left; font-size: 16px; font-weight: 800; line-height: 1.3; padding-bottom: 8px; }
+.six thead th { padding: 0; vertical-align: bottom; width: 12.2%; }
+.six button { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 116px; padding: 0 0 7px; border: 0; background: none; color: inherit; font: 600 15px/1 "Public Sans", system-ui, sans-serif; cursor: pointer; }
+.six button span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.six button:hover span { text-decoration-color: currentColor; }
+.six tbody th { text-align: left; font-weight: 600; padding: 6px 8px 6px 0; }
+.six td { text-align: center; }
+.six tbody td { padding: 6px 2px; border: 2px solid var(--bg); background: color-mix(in oklab, light-dark(#0a8f6c, #1ba680) calc(var(--v) * 1%), light-dark(#f6e3d3, #4a3222)); color: light-dark(#16191d, #ffffff); }
+.six .all :is(th, td) { font-weight: 800; border-top: 8px solid var(--bg); }
+
 figure { margin: 6px 0 0; }
-.walk, .rent { max-width: 34em; }
-.walk h3, .rent h3 { font-size: 16px; font-weight: 800; margin: 0 0 14px; line-height: 1.3; }
-.walk dl, .rent dl { margin: 0; }
-.walk dl { position: relative; padding-bottom: 32px; }
-.walk dt, .rent dt { font-size: 16px; line-height: 1.4; margin: 0 0 4px; }
-.walk dt { position: relative; z-index: 1; width: fit-content; background: var(--panel); padding-right: 6px; }
-.walk dd { margin: 0 0 14px; height: 28px; position: relative; }
-.walk dd i { display: block; height: 100%; width: calc(var(--n) / 9000 * 100%); background: var(--accent); border-radius: 0 4px 4px 0; }
-.walk dd b { position: absolute; top: 50%; left: calc(var(--n) / 9000 * 100%); transform: translate(calc(-100% - 10px), -50%); color: var(--bg); font-variant-numeric: tabular-nums; }
-.walk .need { position: absolute; top: 0; bottom: 0; left: calc(5630 / 9000 * 100%); border-left: 2px dashed var(--ink); pointer-events: none; }
-.walk .need span { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); white-space: nowrap; background: var(--panel); padding: 0 6px; font-size: 15px; font-weight: 600; }
+.bars, .rent { max-width: 34em; }
+.bars h3, .rent h3 { font-size: 16px; font-weight: 800; margin: 0 0 12px; line-height: 1.3; }
+.bars dl, .rent dl { margin: 0; }
+.rent dt { font-size: 16px; line-height: 1.4; margin: 0 0 4px; }
+/* one bar a place; the one you picked is the green one */
+.bars { --ground: var(--bg); --full: 100; }
+.idea .bars { --ground: var(--panel); }
+.bars.walk { --full: 9000; }
+.bars dl { position: relative; display: grid; grid-template-columns: 7.4em minmax(0, 1fr); gap: 7px 10px; align-items: center; font-size: 16px; }
+.bars dt { line-height: 1.2; }
+.bars dd { --w: calc(var(--n) / var(--full)); margin: 0; height: 26px; position: relative; }
+.bars dd i { display: block; height: 100%; width: calc(var(--w) * (100% - 3.6em)); background: color-mix(in oklab, var(--mute) 55%, var(--ground)); border-radius: 0 4px 4px 0; }
+.bars dd b { position: absolute; z-index: 1; top: 50%; left: calc(var(--w) * (100% - 3.6em) + 3px); transform: translateY(-50%); padding: 0 5px; background: var(--ground); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bars.walk dl { padding-bottom: 32px; }
+.bars .need { position: absolute; top: 0; bottom: 0; left: calc(7.4em + 10px + 5630 / 9000 * (100% - 7.4em - 10px - 3.6em)); border-left: 2px dashed var(--ink); pointer-events: none; }
+.bars .need span { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); white-space: nowrap; background: var(--ground); padding: 0 6px; font-size: 15px; font-weight: 600; }
+body:has(#in-charlestowne:checked) .bars [data-in="charlestowne"] { font-weight: 800; }
+body:has(#in-charlestowne:checked) .bars [data-in="charlestowne"] i { background: var(--accent); }
+body:has(#in-charlestowne:checked) .six thead [data-in="charlestowne"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-charlestowne:checked) .six thead [data-in="charlestowne"] button span { text-decoration-color: currentColor; }
+body:has(#in-hodges-manor:checked) .bars [data-in="hodges-manor"] { font-weight: 800; }
+body:has(#in-hodges-manor:checked) .bars [data-in="hodges-manor"] i { background: var(--accent); }
+body:has(#in-hodges-manor:checked) .six thead [data-in="hodges-manor"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-hodges-manor:checked) .six thead [data-in="hodges-manor"] button span { text-decoration-color: currentColor; }
+body:has(#in-east-beach:checked) .bars [data-in="east-beach"] { font-weight: 800; }
+body:has(#in-east-beach:checked) .bars [data-in="east-beach"] i { background: var(--accent); }
+body:has(#in-east-beach:checked) .six thead [data-in="east-beach"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-east-beach:checked) .six thead [data-in="east-beach"] button span { text-decoration-color: currentColor; }
+body:has(#in-ghent:checked) .bars [data-in="ghent"] { font-weight: 800; }
+body:has(#in-ghent:checked) .bars [data-in="ghent"] i { background: var(--accent); }
+body:has(#in-ghent:checked) .six thead [data-in="ghent"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-ghent:checked) .six thead [data-in="ghent"] button span { text-decoration-color: currentColor; }
+body:has(#in-downtown:checked) .bars [data-in="downtown"] { font-weight: 800; }
+body:has(#in-downtown:checked) .bars [data-in="downtown"] i { background: var(--accent); }
+body:has(#in-downtown:checked) .six thead [data-in="downtown"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-downtown:checked) .six thead [data-in="downtown"] button span { text-decoration-color: currentColor; }
+body:has(#in-smithfield:checked) .bars [data-in="smithfield"] { font-weight: 800; }
+body:has(#in-smithfield:checked) .bars [data-in="smithfield"] i { background: var(--accent); }
+body:has(#in-smithfield:checked) .six thead [data-in="smithfield"] button { font-weight: 800; background: var(--panel); border-radius: 6px 6px 0 0; }
+body:has(#in-smithfield:checked) .six thead [data-in="smithfield"] button span { text-decoration-color: currentColor; }
 .rent dd { margin: 0 0 11px; height: 26px; display: flex; align-items: center; gap: 8px; }
 .rent dd i { height: 100%; width: calc(var(--n) / 1642 * (100% - 4.4em)); background: var(--accent); border-radius: 0 4px 4px 0; }
 .rent dd.now i { background: var(--mute); }
@@ -108,5 +167,11 @@ details a { color: inherit; }
   .step.idea + .step.idea { padding-top: 0; margin-top: -1px; }
   .play { font-size: clamp(60px, 19vw, 110px); }
   .tools { left: 8px; bottom: 8px; }
+  .tools select { max-width: 170px; padding: 0 6px; }
+  .week span { font-size: 15px; }
+  .six button { height: 108px; }
+  .six thead th { width: 11.4%; }
+  .bars dl { grid-template-columns: 6.9em minmax(0, 1fr); }
+  .bars .need { left: calc(6.9em + 10px + 5630 / 9000 * (100% - 6.9em - 10px - 3.6em)); }
 }
 @media (prefers-reduced-motion: reduce) { #map { transition: none; } }

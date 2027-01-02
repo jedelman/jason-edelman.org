@@ -1,0 +1,495 @@
+{
+ "what": "Six neighborhoods' week without a car. See scripts/places_week.py.",
+ "limits": {
+  "grocery": 20,
+  "pharmacy": 20,
+  "clinic": 45,
+  "library": 30,
+  "worship": 30,
+  "travel": 60,
+  "park": 10
+ },
+ "jobs": 25000,
+ "places": {
+  "charlestowne": {
+   "people": 5107,
+   "homes": 1914,
+   "left_out": {
+    "across the water": 0
+   },
+   "today": {
+    "whole_week": 0.0,
+    "whole_week_with_a_park_and_a_library_close_by": 0.0,
+    "minutes": {
+     "grocery": 13.0,
+     "pharmacy": 13.1,
+     "clinic": 14.7,
+     "library": 43.3,
+     "worship": 13.9,
+     "travel": 172.4,
+     "park": 8.6
+    },
+    "on_foot": {
+     "grocery": 14.0,
+     "pharmacy": 13.1,
+     "clinic": 14.7,
+     "library": 45.0,
+     "worship": 14.2,
+     "travel": 172.4,
+     "park": 8.6
+    },
+    "jobs": 8810,
+    "inside": {
+     "grocery": 79.5,
+     "pharmacy": 78.0,
+     "clinic": 100.0,
+     "library": 0.0,
+     "worship": 99.6,
+     "travel": 0.0,
+     "park": 61.4,
+     "jobs": 0.0
+    },
+    "places_in_reach": 4.19,
+    "stop": 8.9,
+    "jobs_in_an_hour": 34061
+   },
+   "new": {
+    "whole_week": 35.3,
+    "whole_week_with_a_park_and_a_library_close_by": 88.5,
+    "minutes": {
+     "grocery": 11.8,
+     "pharmacy": 11.9,
+     "clinic": 13.1,
+     "library": 25.6,
+     "worship": 11.8,
+     "travel": 53.3,
+     "park": 8.6
+    },
+    "on_foot": {
+     "grocery": 14.0,
+     "pharmacy": 13.1,
+     "clinic": 14.7,
+     "library": 45.0,
+     "worship": 14.2,
+     "travel": 172.4,
+     "park": 8.6
+    },
+    "jobs": 60971,
+    "inside": {
+     "grocery": 90.1,
+     "pharmacy": 98.2,
+     "clinic": 100.0,
+     "library": 71.3,
+     "worship": 100.0,
+     "travel": 100.0,
+     "park": 61.4,
+     "jobs": 99.4
+    },
+    "places_in_reach": 7.21,
+    "stop": 4.5,
+    "jobs_in_an_hour": 173430
+   }
+  },
+  "hodges-manor": {
+   "people": 3977,
+   "homes": 1782,
+   "left_out": {
+    "jails, barracks and care homes": 20,
+    "across the water": 9
+   },
+   "today": {
+    "whole_week": 0.0,
+    "whole_week_with_a_park_and_a_library_close_by": 0.0,
+    "minutes": {
+     "grocery": 24.7,
+     "pharmacy": 24.4,
+     "clinic": 16.5,
+     "library": 13.4,
+     "worship": 4.6,
+     "travel": 147.1,
+     "park": 10.6
+    },
+    "on_foot": {
+     "grocery": 26.1,
+     "pharmacy": 24.4,
+     "clinic": 16.7,
+     "library": 13.5,
+     "worship": 4.6,
+     "travel": 148.1,
+     "park": 10.6
+    },
+    "jobs": 10976,
+    "inside": {
+     "grocery": 12.9,
+     "pharmacy": 25.4,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 0.0,
+     "park": 44.5,
+     "jobs": 0.0
+    },
+    "places_in_reach": 3.83,
+    "stop": 6.8,
+    "jobs_in_an_hour": 20594
+   },
+   "new": {
+    "whole_week": 25.2,
+    "whole_week_with_a_park_and_a_library_close_by": 66.4,
+    "minutes": {
+     "grocery": 18.0,
+     "pharmacy": 16.9,
+     "clinic": 12.7,
+     "library": 13.4,
+     "worship": 4.6,
+     "travel": 38.4,
+     "park": 10.6
+    },
+    "on_foot": {
+     "grocery": 26.1,
+     "pharmacy": 24.4,
+     "clinic": 16.7,
+     "library": 13.5,
+     "worship": 4.6,
+     "travel": 148.1,
+     "park": 10.6
+    },
+    "jobs": 48388,
+    "inside": {
+     "grocery": 70.1,
+     "pharmacy": 80.8,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 97.0,
+     "park": 44.5,
+     "jobs": 95.2
+    },
+    "places_in_reach": 6.88,
+    "stop": 6.7,
+    "jobs_in_an_hour": 98232
+   }
+  },
+  "east-beach": {
+   "people": 2964,
+   "homes": 1513,
+   "left_out": {
+    "jails, barracks and care homes": 43,
+    "across the water": 0
+   },
+   "today": {
+    "whole_week": 0.0,
+    "whole_week_with_a_park_and_a_library_close_by": 0.0,
+    "minutes": {
+     "grocery": 23.4,
+     "pharmacy": 21.4,
+     "clinic": 9.2,
+     "library": 29.1,
+     "worship": 13.5,
+     "travel": 60.4,
+     "park": 5.9
+    },
+    "on_foot": {
+     "grocery": 23.8,
+     "pharmacy": 21.4,
+     "clinic": 9.3,
+     "library": 40.3,
+     "worship": 13.5,
+     "travel": 60.4,
+     "park": 5.9
+    },
+    "jobs": 4594,
+    "inside": {
+     "grocery": 21.4,
+     "pharmacy": 39.7,
+     "clinic": 100.0,
+     "library": 52.6,
+     "worship": 100.0,
+     "travel": 47.9,
+     "park": 77.6,
+     "jobs": 0.0
+    },
+    "places_in_reach": 4.39,
+    "stop": 7.8,
+    "jobs_in_an_hour": 16391
+   },
+   "new": {
+    "whole_week": 55.8,
+    "whole_week_with_a_park_and_a_library_close_by": 72.7,
+    "minutes": {
+     "grocery": 15.0,
+     "pharmacy": 14.8,
+     "clinic": 9.0,
+     "library": 22.3,
+     "worship": 12.2,
+     "travel": 47.6,
+     "park": 5.9
+    },
+    "on_foot": {
+     "grocery": 23.8,
+     "pharmacy": 21.4,
+     "clinic": 9.3,
+     "library": 40.3,
+     "worship": 13.5,
+     "travel": 60.4,
+     "park": 5.9
+    },
+    "jobs": 47524,
+    "inside": {
+     "grocery": 79.4,
+     "pharmacy": 80.1,
+     "clinic": 100.0,
+     "library": 83.7,
+     "worship": 100.0,
+     "travel": 92.7,
+     "park": 77.6,
+     "jobs": 72.7
+    },
+    "places_in_reach": 6.86,
+    "stop": 7.5,
+    "jobs_in_an_hour": 151435
+   }
+  },
+  "ghent": {
+   "people": 8222,
+   "homes": 4825,
+   "left_out": {
+    "jails, barracks and care homes": 20,
+    "across the water": 0
+   },
+   "today": {
+    "whole_week": 99.9,
+    "whole_week_with_a_park_and_a_library_close_by": 99.9,
+    "minutes": {
+     "grocery": 10.0,
+     "pharmacy": 6.9,
+     "clinic": 5.6,
+     "library": 8.7,
+     "worship": 4.0,
+     "travel": 19.6,
+     "park": 2.4
+    },
+    "on_foot": {
+     "grocery": 10.2,
+     "pharmacy": 7.0,
+     "clinic": 5.7,
+     "library": 9.2,
+     "worship": 4.1,
+     "travel": 20.1,
+     "park": 2.4
+    },
+    "jobs": 69505,
+    "inside": {
+     "grocery": 99.9,
+     "pharmacy": 100.0,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 100.0,
+     "park": 100.0,
+     "jobs": 100.0
+    },
+    "places_in_reach": 8.0,
+    "stop": 2.3,
+    "jobs_in_an_hour": 107024
+   },
+   "new": {
+    "whole_week": 100.0,
+    "whole_week_with_a_park_and_a_library_close_by": 100.0,
+    "minutes": {
+     "grocery": 9.5,
+     "pharmacy": 6.9,
+     "clinic": 5.6,
+     "library": 8.8,
+     "worship": 4.1,
+     "travel": 18.8,
+     "park": 2.4
+    },
+    "on_foot": {
+     "grocery": 10.2,
+     "pharmacy": 7.0,
+     "clinic": 5.7,
+     "library": 9.2,
+     "worship": 4.1,
+     "travel": 20.1,
+     "park": 2.4
+    },
+    "jobs": 116473,
+    "inside": {
+     "grocery": 100.0,
+     "pharmacy": 100.0,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 100.0,
+     "park": 100.0,
+     "jobs": 100.0
+    },
+    "places_in_reach": 8.0,
+    "stop": 3.6,
+    "jobs_in_an_hour": 236110
+   }
+  },
+  "downtown": {
+   "people": 4716,
+   "homes": 3533,
+   "left_out": {
+    "jails, barracks and care homes": 853,
+    "homes torn down since": 902,
+    "across the water": 1
+   },
+   "today": {
+    "whole_week": 13.3,
+    "whole_week_with_a_park_and_a_library_close_by": 13.3,
+    "minutes": {
+     "grocery": 22.5,
+     "pharmacy": 18.1,
+     "clinic": 2.9,
+     "library": 9.6,
+     "worship": 4.0,
+     "travel": 9.7,
+     "park": 3.5
+    },
+    "on_foot": {
+     "grocery": 23.8,
+     "pharmacy": 21.5,
+     "clinic": 2.9,
+     "library": 9.8,
+     "worship": 4.0,
+     "travel": 9.7,
+     "park": 3.5
+    },
+    "jobs": 89680,
+    "inside": {
+     "grocery": 13.3,
+     "pharmacy": 60.4,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 100.0,
+     "park": 100.0,
+     "jobs": 100.0
+    },
+    "places_in_reach": 6.74,
+    "stop": 2.9,
+    "jobs_in_an_hour": 133028
+   },
+   "new": {
+    "whole_week": 83.5,
+    "whole_week_with_a_park_and_a_library_close_by": 83.5,
+    "minutes": {
+     "grocery": 17.0,
+     "pharmacy": 14.9,
+     "clinic": 2.9,
+     "library": 8.8,
+     "worship": 4.0,
+     "travel": 9.6,
+     "park": 3.5
+    },
+    "on_foot": {
+     "grocery": 23.8,
+     "pharmacy": 21.5,
+     "clinic": 2.9,
+     "library": 9.8,
+     "worship": 4.0,
+     "travel": 9.7,
+     "park": 3.5
+    },
+    "jobs": 178917,
+    "inside": {
+     "grocery": 91.1,
+     "pharmacy": 87.8,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 100.0,
+     "park": 100.0,
+     "jobs": 100.0
+    },
+    "places_in_reach": 7.79,
+    "stop": 2.5,
+    "jobs_in_an_hour": 307031
+   }
+  },
+  "smithfield": {
+   "people": 821,
+   "homes": 438,
+   "left_out": {
+    "jails, barracks and care homes": 18,
+    "across the water": 0
+   },
+   "today": {
+    "whole_week": 0.0,
+    "whole_week_with_a_park_and_a_library_close_by": 0.0,
+    "minutes": {
+     "grocery": 54.7,
+     "pharmacy": 53.5,
+     "clinic": 29.6,
+     "library": 11.7,
+     "worship": 4.3,
+     "travel": 305.2,
+     "park": 3.4
+    },
+    "on_foot": {
+     "grocery": 54.7,
+     "pharmacy": 53.5,
+     "clinic": 29.6,
+     "library": 11.7,
+     "worship": 4.3,
+     "travel": 305.2,
+     "park": 3.4
+    },
+    "jobs": 3447,
+    "inside": {
+     "grocery": 0.0,
+     "pharmacy": 0.0,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 0.0,
+     "park": 100.0,
+     "jobs": 0.0
+    },
+    "places_in_reach": 4.0,
+    "stop": 11.1,
+    "jobs_in_an_hour": 3597
+   },
+   "new": {
+    "whole_week": 0.0,
+    "whole_week_with_a_park_and_a_library_close_by": 0.0,
+    "minutes": {
+     "grocery": 54.7,
+     "pharmacy": 53.5,
+     "clinic": 29.6,
+     "library": 11.7,
+     "worship": 4.3,
+     "travel": 305.2,
+     "park": 3.4
+    },
+    "on_foot": {
+     "grocery": 54.7,
+     "pharmacy": 53.5,
+     "clinic": 29.6,
+     "library": 11.7,
+     "worship": 4.3,
+     "travel": 305.2,
+     "park": 3.4
+    },
+    "jobs": 3447,
+    "inside": {
+     "grocery": 0.0,
+     "pharmacy": 0.0,
+     "clinic": 100.0,
+     "library": 100.0,
+     "worship": 100.0,
+     "travel": 0.0,
+     "park": 100.0,
+     "jobs": 0.0
+    },
+    "places_in_reach": 4.0,
+    "stop": 11.1,
+    "jobs_in_an_hour": 3597
+   }
+  }
+ }
+}

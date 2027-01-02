@@ -36,12 +36,14 @@ holds 8.4% of its own, and it has 336. Roads posted 35 or more are 2,141 km of t
 fast road. At the seven cities' share of children 5 to 14 (12.37%, ACS 2024) that's 57 and 51. Children are spread evenly over
 the people, which real blocks aren't.
 
-**Strip malls** (`../scripts/strip_malls.py`): homes go on the model's dry commercial squares, four floors at most, each time
-where they bring a supermarket, a pharmacy and a doctor within a walk for the most people per new neighbor. The share of
-residents with all three goes from 30.0% to 40% after 21,807 homes, 50% after 59,622, and stops at 56.9% when those squares
-are full, at 105,000 homes. Filling every strip mall, shopping center and office park (the "centres" level) houses 719,000
-people, about 300,000 homes, and reaches 72%. If the homes at the full count drew only today's residents, the share would end between
-36% and 45%. The region permitted 4,319 homes a year in 2019 to 2024. A new home holds 2.4 people: that's an assumption.
+**Strip malls** (`../scripts/strip_malls.py`, with `GROUND=whole`): this one covers the whole region, up to Williamsburg. Homes go on
+the model's dry commercial squares, four floors at most, each time where they bring a supermarket, a pharmacy and a doctor within a walk
+for the most people per new neighbor. The share of residents with all three goes from 21.9% to 30.9% after 25,000 homes, 40% after 70,000,
+and stops at 50.9% when those squares are full, at 166,000 homes. Filling every strip mall, shopping center and office park (the "centres"
+level) houses 1.1 million people, about 450,000 homes, and reaches 65%. If the homes at the full count drew only today's residents, the
+share would end between 31% and 40%. The region's eleven cities and counties permitted 5,101 homes a year in 2019 to 2024. A new home holds
+2.4 people: that's an assumption. (In the 44 by 36 km around Norfolk alone: 30.0% today, 40% after 21,807 homes, 56.9% when full, and 72%
+with the centers filled; `output/strip_malls.json`.)
 
 **Buses, per household** (the frame's 2.59 people a household, as on the Unsprawled page): today's service $220 a year; every route every 10 minutes
 $1,080; the rapid lines and local grid drawn for Aim for 100, another $1,110.
@@ -61,7 +63,7 @@ From this folder, in order: `census_streets.py` (put TIGER/Line 2025 edge files 
 `../raw/bikeweek/tiger/`), `fetch_speeds.py`, `posted_speeds.py`, `fetch_osm.py`, `osm_streets.py`, then
 `route.py GRAPH.pkl all|calm 15 12` for each graph (writes `../output/bikeweek.json`), `islands.py` (writes
 `../output/bike_islands.json` and the page's picture), `children.py s35.pkl all|calm`, and from `data/`,
-`python3 scripts/strip_malls.py` (writes `output/strip_malls.json`).
+`GROUND=whole python3 scripts/strip_malls.py` (writes `output/strip_malls_whole.json`; without `GROUND`, the 44 by 36 km and `output/strip_malls.json`).
 
 `route.py` also reads `../raw/bikeweek/today_timetable.json`, the every-need router's result for today's timetable, for the
 rows that combine bike and bus.
