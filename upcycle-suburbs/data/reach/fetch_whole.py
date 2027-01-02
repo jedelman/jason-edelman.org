@@ -61,7 +61,8 @@ if __name__ == "__main__":
     def point(e): la, lo = middle(e); return dict(type=e["type"], id=e["id"], tags=e["tags"], **(dict(lat=la, lon=lo) if e["type"] == "node" else dict(center=dict(lat=la, lon=lo))))
     dump("raw/twin/osm/poi_w.json", [point(e) for e in X if poi(e["tags"])]); dump("raw/twin/osm/lu_w.json", [e for e in X if e["type"] != "node" and land(e["tags"])])
     dump("raw/whole/osm/w.json", [e for e in X if e["type"] == "way" and e["tags"].get("highway") in ROADS])
-    old = json.load(open("raw/reach/dest/51710.json")); s, w, n, e_ = map(float, old["bbox"].split(",")); had = lambda la, lo: s <= la <= n and w <= lo <= e_; out = dict(bbox=f"{S},{W},{N},{E}", fips="whole")
+    old = json.load(open("raw/reach/dest/51710.json")) if os.path.exists("raw/reach/dest/51710.json") else dict({k: [] for k in WEEK}, park=[], bbox="0,0,0,0")      # without December's file, everything comes from this one
+    s, w, n, e_ = map(float, old["bbox"].split(",")); had = lambda la, lo: s <= la <= n and w <= lo <= e_; out = dict(bbox=f"{S},{W},{N},{E}", fips="whole")
     keep = ("shop", "amenity", "healthcare", "aeroway", "iata", "railway", "operator")
     for k, f in WEEK.items():
         near = [(middle(e), e["tags"]) for e in X if f(e["tags"])]; new = [dict(lat=round(la, 6), lon=round(lo, 6), name=t.get("name", ""), t={q: t[q] for q in keep if q in t}) for (la, lo), t in near if not had(la, lo)]
