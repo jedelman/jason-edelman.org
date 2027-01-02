@@ -1,17 +1,15 @@
-# Poplar Hall's week: the numbers behind the front door
+# Poplar Hall's week: one neighborhood, step by step
 
-The front page follows one neighborhood, Poplar Hall in Norfolk, from the car to the commons. The story's
-counts come from `scripts/poplar_hall.py` (output: `output/poplar_hall.json`), its home count and building dates from Study 1
-(`study-1/leagues.json`), and the drawing beside the words from `scripts/front_page.py`. The three flat maps from
-`scripts/poplar_hall_map.py` stand in for it when a browser runs no JavaScript.
+The front page told its story here before it let readers pick among six neighborhoods ([six-places.md](six-places.md)). What's kept is
+the closer look: one neighborhood in Norfolk, one new bus line and two new parks, and what each one does for the week. The counts come from
+`scripts/poplar_hall.py` (output: `output/poplar_hall.json`), and the home count and building dates from Study 1 (`study-1/leagues.json`).
+They use the smaller ground around Norfolk, and the doctors and timetables of that date, so don't set them beside the six.
 
 ```
 curl -A research-fetch/0.1 "https://data.norfolk.gov/resource/46ui-daq6.json?$limit=5000" -o raw/norfolk_parks_amenities.json
 python3 scripts/poplar_hall.py       # from data/, a few seconds
 python3 scripts/poplar_hall_parks.py # 15 seconds; writes output/poplar_hall_parks.json (where two new parks would go)
-python3 scripts/front_page.py        # half a minute; writes ../front/ (the drawing's data); --check says whether it's current
-node scripts/front_numbers.mjs       # a moment; the numbers on the page and the drawing against the measured files
-python3 scripts/poplar_hall_map.py   # about 20 seconds; writes ../poplar-hall-{park,filled,today}-light.webp
+python3 scripts/front_page.py        # half a minute; writes output/poplar_hall_ground.json, the ground as it was drawn, and then the region's and Ghent's files in ../front/
 ```
 
 ## The week

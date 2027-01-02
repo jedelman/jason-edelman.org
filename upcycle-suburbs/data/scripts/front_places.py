@@ -250,7 +250,11 @@ def place(slug, save):
     near = mid.buffer(330); small = [p for w in R if w["tags"]["highway"] in SMALL or w["tags"].get("service") == "alley" for p in strings(LineString(w["pts"]).intersection(near))]; D = driveways(Q, near, B, road, slug); need = round(float((units * cars_each)[close < 330].sum())); cars, how = parked(need, D, lots, small, near, road, rng)
     lanes = [[1 if w["tags"]["highway"] in SMALL else 2 if w["tags"]["highway"] in FAST else 0, line(p.simplify(.5))] for w in R for p in strings(LineString(w["pts"]).intersection(FRAME))]
     walks = unary_union([LineString(w["pts"]).buffer(.9, cap_style="flat") for w in Q["ways"] if w["tags"].get("highway") in ("footway", "path", "cycleway", "pedestrian") and len(w["pts"]) > 1 and LineString(w["pts"]).intersects(near)]).intersection(near).difference(curb).simplify(.3)
-    today, new = buses(slug)
+    today, new = buses(slug); tried = {}
+    if slug == "smithfield":                                               # the map leaves it out, so this is the one line we tried on top of it, and what it does, over four sets of departure times
+        L = json.load(open("raw/whole/lines_today_west1.json"))[0]["path"]; tried = dict(tried=1); new = [line(p.simplify(3), 1) for p in strings(LineString([local(slug, a, b) for a, b in L]).intersection(FRAME))]; new_n = W.counts(slug, "west")
+        for b in out:
+            if 0 < b[0] < 10: p = Polygon(np.reshape(b[3], (-1, 2))).representative_point(); b[1] = int(new_n[at.query((p.x, p.y))[1]]) + 1
     # people, each in a home on their own block
     T = STRtree([b.representative_point() for b in B]); R0 = WALK_M
     def seat(g, n):
@@ -281,7 +285,7 @@ def place(slug, save):
     tree = trees(slug, B, water, road, (mid.x, mid.y)); R_ = prep(Point(0, 0).buffer(R0))
     d = dict(what="Made by data/scripts/front_places.py; its heading says what each part is, where it's from and what we placed. Meters east and north of the neighborhood's middle.", at=[round(v, 1) for v in zero], name=NAME[slug], frame=[round(v) for v in FRAME.bounds], r=round(R0), view=[round(mid.x, 1), round(mid.y, 1), round(th)],
              buildings=out, curb=rings(curb, 2), walks=rings(walks), drives=[flat(p.simplify(.3).exterior) for g in D for p in polys(g)], lanes=lanes, lots=[r for g in lots for r in rings(g.simplify(1), 2)], water=rings(water, 1), marsh=rings(marsh.simplify(3), 1), sand=rings(sand, 1), woods=rings(woods, 1), parks=rings(parks, 1),
-             trees=tree, bus=today, new=new, fill=fill, now=now, more=more, kids=child, block=line(block), play=games, kerbside=[v for q in kerb for v in q], cars=[v for q in cars for v in (round(float(q[0]), 1), round(float(q[1]), 1), round(float(q[2]), 2))], store=[round(sx), round(sy)])
+             trees=tree, bus=today, new=new, fill=fill, people=round(float(H[:, 2].sum())), newcomers=new_people, cars_per_1000=round(1000 * float((units * cars_each).sum() / H[:, 2].sum())), now=now, more=more, kids=child, block=line(block), play=games, kerbside=[v for q in kerb for v in q], cars=[v for q in cars for v in (round(float(q[0]), 1), round(float(q[1]), 1), round(float(q[2]), 2))], store=[round(sx), round(sy)], **tried)
     known = ~np.isnan(rent); said = dict(children=n_kids, cars_by_the_block=len(cars), cars_a_household=round(float((units * cars_each).sum() / units.sum()), 2), rent=round(float((units * rent)[known].sum() / units[known].sum()), 3), new_neighbors=new_people, circles=f"{in_reach(slug)} of 8")
     print(slug, "buildings", len(out), "with a height", seen, "| trees", len(tree) // 4, "| block", round(block.length), "m,", round(math.hypot(mid.x, mid.y)), "m from the middle | children", round(kids, 1), "| cars", need, len(cars), "in driveways, lots, streets", how, "| fill", len(fill), "| buses", sorted({l[0] for l in today}), len(new), "|", said, flush=True)
     if save: open(f"../front/places/{slug}.json", "wb").write(dump(d))

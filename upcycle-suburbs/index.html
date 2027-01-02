@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upcycle the Suburbs: what would make this a place people choose to stay?</title>
-<meta name="description" content="Play in the street. What would have to be true first? A week you can do without a car, enough neighbors close by, and ground we hold together. One neighborhood in Norfolk shows how.">
+<meta name="description" content="Play in the street. What would have to be true first? A week you can do without a car, enough neighbors close by, and ground we hold together. Pick one of six neighborhoods, from Ghent to Smithfield, and see how close it is.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="front/front.css">
 <meta property="og:title" content="Play in the street: Upcycle the Suburbs">
-<meta property="og:description" content="What would make this a place people choose to stay? One drawing, from all of Hampton Roads down to one street in Norfolk and back.">
+<meta property="og:description" content="What would make this a place people choose to stay? One drawing, from all of Hampton Roads down to one street in the neighborhood you pick, and back.">
 <meta property="og:image" content="https://jason-edelman.org/upcycle-suburbs/front/street.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -17,23 +17,23 @@
 <main>
 <div class="tour">
 <div class="stage" id="stage">
-<canvas id="map" tabindex="0" role="img" aria-label="A drawing that follows the text: all of Hampton Roads as dots, one street in Poplar Hall, the neighborhood and the empty mall beside it, the region again, Ghent, and the street once more. Arrow keys turn it; plus and minus zoom."></canvas>
+<canvas id="map" tabindex="0" role="img" aria-label="A drawing that follows the text: all of Hampton Roads as dots, one street in the neighborhood you pick, that neighborhood from above, all six side by side, the region again, an empty mall, Ghent, and the street once more. Arrow keys turn it; plus and minus zoom."></canvas>
 <noscript><img src="front/street.jpg" alt="A quiet street of small houses and trees, drawn from above, with children playing ball, skipping rope and drawing with chalk."></noscript>
-<div class="tools" hidden><button id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg></button><button id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/></svg></button><button id="in" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="out" aria-label="Farther"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+<div class="tools" hidden><button id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg></button><button id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/></svg></button><button id="in" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="out" aria-label="Farther"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><select id="place" aria-label="Which neighborhood to draw"><option value="charlestowne">Charlestowne</option><option value="hodges-manor">Hodges Manor</option><option value="east-beach">East Beach</option><option value="ghent">Ghent</option><option value="downtown">Downtown</option><option value="smithfield">Smithfield</option></select></div>
 </div>
 <div class="steps">
 <section class="step" data-v="us">
 <p class="note"><a href="/">Jason Edelman</a> with Claude · January 2027</p>
 <p class="brand">Upcycle the Suburbs</p>
 <h1>What would make this a place people choose to stay?</h1>
-<p>A third of the kids who grew up in Hampton Roads were living somewhere else by age 26. Half of Norfolk’s households moved into their home in 2020 or later. People here move all the time. Let’s give them something to stay for.</p>
+<p>A third of the kids who grew up in Hampton Roads were living somewhere else by age 26. Half of Norfolk’s households moved into their home in 2020 or later. People here move all the time, some of them on orders. Let’s give them something to stay for.</p>
 <p class="cap">Each dot is 100 of us, where we live now.</p>
 </section>
 <section class="step" data-v="play">
 <p class="play">Play in the street.</p>
 <p>That’s the picture: children out front, neighbors at the curb, a friend’s house you can walk to.</p>
 <p>What would it take?</p>
-<p class="cap">A real block in Poplar Hall, in Norfolk: its houses, trees and driveways. The people and the colors are ours.</p>
+<p class="cap">A real street in <span class="by" data-in="charlestowne">Charlestowne, in Virginia Beach</span><span class="by" data-in="hodges-manor">Hodges Manor, in Portsmouth</span><span class="by" data-in="east-beach">East Beach, in Norfolk</span><span class="by" data-in="ghent">Ghent, in Norfolk</span><span class="by" data-in="downtown">Downtown Norfolk</span><span class="by" data-in="smithfield">Smithfield</span>, drawn from maps and overhead pictures. The people and the colors are ours.</p>
 </section>
 <section class="step" data-v="boxes">
 <p>A sign alone won’t do it. A street goes quiet when hardly anyone needs to drive down it, and for that, three things have to come first.</p>
@@ -45,107 +45,257 @@
 <p>Let’s take them one at a time.</p>
 </section>
 <section class="step" data-v="week">
-<h2>Start in Poplar Hall.</h2>
-<p>About 1,200 homes, most from the late 1950s, in the middle of Norfolk. Pick a house at the north end. Where does a week send the people who live there? We count eight places.</p>
-<p>Now do that week without a car, on foot or on today’s buses. Every place gets a time limit. An hour is fine for catching a train. For a swing set it’s ten minutes, on short legs.</p>
-<p>Seven of the eight work. The park misses by five minutes.</p>
-<ul class="week" aria-label="One week, from the north end of Poplar Hall, on foot or by bus">
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Groceries<span>14 of 20 minutes</span></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The pharmacy<span>16 of 20</span></li>
+<h2>Pick a neighborhood.</h2>
+<fieldset class="pick"><legend class="vh">Pick a neighborhood</legend><label><input type="radio" name="in" id="in-charlestowne" value="charlestowne" checked><span>Charlestowne</span></label><label><input type="radio" name="in" id="in-hodges-manor" value="hodges-manor"><span>Hodges Manor</span></label><label><input type="radio" name="in" id="in-east-beach" value="east-beach"><span>East Beach</span></label><label><input type="radio" name="in" id="in-ghent" value="ghent"><span>Ghent</span></label><label><input type="radio" name="in" id="in-downtown" value="downtown"><span>Downtown Norfolk</span></label><label><input type="radio" name="in" id="in-smithfield" value="smithfield"><span>Smithfield</span></label></fieldset>
+<p class="by" data-in="charlestowne">Virginia Beach. Houses from the 1970s, winding streets, two cars to a household.</p>
+<p class="by" data-in="hodges-manor">Portsmouth. Houses from the 1950s and 60s, in rows, with a busy road through the middle.</p>
+<p class="by" data-in="east-beach">Norfolk, on the Chesapeake Bay, with a beach at the end of the street.</p>
+<p class="by" data-in="ghent">Norfolk, next to downtown, with houses, apartments and shops on the same few blocks.</p>
+<p class="by" data-in="downtown">Norfolk. The main library and the train station are each about ten minutes away on foot.</p>
+<p class="by" data-in="smithfield">A river town in Isle of Wight County, twenty miles from downtown Norfolk, with an old main street.</p>
+<p>Now spend a week there without a car. We count eight places a week sends you, and each one gets a time limit. An hour is fine for catching a train. For a swing set it’s ten minutes, on short legs. For work we ask for 25,000 jobs within 45 minutes. You only need one, but it has to be the right one.</p>
+<p>Here’s how long it takes from the typical front door, on foot or on today’s buses.</p>
+<div class="by" data-in="charlestowne">
+<!--list:charlestowne-->
+<ul class="week" aria-label="One week in Charlestowne, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Groceries<span>13 of 20 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The pharmacy<span>13 of 20</span></li>
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>15 of 45</span></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>10 of 30</span></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>21 of 30</span></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A plane or train out of town<span>41 of 60</span></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Work<span>91,000 jobs within 45 minutes</span></li>
-<li class="miss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A park<span>15, and the limit is 10</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>14 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A park or a beach<span>9 of 10</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>The library<span>43 minutes, and the limit is 30</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A plane or train out of town<span>nearly 3 hours, and the limit is 1</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Work<span>8,800 jobs in reach, of 25,000</span></li>
 </ul>
-<p class="cap">Blue lines are today’s buses. School isn’t on the list, because it has a bus of its own.</p>
+<!--/list:charlestowne-->
+<p>The errands are close by. The library, the airport and the jobs aren’t, and the one bus that stops here comes once an hour.</p>
+</div>
+<div class="by" data-in="hodges-manor">
+<!--list:hodges-manor-->
+<ul class="week" aria-label="One week in Hodges Manor, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>17 of 45 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>5 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>13 of 30</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Groceries<span>25 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>The pharmacy<span>24 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A park or a beach<span>11 minutes, and the limit is 10</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A plane or train out of town<span>over 2 hours, and the limit is 1</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Work<span>11,000 jobs in reach, of 25,000</span></li>
+</ul>
+<!--/list:hodges-manor-->
+<p>The supermarket and the pharmacy are four or five minutes too far, and the park is one. The airport and the jobs are a lot farther off than that.</p>
+</div>
+<div class="by" data-in="east-beach">
+<!--list:east-beach-->
+<ul class="week" aria-label="One week in East Beach, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>9 of 45 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>14 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>29 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A park or a beach<span>6 of 10</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Groceries<span>23 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>The pharmacy<span>21 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A plane or train out of town<span>61 minutes, and the limit is 60</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Work<span>4,600 jobs in reach, of 25,000</span></li>
+</ul>
+<!--/list:east-beach-->
+<p>The supermarket is three minutes too far, and the pharmacy is one. The train misses by less than a minute. It’s the work that’s really far.</p>
+</div>
+<div class="by" data-in="ghent">
+<!--list:ghent-->
+<ul class="week" aria-label="One week in Ghent, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Groceries<span>10 of 20 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The pharmacy<span>7 of 20</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>6 of 45</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>4 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>9 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A park or a beach<span>2 of 10</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A plane or train out of town<span>20 of 60</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Work<span>70,000 jobs within 45 minutes</span></li>
+</ul>
+<!--/list:ghent-->
+<p>All eight, with time to spare. About one household in eight here already lives without a car.</p>
+</div>
+<div class="by" data-in="downtown">
+<!--list:downtown-->
+<ul class="week" aria-label="One week in Downtown, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The pharmacy<span>18 of 20 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>3 of 45</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>4 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>10 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A park or a beach<span>4 of 10</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A plane or train out of town<span>10 of 60</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Work<span>90,000 jobs within 45 minutes</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Groceries<span>23 minutes, and the limit is 20</span></li>
+</ul>
+<!--/list:downtown-->
+<p>One miss out of eight. Downtown has everything but a supermarket close by.</p>
+</div>
+<div class="by" data-in="smithfield">
+<!--list:smithfield-->
+<ul class="week" aria-label="One week in Smithfield, on foot or by bus">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The doctor<span>30 of 45 minutes</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>Church, mosque or temple<span>4 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>The library<span>12 of 30</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>A park or a beach<span>3 of 10</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Groceries<span>55 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>The pharmacy<span>54 minutes, and the limit is 20</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>A plane or train out of town<span>over 5 hours, and the limit is 1</span></li>
+<li class=miss><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Work<span>3,400 jobs in reach, of 25,000</span></li>
+</ul>
+<!--/list:smithfield-->
+<p>What’s in town is close. The supermarkets are two miles out, and the one bus is for the early shift in Newport News. It leaves at 4:55 and 5:55 in the morning.</p>
+</div>
+<p class="cap">Blue lines are today’s buses. Each home’s color says how many of the eight it can reach. School isn’t on the list, because it has a bus of its own.</p>
+</section>
+<section class="step" data-v="six">
+<h2>Six places. Same week, same clock.</h2>
+<!--table-->
+<table class="six">
+<caption>Of every 100 people who live there, how many can get there in time without a car, today</caption>
+<thead><tr><td></td><th scope="col" data-in="charlestowne"><button type="button" data-pick="charlestowne"><span>Charlestowne</span></button></th><th scope="col" data-in="hodges-manor"><button type="button" data-pick="hodges-manor"><span>Hodges Manor</span></button></th><th scope="col" data-in="east-beach"><button type="button" data-pick="east-beach"><span>East Beach</span></button></th><th scope="col" data-in="ghent"><button type="button" data-pick="ghent"><span>Ghent</span></button></th><th scope="col" data-in="downtown"><button type="button" data-pick="downtown"><span>Downtown</span></button></th><th scope="col" data-in="smithfield"><button type="button" data-pick="smithfield"><span>Smithfield</span></button></th></tr></thead>
+<tbody>
+<tr><th scope="row">Groceries</th><td data-in="charlestowne" style="--v:80">80</td><td data-in="hodges-manor" style="--v:13">13</td><td data-in="east-beach" style="--v:21">21</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:13">13</td><td data-in="smithfield" style="--v:0">0</td></tr>
+<tr><th scope="row">The pharmacy</th><td data-in="charlestowne" style="--v:78">78</td><td data-in="hodges-manor" style="--v:25">25</td><td data-in="east-beach" style="--v:40">40</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:60">60</td><td data-in="smithfield" style="--v:0">0</td></tr>
+<tr><th scope="row">The doctor</th><td data-in="charlestowne" style="--v:100">100</td><td data-in="hodges-manor" style="--v:100">100</td><td data-in="east-beach" style="--v:100">100</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:100">100</td></tr>
+<tr><th scope="row">Church, mosque or temple</th><td data-in="charlestowne" style="--v:100">100</td><td data-in="hodges-manor" style="--v:100">100</td><td data-in="east-beach" style="--v:100">100</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:100">100</td></tr>
+<tr><th scope="row">The library</th><td data-in="charlestowne" style="--v:0">0</td><td data-in="hodges-manor" style="--v:100">100</td><td data-in="east-beach" style="--v:53">53</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:100">100</td></tr>
+<tr><th scope="row">A park or a beach</th><td data-in="charlestowne" style="--v:61">61</td><td data-in="hodges-manor" style="--v:45">45</td><td data-in="east-beach" style="--v:78">78</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:100">100</td></tr>
+<tr><th scope="row">A plane or train out of town</th><td data-in="charlestowne" style="--v:0">0</td><td data-in="hodges-manor" style="--v:0">0</td><td data-in="east-beach" style="--v:48">48</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:0">0</td></tr>
+<tr><th scope="row">Work</th><td data-in="charlestowne" style="--v:0">0</td><td data-in="hodges-manor" style="--v:0">0</td><td data-in="east-beach" style="--v:0">0</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:100">100</td><td data-in="smithfield" style="--v:0">0</td></tr>
+<tr class=all><th scope="row">All eight</th><td data-in="charlestowne" style="--v:0">0</td><td data-in="hodges-manor" style="--v:0">0</td><td data-in="east-beach" style="--v:0">0</td><td data-in="ghent" style="--v:100">100</td><td data-in="downtown" style="--v:13">13</td><td data-in="smithfield" style="--v:0">0</td></tr>
+</tbody></table>
+<!--/table-->
+<p>Charlestowne needs a ride out. Hodges Manor needs that too, and a closer store. East Beach needs a way to work, and a closer store. Downtown needs only the store. In Smithfield half the list is in town, and the other half is a car trip. Ghent doesn’t need anything on the list.</p>
+<p>Now read the bottom row. In four of the six, nobody can do the whole week. In Ghent, everybody can.</p>
+<p class="cap">Pick a name, here or on the drawing, and the rest of this page follows you there.</p>
 </section>
 <section class="step idea" data-v="cars" id="car">
 <ul class="boxline" aria-label="Where we are"><li class="here"><i></i>The week</li><li><i></i>The neighbors</li><li><i></i>The ground</li><li class="last">Play in the street</li></ul>
 <h2>Cars make us poor.</h2>
 <p>In Norfolk, parking lots use more land than the roofs we live under. And each car costs about $6,600 a year.</p>
 <p>You can’t keep an eighth of a car. Miss one trip out of eight and you pay for the whole thing, and a car you’re paying for gets driven down somebody’s street. So seven out of eight won’t do. It has to be the whole week.</p>
-<p class="cap">Red is parking lots, and dark is homes. This is Poplar Hall, with the shopping centers across the road.</p>
-</section>
-<section class="step" data-v="park">
-<h2>Half of Poplar Hall is one park away from the whole week.</h2>
-<p>Like that house, they can reach everything on the list but a park. Two new parks, in the right places, would reach nearly every home that’s too far from one now.</p>
-<p>Today, 9 in 100 people in Poplar Hall can do the whole week without a car. With a park near every home, 61 could.</p>
-<p class="cap">Green homes have a park within ten minutes, walking the streets. Orange ones don’t. The pins are examples; we haven’t picked lots.</p>
-<noscript><img src="poplar-hall-park-light.webp" width="1500" height="1101" alt="Map of Poplar Hall, a neighborhood of small houses on a creek, west of Military Highway. Houses in the south, near the one park, are green. Most of the houses, to the north, are orange. Two pins mark spots where new parks would reach nearly all the orange ones."></noscript>
-</section>
-<section class="step" data-v="line">
-<h2>Then send them a bus.</h2>
-<p>The other 39 in 100 are all too far from a supermarket, and every bus they have stays out on the big roads. So bring one in: a single new line, every ten minutes, from the creek to the supermarket and back. Now nearly all of Poplar Hall has the whole week.</p>
-<p class="say">Two parks and a bus. That’s all that’s missing.</p>
-<p class="cap">Thin blue lines are today’s buses. The thick one is our sketch, on real streets, at the pace of the slowest local bus on those roads. Green homes have the whole week.</p>
-<p>Parks and buses are things neighbors can ask the city for, together, and this side of town knows how. In May, after weeks of pressure from seven civic leagues, the council put a million dollars toward planning a library and recreation center at Poplar Hall’s old school.</p>
-<p>The bus would cost about $3,100 a year for each household in Poplar Hall. That’s less than half of what one car costs, and it’s still a lot for a thousand households to carry alone.</p>
+<p class="cap">Red is parking lots, and dark is homes. This is <span class="by" data-in="charlestowne">Charlestowne</span><span class="by" data-in="hodges-manor">Hodges Manor</span><span class="by" data-in="east-beach">East Beach</span><span class="by" data-in="ghent">Ghent</span><span class="by" data-in="downtown">Downtown Norfolk</span><span class="by" data-in="smithfield">Smithfield</span>.</p>
 </section>
 <section class="step idea" data-v="four" id="close">
 <ul class="boxline" aria-label="Where we are"><li class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The week</li><li class="here"><i></i>The neighbors</li><li><i></i>The ground</li><li class="last">Play in the street</li></ul>
 <h2>Today only 4% of us can live without a car. Closer together, nearly all of us could.</h2>
 <p>That’s the same test, the whole week, for all 1.6 million of us, from Virginia Beach to Williamsburg. Some of us get by without a car anyway, the hard way.</p>
-<p>Poplar Hall is two parks and a bus away. Most places are farther: seven in ten of us are missing three trips or more.</p>
+<p>And most of us aren’t close. Seven in ten are missing three trips or more.</p>
 <p class="cap">Each dot is 100 of us again. Its color says how many of the week’s eight places those 100 can reach without a car. The strongest green is all eight. Grey dots live on military bases, and we don’t count them.</p>
 </section>
 <section class="step" data-v="map">
 <h2>So draw a new bus map.</h2>
 <p>Put today’s away. Start at front doors: who lives there, and what can’t they get to? Then add one line at a time, always the one that gets the most of us through the week for the money.</p>
-<p>Do that 130 times, and 101,000 of us end up with less than we have today: a longer walk to the bus, or a trip we can’t make anymore. So the next 132 lines are for those 101,000. Then 19 short ones join it all up, so you can ride from Williamsburg to the oceanfront.</p>
+<p>Do that 130 times, and there’s a problem: 101,000 of us end up with less than we have today. A longer walk to the bus, or a trip we can’t make anymore. So the next 132 lines are for those 101,000. Then 19 short ones join it all up, so you can ride from Williamsburg to the oceanfront.</p>
 <p>That makes 281 lines, every ten minutes, all week long. Give everyone a park and a library close by too, and 52 in 100 of us could do the whole week.</p>
 <p>The buses would cost about $890 a year for each household, up from $175 today. One car costs about $6,600. The parks and libraries aren’t priced yet.</p>
 <p>About 240,000 of us would get a stop close by who don’t have one now. Between 5,000 and 6,000 would lose a stop or a trip even so, and that still needs work. And where homes are far apart, even this many buses leave most of us short: in Suffolk, 10 in 100 could do the whole week.</p>
-<p>That’s one side of it: getting to the store. The other side is keeping the store open, and that takes enough of us getting there.</p>
 <p class="cap">The blue lines are our sketch. They’re nobody’s official plan.</p>
+</section>
+<section class="step" data-v="yours">
+<div class="by" data-in="charlestowne">
+<h2>That’s Charlestowne’s ride out.</h2>
+<p>A bus every ten minutes, four or five minutes from the typical door. The 8,800 jobs in reach become 61,000, and the airport goes from nearly three hours to 53 minutes.</p>
+<p>With a park and a library close by, 89 in 100 people here could do the whole week. Today nobody can.</p>
+</div>
+<div class="by" data-in="hodges-manor">
+<h2>That closes most of Hodges Manor’s gaps.</h2>
+<p>The supermarket goes from 25 minutes to 18, and the pharmacy from 24 to 17. The airport goes from over two hours to 38 minutes, and the 11,000 jobs in reach become 48,000.</p>
+<p>With a park and a library close by, 66 in 100 people here could do the whole week. Today nobody can. Most of the rest are still too far from a supermarket.</p>
+</div>
+<div class="by" data-in="east-beach">
+<h2>That’s East Beach’s way to work.</h2>
+<p>The 4,600 jobs in reach become 48,000, and the supermarket goes from 23 minutes to 15.</p>
+<p>With a park and a library close by, 73 in 100 people here could do the whole week. Today nobody can. The other 27 still can’t get to enough jobs in time.</p>
+</div>
+<div class="by" data-in="ghent">
+<h2>Ghent already had its week.</h2>
+<p>What a new map gives Ghent is the rest of us. The 70,000 jobs in reach become 116,000. The walk to the stop gets about a minute longer.</p>
+</div>
+<div class="by" data-in="downtown">
+<h2>That’s Downtown’s supermarket.</h2>
+<p>It was 23 minutes away, and now it’s 17. For most people Downtown that was the last thing missing, so the whole week goes from 13 in 100 people to 84.</p>
+</div>
+<div class="by" data-in="smithfield">
+<h2>The new map stops short of Smithfield.</h2>
+<p>It covers Virginia Beach to Williamsburg, and Isle of Wight County isn’t in it yet. So we tried one more line, over the James River Bridge to Newport News, every ten minutes.</p>
+<p>The supermarket goes from 55 minutes to about 20, because the bus stops there on the way. And more than 30,000 jobs come within an hour, where today it’s 3,600.</p>
+<p>It isn’t a whole week. The jobs and the train still take longer than the limit. And it would cost about $8.5 million a year, or $2,500 for each household in town. That’s less than half of one car, and a lot for one town to carry alone.</p>
+</div>
+<!--weeks-->
+<figure class="bars hundred">
+<h3>People in 100 who could do the whole week, with the new buses, and a park and a library close by</h3>
+<dl><dt data-in="ghent">Ghent</dt><dd data-in="ghent" style="--n:100"><i></i><b>100</b></dd>
+<dt data-in="charlestowne">Charlestowne</dt><dd data-in="charlestowne" style="--n:89"><i></i><b>89</b></dd>
+<dt data-in="downtown">Downtown</dt><dd data-in="downtown" style="--n:84"><i></i><b>84</b></dd>
+<dt data-in="east-beach">East Beach</dt><dd data-in="east-beach" style="--n:73"><i></i><b>73</b></dd>
+<dt data-in="hodges-manor">Hodges Manor</dt><dd data-in="hodges-manor" style="--n:66"><i></i><b>66</b></dd>
+<dt data-in="smithfield">Smithfield</dt><dd data-in="smithfield" style="--n:0"><i></i><b>0</b></dd></dl>
+</figure>
+<!--/weeks-->
+<p>That’s one side of it: getting to the store. The other side is keeping the store open, and that takes enough of us getting there.</p>
+<p class="cap">Each home’s color is how many of the eight it could reach. The thick blue lines are our sketch. Smithfield’s 0 is with the line we tried.</p>
 </section>
 <section class="step idea" data-v="walk">
 <p>Neighbors keep it open. Give a supermarket about 5,600 people within a fifteen-minute walk, and it can live on them. Give it fewer, and it usually ends up out on a big road, waiting for people who drive.</p>
-<p>Ghent, next to downtown, has 8,450. Poplar Hall has 3,500. So Poplar Hall’s store is out on Military Highway, where the sign says 45.</p>
-<figure class="walk">
-<h3>People living within a fifteen-minute walk</h3>
-<dl><div class="need" aria-hidden="true"><span>a supermarket needs 5,600</span></div>
-<dt>The typical home in Poplar Hall</dt><dd style="--n:3530"><i></i><b>3,500</b></dd>
-<dt>The typical home in Ghent</dt><dd style="--n:8450"><i></i><b>8,450</b></dd></dl>
+<!--neighbors-->
+<figure class="bars walk">
+<h3>People living within a fifteen-minute walk of the middle</h3>
+<dl><div class="need" aria-hidden="true"><span>a supermarket needs 5,600</span></div><dt data-in="ghent">Ghent</dt><dd data-in="ghent" style="--n:8222"><i></i><b>8,200</b></dd>
+<dt data-in="charlestowne">Charlestowne</dt><dd data-in="charlestowne" style="--n:5107"><i></i><b>5,100</b></dd>
+<dt data-in="downtown">Downtown</dt><dd data-in="downtown" style="--n:4716"><i></i><b>4,700</b></dd>
+<dt data-in="hodges-manor">Hodges Manor</dt><dd data-in="hodges-manor" style="--n:3977"><i></i><b>4,000</b></dd>
+<dt data-in="east-beach">East Beach</dt><dd data-in="east-beach" style="--n:2964"><i></i><b>3,000</b></dd>
+<dt data-in="smithfield">Smithfield</dt><dd data-in="smithfield" style="--n:821"><i></i><b>800</b></dd></dl>
 </figure>
+<!--/neighbors-->
+<p>Ghent has enough. None of the other five does. Some of them have a supermarket close by anyway, and it lives on people who drive in.</p>
 <p>Living closer together helps both sides. The store has more customers, and each of them has a shorter trip.</p>
-<p class="cap">Now each dot is one person. The circle is drawn straight across the creek, and so is the count.</p>
+<p class="cap">Now each dot is one person. The circle is a fifteen-minute walk, drawn straight across any water in the way, and so is the count.</p>
+</section>
+<section class="step" data-v="centers">
+<h2>Put homes on the parking.</h2>
+<p>Shopping centers come with parking lots. Keep the stores. Put homes on the parking, four floors at most.</p>
+<p class="by" data-in="charlestowne">Charlestowne has a shopping center at its corner, and there’s room there for 5,000 new neighbors. Then 5,100 becomes 10,200, and the supermarket could live on people who walk in. Nobody in Charlestowne has moved.</p>
+<p class="by" data-in="hodges-manor">Around Hodges Manor there’s room for 3,300 new neighbors. Then 4,000 becomes 7,300, and a supermarket could live on people who walk in. Nobody in Hodges Manor has moved.</p>
+<p class="by" data-in="east-beach">East Beach doesn’t have a shopping center. There’s no big lot to build on, so its 3,000 stays 3,000, and its supermarket stays a bus ride away. Three thousand can keep smaller places, though: a restaurant, a doctor, a dentist.</p>
+<p class="by" data-in="ghent">Ghent has its 8,200 already, and it still has parking lots, with room on them for 4,000 more. What would that feel like? Hold that thought.</p>
+<p class="by" data-in="downtown">Downtown has room for 5,900 new neighbors inside the walk. Then 4,700 becomes 10,600, and the supermarket it’s missing would have customers to open for. Nobody Downtown has moved.</p>
+<p class="by" data-in="smithfield">Smithfield’s shopping blocks have room for 900 new neighbors. Then 800 becomes 1,700. That’s enough to keep a restaurant, and less than a third of what a supermarket needs. The rest would take more homes in town, and how many is up to Smithfield.</p>
+<p class="cap">Orange is where homes would go. White dots are the new neighbors inside the walk. The blocks mark places; they aren’t designs.</p>
 </section>
 <section class="step" data-v="mall">
-<h2>Across the road from Poplar Hall there’s an empty mall.</h2>
-<p>Military Circle closed in 2023. All around it are shopping centers and their parking lots. Keep the stores. Put homes on the parking, four floors at most. That’s three thousand new neighbors inside the walk, and Poplar Hall’s 3,500 becomes 6,500.</p>
-<p>That’s enough to keep a supermarket, on neighbors alone, and it’s twice as many people to share the cost of that bus. Nobody in Poplar Hall has moved.</p>
-<p class="cap">Orange is where homes would go, over the parking lots and around the stores. White dots are the new neighbors inside the walk. The blocks mark places; they aren’t designs.</p>
-<noscript><img src="poplar-hall-filled-light.webp" width="1500" height="1101" alt="The same map with orange squares where homes would go: on the shopping centers north and east of the mall and along Military Highway. Poplar Hall’s houses are untouched."></noscript>
-<p>And that’s before the mall itself. We have a proposal for it: a car-free village on 98 acres, with about 3,900 homes around shared courtyards, shops along the streets, and a small square near most front doors. The city owns about 70 of those acres. This is our idea, not the city’s plan, and none of the owners has agreed to it. <a href="https://street-smarts.jason-edelman.org/">See the proposal, and walk its streets</a>.</p>
-<p>One problem: you’d still have to cross Military Highway to get there. So the big roads have to <a href="in-place/#street">slow down</a>, too.</p>
+<h2>Or start with an empty one.</h2>
+<p>Military Circle, a shopping mall on Norfolk’s east side, closed in 2023. We have a proposal for it: a car-free village on 98 acres, with about 3,900 homes around shared courtyards, shops along the streets, and a small square near most front doors. <a href="https://street-smarts.jason-edelman.org/">See the proposal, and walk its streets</a>.</p>
+<p>The city owns about 70 of those acres. This is our idea, not the city’s plan, and none of the owners has agreed to it.</p>
+<p>One problem, there and at most shopping centers: you’d have to cross a big road to get in. So the big roads have to <a href="in-place/#street">slow down</a>, too.</p>
+<p class="cap">First the mall and its parking as they are, then the proposal, building by building.</p>
 </section>
 <section class="step idea" data-v="region">
 <h2>Now do the whole region.</h2>
 <p>Put homes at every strip mall, every shopping center, every office park. Stores open where there are neighbors to keep them.</p>
 <p>The new neighbors help pay for the bus, too. There’d be 277 lines instead of 281, and each household would pay about $340 a year less.</p>
-<p>With a park and a library close by, 59 in 100 of us who live here now could do the whole week, up from 4 today. And <a href="in-place/">nobody has to move</a>. Count the new neighbors, and it’s 71.</p>
-<p>It does take new neighbors: up to 1.1 million of them, on top of the 1.6 million of us here now. At today’s pace, that’s a lifetime of building. But start where each new home helps the most people. Today 22 in 100 people here have enough neighbors to keep a supermarket, a pharmacy and a doctor. Five years of building makes it 31.</p>
+<p>With a park and a library close by, nearly 60 in 100 of us who live here now could do the whole week, up from 4 today. And <a href="in-place/">nobody has to move</a>. Count everybody, new neighbors too, and it’s 71.</p>
+<p>It does take new neighbors: up to 1.1 million of them, on top of the 1.6 million of us here now. At today’s pace, that’s a lifetime of building. So start where each new home helps the most people. Take that second box by itself: enough neighbors to keep a supermarket, a pharmacy and a doctor. Today 22 in 100 of us have that. Five years of building makes it 31.</p>
 <p class="cap">The strongest green can do the whole week without a car. Every dot from today stays where it is, and the plan adds the newcomers. The blue lines are the bus map drawn again for all of them.</p>
 <p>We also drew <a href="unsprawl-hr/">how far closeness can go</a>. If nine in ten of us chose to move in closer, 98 in 100 could do the whole week.</p>
 </section>
 <section class="step" data-v="ghent">
 <h2>Wouldn’t that be crowded?</h2>
-<p>Ghent is the neighborhood people here call crowded. So let’s look at Ghent.</p>
+<p>Ghent is the neighborhood people here call crowded. It’s also the one where the whole week already works. So let’s look at Ghent.</p>
 <p class="cap">Green is parks and yards. Grey is streets, parking and roofs. Yellow is shops, and lavender is churches, schools and clinics.</p>
 </section>
 <section class="step" data-v="carfree">
 <p>We drew it again without the cars, and put homes where the parking lots are.</p>
 <p class="say">Green goes from 36% to 50% of Ghent while the number of people nearly doubles.</p>
-<p>That’s yards and parks together. The room was there all along. We’d parked on it. <a href="/ghent-streets/car-free/">Look closer</a>.</p>
+<p>That’s yards and parks together. The room was there all along. We’d parked on it. <a href="/ghent-streets/car-free/">Look closer</a>, or <a href="https://street-smarts.jason-edelman.org/ghent/">walk around Ghent in 3D</a>.</p>
 <p class="cap">Orange is new homes, with a white dot for each new neighbor. Yellow is shops, and blue is a street for buses.</p>
 <noscript><img src="/ghent-streets/patterns/aerial-five.webp" width="1600" height="1671" alt="Two maps of Ghent side by side, today and without cars: the streets and parking turned to sidewalks, planted streets and a blue bus way, with new homes on the former parking lots."></noscript>
 </section>
 <section class="step idea" data-v="leave" id="common">
 <ul class="boxline" aria-label="Where we are"><li class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The week</li><li class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>The neighbors</li><li class="here"><i></i>The ground</li><li class="last">Play in the street</li></ul>
 <h2>How do we keep better neighborhoods from pricing us out? Build in common.</h2>
-<p>Say it all works. The park goes in, the store opens, the street goes quiet. A street like that is worth more. If you own your home, that’s good news, until the tax bill. If you rent, and about half of Poplar Hall does, it’s a rent increase, and it can swallow the whole $6,600 you saved on the car.</p>
+<p>Say it all works. The park goes in, the store opens, the street goes quiet. A street like that is worth more. If you own your home, that’s good news, until the tax bill. If you rent, and <span class="by" data-in="charlestowne">about one household in six in Charlestowne does</span><span class="by" data-in="hodges-manor">about a third of Hodges Manor does</span><span class="by" data-in="east-beach">about half of East Beach does</span><span class="by" data-in="ghent">about two thirds of Ghent does</span><span class="by" data-in="downtown">nearly three quarters of Downtown does</span><span class="by" data-in="smithfield">about four in ten in Smithfield do</span>, it’s a rent increase, and it can swallow the whole $6,600 you saved on the car.</p>
 <p>Now the street is ready, and the kids who’d play in it have moved away.</p>
 </section>
 <section class="step idea" data-v="stay">
@@ -173,28 +323,50 @@
 <h2>When all three work, the street is free to play in.</h2>
 <p>One neighborhood already has all three. Vauban, in Freiburg, Germany, is home to about 5,500 people. It has everyday shops, a tram, and some homes that belong to co-ops. For every 1,000 people, it has 172 cars. We have about 700.</p>
 <p>You can still own a car there. Most of the time it sits in a shared garage. The city says the streets by the homes are for meeting each other, and for children to play, mostly out of danger.</p>
-<p class="cap">This is still Poplar Hall. First it’s parked with as many cars as its homes have, then with as many as Vauban’s would.</p>
+<p class="cap">This is still <span class="by" data-in="charlestowne">Charlestowne</span><span class="by" data-in="hodges-manor">Hodges Manor</span><span class="by" data-in="east-beach">East Beach</span><span class="by" data-in="ghent">Ghent</span><span class="by" data-in="downtown">Downtown</span><span class="by" data-in="smithfield">Smithfield</span>. First it’s parked with as many cars as its homes have, then with as many as Vauban’s would.</p>
 </section>
 <section class="step" data-v="quiet">
-<h2>Now picture Poplar Hall.</h2>
-<p>Most of its streets are already posted at 20 miles an hour. Roughly 50 children live within a five-minute walk of the typical home. That’s a kickball game with an audience.</p>
-<p>Virginia law says no one may play in a city street. Two sentences later, it says a city can name the streets where they may. Ask for that one last, once the street is ready.</p>
+<div class="by" data-in="charlestowne">
+<h2>Now picture Charlestowne.</h2>
+<p>Roughly 125 children live within a five-minute walk of this block. That’s a kickball game on every corner, and a line for the jump rope.</p>
+</div>
+<div class="by" data-in="hodges-manor">
+<h2>Now picture Hodges Manor.</h2>
+<p>Roughly 70 children live within a five-minute walk of this block. That’s a kickball game, an audience, and a line for the jump rope.</p>
+</div>
+<div class="by" data-in="east-beach">
+<h2>Now picture East Beach.</h2>
+<p>Roughly 60 children live within a five-minute walk of this block. That’s a kickball game with an audience.</p>
+</div>
+<div class="by" data-in="ghent">
+<h2>Now picture Ghent.</h2>
+<p>Ghent can do the whole week today, and it still keeps 1.4 cars for every household. Here the street is what’s left to ask for.</p>
+<p>Roughly 95 children live within a five-minute walk of this block. That’s two kickball games, and chalk on everything.</p>
+</div>
+<div class="by" data-in="downtown">
+<h2>Now picture Downtown.</h2>
+<p>Roughly 45 children live within a five-minute walk of this block. That’s a kickball game with an audience.</p>
+</div>
+<div class="by" data-in="smithfield">
+<h2>Now picture Smithfield.</h2>
+<p>Roughly 40 children live within a five-minute walk of this block. That’s a kickball game, with enough left over for the jump rope.</p>
+</div>
+<p>Virginia law says no one may play in a street in a city or town. Two sentences later, it says a city or town can name the streets where they may. Ask for that one last, once the street is ready.</p>
 <p>What would you ask for first? A park? A bus that comes? A store you can walk to? A rent you can pay? Start there. We’re all headed for the same street.</p>
-<p class="cap">The green streets are posted at 20 miles an hour. Each bright dot is a child, in a home we picked at random. The circle is five minutes on foot.</p>
-<noscript><img src="poplar-hall-today-light.webp" width="1500" height="1101" alt="The same map of Poplar Hall, with its quiet streets drawn in green. They run past nearly every house."></noscript>
+<p class="cap">Green streets are the small ones, the kind that go past homes. Each bright dot is a child, in a home we picked at random. The circle is five minutes on foot.</p>
 </section>
 <section class="step" data-v="end">
 <p class="play back">Play in the street.</p>
-<p class="cap">All 50 of them, out on one block.</p>
+<p class="cap">All of them, out on one street.</p>
 </section>
 </div>
 </div>
 <section class="band idea"><div class="wrap">
 <h2>Where it starts</h2>
 <ol class="do">
-<li><b>Your block</b>Throw a block party. Let people see the street with nobody driving on it. Norfolk has <a href="https://www.norfolk.gov/362/Permit-Applications-Forms">an application</a>.</li>
+<li><b>Your block</b>Throw a block party. Let people see the street with nobody driving on it. Norfolk has <a href="https://www.norfolk.gov/362/Permit-Applications-Forms">an application</a>. Smithfield wants <a href="https://www.smithfieldva.gov/DocumentCenter/View/895/Special-Event-Policies-PDF">six months’ notice</a>.</li>
 <li><b>Your week</b>Make the list of eight for your own front door. Whatever’s missing, ask for it, with your neighbors.</li>
-<li><b>Your empty mall</b>As of September, Norfolk hadn’t adopted a plan for Military Circle. We’ve proposed one: <a href="https://street-smarts.jason-edelman.org/">a car-free village</a>. Look it over, then ask for homes there, and nearby.</li>
+<li><b>The empty mall</b>As of September, Norfolk hadn’t adopted a plan for Military Circle. We’ve proposed one: <a href="https://street-smarts.jason-edelman.org/">a car-free village</a>. Look it over, then ask for homes there, and nearby.</li>
 <li><b>Your corner</b>A corner shop needs two things: neighbors and permission. In Ghent, we’re asking for the permission. <a href="/ghent-streets/">Ghent Streets</a></li>
 <li><b>Your building</b>A few friends, one building, rent at cost. <a href="small-trust/">Run the numbers</a></li>
 </ol>
@@ -224,16 +396,19 @@
 <p><a href="in-five-pictures/">Five posters to print and put up</a></p>
 <details><summary>Where these numbers come from</summary>
 <p><b>Staying and leaving.</b> Census Bureau, <a href="https://www2.census.gov/ces/migration/">Migration Patterns</a>: of people born 1984 to 1992 who lived in Hampton Roads’ two commuting zones at 16, 66.2% were there at 26. They turned 26 between 2010 and 2018. That’s a little more leaving than in the country as a whole, and less than in most military regions. Turnover: American Community Survey 2024, table B25038.</p>
-<p><b>Poplar Hall’s week.</b> Modeled from Hampton Roads Transit’s timetable and OpenStreetMap, on foot or by bus at the hour each place is used, for the 313 people in the 400-meter square at its north end. The bar for work is 25,000 jobs within 45 minutes. “Half of Poplar Hall” is 52 in 100, and across their squares the walk to a park is 11 to 18 minutes. The two new parks are measured <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/poplar_hall_parks.py">along the streets</a>, because a creek runs through the neighborhood. They put 619 of the 637 orange homes within ten minutes, and thousands of other pairs of spots do nearly as well. One park alone reaches 441. Of the 18 left over, 14 are within 170 meters of the park that’s there now, with no street to it. They need a path. The 61 has a park near every home. The 39 in 100 left are all short of groceries, and nearly all of a library too. The walks are straight lines plus 30%, so they can cross water. Children are ages 5 to 14, estimated at the region’s average share. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/poplar_hall.py">poplar_hall.py</a>. Renters: about 53% of households, from two census block groups with wide margins (American Community Survey, 2019–23). Speed limits: City of Norfolk street layer. Street play: <a href="https://law.lis.virginia.gov/vacode/title46.2/chapter8/section46.2-932/">Code of Virginia § 46.2-932</a>. The library vote: <a href="https://www.whro.org/local-government/2026-05-20/052026-cipapproved-saunders">WHRO, 20 May 2026</a>. The mall: <a href="https://www.whro.org/local-government/2026-09-01/260901-militarycircle-saunders">WHRO, 1 September 2026</a>.</p>
-<p><b>The new bus.</b> 2.7 miles, from Red Mill Road by way of Round Bay Road to the supermarket at Virginia Beach Boulevard and Military Highway, then along Poplar Hall Drive to the creek. It runs both ways every ten minutes, 6 am to 10 pm, at 9.7 mph with stops. With a park near every home, that one line brings everyone in Poplar Hall inside the limits, with today’s other buses left as they are. Timed along the streets from each front door, with an average wait, 823 of 840 homes reach that supermarket in 20 minutes. Running today’s routes every ten minutes, with no new one, gets 82 in 100 to the whole week. The cost is five buses and about 24,900 hours a year at Hampton Roads Transit’s $125.58 an hour (National Transit Database, 2024), before fares, over about 1,020 households. Nobody has checked the streets for a full-size bus. <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/poplar_hall_bus.py">Script</a>.</p>
-<p><b>4 in 100, and seven in ten.</b> The same test for the 1.6 million people who don’t live on a base, in the seven cities, Poquoson, York County, James City County and Williamsburg: 3.8% pass and 71% are three or more places short. Pharmacies are the walk-in counters on Medicare’s November 2026 networks, checked against the national registry of pharmacies. OpenStreetMap lists just over half as many here. Our posters use its list, for the ground close to Norfolk. OpenStreetMap misses some parks too, and with Norfolk’s own list of parks added Poplar Hall doesn’t change.</p>
-<p><b>The new bus map.</b> A computer drew it, and nobody who drives a bus has checked it. It keeps the Tide and the ferry and nothing else. Lines follow real streets, skip the bases, go at the speed Hampton Roads Transit’s buses make on each kind of road, and run every ten minutes, both ways, seven days a week, 6 am to 10 pm. Today’s routes were allowed in as candidates too: Hampton Roads Transit’s, Williamsburg’s and Suffolk’s. The first 130 lines follow one rule, the most whole weeks for the money, and stop where the next person’s whole week would cost about $1,000 a year. They’d cost $398 million a year, and on those alone 100,500 people would lose a stop within a ten-minute walk, or a trip they can make in time today. The next 132 go to those people, and we stopped where bringing back one more person starts to cost about what a car does. The last 19 are short lines that join the map’s separate pieces, for $20.5 million. 5,900 would still lose something, or 5,000 with the other set of departure times. Of the 100,500, 6 in 100 could do the whole week today, 6 with 130 lines and 18 with all 281. The whole map keeps about 732 buses out at once and costs $569 million a year, plus $3.8 million to keep today’s buses across the harbor, because no new line earned the crossing. The price is Hampton Roads Transit’s $125.58 an hour (National Transit Database, 2024) before fares, over 644,000 households. It doesn’t include buying the buses. Then we timed it with real departures, like everything else: 51.9% with one set of departure times and 51.8% with another, for people who don’t live on a base, with a park and a library given and every store where it stands today. With only today’s parks and libraries it’s 28 in 100. Running today’s routes every ten minutes, for $548 million, gets 34 in 100 there. By city, the new map’s whole week comes to Norfolk 79, Newport News 70, Portsmouth 69, Hampton 58, Virginia Beach 54, Chesapeake 48, Williamsburg 46, Suffolk 10, York County 10, James City County 0, Poquoson 0. A close stop is one within a ten-minute walk. Walks are straight lines plus 30%, so a few cross water. With the new buses, 32% are more than 20 minutes from a pharmacy and 29% from a supermarket.</p>
-<p><b>The bigger bus map.</b> Homes at the strip malls take the region from 644,000 households to about 1,072,000. We drew the map over again for all of them, by the same two rules: 154 lines for the most whole weeks, 110 more for the people those leave out, and 13 to join them up. It costs $588 million a year, or about $550 a household with the harbor buses. Stores, pharmacies and clinics also open wherever enough people live within a walk to keep one. Once they do, 6,000 to 7,000 people would still lose a stop or a trip. Before they do, it’s 16,000 to 18,000. Of the people here now, 58.6% could do the whole week (60.3% with another set of departure times), and 71.3% of everyone: the newcomers would live right beside the stores. <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/reach/REDRAW.md">How both maps were drawn</a>, what they’d cost, who’d lose a stop, and what nobody has checked.</p>
+<p><b>The six places.</b> Each one is everybody who lives within a fifteen-minute walk of its middle, a circle 928 meters from middle to edge. The middle is OpenStreetMap’s own point for the neighborhood or the town, and for downtown, which it doesn’t mark, a light-rail stop. Who lives in which home comes from the 2020 census, which counts by the block, so we share each block’s people among its homes. Barracks, jails and care homes aren’t counted, and neither are homes torn down since, or people across the water. Everything we measured is in <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/six-places.md">one table</a>.</p>
+<p><b>Their week.</b> The minutes in the lists are for the middle home: half the people there have it quicker and half slower. Each trip is on foot, along real streets and paths, or by bus, on the timetables of Hampton Roads Transit, Williamsburg and Suffolk, at the hour the place is used, whichever is quicker. The bar for work is 25,000 jobs within 45 minutes. Going out of town means an airport, a train station or a long-distance bus. A beach counts as a park. Pharmacies are the walk-in counters on Medicare’s November 2026 networks. Doctors are the general practices and clinics in the federal registry of providers. Smithfield’s bus is Hampton Roads Transit’s 964. The ages of the houses, who rents, and who has a car are from the American Community Survey, 2019–23, and its margins are wide for places this small. Scripts: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/places_week.py">the week</a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/doctor_places.py">the doctors</a>.</p>
+<p><b>Their week on the new map.</b> The same homes and the same clock, with the new lines in place of today’s buses. How long a trip takes depends on when each line happens to leave, so these are the average of four sets of departure times. Without a new park or library, only today’s, the six would come to <!--bare-->35, 25, 56, 100, 84 and 0<!--/bare--> in 100. New neighbors are what the shopping centers, strip malls and office parks inside each circle would hold at four floors.</p>
+<p><b>Smithfield’s line.</b> The new bus map covers the seven cities, Poquoson, York County, James City County and Williamsburg, and stops at the Isle of Wight county line. So we tried one line on top of it: 19 miles, 45 minutes end to end, from the old main street past the supermarkets on South Church Street and over the James River Bridge to the shipyard in Newport News. It runs every ten minutes, 6 am to 10 pm, and costs about $8.5 million a year, spread here over the town’s 3,453 households. The supermarket comes to between 17 and 23 minutes, depending on the departure times. Between 30,000 and 38,000 jobs come within an hour, and 4,300 to 4,800 within 45 minutes. The train takes 80 to 87 minutes. Nobody has checked the route with a driver. <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/output/places_smithfield_line.json">The results</a>.</p>
+<p><b>Play, and the mall.</b> Children are ages 5 to 14, at their neighborhood’s share in the American Community Survey, within five minutes’ walk of the block. Street play: <a href="https://law.lis.virginia.gov/vacode/title46.2/chapter8/section46.2-932/">Code of Virginia § 46.2-932</a>. The mall: <a href="https://www.whro.org/local-government/2026-09-01/260901-militarycircle-saunders">WHRO, 1 September 2026</a>.</p>
+<p><b>4 in 100, and seven in ten.</b> The same test for the 1.6 million people who don’t live on a base, in the seven cities, Poquoson, York County, James City County and Williamsburg: 3.8% pass and 71% are three or more places short. These count a train station in Newport News that closed in August 2024, because OpenStreetMap still lists it. Without it, 3.5% pass. Pharmacies are the walk-in counters on Medicare’s November 2026 networks, checked against the national registry of pharmacies. OpenStreetMap lists just over half as many here. Our posters use its list, for the ground close to Norfolk. OpenStreetMap misses some parks too.</p>
+<p><b>The new bus map.</b> A computer drew it, and nobody who drives a bus has checked it. It keeps the Tide and the ferry and nothing else. Lines follow real streets, skip the bases, go at the speed Hampton Roads Transit’s buses make on each kind of road, and run every ten minutes, both ways, seven days a week, 6 am to 10 pm. Today’s routes were allowed in as candidates too: Hampton Roads Transit’s, Williamsburg’s and Suffolk’s. The first 130 lines follow one rule, the most whole weeks for the money, and stop where the next person’s whole week would cost about $1,000 a year. They’d cost $398 million a year, and on those alone 100,500 people would lose a stop within a ten-minute walk, or a trip they can make in time today. The next 132 go to those people, and we stopped where bringing back one more person starts to cost about what a car does. The last 19 are short lines that join the map’s separate pieces, for $20.5 million. 5,900 would still lose something, or 5,000 with the other set of departure times. Of the 100,500, 6 in 100 could do the whole week today, 6 with 130 lines and 18 with all 281. The whole map keeps about 732 buses out at once and costs $569 million a year, plus $3.8 million to keep today’s buses across the harbor, because no new line earned the crossing. The price is Hampton Roads Transit’s $125.58 an hour (National Transit Database, 2024) before fares, over 644,000 households. It doesn’t include buying the buses. Then we timed it with real departures, like everything else: 51.9% with one set of departure times and 51.8% with another, for people who don’t live on a base, with a park and a library given and every store where it stands today. Without the closed station it’s 51.8%. With only today’s parks and libraries it’s 28 in 100. Running today’s routes every ten minutes, for $548 million, gets 34 in 100 there. By city, the new map’s whole week comes to Norfolk 79, Newport News 70, Portsmouth 69, Hampton 58, Virginia Beach 54, Chesapeake 48, Williamsburg 46, Suffolk 10, York County 10, James City County 0, Poquoson 0. A close stop is one within a ten-minute walk. Walks are straight lines plus 30%, so a few cross water. With the new buses, 32% are more than 20 minutes from a pharmacy and 29% from a supermarket.</p>
+<p><b>The bigger bus map.</b> Homes at the strip malls take the region from 644,000 households to about 1,072,000. We drew the map over again for all of them, by the same two rules: 154 lines for the most whole weeks, 110 more for the people those leave out, and 13 to join them up. It costs $588 million a year, or about $550 a household with the harbor buses. Stores, pharmacies and clinics also open wherever enough people live within a walk to keep one. Once they do, 6,000 to 7,000 people would still lose a stop or a trip. Before they do, it’s 16,000 to 18,000. Of the people here now, 58.6% could do the whole week (60.3% with another set of departure times), and 71.3% of everyone: the newcomers would live right beside the stores. Without the closed station those are 57.6% and 70.6%. <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/reach/REDRAW.md">How both maps were drawn</a>, what they’d cost, who’d lose a stop, and what nobody has checked.</p>
 <p><b>The car.</b> Bureau of Labor Statistics, Consumer Expenditure Surveys 2025, spread over the cars households here own (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/car_cost.py">script</a>). The average household in the 44 by 36 km around Norfolk spends about $11,700 a year on 1.78 of them. (Out to Williamsburg it’s $12,100 on 1.85, or $6,500 a car.) Norfolk’s ground, from the City’s own layers: parking lots cover 15.2 of its 143.1 km² of land, the footprints of homes 10.7.</p>
-<p><b>Neighbors.</b> 5,630 is the number at which US counties of the same density keep one supermarket for the people in a walk (<a href="density/">What a Walk Keeps Open</a>). Poplar Hall’s 6,500 fills the commercial ground around it at four floors and leaves the mall itself empty. The stores’ jobs stay in the count. With the mall filled too it’s 7,300. The walk is a circle on the map, so it crosses roads and water. Maps: City of Norfolk buildings, parking, streets and water; parks © OpenStreetMap contributors. A supermarket near fewer than 5,600 isn’t impossible; it leans on people who drive in. 98 in 100 is 98.5% of the 1.14 million people in the 44 by 36 km around Norfolk, which is as far as that plan goes. 1.1 million newcomers would need about 450,000 homes at 2.4 people a home, and the region permitted 5,101 a year from 2019 to 2024. All of it is a model of what could be reached, not a forecast of who would give up a car.</p>
-<p><b>Ghent.</b> Both civic leagues, 1.72 km², today against the five-floor courtyard pattern, one floor more than we drew by Poplar Hall. Parks alone go from 13% to 21% of the ground. The four homes: $208,000 each, a little under half of it pooled, loans at an investor’s 7.92% or a public lender’s 5.48%, and 3.2% over inflation on the members’ money. The $850 covers running costs and that return. If the members paid the whole price in cash there’d be no loan, but more to pay a return on: $1,137, 22% under the going rent. The going rent is Ghent’s median, 2019–23.</p>
+<p><b>Neighbors.</b> 5,630 is the number at which US counties of the same density keep one supermarket for the people in a walk (<a href="density/">What a Walk Keeps Open</a>). The walk is a circle on the map, so it crosses roads and water. Maps: City of Norfolk buildings, parking, streets and water; parks © OpenStreetMap contributors. A supermarket near fewer than 5,600 isn’t impossible; it leans on people who drive in. 98 in 100 is 98.5% of the 1.14 million people in the 44 by 36 km around Norfolk, which is as far as that plan goes. 1.1 million newcomers would need about 450,000 homes at 2.4 people a home, and the region permitted 5,101 a year from 2019 to 2024. All of it is a model of what could be reached, not a forecast of who would give up a car.</p>
+<p><b>Ghent.</b> Both civic leagues, 1.72 km², today against the five-floor courtyard pattern, one floor more than we drew on the shopping centers. Parks alone go from 13% to 21% of the ground. The four homes: $208,000 each, a little under half of it pooled, loans at an investor’s 7.92% or a public lender’s 5.48%, and 3.2% over inflation on the members’ money. The $850 covers running costs and that return. If the members paid the whole price in cash there’d be no loan, but more to pay a return on: $1,137, 22% under the going rent. The going rent is Ghent’s median, 2019–23.</p>
 <p><b>Vauban.</b> City of Freiburg, <a href="https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf">information panels</a>, with figures from 2013: 172 cars per 1,000 residents, homes on “genossenschaftlicher Basis” among others, cars kept in “Quartiersgaragen” and allowed in to load, and streets that are “Räume der Begegnung und des weitgehend gefahrlosen Kinderspiels.” The English is ours. Around Norfolk: 791,000 household cars (American Community Survey, 2019–23) among 1.14 million people, 695 per 1,000. We haven’t counted how much children there play outside.</p>
-<p><b>The drawing.</b> Houses, driveways, parking, streets, posted limits and water come from the City of Norfolk’s layers. Roof heights and trees come from the laser survey the USGS flew in February 2024. We fetched it for Poplar Hall and the mall, so at the map’s east and west edges the roofs are a typical height and no trees are drawn. Bus lines are today’s (Hampton Roads Transit’s), and parks are © OpenStreetMap contributors. In the region a dot is 100 people, placed near the square where the model counts them; around Poplar Hall a dot is one person, placed inside a house there. We put the children on the block, and the cars in the driveways at the region’s 1.78 a household. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/front_page.py">front_page.py</a>.</p>
+<p><b>The drawing.</b> Buildings, streets, parking, parks and water are © OpenStreetMap contributors. So are the driveways, except that in Charlestowne, Hodges Manor and Smithfield we drew one beside a house where none is mapped. About two buildings in three have a height from <a href="https://overturemaps.org/">Overture Maps</a>, most of them estimated by Microsoft from overhead pictures. The rest, which is nearly all of Smithfield, take the height of the buildings nearby. The shapes of the roofs are ours. Trees come from the <a href="https://doi.org/10.1016/j.rse.2023.113888">canopy map</a> by Meta and the World Resources Institute, made from pictures taken mostly between 2018 and 2020, so some have come down since. Street widths go by the kind of street. A dot is 100 people on the region’s map and one person in a neighborhood, placed in a home on the right block. The cars are as many as the survey says those homes have, and we parked them in the driveways, in the lots and along the curb. About half of Downtown’s are in garages and aren’t drawn. We put the children on the block. The mall’s drawing is from the City of Norfolk’s layers and the laser survey the USGS flew in February 2024. Scripts: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/front_places.py">front_places.py</a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/front_page.py">front_page.py</a>.</p>
 <p><b>The code.</b> The scripts that fetched the public data and made every number are in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs">this site’s repository</a>. Most studies say outright what their numbers can’t show.</p>
 </details>
 </div></section>

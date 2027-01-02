@@ -15,6 +15,8 @@ from fetch_twin import POI_AMENITY
 S, N, W, E = 36.50, 37.60, -77.05, -75.88                                      # the whole region (twin.py's "whole" ground), with room around it
 ROADS = set("motorway motorway_link trunk trunk_link primary primary_link secondary secondary_link tertiary tertiary_link unclassified residential living_street".split())
 AMEN = set(POI_AMENITY.split("|")); IND = {"industrial", "port", "railway", "military"}; BUS = re.compile("Greyhound|Megabus|FlixBus|Peter Pan|Trailways", re.I)
+CLOSED = {"the old Newport News station, whose trains moved to Bland Boulevard in August 2024": (37.0225, -76.4516)}            # still on the map: left out of the ways out of town
+open_still = lambda la, lo: all(math.hypot((la - a) * 111195, (lo - b) * 88800) > 300 for a, b in CLOSED.values())
 WEEK = dict(grocery=lambda t: t.get("shop") == "supermarket", pharmacy=lambda t: "pharmacy" in (t.get("amenity"), t.get("healthcare")), clinic=lambda t: t.get("amenity") in ("hospital", "clinic") or t.get("healthcare") in ("hospital", "clinic"),
             library=lambda t: t.get("amenity") == "library", worship=lambda t: t.get("amenity") == "place_of_worship", childcare=lambda t: t.get("amenity") in ("childcare", "kindergarten"), school=lambda t: t.get("amenity") == "school",
             travel=lambda t: t.get("aeroway") == "aerodrome" and "iata" in t or t.get("railway") == "station" and "Amtrak" in t.get("operator", "") + t.get("network", "") or t.get("amenity") == "bus_station" and bool(BUS.search(t.get("operator", "") + " " + t.get("name", ""))))
@@ -65,8 +67,8 @@ if __name__ == "__main__":
     s, w, n, e_ = map(float, old["bbox"].split(",")); had = lambda la, lo: s <= la <= n and w <= lo <= e_; out = dict(bbox=f"{S},{W},{N},{E}", fips="whole")
     keep = ("shop", "amenity", "healthcare", "aeroway", "iata", "railway", "operator")
     for k, f in WEEK.items():
-        near = [(middle(e), e["tags"]) for e in X if f(e["tags"])]; new = [dict(lat=round(la, 6), lon=round(lo, 6), name=t.get("name", ""), t={q: t[q] for q in keep if q in t}) for (la, lo), t in near if not had(la, lo)]
-        out[k] = old[k] + new; print(f"{k:10} {len(old[k]):5} in the old box, and the new file has {sum(had(*q) for q, _ in near):5} there; {len(new)} around it")
+        near = [(middle(e), e["tags"]) for e in X if f(e["tags"])]; near = [q for q in near if k != "travel" or open_still(*q[0])]; new = [dict(lat=round(la, 6), lon=round(lo, 6), name=t.get("name", ""), t={q: t[q] for q in keep if q in t}) for (la, lo), t in near if not had(la, lo)]
+        out[k] = [p for p in old[k] if k != "travel" or open_still(p["lat"], p["lon"])] + new; print(f"{k:10} {len(old[k]):5} in the old box, and the new file has {sum(had(*q) for q, _ in near):5} there; {len(new)} around it")
     parks = []
     for e in X:
         if not park(e["tags"]) or e["type"] == "node": continue

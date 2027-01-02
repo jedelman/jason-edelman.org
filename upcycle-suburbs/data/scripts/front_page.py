@@ -1,6 +1,7 @@
 """The front page's drawing, as data: one street, one neighborhood, the whole region, and Ghent with and without cars.
 
-  front/place.json    Poplar Hall and the mall across the road, in meters east and north of the story's house
+  output/poplar_hall_ground.json   Poplar Hall and the mall across the road, in meters east and north of one house there
+                      (the page drew this first; the six neighborhoods it draws now come from front_places.py)
   front/region.json   one dot for every 100 people from Virginia Beach to Williamsburg, today, with the redrawn buses (reach/redraw.py)
                       and with the in-place plan's homes too, each marked by how many of the week's eight places the people there can reach without a car
   front/ghent-today.png, front/ghent-car-free.png   Ghent's ground by use, three meters to two pixels, as plain numbers

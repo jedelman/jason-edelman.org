@@ -142,7 +142,7 @@ def wmed(v, w): o = np.argsort(v); c = np.cumsum(w[o]); return float(v[o][np.sea
 
 def reached(s, run):
     """Each home's minutes to each place, its jobs, and which of the eight it gets to in time; None if the run isn't timed yet."""
-    q = json.load(open(f"raw/places/week_{s}.json")); of = np.array(q["origin"]); f = [f"raw/places/ride_{r_}.json" for r_ in ([run] + OTHERS if run == "new" else [run])]
+    q = json.load(open(f"raw/places/week_{s}.json")); of = np.array(q["origin"]); f = [f"raw/places/ride_{r_}.json" for r_ in ([run] + OTHERS if run == "new" else [f"west{n}" for n in (1, 2, 3, 4)] if run == "west" else [run])]
     if not all(map(os.path.exists, f)): print("no", f); return None
     sets = [{b["id"]: b for b in json.load(open(g))["bg"]} for g in f]; ids = [f"{s}/{i}" for i in range(len(q["origins"]))]; M = {}
     if any(i not in R for R in sets for i in ids): return None

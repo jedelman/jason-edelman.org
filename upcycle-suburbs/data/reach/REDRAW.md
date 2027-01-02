@@ -14,7 +14,7 @@ its cost. `reach.py` then times the result with real departures, the same way it
 
 The week is the one on [Transit to What?](https://jason-edelman.org/upcycle-suburbs/reach/): groceries and a pharmacy in 20 minutes door to door, worship in 30, a
 clinic and 25,000 jobs in 45, a way out of town in 60. A park and a library close by are taken as given, as they are
-in every step of the front page after Poplar Hall's.
+on the front page once the new buses run.
 
 ## The rules we gave it
 
@@ -100,7 +100,13 @@ Five things to read off it:
 - The designer uses an average wait. `reach.py` uses real departures, and the two agree within two points. Moving every
   departure by a few minutes gives 51.8 instead of 51.9, and 5,000 people worse off instead of 5,900.
 - Walks to stops are straight lines plus 30%. Where a creek is in the way, that flatters us. For one neighborhood,
-  walk the streets instead (`scripts/poplar_hall_bus.py` does).
+  walk the streets instead (`scripts/places_week.py` does, for the six on the front page).
+- It counts a way out of town that's gone. Newport News's old Amtrak station closed in August 2024, and OpenStreetMap still lists it. Without
+  it the whole week comes to 51.8 in 100 instead of 51.9, or 70.6 instead of 71.3 with the homes, and today's 3.8 is 3.5
+  (`scripts/closed_station.py`). `fetch_whole.py` leaves it out from now on, so the next redraw will too.
+- The map stops at the county line. Smithfield, in Isle of Wight County, is outside it. One line to there was tried by hand
+  (`smithfield-line.json`, results in `../output/places_smithfield_line.json`): about $8.5 million a year, a supermarket in about 20 minutes
+  instead of 55, more than 30,000 jobs within an hour, and still nobody with a whole week.
 - Nobody has checked a turn, a bridge, a stop, a driver's shift or a depot. Buying the buses isn't in the cost.
 - It adds the best line it can see at each step. A better map almost surely exists.
 - It counts who *could* do the week, not who would leave the car.
