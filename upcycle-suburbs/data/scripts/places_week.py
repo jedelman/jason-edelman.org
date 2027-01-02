@@ -10,14 +10,23 @@ barracks, a care home); blocks a quarter or more of which is now a building site
     python3 scripts/places_week.py people                                       # from data/; a minute; homes and walks -> raw/places/week_PLACE.json
     python3 scripts/places_week.py ride today                                   # half a minute each; raw/places/ride_RUN.json
     python3 scripts/places_week.py ride new                                     # the new map: reach/from_lines.py feed today, first
+    for n in 2 3 4; do SEED=$n python3 reach/from_lines.py add today none.json t$n; python3 scripts/places_week.py ride t$n; done     # the same map, other departure times; none.json is []
     python3 scripts/places_week.py write                                        # output/places.json
+
+To try a line on top of the new map (Smithfield's was tried this way, four times over, because a bus every ten minutes needs more than one set of departure times):
+
+    for n in 1 2 3 4; do SEED=$n python3 reach/from_lines.py add today reach/smithfield-line.json west$n; done
+    TRIALS=1 python3 scripts/places_week.py people smithfield                   # again: the walks to the new stops
+    for n in 1 2 3 4; do TRIALS=1 ONLY=smithfield python3 scripts/places_week.py ride west$n; done
+    TRIALS=1 python3 scripts/places_week.py line smithfield west                # output/places_smithfield_line.json
 """
-import collections, csv, gzip, json, math, os, subprocess, sys, time
+import collections, csv, glob, gzip, json, math, os, subprocess, sys, time
 from multiprocessing import Pool
 import numpy as np
 sys.path.insert(0, "scripts")
 from places import PLACES, COUNTY, K, KX, WALK_M, BOX_M, local, lonlat
 SPEED, DETOUR, STOP_M = 1.34, 1.3, 800 * 1.3
+OTHERS = ["t2", "t3", "t4"]                                              # the new map again with other departure times
 LIMITS = {"grocery": 20, "pharmacy": 20, "clinic": 45, "library": 30, "worship": 30, "travel": 60, "park": 10}; JOBS = 25000
 FOOT_NO = {"motorway", "motorway_link", "construction", "proposed", "raceway", "razed", "abandoned", "platform", "bus_stop", "corridor", "elevator", "rest_area", "services"}
 HOMES = {"house", "residential", "detached", "apartments", "terrace", "semidetached_house", "static_caravan", "bungalow", "duplex", "houseboat", "cabin"}; NOT_HOMES = {"garage", "garages", "shed", "roof", "carport", "greenhouse", "parking", "ship", "service", "church", "school", "fire_station", "hangar", "storage_tank", "silo", "barn", "stadium", "grandstand", "bridge", "hospital", "kindergarten", "public", "government", "warehouse", "industrial"}
@@ -28,6 +37,7 @@ def dests():
     """The region's places, with the two lists that come from federal registries instead of the map."""
     D = json.load(open("raw/reach/dest/whole.json"))
     for k, f in (("pharmacy", "pharmacy_places"), ("clinic", "doctor_places")): q = json.load(open(f"output/{f}.json")); D[k] = [dict(lat=p["lat"], lon=p["lon"], t={}) for p in q["list"]]
+    D["travel"] = [p for p in D["travel"] if math.hypot((p["lat"] - 37.0225) * K, (p["lon"] + 76.4516) * KX) > 300]      # OpenStreetMap still has the old Newport News station; the trains left it in August 2024
     return D
 
 
@@ -50,7 +60,8 @@ def stops():
 def RUNS():
     r = dict(today=FEEDS); q = "raw/whole/"
     if os.path.exists(q + "lines_today/stops.txt"): r["new"] = dict(new=q + "lines_today", harbor=q + "harbor")
-    if os.path.exists(q + "lines_today_extra/stops.txt"): r["extra"] = dict(new=q + "lines_today_extra", harbor=q + "harbor")
+    for d in sorted(glob.glob(q + "lines_today_*/stops.txt")):
+        if d.split("/")[-2][12:] in OTHERS or os.environ.get("TRIALS"): r[d.split("/")[-2][12:]] = dict(new=os.path.dirname(d), harbor=q + "harbor")        # trial lines on top of it
     return r
 
 
@@ -120,7 +131,7 @@ def people(slug):
 
 def ride(run, feeds):
     O = []
-    for s in PLACES: O += [dict(id=o["id"], lat=o["lat"], lon=o["lon"], pop=o["pop"], near=o["near"][run]) for o in json.load(open(f"raw/places/week_{s}.json"))["origins"]]
+    for s in ([os.environ["ONLY"]] if os.environ.get("ONLY") else PLACES): O += [dict(id=o["id"], lat=o["lat"], lon=o["lon"], pop=o["pop"], near=o["near"][run]) for o in json.load(open(f"raw/places/week_{s}.json"))["origins"]]
     f = f"raw/places/{run}"; json.dump(O, open(f + "_origins.json", "w")); json.dump(jobs(), open("raw/places/jobs.json", "w")); json.dump(dests(), open("raw/places/dest.json", "w"))
     json.dump(dict(name="six places, " + run, fips=[], cenpop=[], lodes=[], feeds=feeds, dest="raw/places/dest.json", origins=f + "_origins.json", jobs="raw/places/jobs.json", dates=dict(weekday="2026-12-09", saturday="2026-12-12", sunday="2026-12-13")), open(f + "_cfg.json", "w"))
     print(subprocess.run([sys.executable, "-I", "reach/reach.py", f + "_cfg.json", f"raw/places/ride_{run}.json", os.environ.get("NP", "4")], capture_output=True, text=True).stdout[-300:])
@@ -129,22 +140,50 @@ def ride(run, feeds):
 def wmed(v, w): o = np.argsort(v); c = np.cumsum(w[o]); return float(v[o][np.searchsorted(c, c[-1] / 2)])
 
 
+def reached(s, run):
+    """Each home's minutes to each place, its jobs, and which of the eight it gets to in time; None if the run isn't timed yet."""
+    q = json.load(open(f"raw/places/week_{s}.json")); of = np.array(q["origin"]); f = [f"raw/places/ride_{r_}.json" for r_ in ([run] + OTHERS if run == "new" else [run])]
+    if not all(map(os.path.exists, f)): print("no", f); return None
+    sets = [{b["id"]: b for b in json.load(open(g))["bg"]} for g in f]; ids = [f"{s}/{i}" for i in range(len(q["origins"]))]; M = {}
+    if any(i not in R for R in sets for i in ids): return None
+    rows = [{k: float(np.mean([R[i][k] for R in sets])) for k in [*LIMITS, "j45", "j60"]} for i in ids]        # a bus every ten minutes is late for you or early by the luck of the draw: the mean of four draws
+    for k in LIMITS: w = np.array(q["walk"][k]) / SPEED / 60; M[k] = w if k == "park" else np.minimum(w, np.array([b[k] for b in rows])[of])
+    J, J60 = (np.array([b[k] for b in rows])[of] for k in ("j45", "j60")); ok = {k: M[k] <= LIMITS[k] for k in LIMITS}; ok["jobs"] = J >= JOBS; return q, M, J, J60, ok
+
+
+def counts(s, run):
+    """How many of the week's eight places each home reaches."""
+    return sum(v.astype(int) for v in reached(s, run)[4].values())
+
+
+def tell(s, runs):
+    """What each run does for one place."""
+    q = json.load(open(f"raw/places/week_{s}.json")); H = np.array(q["homes"]); of = np.array(q["origin"]); pop, units = H[:, 2], H[:, 3]; r = dict(people=round(pop.sum()), homes=round(units.sum()), left_out=q["left_out"])
+    for run in runs:
+        got = reached(s, run)
+        if got is None: continue
+        _, M, J, J60, ok = got; n = sum(v.astype(int) for v in ok.values()); all8 = n == 8; most = np.all([ok[k] for k in ok if k not in ("park", "library")], 0)
+        r[run] = dict(whole_week=round(100 * pop[all8].sum() / pop.sum(), 1), whole_week_with_a_park_and_a_library_close_by=round(100 * pop[most].sum() / pop.sum(), 1), minutes={k: round(wmed(M[k], units), 1) for k in LIMITS}, on_foot={k: round(wmed(np.array(q["walk"][k]) / SPEED / 60, units), 1) for k in LIMITS}, jobs=round(wmed(J.astype(float), units)),
+                      inside={k: round(100 * pop[v].sum() / pop.sum(), 1) for k, v in ok.items()}, places_in_reach=round(float((n * pop).sum() / pop.sum()), 2), stop=round(wmed(np.array(q["stop"][run]) / SPEED / 60, units), 1))
+        r[run]["jobs_in_an_hour"] = round(wmed(J60, units))
+    return r
+
+
+def line(s, tag):
+    """A trial line for one place, over its sets of departure times."""
+    runs = sorted(r for r in RUNS() if r.startswith(tag) and r[len(tag):].isdigit()); r = tell(s, runs); L = json.load(open(f"raw/whole/lines_today_{runs[0]}.json")); L = L[0] if isinstance(L, list) else L; v = [r[k] for k in runs]
+    out = dict(what=f"One more line for {s} on top of the new map, every ten minutes, 6 am to 10 pm, each way. Minutes for the middle home, a figure for each of {len(runs)} sets of departure times. See scripts/places_week.py.", line={k: L[k] for k in L if k not in ("path", "stops")},
+               minutes={k: [q["minutes"][k] for q in v] for k in LIMITS}, jobs=[q["jobs"] for q in v], jobs_in_an_hour=[q.get("jobs_in_an_hour") for q in v], stop=[q["stop"] for q in v], whole_week=[q["whole_week"] for q in v], inside={k: [q["inside"][k] for q in v] for k in v[0]["inside"]})
+    json.dump(out, open(f"output/places_{s}_line.json", "w"), indent=1); print(json.dumps(out)[:1500])
+
+
 def write():
     out = dict(what="Six neighborhoods' week without a car. See scripts/places_week.py.", limits=LIMITS, jobs=JOBS, places={})
-    for s in PLACES:
-        q = json.load(open(f"raw/places/week_{s}.json")); H = np.array(q["homes"]); of = np.array(q["origin"]); pop, units = H[:, 2], H[:, 3]; r = out["places"][s] = dict(people=round(pop.sum()), homes=round(units.sum()), left_out=q["left_out"])
-        for run in ("today", "new", "extra"):
-            f = f"raw/places/ride_{run}.json"
-            if not os.path.exists(f): continue
-            R = {b["id"]: b for b in json.load(open(f))["bg"]}; rows = [R[f"{s}/{i}"] for i in range(len(q["origins"]))]; M = {}
-            for k in LIMITS: w = np.array(q["walk"][k]) / SPEED / 60; M[k] = w if k == "park" else np.minimum(w, np.array([b[k] for b in rows])[of])
-            J = np.array([b["j45"] for b in rows])[of]; ok = {k: np.floor(M[k]) <= LIMITS[k] for k in LIMITS}; ok = {k: M[k] <= LIMITS[k] for k in LIMITS}; ok["jobs"] = J >= JOBS; n = sum(v.astype(int) for v in ok.values()); all8 = n == 8; most = np.all([ok[k] for k in ok if k not in ("park", "library")], 0)
-            r[run] = dict(whole_week=round(100 * pop[all8].sum() / pop.sum(), 1), whole_week_with_a_park_and_a_library_close_by=round(100 * pop[most].sum() / pop.sum(), 1), minutes={k: round(wmed(M[k], units), 1) for k in LIMITS}, on_foot={k: round(wmed(np.array(q["walk"][k]) / SPEED / 60, units), 1) for k in LIMITS}, jobs=round(wmed(J.astype(float), units)),
-                          inside={k: round(100 * pop[v].sum() / pop.sum(), 1) for k, v in ok.items()}, places_in_reach=round(float((n * pop).sum() / pop.sum()), 2), stop=round(wmed(np.array(q["stop"][run]) / SPEED / 60, units), 1))
+    for s in PLACES: out["places"][s] = tell(s, ("today", "new"))
     json.dump(out, open("output/places.json", "w"), indent=1)
     for s, r in out["places"].items():
         print(s, r["people"], r["homes"], r["left_out"])
-        for run in ("today", "new", "extra"):
+        for run in ("today", "new"):
             if run in r: v = r[run]; print("   ", run, {k: f"{v['minutes'][k]} ({v['inside'][k]:.0f}%)" for k in LIMITS}, "jobs", v["jobs"], f"({v['inside']['jobs']:.0f}%)", "week", v["whole_week"], v["whole_week_with_a_park_and_a_library_close_by"], "stop", v["stop"])
 
 
@@ -153,4 +192,5 @@ if __name__ == "__main__":
     if what == "people":
         with Pool(3) as p: list(p.imap_unordered(people, sys.argv[2:] or PLACES, chunksize=1))
     elif what == "ride": ride(sys.argv[2], RUNS()[sys.argv[2]])
+    elif what == "line": line(*sys.argv[2:4])
     else: write()

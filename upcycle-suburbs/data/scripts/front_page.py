@@ -328,7 +328,7 @@ if __name__ == "__main__":
     else: files["place.json"] = dump(place())
     os.makedirs("../front", exist_ok=True)
     for n, b in files.items():
-        f = f"../front/{n}"; same = os.path.exists(f) and open(f, "rb").read() == b
+        f = "output/poplar_hall_ground.json" if n == "place.json" else f"../front/{n}"; same = os.path.exists(f) and open(f, "rb").read() == b
         if not same: stale.append(n)
         if "--check" not in sys.argv: open(f, "wb").write(b)
         print(n, round(len(b) / 1000), "KB")

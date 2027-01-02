@@ -50,18 +50,19 @@
      "jobs": 0.0
     },
     "places_in_reach": 4.19,
-    "stop": 8.9
+    "stop": 8.9,
+    "jobs_in_an_hour": 34061
    },
    "new": {
-    "whole_week": 43.4,
-    "whole_week_with_a_park_and_a_library_close_by": 92.2,
+    "whole_week": 35.3,
+    "whole_week_with_a_park_and_a_library_close_by": 88.5,
     "minutes": {
-     "grocery": 12.4,
-     "pharmacy": 11.4,
-     "clinic": 13.3,
-     "library": 22.5,
-     "worship": 12.2,
-     "travel": 51.2,
+     "grocery": 11.8,
+     "pharmacy": 11.9,
+     "clinic": 13.1,
+     "library": 25.6,
+     "worship": 11.8,
+     "travel": 53.3,
      "park": 8.6
     },
     "on_foot": {
@@ -73,19 +74,20 @@
      "travel": 172.4,
      "park": 8.6
     },
-    "jobs": 64276,
+    "jobs": 60971,
     "inside": {
-     "grocery": 96.4,
-     "pharmacy": 96.9,
+     "grocery": 90.1,
+     "pharmacy": 98.2,
      "clinic": 100.0,
-     "library": 78.8,
+     "library": 71.3,
      "worship": 100.0,
-     "travel": 92.2,
+     "travel": 100.0,
      "park": 61.4,
-     "jobs": 99.3
+     "jobs": 99.4
     },
-    "places_in_reach": 7.25,
-    "stop": 4.5
+    "places_in_reach": 7.21,
+    "stop": 4.5,
+    "jobs_in_an_hour": 173430
    }
   },
   "hodges-manor": {
@@ -128,18 +130,19 @@
      "jobs": 0.0
     },
     "places_in_reach": 3.83,
-    "stop": 6.8
+    "stop": 6.8,
+    "jobs_in_an_hour": 20594
    },
    "new": {
-    "whole_week": 34.9,
-    "whole_week_with_a_park_and_a_library_close_by": 84.9,
+    "whole_week": 25.2,
+    "whole_week_with_a_park_and_a_library_close_by": 66.4,
     "minutes": {
-     "grocery": 18.3,
-     "pharmacy": 17.7,
-     "clinic": 11.5,
+     "grocery": 18.0,
+     "pharmacy": 16.9,
+     "clinic": 12.7,
      "library": 13.4,
      "worship": 4.6,
-     "travel": 35.5,
+     "travel": 38.4,
      "park": 10.6
     },
     "on_foot": {
@@ -151,19 +154,20 @@
      "travel": 148.1,
      "park": 10.6
     },
-    "jobs": 51680,
+    "jobs": 48388,
     "inside": {
-     "grocery": 89.1,
-     "pharmacy": 94.4,
+     "grocery": 70.1,
+     "pharmacy": 80.8,
      "clinic": 100.0,
      "library": 100.0,
      "worship": 100.0,
      "travel": 97.0,
      "park": 44.5,
-     "jobs": 94.7
+     "jobs": 95.2
     },
-    "places_in_reach": 7.2,
-    "stop": 6.7
+    "places_in_reach": 6.88,
+    "stop": 6.7,
+    "jobs_in_an_hour": 98232
    }
   },
   "east-beach": {
@@ -206,18 +210,19 @@
      "jobs": 0.0
     },
     "places_in_reach": 4.39,
-    "stop": 7.8
+    "stop": 7.8,
+    "jobs_in_an_hour": 16391
    },
    "new": {
-    "whole_week": 52.1,
-    "whole_week_with_a_park_and_a_library_close_by": 64.0,
+    "whole_week": 55.8,
+    "whole_week_with_a_park_and_a_library_close_by": 72.7,
     "minutes": {
-     "grocery": 14.3,
-     "pharmacy": 14.6,
-     "clinic": 8.8,
-     "library": 20.7,
-     "worship": 12.1,
-     "travel": 47.9,
+     "grocery": 15.0,
+     "pharmacy": 14.8,
+     "clinic": 9.0,
+     "library": 22.3,
+     "worship": 12.2,
+     "travel": 47.6,
      "park": 5.9
     },
     "on_foot": {
@@ -229,19 +234,20 @@
      "travel": 60.4,
      "park": 5.9
     },
-    "jobs": 50903,
+    "jobs": 47524,
     "inside": {
-     "grocery": 80.1,
+     "grocery": 79.4,
      "pharmacy": 80.1,
      "clinic": 100.0,
-     "library": 80.1,
+     "library": 83.7,
      "worship": 100.0,
      "travel": 92.7,
      "park": 77.6,
-     "jobs": 64.0
+     "jobs": 72.7
     },
-    "places_in_reach": 6.75,
-    "stop": 7.5
+    "places_in_reach": 6.86,
+    "stop": 7.5,
+    "jobs_in_an_hour": 151435
    }
   },
   "ghent": {
@@ -272,7 +278,7 @@
      "travel": 20.1,
      "park": 2.4
     },
-    "jobs": 69483,
+    "jobs": 69505,
     "inside": {
      "grocery": 99.9,
      "pharmacy": 100.0,
@@ -284,18 +290,19 @@
      "jobs": 100.0
     },
     "places_in_reach": 8.0,
-    "stop": 2.3
+    "stop": 2.3,
+    "jobs_in_an_hour": 107024
    },
    "new": {
     "whole_week": 100.0,
     "whole_week_with_a_park_and_a_library_close_by": 100.0,
     "minutes": {
-     "grocery": 9.8,
+     "grocery": 9.5,
      "pharmacy": 6.9,
      "clinic": 5.6,
-     "library": 9.0,
+     "library": 8.8,
      "worship": 4.1,
-     "travel": 19.5,
+     "travel": 18.8,
      "park": 2.4
     },
     "on_foot": {
@@ -307,7 +314,7 @@
      "travel": 20.1,
      "park": 2.4
     },
-    "jobs": 116388,
+    "jobs": 116473,
     "inside": {
      "grocery": 100.0,
      "pharmacy": 100.0,
@@ -319,7 +326,8 @@
      "jobs": 100.0
     },
     "places_in_reach": 8.0,
-    "stop": 3.6
+    "stop": 3.6,
+    "jobs_in_an_hour": 236110
    }
   },
   "downtown": {
@@ -351,7 +359,7 @@
      "travel": 9.7,
      "park": 3.5
     },
-    "jobs": 89808,
+    "jobs": 89680,
     "inside": {
      "grocery": 13.3,
      "pharmacy": 60.4,
@@ -363,18 +371,19 @@
      "jobs": 100.0
     },
     "places_in_reach": 6.74,
-    "stop": 2.9
+    "stop": 2.9,
+    "jobs_in_an_hour": 133028
    },
    "new": {
-    "whole_week": 99.9,
-    "whole_week_with_a_park_and_a_library_close_by": 99.9,
+    "whole_week": 83.5,
+    "whole_week_with_a_park_and_a_library_close_by": 83.5,
     "minutes": {
-     "grocery": 19.2,
-     "pharmacy": 15.7,
+     "grocery": 17.0,
+     "pharmacy": 14.9,
      "clinic": 2.9,
-     "library": 9.4,
+     "library": 8.8,
      "worship": 4.0,
-     "travel": 9.7,
+     "travel": 9.6,
      "park": 3.5
     },
     "on_foot": {
@@ -386,10 +395,10 @@
      "travel": 9.7,
      "park": 3.5
     },
-    "jobs": 163199,
+    "jobs": 178917,
     "inside": {
-     "grocery": 99.9,
-     "pharmacy": 99.9,
+     "grocery": 91.1,
+     "pharmacy": 87.8,
      "clinic": 100.0,
      "library": 100.0,
      "worship": 100.0,
@@ -397,8 +406,9 @@
      "park": 100.0,
      "jobs": 100.0
     },
-    "places_in_reach": 8.0,
-    "stop": 2.5
+    "places_in_reach": 7.79,
+    "stop": 2.5,
+    "jobs_in_an_hour": 307031
    }
   },
   "smithfield": {
@@ -417,7 +427,7 @@
      "clinic": 29.6,
      "library": 11.7,
      "worship": 4.3,
-     "travel": 274.9,
+     "travel": 305.2,
      "park": 3.4
     },
     "on_foot": {
@@ -426,7 +436,7 @@
      "clinic": 29.6,
      "library": 11.7,
      "worship": 4.3,
-     "travel": 274.9,
+     "travel": 305.2,
      "park": 3.4
     },
     "jobs": 3447,
@@ -441,7 +451,8 @@
      "jobs": 0.0
     },
     "places_in_reach": 4.0,
-    "stop": 11.1
+    "stop": 11.1,
+    "jobs_in_an_hour": 3597
    },
    "new": {
     "whole_week": 0.0,
@@ -452,7 +463,7 @@
      "clinic": 29.6,
      "library": 11.7,
      "worship": 4.3,
-     "travel": 274.9,
+     "travel": 305.2,
      "park": 3.4
     },
     "on_foot": {
@@ -461,7 +472,7 @@
      "clinic": 29.6,
      "library": 11.7,
      "worship": 4.3,
-     "travel": 274.9,
+     "travel": 305.2,
      "park": 3.4
     },
     "jobs": 3447,
@@ -476,7 +487,8 @@
      "jobs": 0.0
     },
     "places_in_reach": 4.0,
-    "stop": 11.1
+    "stop": 11.1,
+    "jobs_in_an_hour": 3597
    }
   }
  }

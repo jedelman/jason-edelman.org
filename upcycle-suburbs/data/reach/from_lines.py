@@ -6,7 +6,7 @@ without drawing the whole region again. "check" says how close the copy is to th
 
     python3 reach/from_lines.py feed today                 # from data/; the map for today's homes -> raw/whole/lines_today/
     python3 reach/from_lines.py feed centres               # the map with homes on the strip malls
-    python3 reach/from_lines.py feed today extra.json      # with more lines: [{"name": ..., "via": [[lon, lat], ...]}]; also writes raw/whole/lines_today_extra/
+    python3 reach/from_lines.py add today extra.json       # with more lines on top: [{"name": ..., "via": [[lon, lat], ...]}]; writes raw/whole/lines_today_extra/
 """
 import os; os.environ["GROUND"] = "whole"
 import collections, csv, glob, json, math, sys, time
@@ -23,6 +23,9 @@ PACE = np.array(list(json.load(open("output/bus_speeds.json"))["seconds_a_meter"
 FEEDS = dict(hrt="raw/gtfs/feed", wata="raw/gtfs/wata", suffolk="raw/gtfs/suffolk")
 
 
+OPEN = {264936742, 957696771, 1289314586, 1289314587}                      # Smithfield's Church Street bridge, mapped one-way "during construction work": a line has to outlast that
+
+
 def dollars(sec): return max(2 * sec * LAYOVER, math.ceil(2.2 * sec / EVERY) * EVERY) / EVERY * (HOURS[1] - HOURS[0]) * 365 * COST_H
 
 
@@ -36,6 +39,7 @@ def graph():
     idx, pts, rows = {}, [], []
     for e in ways.values():
         t = e["tags"]; k = ST.KINDS.index(ST.KIND[t["highway"]]); one = {"yes": 1, "true": 1, "1": 1, "-1": -1}.get(t.get("oneway"), 1 if t["highway"] == "motorway" or t.get("junction") == "roundabout" else 0); ids = []
+        if e["id"] in OPEN: one = 0
         for n, g in zip(e["nodes"], e["geometry"]):
             if n not in idx: idx[n] = len(pts); pts.append(ST.xy(g["lat"], g["lon"]))
             ids.append(idx[n])
@@ -75,6 +79,26 @@ class Streets:
             while seg[-1] != i: seg.append(int(pre[i][seg[-1]]))
             path += seg[1:]; j = i
         return near[np.array(path[::-1])]
+
+    def drive(s, xy):
+        """The quickest way through these corners, for a line somebody is trying out. Each corner is the nearest one on a main street, not on a side street or a freeway."""
+        main = np.unique([a for a, k in s.kind.items() if 0 < k < len(ST.KINDS) - 1]); t = cKDTree(s.P[main]); n = [int(main[t.query(p)[1]]) for p in xy]; path = [n[0]]
+        for a, b in zip(n, n[1:]):
+            pre = dijkstra(s.W, indices=a, return_predecessors=True, limit=7200)[1]; seg = [b]
+            while seg[-1] != a: seg.append(int(pre[seg[-1]]))
+            path += seg[::-1][1:]
+        return np.array(path)
+
+    def trial(s, q):
+        """A line in legs: {"via": corners} stops and drives like the rest of the map; with "seconds_a_meter" it runs straight through at that pace, as an express does."""
+        ls = []
+        for leg in q.get("legs") or [q]:
+            l = s.line(s.drive(np.array([ST.xy(la, lo) for lo, la in leg["via"]])), q["name"]); pace = leg.get("seconds_a_meter")
+            if pace: l["t"] = np.array([0, l["miles"] * 1609.34 * pace]); l["xy"] = l["xy"][[0, -1]]
+            ls.append(l)
+        t, out = 0.0, dict(name=q["name"], xy=ls[0]["xy"][:1], t=np.zeros(1), path=ls[0]["path"][:1], miles=sum(l["miles"] for l in ls))
+        for l in ls: out["xy"] = np.r_[out["xy"], l["xy"][1:]]; out["t"] = np.r_[out["t"], t + l["t"][1:]]; out["path"] = np.r_[out["path"], l["path"][1:]]; t += l["t"][-1]
+        out["cost"] = dollars(t); return out
 
     def line(s, p, name="new"):
         """redraw.py's to_line: a stop every 350 meters or so, none on a freeway, at the speed the region's buses make on each kind of road."""
@@ -139,7 +163,12 @@ def write(lines, d, seed=1):
 
 
 if __name__ == "__main__":
-    t0 = time.time(); level = sys.argv[2]; RD = json.load(open("output/redraw.json")); drawn = [np.array(l) * [KX, KY] for l in RD["lines" if level == "today" else "lines_with_homes"]]; S = Streets(); print("streets", len(S.P), round(time.time() - t0), "s", flush=True)
+    t0 = time.time(); level = sys.argv[2]
+    if sys.argv[1] == "add":                                              # only the extra lines, onto a map already laid
+        import pickle; S = Streets(); out = pickle.load(open(f"raw/whole/lines_{level}.pkl", "rb")); more = [S.trial(q) for q in json.load(open(sys.argv[3]))]; tag = sys.argv[4] if len(sys.argv) > 4 else "extra"
+        for l in more: print(l["name"], f"{l['miles']:.1f} miles, {l['t'][-1] / 60:.0f} minutes one way, {len(l['xy'])} stops, {math.ceil(2.2 * l['t'][-1] / EVERY)} buses, ${l['cost'] / 1e6:.2f}M a year")
+        write(out + more, f"raw/whole/lines_{level}_{tag}", int(os.environ.get("SEED", 1))); json.dump([dict(name=l["name"], miles=round(l["miles"], 1), minutes=round(l["t"][-1] / 60), millions_a_year=round(l["cost"] / 1e6, 2), stops=[[round(x / KX, 5), round(y / KY, 5), round(float(t))] for (x, y), t in zip(l["xy"], l["t"])], path=[[round(x / KX, 5), round(y / KY, 5)] for x, y in l["path"]]) for l in more], open(f"raw/whole/lines_{level}_{tag}.json", "w")); sys.exit()
+    RD = json.load(open("output/redraw.json")); drawn = [np.array(l) * [KX, KY] for l in RD["lines" if level == "today" else "lines_with_homes"]]; S = Streets(); print("streets", len(S.P), round(time.time() - t0), "s", flush=True)
     rails = fixed(); out = []; lost = []; old = [(q, [[round(x / KX, 4), round(y / KY, 4)] for x, y in LineString(q["xy"]).simplify(25).coords]) for q in kept()]; old = [(q, np.array(v) * [KX, KY]) for q, v in old]
     for i, xy in enumerate(drawn):
         r = next((q for q in rails if np.hypot(*(q["xy"][0] - xy[0])) < 60 and np.hypot(*(q["xy"][-1] - xy[-1])) < 60), None)
@@ -152,7 +181,3 @@ if __name__ == "__main__":
     import pickle; pickle.dump(out, open(f"raw/whole/lines_{level}.pkl", "wb")); cost = sum(l["cost"] for l in out) / 1e6; net = RD["network" if level == "today" else "network_with_homes"]
     print(f"{len(out)} lines of {len(drawn)}, ${cost:.1f}M a year (the original: ${net['millions_a_year']}M), {sum(math.ceil(2.2 * l['t'][-1] / EVERY) for l in out)} buses ({net['buses_out']}), middle length {np.median([l['miles'] for l in out if l['miles']]):.2f} miles ({net['median_miles']}); more than 60 m off the drawing somewhere: {sum(l.get('off', 0) > 60 for l in out)}; lost {lost}; {sum(l['name'].startswith('a route') for l in out)} are today's own; {time.time() - t0:.0f} s", flush=True)
     write(out, f"raw/whole/lines_{level}"); harbor()
-    if len(sys.argv) > 3:
-        more = [S.line(S.along(np.array([ST.xy(la, lo) for lo, la in q["via"]])), q["name"]) for q in json.load(open(sys.argv[3]))]
-        for l in more: print(l["name"], f"{l['miles']:.1f} miles, {l['t'][-1] / 60:.0f} minutes one way, {len(l['xy'])} stops, ${l['cost'] / 1e6:.2f}M a year")
-        write(out + more, f"raw/whole/lines_{level}_extra"); pickle.dump(more, open(f"raw/whole/lines_{level}_extra.pkl", "wb"))
