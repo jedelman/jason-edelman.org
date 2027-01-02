@@ -120,7 +120,7 @@ function building(q, n) {
   const walls = p.map((v, i) => { const w = p[(i + 1) % p.length], L = Math.hypot(w[0] - v[0], w[1] - v[1]) || 1, nx = (w[1] - v[1]) / L, ny = -(w[0] - v[0]) / L; return { a: v, b: w, L, nx, ny, lit: .84 + .2 * (nx * -.74 + ny * -.67) }; });
   const tall = q[2] / 10, v = P.view || P.middle, b = { n, kind: q[0], then: q[1], top: tall, eave: clamp(tall * .66, 2.4, 9), p, x, y, a, walls, far: Math.hypot(x - v[0], y - v[1]), house: a > 45 && a < (q[0] ? 480 : 160) && p.length < 26 && tall < 14, wall: WALLS[(n * 7 + (n >> 3)) % WALLS.length], tile: ROOFS[(n * 5 + (n >> 2)) % ROOFS.length] };
   if (a < 45) b.top = b.eave = Math.min(b.top, 2.6); // a shed
-  b.edge = soft(x, y);
+  b.edge = soft(x, y); b.reach = Math.max(...p.map(v => Math.hypot(v[0] - x, v[1] - y)));
   if (b.house) { // small jogs go before the roof is folded
     let r = p.slice(); for (;;) { let low = 3, at = -1; r.forEach((v, i) => { const u = r[(i + r.length - 1) % r.length], w = r[(i + 1) % r.length], k = Math.abs((v[0] - u[0]) * (w[1] - u[1]) - (w[0] - u[0]) * (v[1] - u[1])) / 2; if (k < low) { low = k; at = i; } }); if (at < 0 || r.length < 5) break; r.splice(at, 1); }
     const per = r.reduce((s, v, i) => { const w = r[(i + 1) % r.length]; return s + Math.hypot(w[0] - v[0], w[1] - v[1]); }, 0), h = per / 2, wide = (h - Math.sqrt(Math.max(0, h * h - 4 * a))) / 2;
@@ -249,9 +249,9 @@ function person(x, y, z, tall, i, g = 0, o = {}) {
 }
 /** Why nobody's playing yet: every few seconds, somebody drives through. */
 function traffic(t) {
-  const l = g.road ||= (() => { const p = pairs(P.block), d = [0]; let mid = 0, low = 1e9; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < 1; k += .05) { const h = Math.hypot(a[0] + (b[0] - a[0]) * k - P.view[0], a[1] + (b[1] - a[1]) * k - P.view[1]); if (h < low) { low = h; mid = d[i - 1] + L * k; } } d.push(d[i - 1] + L); } return { p, d, mid, L: d.at(-1) }; })();
-  const trip = Math.floor(t / 10), way = trip % 2 ? 1 : -1, u = clamp(l.mid + way * ((t % 10) * 9 - 45), 0, l.L), i = Math.max(1, l.d.findIndex(v => v >= u)), a = l.p[i - 1], b = l.p[i], r = (u - l.d[i - 1]) / (l.d[i] - l.d[i - 1] || 1), g = Math.atan2(b[1] - a[1], b[0] - a[0]); // 20 miles an hour, as posted
-  return { car: 1, i: -1, x: a[0] + (b[0] - a[0]) * r + Math.sin(g) * 1.7 * way, y: a[1] + (b[1] - a[1]) * r - Math.cos(g) * 1.7 * way, a: g, c: CARS[(trip * 3 + 3) % CARS.length] };
+  const l = g.road ||= (() => { const p = pairs(P.block), d = [0]; let mid = 0, low = 1e9; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < 1; k += .05) { const h = Math.hypot(a[0] + (b[0] - a[0]) * k - P.view[0], a[1] + (b[1] - a[1]) * k - P.view[1]); if (h < low) { low = h; mid = d[i - 1] + L * k; } } d.push(d[i - 1] + L); } const tight = K.some(q => p.some((v, i) => { if (!i) return false; const u = p[i - 1], vx = v[0] - u[0], vy = v[1] - u[1], k = clamp(((q.x - u[0]) * vx + (q.y - u[1]) * vy) / (vx * vx + vy * vy || 1)); return Math.hypot(q.x - u[0] - vx * k, q.y - u[1] - vy * k) < 4; })); return { p, d, mid, L: d.at(-1), side: tight ? 0 : 1.7 }; })(); // between parked cars, down the middle
+  const trip = Math.floor(t / 10), way = trip % 2 ? 1 : -1, u = clamp(l.mid + way * ((t % 10) * 9 - 45), 0, l.L), i = Math.max(1, l.d.findIndex(v => v >= u)), a = l.p[i - 1], b = l.p[i], r = (u - l.d[i - 1]) / (l.d[i] - l.d[i - 1] || 1), face = Math.atan2(b[1] - a[1], b[0] - a[0]); // 20 miles an hour, as posted
+  return { car: 1, i: -1, x: a[0] + (b[0] - a[0]) * r + Math.sin(face) * l.side * way, y: a[1] + (b[1] - a[1]) * r - Math.cos(face) * l.side * way, a: face, c: CARS[(trip * 3 + 3) % CARS.length] };
 }
 /** What each game adds to the picture, as things with a place, so a ball can pass behind a friend. */
 function games(t) {
@@ -313,7 +313,7 @@ function village(k) {
   ctx.globalAlpha = 1;
 }
 function close(k) {
-  const pad = 30 + 16 * S, list = [], on = (o, extra = 0) => { const q = proj(o.x, o.y); if (q[0] < -pad || q[0] > W + pad || q[1] < -pad || q[1] > H + pad + extra) return; o.d = depth(o.x, o.y); list.push(o); };
+  const pad = 30 + 16 * S, list = [], on = (o, extra = 0) => { const q = proj(o.x, o.y), far = pad + (o.reach || 0) * S; if (q[0] < -far || q[0] > W + far || q[1] < -far || q[1] > H + far + extra) return; o.d = depth(o.x, o.y); list.push(o); };
   const over = S >= 1.1;
   if (over) { for (const b of B) on(b); for (const t of T) on(t, 20 * S); if (cam.cars > 0) for (const q of K) on(q); }
   if (cam.drive > .02 && S > 2) on(traffic(still.matches ? 4.4 : performance.now() / 1000));
@@ -483,7 +483,7 @@ const note = $('#place'), radios = [...document.querySelectorAll('input[name=in]
 const said = name => { note.value = name; for (const r of radios) r.checked = r.value === name; };
 function choose(name) {
   if (!(name in NAMES) || name === pick) return; said(name);
-  load(name).then(() => { if (note.value !== name) return; pick = name; const u = new URL(location.href); u.searchParams.set('in', name); history.replaceState(null, '', u); if (!arrived) return; clearTimeout(later); const v = { ...V[step], ...V[step].after }; go(v, land(v) === name ? 900 : 0); }, () => said(pick));
+  load(name).then(() => { if (note.value !== name) return; pick = name; const u = new URL(location.href); u.searchParams.set('in', name); history.replaceState(null, '', u); if (!arrived) return; clearTimeout(later); const v = { ...V[step], ...V[step].after }; go(v, land(v) === name ? 900 : 0); }, () => { said(pick); const p = Object.assign(document.createElement('p'), { className: 'fail', role: 'status', textContent: `${NAMES[name]} didn’t load. Press it again to try once more.` }); stage.append(p); setTimeout(() => p.remove(), 5000); });
 }
 note.onchange = () => choose(note.value); for (const r of radios) r.onchange = () => choose(r.value);
 for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => choose(b.dataset.pick);

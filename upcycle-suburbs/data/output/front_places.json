@@ -2,6 +2,7 @@
  "charlestowne": {
   "children": 123,
   "cars_by_the_block": 469,
+  "cars_their_homes_have": 469,
   "cars_a_household": 2.1,
   "rent": 0.167,
   "new_neighbors": 5054,
@@ -10,6 +11,7 @@
  "hodges-manor": {
   "children": 71,
   "cars_by_the_block": 462,
+  "cars_their_homes_have": 462,
   "cars_a_household": 1.86,
   "rent": 0.34,
   "new_neighbors": 3309,
@@ -18,6 +20,7 @@
  "east-beach": {
   "children": 59,
   "cars_by_the_block": 1067,
+  "cars_their_homes_have": 1067,
   "cars_a_household": 1.97,
   "rent": 0.509,
   "new_neighbors": 0,
@@ -26,6 +29,7 @@
  "ghent": {
   "children": 95,
   "cars_by_the_block": 1053,
+  "cars_their_homes_have": 1053,
   "cars_a_household": 1.4,
   "rent": 0.665,
   "new_neighbors": 4000,
@@ -33,7 +37,8 @@
  },
  "downtown": {
   "children": 43,
-  "cars_by_the_block": 1032,
+  "cars_by_the_block": 988,
+  "cars_their_homes_have": 1983,
   "cars_a_household": 1.21,
   "rent": 0.729,
   "new_neighbors": 5900,
@@ -42,6 +47,7 @@
  "smithfield": {
   "children": 39,
   "cars_by_the_block": 197,
+  "cars_their_homes_have": 197,
   "cars_a_household": 1.65,
   "rent": 0.427,
   "new_neighbors": 853,

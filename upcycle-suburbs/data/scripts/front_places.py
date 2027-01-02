@@ -200,7 +200,7 @@ def driveways(Q, near, B, road, slug):
     return D
 
 
-def parked(need, D, lots, small, near, road, rng):
+def parked(need, D, lots, small, near, road, rng, ways):
     """As many cars as the homes have: in driveways first, then parking lots, then along the small streets."""
     spots = []
     for p in D:
@@ -217,11 +217,18 @@ def parked(need, D, lots, small, near, road, rng):
             in_ = prep(p.buffer(-1)); rows += [(q[0], q[1], math.atan2(v[1], v[0])) for b in np.arange(-H + 3, H - 2, 8.6) for a in np.arange(-L / 2 + 1.5, L / 2 - 1, 2.8) for q in [c + u * a + v * b] if in_.contains(Point(q))]
     rng.shuffle(rows); cars += [tuple(r) for r in rows[:max(0, need - nd)]]; nl = len(cars) - nd; tot = sum(l.length for l in small); tries = 0
     from scipy.spatial import cKDTree
-    kerb = [(l, t, s) for l in small for t in np.arange(8, l.length - 8, 6.4) for s in (1, -1)]; kerb = [kerb[k] for k in rng.permutation(len(kerb))]; R = prep(unary_union(road)); have = []
+    kerb = [(l, t, s) for l in small for t in np.arange(8, l.length - 8, 6.4) for s in (1, -1)]; kerb = [kerb[k] for k in rng.permutation(len(kerb))]; R = prep(unary_union(road)); have = []; T = STRtree(ways)
+
+    def crossing(x, y, u):                                                     # nobody parks where another street comes in
+        p = Point(x, y)
+        for k in T.query(p.buffer(8.5)):
+            l = ways[k]; d = l.project(p); a, b = l.interpolate(max(0, d - 2)), l.interpolate(min(l.length, d + 2)); turn = math.atan2(b.y - a.y, b.x - a.x) - u
+            if l.distance(p) < 8.5 and abs(math.sin(turn)) > .5: return True
+        return False
     for l, t, s in kerb:
         if len(cars) >= need: break
         x, y, u = along(l, t, s * 3.2)
-        if near.contains(Point(x, y)) and R.contains(Point(x, y)) and all(abs(x - a) + abs(y - b) > 5.6 for a, b in have): have.append((x, y)); cars.append((x, y, u))
+        if near.contains(Point(x, y)) and R.contains(Point(x, y)) and not crossing(x, y, u) and all(abs(x - a) + abs(y - b) > 5.6 for a, b in have): have.append((x, y)); cars.append((x, y, u))
     return [cars[k] for k in rng.permutation(len(cars))], (nd, nl, len(cars) - nd - nl)
 
 
@@ -247,7 +254,7 @@ def place(slug, save):
     water = unary_union(sea(Q, dry) + areas(Q, lambda t: t.get("natural") == "water" or t.get("waterway") == "riverbank")); marsh = unary_union(areas(Q, lambda t: t.get("natural") == "wetland")).difference(water); water = water.simplify(1.2)
     parks = unary_union(areas(Q, lambda t: t.get("leisure") == "park" or t.get("natural") == "beach")).simplify(1); sand = unary_union(areas(Q, lambda t: t.get("natural") == "beach")).simplify(1); woods = unary_union(areas(Q, lambda t: t.get("natural") == "wood" or t.get("landuse") == "forest")).difference(water).simplify(2)
     lots = [g for g in areas(Q, lambda t: t.get("amenity") == "parking" and t.get("parking") not in ("underground", "multi-storey", "street_side") and t.get("building", "no") == "no") if g.area > 60]
-    near = mid.buffer(330); small = [p for w in R if w["tags"]["highway"] in SMALL or w["tags"].get("service") == "alley" for p in strings(LineString(w["pts"]).intersection(near))]; D = driveways(Q, near, B, road, slug); need = round(float((units * cars_each)[close < 330].sum())); cars, how = parked(need, D, lots, small, near, road, rng)
+    near = mid.buffer(330); small = [p for w in R if w["tags"]["highway"] in SMALL or w["tags"].get("service") == "alley" for p in strings(LineString(w["pts"]).intersection(near))]; D = driveways(Q, near, B, road, slug); need = round(float((units * cars_each)[close < 330].sum())); cars, how = parked(need, D, lots, small, near, road, rng, [p for w in R for p in strings(LineString(w["pts"]).intersection(near.buffer(30)))])
     lanes = [[1 if w["tags"]["highway"] in SMALL else 2 if w["tags"]["highway"] in FAST else 0, line(p.simplify(.5))] for w in R for p in strings(LineString(w["pts"]).intersection(FRAME))]
     walks = unary_union([LineString(w["pts"]).buffer(.9, cap_style="flat") for w in Q["ways"] if w["tags"].get("highway") in ("footway", "path", "cycleway", "pedestrian") and len(w["pts"]) > 1 and LineString(w["pts"]).intersects(near)]).intersection(near).difference(curb).simplify(.3)
     today, new = buses(slug); tried = {}
@@ -286,7 +293,7 @@ def place(slug, save):
     d = dict(what="Made by data/scripts/front_places.py; its heading says what each part is, where it's from and what we placed. Meters east and north of the neighborhood's middle.", at=[round(v, 1) for v in zero], name=NAME[slug], frame=[round(v) for v in FRAME.bounds], r=round(R0), view=[round(mid.x, 1), round(mid.y, 1), round(th)],
              buildings=out, curb=rings(curb, 2), walks=rings(walks), drives=[flat(p.simplify(.3).exterior) for g in D for p in polys(g)], lanes=lanes, lots=[r for g in lots for r in rings(g.simplify(1), 2)], water=rings(water, 1), marsh=rings(marsh.simplify(3), 1), sand=rings(sand, 1), woods=rings(woods, 1), parks=rings(parks, 1),
              trees=tree, bus=today, new=new, fill=fill, people=round(float(H[:, 2].sum())), newcomers=new_people, cars_per_1000=round(1000 * float((units * cars_each).sum() / H[:, 2].sum())), now=now, more=more, kids=child, block=line(block), play=games, kerbside=[v for q in kerb for v in q], cars=[v for q in cars for v in (round(float(q[0]), 1), round(float(q[1]), 1), round(float(q[2]), 2))], store=[round(sx), round(sy)], **tried)
-    known = ~np.isnan(rent); said = dict(children=n_kids, cars_by_the_block=len(cars), cars_a_household=round(float((units * cars_each).sum() / units.sum()), 2), rent=round(float((units * rent)[known].sum() / units[known].sum()), 3), new_neighbors=new_people, circles=f"{in_reach(slug)} of 8")
+    known = ~np.isnan(rent); said = dict(children=n_kids, cars_by_the_block=len(cars), cars_their_homes_have=need, cars_a_household=round(float((units * cars_each).sum() / units.sum()), 2), rent=round(float((units * rent)[known].sum() / units[known].sum()), 3), new_neighbors=new_people, circles=f"{in_reach(slug)} of 8")
     print(slug, "buildings", len(out), "with a height", seen, "| trees", len(tree) // 4, "| block", round(block.length), "m,", round(math.hypot(mid.x, mid.y)), "m from the middle | children", round(kids, 1), "| cars", need, len(cars), "in driveways, lots, streets", how, "| fill", len(fill), "| buses", sorted({l[0] for l in today}), len(new), "|", said, flush=True)
     if save: open(f"../front/places/{slug}.json", "wb").write(dump(d))
     main = unary_union([LineString(w["pts"]) for w in R if w["tags"]["highway"] in FAST | {"tertiary"} and not w["tags"]["highway"].endswith("_link")]).intersection(Point(0, 0).buffer(R0))
