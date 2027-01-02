@@ -310,7 +310,7 @@ def place(slug, save):
     if save: open(f"../front/places/{slug}.json", "wb").write(dump(d))
     main = unary_union([LineString(w["pts"]) for w in R if w["tags"]["highway"] in FAST | {"tertiary"} and not w["tags"]["highway"].endswith("_link")]).intersection(Point(0, 0).buffer(R0))
     dots = [v for (x, y, pop, _), n in zip(H, now_n) for v in (round(float(x)), round(float(y)), int(n))]
-    return slug, said, dict(name=NAME[slug], line=f"{said['circles']} in reach", water=rings(water.intersection(Point(0, 0).buffer(R0)).simplify(6), 1), roads=[line(l.simplify(6), 1) for l in strings(shapely.line_merge(main)) if l.length > 60], homes=dots)
+    return slug, said, dict(name=NAME[slug], at=d["at"], line=f"{said['circles']} in reach", water=rings(water.intersection(Point(0, 0).buffer(R0)).simplify(6), 1), roads=[line(l.simplify(6), 1) for l in strings(shapely.line_merge(main)) if l.length > 60], homes=dots)
 
 
 def mall():

@@ -407,7 +407,7 @@ const people = n => `${(Math.round(n / 100) * 100).toLocaleString('en-US')} peop
 const LABELS = {
   week: () => { over(W < 600 ? NAMES[L.name] : `${NAMES[L.name]}: how many of the eight each home can reach`); key(); const q = busLabel(P.bus.flatMap(l => pairs(l[1]))); if (q) tag(P.bus.length > 3 ? 'today’s buses' : 'today’s bus', ...q); store(); },
   yours: () => { over(W < 600 ? `${NAMES[L.name]}, with a bus every ten minutes` : `${NAMES[L.name]}: with ${P.tried ? 'one bus line we tried' : 'the new buses'}, every ten minutes`); key(); store(); },
-  four: () => { over(week(R.places[8][0], R.places[8][1], cam.near)); key(); pin(); },
+  four: () => { over(week(R.places[8][0], R.places[8][1], cam.near)); key(); pin(); ghentToo(); },
   region: () => { over(week(R.places[8][1], R.places[8][2], cam.then)); key(); pin(); },
   walk: () => over(people(P.people)),
   centers: () => over(!P.fill.length ? people(P.people) : cam.more > .97 ? people(P.people + P.newcomers) : 'New neighbors arriving'),
@@ -420,7 +420,8 @@ const LABELS = {
 /** Where along a line a label can sit: on the line, in the picture, clear of the top and the middle. */
 const busLabel = pts => { let best = null, low = 1e9; for (const v of pts) { const q = proj(...v); if (q[0] < 90 || q[0] > W - 90 || q[1] < H * .3 || q[1] > H - 70) continue; const d = Math.abs(q[1] - H * .72) + Math.abs(q[0] - W * .3) * .5; if (d < low) { low = d; best = q; } } return best; };
 const store = () => { const q = proj(...P.store); if (q[0] < 40 || q[0] > W - 40 || q[1] < 120 || q[1] > H - 30) return; const g = spot(...P.store, 7, C.ink); tag('a supermarket', g[0], g[1] - 26, 'center', .9, g); };
-const pin = () => { const [x, y] = LAND[pick].P.at, m = spot(x, y, 6, C.ink); tag(NAMES[pick], m[0], m[1] + 26, 'center', .95, m); };
+const ghentToo = () => { if (pick === 'ghent') return; const g = spot(...SIX.ghent.at, 6, C.ink); tag('Ghent', g[0] - 26, g[1] - 24, 'right', .95, g); }; // the one that already does the whole week
+const pin = () => { const [x, y] = LAND[pick].P.at, m = spot(x, y, 6, C.ink); tag(NAMES[pick], m[0], m[1] + (m[1] + 34 > H - 50 ? -26 : 24), 'center', .95, m); }; // above the dot when the buttons would cover it
 function marks() {
   if (cam.names > .5 && R && opening >= 1) for (const [n, x, y] of R.cities) { const q = proj(x, y); ctx.globalAlpha = (cam.names - .5) * 2; tag(n, ...q, 'center', W < 600 ? .85 : .95); ctx.globalAlpha = 1; }
   if (cam.labels && (!(to && now() < .8) || cam.then > .01)) { within(cam.in && L); LABELS[cam.labels](); within(); }
