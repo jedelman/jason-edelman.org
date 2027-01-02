@@ -101,7 +101,19 @@ def buses(slug):
         if (np.hypot(x, y) < 2600).any(): new += [q for q in strings(LineString(np.c_[x, y]).intersection(FRAME)) if q.length > 60]
     kept = []
     for l in sorted(new, key=lambda l: -l.length): kept += [p for p in strings(l if not kept else l.difference(unary_union(kept).buffer(14))) if p.length > 60]
-    return out, [line(p.simplify(3), 1) for p in kept]
+    return out, [line(p.simplify(3), 1) for p in meet(kept)]
+
+
+def meet(ls, far=75):
+    """Where two lines share a street only one is drawn, which leaves the other a few meters short of it. Carry each loose end to the line it was cut from."""
+    out = []
+    for i, l in enumerate(ls):
+        c = list(l.coords); others = unary_union([m for j, m in enumerate(ls) if j != i])
+        for end in (0, -1):
+            q = Point(c[end])
+            if 1 < others.distance(q) < far: t = others.interpolate(others.project(q)) if others.geom_type == "LineString" else min((m.interpolate(m.project(q)) for m in strings(others)), key=q.distance); c.insert(0 if end == 0 else len(c), (t.x, t.y))
+        out.append(LineString(c))
+    return out
 
 
 def heights(slug, B, tags):
